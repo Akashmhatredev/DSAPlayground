@@ -1,0 +1,108 @@
+/*
+ * Base stylesheet for the project foundation.
+ *
+ * The variables below are provisional. Step 2 (design system) replaces them
+ * with the full token set in tokens.css; until then nothing outside this file
+ * should hard-code a colour.
+ */
+
+:root {
+  --paper: #f6f0e1;
+  --ink: #14120f;
+  /* Orange is for marks and decoration only: it is too light for text on paper. */
+  --accent: #ff4d00;
+  --link: #1f3fd6;
+
+  --font-text: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+
+  --border: 3px solid var(--ink);
+  --gutter: clamp(1rem, 5vw, 3rem);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+h1,
+h2 {
+  margin: 0 0 0.5em;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+h1 {
+  font-size: clamp(2.5rem, 9vw, 5rem);
+  font-weight: 900;
+}
+
+h2 {
+  margin-top: 2em;
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+p {
+  margin: 0 0 1em;
+}
+
+a {
+  color: var(--link);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.15em;
+}
+
+code {
+  font-family: var(--font-mono);
+  font-size: 0.9375em;
+}
+
+:focus-visible {
+  outline: 3px solid var(--link);
+  outline-offset: 3px;
+}
+
+/* Shared page frame used by every routed page in the foundation. */
+.page {
+  max-width: 62ch;
+}
+
+.eyebrow {
+  display: inline-block;
+  margin-bottom: 1.25rem;
+  padding: 0.2rem 0.6rem;
+  border: var(--border);
+  box-shadow: 4px 4px 0 var(--accent);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
