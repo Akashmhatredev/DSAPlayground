@@ -1,0 +1,1595 @@
+# DSA Playground: implementation tracker
+
+This file is the single source of truth for what gets built, in what order, and where each step stands. It is updated at the start and at the end of every step, so work can resume from it at any time.
+
+- **Last updated:** 2026-12-09
+- **Current step:** 1, Project setup and architecture
+- **Current status:** `WAITING FOR MANUAL MERGE`
+- **Next action (owner):** review the uncommitted work on `feat/001-project-foundation`, commit it, merge it into `main` (section 3, "Manual merge instructions"), then send `next`. Also paste the descriptions for issues #1–#9 from section 6.
+
+---
+
+## 1. Project overview
+
+DSA Playground is an interactive learning platform that teaches data structures and algorithms from absolute beginner to interview level. It is a working application, not a documentation site: learners read, watch real algorithms run step by step, change the inputs, write and run code, and practise for interviews.
+
+**Stack**
+
+- Vue 3 with the Composition API and `<script setup>`, in JavaScript. No TypeScript.
+- Vite, Vue Router, Pinia.
+- Plain CSS with CSS variables and reusable components. No UI framework.
+- SVG and CSS animation for visualizers, with GSAP where a sequence needs it.
+- Vitest and Vue Test Utils.
+- `localStorage` for progress.
+- JavaScript is the teaching language. Code samples are stored per language so Python can be added later.
+
+**Design direction**
+
+An original take on the anti-polish raw aesthetic (<https://www.uistyleguide.com/style/anti-polish-raw-aesthetic>): editorial and experimental, bold type, thick black borders, hard offset shadows, paper-like backgrounds, asymmetric layouts, monospaced technical labels, strong contrast, playful diagrams and annotations. Palette: warm cream, near-black, electric orange, cobalt blue, always through CSS variables. No generic SaaS dashboard look, no glassmorphism, no heavy gradients, no conventional docs layout.
+
+**Teaching model**
+
+Every concept follows: understand the problem → learn the concept → visualize it → experiment → solve problems → prepare for interviews. Everything is explained as if to a 15-year-old, with an everyday analogy, and no technical term is used before it is explained.
+
+Every lesson has these 19 parts: introduction, why the concept exists, everyday analogy, beginner explanation, technical explanation, visual illustration, animated demonstration, step-by-step code walkthrough, interactive experiment, time complexity, space complexity, advantages and disadvantages, common mistakes, real-world applications, interview questions, coding exercises, quiz, summary, related concepts.
+
+**Rules that hold for every step**
+
+- Visualizers run the real algorithm on the learner's input. No decorative animation.
+- Visualizer controls: reset, play, pause, step forward, step backward, speed.
+- Each visualizer shows the current state, the current operation, active indexes or nodes, the highlighted code line, an explanation of the step, the final result and the complexity.
+- The coding playground really executes JavaScript in a sandbox. No faked or hardcoded output.
+- Complexity estimates (educational) are always labelled apart from measured runtimes.
+- Progress numbers come only from real learner activity. Nothing is seeded.
+- No button, link or feature is shown as working before it works.
+- Curriculum content is pure data, kept apart from UI components.
+- New algorithms plug into the shared visualizer architecture instead of copying it.
+- Every page is responsive and keyboard accessible, and honours reduced motion.
+- The production build passes at the end of every step.
+
+---
+
+## 2. Status
+
+### Status values
+
+| Status | Meaning |
+| --- | --- |
+| `NOT STARTED` | No GitHub issue and no branch yet. |
+| `ISSUE READY` | The GitHub issue exists. No branch yet. |
+| `BRANCH READY` | The issue and the branch both exist. No implementation yet. |
+| `IN PROGRESS` | Being implemented on its branch. Only one step may hold this status. |
+| `WAITING FOR MANUAL MERGE` | Implemented and validated on its branch. Waiting for the owner to review and merge. |
+| `COMPLETED` | Verified as merged into `main`. Set only after checking `main`, never because the work is finished. |
+
+The **Description** column tracks the issue text on GitHub separately: `PENDING` means the description on GitHub is empty or unverified and the text in this file still has to be pasted in; `UPDATED` means the description on GitHub was checked and matches.
+
+### Status board
+
+| Step | Issue | Title | Branch | Issue | Description | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | #1 | Project setup and architecture | `feat/001-project-foundation` | exists | `PENDING` | `WAITING FOR MANUAL MERGE` |
+| 2 | #2 | Design system and branding | `feat/002-dsa-design-system` | exists | `PENDING` | `BRANCH READY` |
+| 3 | #3 | Landing page and navigation | `feat/003-landing-page` | exists | `PENDING` | `BRANCH READY` |
+| 4 | #4 | Learning dashboard and progress | `feat/004-learning-dashboard` | exists | `PENDING` | `BRANCH READY` |
+| 5 | #5 | Curriculum and lesson engine | `feat/005-curriculum-engine` | exists | `PENDING` | `BRANCH READY` |
+| 6 | #6 | Learn → Experiment → Understand | `feat/006-learning-workflow` | exists | `PENDING` | `BRANCH READY` |
+| 7 | #7 | Big O visualizer | `feat/007-big-o-visualizer` | exists | `PENDING` | `BRANCH READY` |
+| 8 | #8 | Array and string visualizers | `feat/008-array-string-visualizer` | exists | `PENDING` | `BRANCH READY` |
+| 9 | #9 | Searching and sorting animations | `feat/009-search-sort-visualizer` | exists | `PENDING` | `BRANCH READY` |
+| 10 | #10 expected | Recursion and Backtracking Visualizer | `feat/010-recursion-visualizer` | not created | n/a | `NOT STARTED` |
+| 11 | #11 expected | JavaScript coding playground | `feat/011-coding-playground` | not created | n/a | `NOT STARTED` |
+| 12 | #12 expected | Linked list, stack and queue visualizers | `feat/012-linked-list-stack-queue` | not created | n/a | `NOT STARTED` |
+| 13 | #13 expected | Hash table visualizer | `feat/013-hash-table-visualizer` | not created | n/a | `NOT STARTED` |
+| 14 | #14 expected | Two pointers, sliding window and prefix sums | `feat/014-array-patterns` | not created | n/a | `NOT STARTED` |
+| 15 | #15 expected | Binary tree and BST visualizers | `feat/015-tree-bst-visualizer` | not created | n/a | `NOT STARTED` |
+| 16 | #16 expected | Heap and trie visualizers | `feat/016-heap-trie-visualizer` | not created | n/a | `NOT STARTED` |
+| 17 | #17 expected | Graph traversal visualizer | `feat/017-graph-traversal-visualizer` | not created | n/a | `NOT STARTED` |
+| 18 | #18 expected | Shortest paths, spanning trees and union-find | `feat/018-shortest-path-mst-dsu` | not created | n/a | `NOT STARTED` |
+| 19 | #19 expected | Greedy algorithms and dynamic programming tables | `feat/019-greedy-dp-visualizer` | not created | n/a | `NOT STARTED` |
+| 20 | #20 expected | Bit manipulation and monotonic stack and queue | `feat/020-bits-monotonic-visualizer` | not created | n/a | `NOT STARTED` |
+| 21 | #21 expected | Advanced strings, advanced patterns and competitive programming | `feat/021-advanced-algorithms` | not created | n/a | `NOT STARTED` |
+| 22 | #22 expected | Interview mode and question bank | `feat/022-interview-mode` | not created | n/a | `NOT STARTED` |
+| 23 | #23 expected | Timed mock interviews | `feat/023-mock-interviews` | not created | n/a | `NOT STARTED` |
+| 24 | #24 expected | Revision queue and weak-topic practice | `feat/024-revision-weak-topics` | not created | n/a | `NOT STARTED` |
+| 25 | #25 expected | Accessibility, responsiveness and release polish | `feat/025-polish-release` | not created | n/a | `NOT STARTED` |
+
+Where the roadmap comes from:
+
+- **Steps 1–9:** the titles are the titles of the existing GitHub issues #1–#9, and the branches are the nine branches that already exist on the remote.
+- **Step 10:** title and branch are the example given in the workflow instructions.
+- **Steps 11–25:** titles, branch names and order are **proposed** in this file to cover the rest of the master brief. No roadmap for them was found in the repository or in the issues. Rename or reorder them here before their step starts and the workflow follows the file.
+
+### GitHub state (checked 2026-12-09)
+
+- GitHub CLI is installed but **not logged in**. By instruction it is never logged in from this workflow.
+- The repository is public, so issues can be **read** through GitHub's public API without a login. They cannot be edited that way.
+- Issues #1–#9 exist, are open, and have **empty descriptions**. No other issues or pull requests exist.
+- Remote branches `feat/001-…` through `feat/009-…` exist. All nine point at `489ef57` ("first commit"), the same commit as `main`, and hold no work.
+
+**Manual action for the owner:** paste the descriptions from section 6 into issues #1–#9. See "Updating issue descriptions by hand" below.
+
+---
+
+## 3. Workflow
+
+### One step at a time
+
+1. Exactly one step is in progress at any time, on exactly one feature branch.
+2. A step implements its own issue and nothing from later steps.
+3. When a step is implemented: run the tests and the production build, review the changed files, update this file (work log, results, status), summarize the work, list the changed files, list known limitations, and ask the owner to review and merge.
+4. Then stop. The next step starts only when the owner sends `next`.
+
+### What `next` does
+
+1. Check that the previous feature branch has been merged into `main` (see "How a merge is verified").
+2. If it has not been merged, stop and ask the owner to merge it first.
+3. If it has, fetch the latest `main`.
+4. Read this file and pick the next step that is not `COMPLETED`. Mark the merged step `COMPLETED`.
+5. Check whether the step's GitHub issue exists. Never create a duplicate.
+6. If the issue exists but its description is missing, update it when GitHub write access exists; otherwise make sure the complete description is in this file and tell the owner to paste it.
+7. If the issue does not exist, create it when GitHub write access exists; otherwise put the complete description in this file and tell the owner to create it.
+8. Check the working tree, then check whether the feature branch exists.
+9. If the branch exists and holds no commits of its own, check it out and fast-forward it to the latest `main` (`git merge --ff-only origin/main`). If it cannot fast-forward, stop and explain.
+10. If the branch does not exist, create it from the latest `main`. If that is not possible, give the owner the exact command.
+11. Implement that one step, then stop again.
+
+### How a merge is verified
+
+A finished step is treated as merged only when `origin/main` actually contains its work:
+
+- `git fetch origin`, then confirm the step's commits are reachable from `origin/main` (`git branch -r --contains <commit>`), or, for a squash merge, that the step's files on `origin/main` match the branch (`git diff origin/main origin/<branch>` shows no differences for the step's files).
+- A branch that merely exists, or that points at the same commit as `main` because it has no commits, is **not** merged work. All nine pre-created branches started in that state.
+
+### Git safety rules
+
+- Never merge a feature branch into `main`. The owner merges.
+- Never push to `main`.
+- Never commit unless the owner explicitly asks.
+- Never delete branches.
+- Never overwrite or discard uncommitted changes.
+- Never switch branches without checking the working tree first.
+- Never work on two steps' branches at once, and never build a later step early.
+- Never assume a branch is merged because its implementation is finished.
+- If there are unexpected uncommitted changes or merge conflicts, stop and explain before doing anything.
+- Never run `gh auth login` or change GitHub authentication.
+- When a Git or GitHub operation cannot be done, say so and give the exact title, description, branch name and commands for doing it by hand.
+
+Commit messages use `type(scope): summary` and reference the step's issue, for example `feat(foundation): project setup and architecture (#1)`. Commits are authored by the repository owner only.
+
+### Manual merge instructions
+
+Because nothing is committed without an explicit request, a finished step sits as **uncommitted changes on its feature branch**. To merge it:
+
+1. Review the work:
+
+   ```bash
+   git status
+   git diff            # tracked changes
+   git status --short  # includes new files
+   ```
+
+2. Commit and push the branch (or ask for it to be done by sending "commit" or "commit and push"):
+
+   ```bash
+   git add -A
+   git commit -m "feat(<scope>): <summary> (#<issue>)"
+   git push origin <branch>
+   ```
+
+3. Merge into `main`, either way:
+
+   - **Locally, without a pull request:**
+
+     ```bash
+     git switch main
+     git pull origin main
+     git merge --no-ff <branch> -m "feat: <step title> (closes #<issue>)"
+     git push origin main
+     ```
+
+   - **With a pull request on GitHub:** open a pull request from `<branch>` into `main`, put `Closes #<issue>` in its description, review it, and merge it. Read the numbering note below first.
+
+4. Send `next`.
+
+### Updating issue descriptions by hand
+
+Each of steps 1–9 in section 6 has its issue description between two marker comments. To copy one to the clipboard on macOS (shown for issue 1; change the number for the others):
+
+```bash
+sed -n '/^<!-- issue-1:start -->$/,/^<!-- issue-1:end -->$/p' IMPLEMENT.md | sed '1d;$d' | pbcopy
+```
+
+Then open the issue on GitHub, choose **Edit** on the description, paste and save. Do not change the issue titles. When a description is pasted, tell the workflow (or change `PENDING` to `UPDATED` in the status board) so it can be verified.
+
+### Keeping issue numbers equal to step numbers
+
+GitHub numbers issues and pull requests from the same counter. Issues #1–#9 exist today, so the next issue **or pull request** becomes #10. If step 1 is merged through a pull request before issue #10 exists, that pull request takes #10 and "step 10 = issue #10" no longer holds.
+
+Two ways to keep the numbers aligned:
+
+- create issues #10–#25 now, in order, with the titles from the status board (descriptions can be pasted later from this file); or
+- merge locally without pull requests.
+
+If the numbers drift anyway, this file is updated with the real issue numbers and stays the reference.
+
+---
+
+## 4. Architecture carried across steps
+
+These decisions are made once and reused. A step that needs to change one records the change here.
+
+**Folder layout**
+
+```
+src/
+  main.js            app bootstrap
+  App.vue            app shell
+  config/            site-wide constants (name, tagline)
+  router/            route table and router factory
+  stores/            Pinia stores (progress, preferences, interview, revision)
+  pages/             one component per route
+  components/        reusable UI (ui/, lesson/, figures/, layout/)
+  content/           curriculum data: pure JavaScript, no Vue imports
+  visualizers/       tracers, step player, views, shell, registry
+  playground/        code editor, sandboxed runner, test harness
+  composables/       shared composition functions
+  services/          side-effect boundaries (storage)
+  utils/             pure helpers
+  styles/            tokens and base stylesheet
+tests/unit/          Vitest suites
+```
+
+A folder is created in the step that first puts a file in it.
+
+**Content is data.** A lesson is one plain JavaScript module with no imports. `src/content/curriculum.js` is the single source of truth for modules, lesson ids and their order. Code samples are keyed by language (`{ javascript: '…' }`). A validator and a content test suite check every lesson: required parts, unique ids, working cross-references, code that parses and runs, quiz answers that are really correct, exercise solutions that pass their tests.
+
+**Visualizers are trace players.** Each algorithm has a *tracer*: a pure function that runs the real algorithm on the given input and records a list of steps. A step is a snapshot: the state to draw, what to highlight, the active code line, the operation name and a plain-language note. A single *step player* (play, pause, forward, back, seek, speed, reset) drives any trace, and stepping backward is free because steps are snapshots. *Views* (array, bars, linked list, tree, graph, table, bits and so on) draw one step. A *shell* supplies the controls, the code panel with line highlighting, the explanation, the result and the complexity panel. Adding an algorithm means writing a tracer and choosing a view.
+
+**The playground is a sandbox.** Learner code runs in a Web Worker with no DOM access and with network APIs removed. A run that exceeds its time limit is stopped by terminating the worker. Console output and errors are captured and shown. Measured runtime is displayed apart from the educational complexity estimate. The runner sits behind a small language interface so a Python runner can be added later.
+
+**Progress is local and real.** Pinia stores persist through one storage service that namespaces keys with `dsa:`, versions the saved data and survives corrupt data, quota errors and private mode. Every number on the dashboard is derived from recorded activity.
+
+**Styling.** All colours, type sizes, spacing, borders and shadows are CSS variables in `src/styles/tokens.css`. Components use scoped styles built on those tokens.
+
+**Routes (planned)**
+
+| Route | Page | Added in step |
+| --- | --- | --- |
+| `/` | Home, later the landing page | 1, redone in 3 |
+| `/styleguide` | Living design-system reference | 2 |
+| `/learn` | Curriculum map | 3 |
+| `/dashboard` | Learning dashboard | 4 |
+| `/learn/:lessonId` | Lesson | 5 |
+| `/playground` | Coding playground | 11 |
+| `/interview` | Interview mode | 22 |
+| `/interview/mock` | Timed mock interview | 23 |
+| `/review` | Revision queue | 24 |
+| anything else | Page not found | 1 |
+
+**Ports.** Dev server 5190, preview 5191.
+
+---
+
+## 5. Dependencies between steps
+
+| Step | Depends on | Why |
+| --- | --- | --- |
+| 1 | none | First step. |
+| 2 | 1 | Needs the app, router and test setup. |
+| 3 | 2 | Pages are assembled from design-system components. |
+| 4 | 3 | Uses the navigation and the curriculum outline. |
+| 5 | 4 | Lessons record visits, completion and bookmarks in the progress store. |
+| 6 | 5 | Adds the Experiment and Understand phases to the lesson page. |
+| 7 | 6 | First topic built on the visualizer engine and quiz engine. |
+| 8 | 6 | Uses the engine; extends the array view. |
+| 9 | 8 | Sorting and searching draw on the array view. |
+| 10 | 6 | Adds call-stack and tree-shaped views to the engine. |
+| 11 | 5, 6 | Makes lesson exercises runnable; uses the lesson and quiz structures. |
+| 12 | 6, 11 | New views; exercises run in the playground. |
+| 13 | 8, 11 | Hash tables build on arrays. |
+| 14 | 8, 9, 11 | Patterns on arrays; binary search patterns extend step 9. |
+| 15 | 10, 11 | Trees need recursion and the tree view. |
+| 16 | 15 | Heaps and tries reuse the tree view. |
+| 17 | 12, 11 | Graph traversal uses queues and stacks. |
+| 18 | 16, 17 | Dijkstra needs a priority queue and the graph view. |
+| 19 | 10, 11 | Dynamic programming builds on recursion. |
+| 20 | 12, 11 | Monotonic structures build on stacks and queues. |
+| 21 | 13, 14, 19 | Advanced topics build on hashing, patterns and dynamic programming. |
+| 22 | 11, and the lessons from 5–21 | Uses lesson interview questions and the code runner. |
+| 23 | 22 | Mock interviews draw from the question bank. |
+| 24 | 4, 6, 22, 23 | Weak topics come from quiz, exercise and interview results. |
+| 25 | all | Final audit of the whole application. |
+
+Steps are still delivered strictly in numeric order.
+
+---
+
+## 6. Steps
+
+Lesson lists are the plan for each step. If a list changes when its step starts, the change is recorded here first.
+
+Until step 11 lands, coding exercises appear in lessons as practice cards (problem, examples, hints, a solution that can be revealed, and its explanation). Their solutions are still verified by the content tests. From step 11 they run in the sandbox.
+
+---
+
+### Step 1 · Issue #1 · Project setup and architecture
+
+- **Branch:** `feat/001-project-foundation` (exists on the remote)
+- **Status:** `WAITING FOR MANUAL MERGE` (implemented and validated 2026-12-09; not committed, not merged)
+- **Depends on:** none
+
+<!-- issue-1:start -->
+#### Objective
+
+Set up the DSA Playground codebase so every later step starts from a working, tested, buildable base: a Vue 3 + Vite application in JavaScript with routing, state management and a test runner wired together, plus the architecture and folder layout that keep curriculum content, visualizers and UI apart.
+
+This step delivers no lessons, no visualizers and no design system. It delivers the ground they are built on.
+
+#### Scope
+
+In scope:
+
+- Vite + Vue 3 project in JavaScript using `<script setup>`, pinned to Node 24.
+- Vue Router in history mode with a home route and a "page not found" route.
+- Pinia registered on the app. No feature stores yet.
+- Vitest, Vue Test Utils and jsdom, with the first test suites.
+- An accessible app shell, a plain home page that states honestly what exists so far, and a "page not found" page.
+- A small base stylesheet with provisional colour variables.
+- Project documentation: `README.md` (setup, scripts, architecture, folder layout) and `IMPLEMENT.md` (the implementation tracker for all 25 steps).
+
+Out of scope:
+
+- Design tokens, fonts, branding and reusable UI components (#2).
+- Landing page and site navigation (#3).
+- Progress tracking, lessons, visualizers, the coding playground, interview mode.
+- GSAP (added with the visualizer engine in #6).
+- ESLint, Prettier and CI. They are not in the project's stack list and can get their own issue.
+
+#### Implementation tasks
+
+- [ ] `package.json` with scripts `dev` (port 5190), `build`, `preview` (port 5191), `test` (single run) and `test:watch`; `engines` and `.nvmrc` for Node 24; `package-lock.json` committed.
+- [ ] Runtime dependencies limited to `vue`, `vue-router` and `pinia`. Dev dependencies limited to `vite`, `@vitejs/plugin-vue`, `vitest`, `@vue/test-utils` and `jsdom`.
+- [ ] `vite.config.js`: Vue plugin, `@` alias for `src`, dev and preview ports, Vitest configuration (jsdom, `tests/unit/**/*.test.js`).
+- [ ] `index.html` with `lang`, viewport and description meta, and an original SVG favicon.
+- [ ] `src/main.js` creating the app with Pinia and the router.
+- [ ] `src/router/`: a route table and a router factory that accepts a history object (web history in the app, memory history in tests). Pages are lazy-loaded. The tab title is set from route meta after each navigation. Scroll goes to the top on navigation and is restored on back and forward.
+- [ ] `src/App.vue`: skip link, header with the product name linking home, `<main id="main">` holding the routed page. After an in-app navigation, keyboard focus moves to `<main>` so screen-reader and keyboard users land on the new page.
+- [ ] `src/pages/HomePage.vue`: what DSA Playground is and what is built so far. No links or buttons to features that do not exist.
+- [ ] `src/pages/NotFoundPage.vue` with a working link home.
+- [ ] `src/styles/base.css`: minimal reset, readable defaults, visible focus styles, reduced-motion rule, provisional variables (paper, ink, accent).
+- [ ] `vercel.json` rewrite so deep links work with history-mode routing.
+- [ ] `.gitignore` for `node_modules`, `dist`, logs, and editor and OS files.
+- [ ] `README.md` and `IMPLEMENT.md`.
+
+#### Acceptance criteria
+
+- [ ] On Node 24, `npm install` succeeds from a clean clone.
+- [ ] `npm run dev` serves the app on port 5190 and `/` shows the home page.
+- [ ] An unknown URL shows the "page not found" page, and its link returns home.
+- [ ] The browser tab title changes with the route.
+- [ ] The skip link is the first focusable element and moves focus to the main content.
+- [ ] `npm test` passes.
+- [ ] `npm run build` completes without errors or warnings, and `npm run preview` serves the result on port 5191, including for a deep link.
+- [ ] The repository contains no TypeScript and no dependency outside the lists above.
+- [ ] Nothing on screen links to or advertises a feature that does not exist yet.
+- [ ] All work is on `feat/001-project-foundation`. `main` is untouched and nothing is merged.
+
+#### Testing requirements
+
+- Router: `/` resolves to the home route; an unknown path resolves to the not-found route; the document title follows the route; the scroll behaviour returns the saved position when there is one and the top otherwise.
+- App shell: mounts with the router and Pinia; the skip link targets `<main id="main">`; the product name links home; `/` renders the home page and an unknown path renders the not-found page; focus moves to `<main>` after an in-app navigation.
+- Pages: each page has exactly one `<h1>`; the not-found page links home.
+- `npm run build` is run as part of validation.
+
+#### Dependencies
+
+None. This is the first step. It starts from `main` at `489ef57` ("first commit").
+<!-- issue-1:end -->
+
+#### Work log
+
+**2026-12-09: implemented on `feat/001-project-foundation`.** The branch was checked out from the remote at `489ef57`, the same commit as `main`. All work is uncommitted in the working tree, because nothing is committed without an explicit request. Nothing was pushed or merged.
+
+What was built:
+
+- Vue 3 + Vite project in JavaScript, with Vue Router and Pinia installed and registered.
+- Router factory taking the history as a parameter, two lazy-loaded routes (home and a catch-all "page not found"), tab titles from route meta, scroll behaviour.
+- App shell with a skip link, a header, and a `<main>` landmark that receives focus after in-app navigation (not on first load, and not when only the hash changes).
+- Home page that states plainly what exists so far, and a "page not found" page that names the missing path and links home.
+- Base stylesheet with provisional variables, visible focus styles and a reduced-motion rule.
+- Vitest, Vue Test Utils and jsdom, with three test suites.
+- `vercel.json` rewrite, `.gitignore`, `.nvmrc`, SVG favicon, `README.md`, and this file.
+
+Installed versions: `vue` 3.5.47, `vue-router` 5.6.1, `pinia` 4.1.0, `vite` 8.4.2, `@vitejs/plugin-vue` 6.1.1, `vitest` 5.1.2, `@vue/test-utils` 2.6.0, `jsdom` 31.0.1. `engines` is `^22.22.2 || >=24.15.0`, the range `jsdom` 31 requires.
+
+Files added or changed:
+
+```
+.gitignore                    new
+.nvmrc                        new
+IMPLEMENT.md                  new
+README.md                     rewritten (was a one-line title)
+index.html                    new
+package.json                  new
+package-lock.json             new
+public/favicon.svg            new
+src/App.vue                   new
+src/main.js                   new
+src/config/site.js            new
+src/pages/HomePage.vue        new
+src/pages/NotFoundPage.vue    new
+src/router/index.js           new
+src/router/routes.js          new
+src/styles/base.css           new
+tests/unit/app.test.js        new
+tests/unit/helpers.js         new
+tests/unit/pages.test.js      new
+tests/unit/router.test.js     new
+tests/unit/setup.js           new
+vercel.json                   new
+vite.config.js                new
+```
+
+Validation results:
+
+| Check | Result |
+| --- | --- |
+| `npm test` | Passed: 27 tests in 3 files. |
+| `npm run build` | Passed with no errors or warnings. Main bundle 93.99 kB (36.75 kB gzipped); each page is its own chunk. |
+| Clean copy: `npm ci`, `npm test`, `npm run build` on only the files that would be committed | Passed. |
+| `npm run dev` on port 5190 | Served `/` and a deep link; no errors or warnings in the server log. |
+| Browser check of the production build (`npm run preview`, port 5191) in Chrome | Passed: 23 of 23 checks. |
+| TypeScript files or `lang="ts"` | None. |
+
+The browser check was run with a throwaway script, not a test suite kept in the repository; the end-to-end suite is planned for step 25. It covered: the home page and its title; a deep link to an unknown path served by the app with the right heading and title; the link home; browser back; the header link; the skip link being the first Tab stop, visible when focused and moving focus to `<main>`; focus moving to `<main>` after navigation and not on first load; no horizontal scrolling at 320 px, including with a very long missing path; the favicon; and no console errors, warnings or failed requests.
+
+Acceptance criteria:
+
+| Criterion | Result |
+| --- | --- |
+| `npm install` succeeds from a clean clone on Node 24 | Met (`npm ci` on a clean copy, Node 24.18.0). |
+| `npm run dev` serves the app on 5190 and `/` shows the home page | Met. |
+| An unknown URL shows "page not found" and its link returns home | Met (unit test and browser check). |
+| The tab title changes with the route | Met (unit test and browser check). |
+| The skip link is the first focusable element and moves focus to the main content | Met (unit test and browser check). |
+| `npm test` passes | Met. |
+| `npm run build` has no errors or warnings; `npm run preview` serves it on 5191, including a deep link | Met. |
+| No TypeScript and no dependency outside the lists | Met. |
+| Nothing links to or advertises a feature that does not exist | Met (unit test asserts the home page has no links or buttons). |
+| All work on `feat/001-project-foundation`; `main` untouched; nothing merged | Met. Work is uncommitted on the branch. |
+
+Known limitations and open points:
+
+- **Styling is provisional.** Colours and fonts are stand-ins using system fonts. Step 2 replaces them with the design system.
+- **Dev-dependency advisories.** `npm audit` reports 5 moderate advisories, all in one chain used only by the test tooling: `@vue/test-utils` → `js-beautify` → `glob`, `editorconfig` → `minimatch`. None of it ships to the browser. The only fix npm offers is a downgrade to `@vue/test-utils` 2.4.11, which was not applied.
+- **npm notice on install.** npm 11 prints a notice that the optional macOS file-watching package `fsevents` has an install script not listed in `allowScripts`. Install, tests and build are unaffected.
+- **Deployment not exercised.** `vercel.json` is in place but no deployment was made. Deep links were verified only against Vite's dev and preview servers.
+- **No linting, formatting or CI**, as scoped.
+- **Issue descriptions** for #1–#9 are still empty on GitHub and have to be pasted by hand.
+
+How the merge will be verified on `next`: after `git fetch`, `origin/main` must contain this step's files (for example `package.json`, `src/main.js` and `IMPLEMENT.md`) with the same content as the branch. The branch pointing at the same commit as `main` does not count, because that was already true before any work existed.
+
+---
+
+### Step 2 · Issue #2 · Design system and branding
+
+- **Branch:** `feat/002-dsa-design-system` (exists on the remote; fast-forward to the latest `main` before use)
+- **Status:** `BRANCH READY`
+- **Depends on:** step 1
+
+<!-- issue-2:start -->
+#### Objective
+
+Give DSA Playground its own visual identity and a set of reusable building blocks in the anti-polish raw aesthetic, so every later page is assembled from tokens and components instead of being styled from scratch.
+
+#### Scope
+
+In scope:
+
+- Design tokens as CSS variables: colour, typography, spacing, borders, hard offset shadows, motion.
+- Self-hosted fonts: a bold display face, a text face and a monospace for labels and code.
+- Brand: an original wordmark and logo mark, favicon, tagline.
+- Base styles and layout primitives.
+- A core set of UI components.
+- A `/styleguide` page that shows every token and every component state. It is the review surface for this step and the reference for later ones.
+- The app shell restyled with the brand.
+
+Out of scope:
+
+- The landing page and site navigation (#3).
+- Lesson, visualizer, playground and dashboard components. They are built in their own steps from these tokens.
+- A dark theme. The palette is designed for cream paper; a dark variant can be proposed later.
+
+Reference for the direction, not for copying: <https://www.uistyleguide.com/style/anti-polish-raw-aesthetic>.
+
+#### Implementation tasks
+
+- [ ] `src/styles/tokens.css`:
+  - Colour: paper (warm cream) and paper tints, ink (near-black), electric orange, cobalt blue, and semantic colours for success, warning, danger and highlight. Each visualizer state (active, compared, done, discarded) gets a named token for later steps.
+  - Type: a modular scale, with separate families for display, text and mono.
+  - Spacing scale, border widths (thick by default), hard offset shadows (no blur), radii (square or nearly square), z-index scale, durations and easings.
+- [ ] Fonts installed from `@fontsource` packages and self-hosted. The chosen families are recorded in `IMPLEMENT.md`.
+- [ ] `src/styles/base.css` rebuilt on the tokens: reset, typography, links, lists, focus ring, selection colour, reduced-motion handling.
+- [ ] Layout primitives: page container, stack, cluster, grid, and helpers for the deliberate offsets and overlaps of the asymmetric layouts.
+- [ ] Components in `src/components/ui/`, each keyboard accessible and documented on the styleguide page:
+  - `BaseButton` (primary, secondary, ghost; renders a button or a router link; disabled and pressed states)
+  - `BaseCard` (bordered panel with offset shadow, optional mono label)
+  - `BaseTag` (monospaced technical label)
+  - `BaseCallout` (note, analogy, warning, common mistake)
+  - `CodeBlock` (line numbers, highlighted lines, light JavaScript token colouring from a small in-house tokenizer, no editor dependency)
+  - `BaseTabs` (arrow-key navigation, correct tab roles)
+  - `ProgressBar` (with a text value)
+  - `BaseDialog` (native `<dialog>`, focus returns to the opener)
+  - `BaseField` (text input, select, range, with label and error text)
+  - `BaseIcon` (original inline SVG icon set)
+  - `AnnotationNote` (hand-drawn style arrow and note for diagrams)
+- [ ] `/styleguide` route listing tokens (swatches with names and contrast ratios, type scale, spacing, shadows) and live examples of every component.
+- [ ] Brand assets as SVG: wordmark, logo mark, favicon. Tagline and one-line description in `src/config/site.js`.
+- [ ] App shell (header and footer) restyled. Full navigation waits for #3.
+
+#### Acceptance criteria
+
+- [ ] No colour, font size, spacing, border or shadow value is hard-coded in a component. Everything goes through a token.
+- [ ] Every text and background pair used by the tokens meets WCAG 2.1 AA contrast (4.5:1 for body text, 3:1 for large text and UI borders).
+- [ ] Fonts load from the app's own origin. No third-party font requests.
+- [ ] Every component works with the keyboard and shows a visible focus state.
+- [ ] `/styleguide` shows all tokens and all component states, and is usable at 320 px width.
+- [ ] With reduced motion requested, no component animates.
+- [ ] The look is recognisably the raw aesthetic (thick borders, hard shadows, paper, mono labels, bold type) and is not a generic dashboard look.
+- [ ] `npm test` and `npm run build` pass.
+
+#### Testing requirements
+
+- Unit tests for each component: variants render, attributes and roles are correct, events fire, disabled state blocks interaction.
+- Keyboard tests for `BaseTabs` (arrow keys, Home, End) and `BaseDialog` (opens, closes with Escape, restores focus).
+- Tokenizer tests for `CodeBlock`: keywords, strings, numbers, comments and template literals are classified correctly, and the output text is identical to the input.
+- A contrast test that reads the colour tokens and asserts the AA ratio for every declared text and background pair.
+- A route test for `/styleguide`.
+
+#### Dependencies
+
+- Step 1 (#1): app, router, test setup.
+- Allowed new dependencies: `@fontsource` font packages only.
+<!-- issue-2:end -->
+
+---
+
+### Step 3 · Issue #3 · Landing page and navigation
+
+- **Branch:** `feat/003-landing-page` (exists on the remote; fast-forward to the latest `main` before use)
+- **Status:** `BRANCH READY`
+- **Depends on:** step 2
+
+<!-- issue-3:start -->
+#### Objective
+
+Build the front door of DSA Playground: a landing page that explains what the product is and how it teaches, global navigation that works on every screen size, and a curriculum map that shows the whole learning path honestly, including what is not built yet.
+
+#### Scope
+
+In scope:
+
+- Global header navigation, mobile menu and footer.
+- Landing page at `/`.
+- Curriculum outline data and the curriculum map page at `/learn`.
+- Restyled "page not found" page.
+- Per-route titles and descriptions.
+
+Out of scope:
+
+- The dashboard (#4) and lesson pages (#5). Navigation items for them are added in their own steps.
+- Live visualizers on the landing page. The engine arrives in #6; a live demo is added to the landing page in #8.
+- Sign-in, accounts or any back end.
+
+#### Implementation tasks
+
+- [ ] `src/router/navigation.js`: one list of navigation items, each tied to a named route. The header, the mobile menu and the footer all read from it. An item is added only when its route exists.
+- [ ] Header: wordmark linking home, primary navigation, `aria-current="page"` on the current item.
+- [ ] Mobile menu: a disclosure button with `aria-expanded`, focus moves into the menu when it opens, Escape closes it and returns focus to the button, navigating closes it.
+- [ ] Footer: short description, navigation, link to the styleguide, link to the source repository.
+- [ ] `src/content/curriculum.js`: the full list of curriculum modules as pure data. Each has an id, title, one-line plain-language summary, everyday-analogy hook, level (beginner, intermediate, advanced), order and a lessons array that is empty until the module is built. The modules cover every topic in the master brief, from programming foundations to competitive programming fundamentals.
+- [ ] Landing page sections:
+  - Hero: what DSA Playground is, who it is for, primary action leading to `/learn`.
+  - How you learn: the Learn → Experiment → Understand loop, with original annotated illustrations.
+  - What you will learn: the curriculum by level, from the outline data.
+  - What makes it different: real algorithm execution, plain-language teaching, interview preparation. Only claims that are true of the finished product, and a clear "being built" marker where a feature is not live yet.
+- [ ] `/learn`: curriculum map grouped by level. A module without lessons is clearly marked as not built yet and is not a link.
+- [ ] Original SVG illustrations in `src/components/figures/`, each with a text alternative.
+- [ ] Motion with CSS only, switched off under reduced motion.
+- [ ] Route meta: title and description for every route.
+
+#### Acceptance criteria
+
+- [ ] Every navigation item and every link on the landing page and curriculum map leads to a page that exists. Nothing is a dead link.
+- [ ] The header, mobile menu and footer work from 320 px to wide desktop without horizontal scrolling.
+- [ ] The mobile menu is fully usable with the keyboard and announces its open and closed state.
+- [ ] The current page is marked in the navigation.
+- [ ] The curriculum map lists every module in the outline, and unbuilt modules are plainly marked.
+- [ ] The landing page explains the product to someone who has never programmed, without unexplained jargon.
+- [ ] The landing page follows the design system and uses asymmetric, editorial layout, not a standard marketing template.
+- [ ] `npm test` and `npm run build` pass.
+
+#### Testing requirements
+
+- Navigation config: every item resolves to a registered route.
+- Header: renders the items, marks the current route.
+- Mobile menu: opens, closes, Escape, focus return, closes after navigation.
+- Curriculum data: ids unique, order values unique, required fields present, every brief topic covered by a module.
+- Curriculum map: renders every module; unbuilt modules are not links.
+- Link check: every router link rendered by the landing page and the curriculum map resolves to a registered route that is not the not-found route.
+- Route tests for `/` and `/learn`.
+
+#### Dependencies
+
+- Step 2 (#2): tokens, components, brand.
+<!-- issue-3:end -->
+
+---
+
+### Step 4 · Issue #4 · Learning dashboard and progress
+
+- **Branch:** `feat/004-learning-dashboard` (exists on the remote; fast-forward to the latest `main` before use)
+- **Status:** `BRANCH READY`
+- **Depends on:** step 3
+
+<!-- issue-4:start -->
+#### Objective
+
+Record what a learner really does and show it back to them: a persistent progress store and a dashboard whose every number is derived from recorded activity. With no activity, the dashboard shows honest empty states, never sample data.
+
+#### Scope
+
+In scope:
+
+- A storage service over `localStorage`.
+- A Pinia progress store: lesson visits and completions, exercise completions, quiz scores, bookmarks, recently visited lessons, learning streak, and a first weak-topic calculation.
+- The dashboard page at `/dashboard`, added to the navigation.
+- Reset of all progress, behind a confirmation.
+
+Out of scope:
+
+- The lesson pages that produce the activity (#5 and #6). This step builds and tests the store through its actions; later steps call them.
+- Interview performance (#22, #23) and the spaced revision queue (#24). The store is shaped so they can be added without a rewrite.
+- Accounts and cloud sync.
+
+#### Implementation tasks
+
+- [ ] `src/services/storage.js`: keys namespaced with `dsa:`; saved data wrapped with a schema version; corrupt or unreadable data falls back to defaults without throwing; quota and private-mode failures fall back to in-memory storage and set a flag the UI can show; a migration hook for future versions.
+- [ ] `src/utils/streak.js`: pure functions that compute current and longest streak from a list of local calendar days, with "today" passed in so they can be tested. A streak is alive if the last active day is today or yesterday.
+- [ ] `src/stores/progress.js`:
+  - State: lessons (first visit, last visit, completion time), exercises (completion time, attempts), quizzes (best score, last score, attempts, time), bookmarks, recent lessons (most recent first, capped), active days.
+  - Actions: `visitLesson`, `completeLesson`, `uncompleteLesson`, `completeExercise`, `recordQuiz`, `toggleBookmark`, `reset`.
+  - Getters: completed lesson count, per-module progress against the lessons that exist in the curriculum, current and longest streak, recent lessons, bookmarks, quiz summary, weak topics (modules whose quiz results are below a stated threshold), and the lesson to continue with.
+  - Persists on change, loads on start, and stays in step across browser tabs.
+- [ ] `/dashboard`:
+  - Continue where you left off.
+  - Overall progress and progress per module.
+  - Streak, with the rule explained in plain words.
+  - Recently visited lessons, bookmarks, quiz scores, weak topics.
+  - Empty states that say what will appear and point to `/learn`.
+  - A notice when progress cannot be saved on this device.
+  - Reset progress, with a confirmation dialog.
+- [ ] Dashboard added to the navigation config.
+
+#### Acceptance criteria
+
+- [ ] With no recorded activity, the dashboard shows zeros and empty states. No sample or seeded data exists anywhere in the build.
+- [ ] Every number on the dashboard changes only through a store action and matches the stored data.
+- [ ] Progress survives a reload and a browser restart.
+- [ ] Corrupt saved data does not break the app.
+- [ ] When storage is unavailable, the app still works for the session and says that progress will not be saved.
+- [ ] Totals count only lessons that exist in the curriculum, so progress never shows against content that is not built.
+- [ ] Reset clears everything after confirmation and cannot be triggered by accident.
+- [ ] The dashboard follows the design system and does not look like a generic analytics dashboard.
+- [ ] `npm test` and `npm run build` pass.
+
+#### Testing requirements
+
+- Storage service: round trip, namespacing, version mismatch, corrupt JSON, write failure fallback.
+- Streak: empty history, single day, consecutive days, a gap, duplicate entries for one day, last activity yesterday (alive) and two days ago (broken), month and year boundaries.
+- Store: every action and getter, the recent-lessons cap and ordering, bookmark toggle, quiz best and last, persistence round trip, reset.
+- Dashboard: empty state; populated state driven through store actions shows the right numbers; reset flow with confirmation and cancel.
+- Route test for `/dashboard` and the navigation item.
+
+#### Dependencies
+
+- Step 3 (#3): navigation and the curriculum outline.
+<!-- issue-4:end -->
+
+---
+
+### Step 5 · Issue #5 · Curriculum and lesson engine
+
+- **Branch:** `feat/005-curriculum-engine` (exists on the remote; fast-forward to the latest `main` before use)
+- **Status:** `BRANCH READY`
+- **Depends on:** step 4
+
+<!-- issue-5:start -->
+#### Objective
+
+Build the engine that turns lesson data into lesson pages: a lesson format that covers the full teaching structure, a validator that keeps content honest, a loader, the lesson page itself, and the first complete module (programming foundations) written to the standard every later lesson must meet.
+
+#### Scope
+
+In scope:
+
+- Lesson schema, validator and content test suite.
+- Curriculum data extended with lessons; lazy loading of lesson modules.
+- Lesson route and lesson page with all reading sections.
+- Progress integration: visit, bookmark, mark complete.
+- The "Programming foundations" module.
+
+Out of scope:
+
+- The animated demonstration, the interactive experiment and the quiz. Their data fields are defined here, but the visualizer engine and the quiz engine are built in #6.
+- Running exercise code in the browser (#11). Exercises appear as practice cards with hints and a solution that can be revealed.
+- Topics beyond programming foundations.
+
+#### Implementation tasks
+
+- [ ] `src/content/schema.js` describing a lesson: `id`, `module`, `title`, `summary`, `level`, `minutes`, `terms` (each new word with its plain meaning), `intro`, `why`, `analogy`, `beginner`, `technical`, `figures`, `demo`, `walkthrough` (code plus notes per line or block), `experiment`, `complexity` (time for best, average and worst case, space, and plain-language reasons), `prosCons`, `mistakes`, `applications`, `interview`, `exercises`, `quiz`, `summary`, `related`.
+- [ ] Code samples keyed by language (`{ javascript: '…' }`) with a helper that picks the active language, so Python can be added without changing lessons' structure.
+- [ ] Interview question format ready for interview mode: level, type, what the interviewer expects, approach, step-by-step solution, why it works, time and space complexity, alternatives, hints, follow-ups.
+- [ ] Exercise format: prompt, examples, constraints, starter code, hints, tests, one or more solutions with explanations and complexity.
+- [ ] `src/content/validate.js` and `tests/unit/content.test.js`, checking for every lesson: required parts present and long enough to be meaningful; ids unique across the curriculum; `related` and curriculum references resolve; every term used in `terms` is defined; every JavaScript sample parses; every runnable sample runs without error; every exercise solution passes its tests and its starter code fails at least one.
+- [ ] `src/content/curriculum.js` extended with ordered lesson ids per module, and a loader that imports a lesson module on demand.
+- [ ] Routes: `/learn/:lessonId`; an unknown lesson id shows a clear "lesson not found" state. `/learn` now links the lessons that exist.
+- [ ] Lesson page: header (title, level, minutes, module), "new words" panel, all reading sections in the teaching order, in-page section navigation, previous and next lesson, related lessons, bookmark toggle, mark complete. Visiting records the lesson in the progress store.
+- [ ] Section components in `src/components/lesson/`, including the code walkthrough (code beside its explanation, with the matching lines highlighted), the complexity table, interview questions with expandable model answers, and exercise practice cards.
+- [ ] Illustrations as original SVG components in `src/components/figures/`, referenced from lessons by key, each with a text alternative.
+- [ ] Module "Programming foundations", six lessons, each complete in every reading part:
+  1. `what-is-an-algorithm`: a recipe that always works
+  2. `variables-and-values`: labelled boxes
+  3. `conditions`: making decisions
+  4. `loops`: repeating work
+  5. `functions`: reusable machines
+  6. `tracing-code`: running code in your head, line by line
+- [ ] A content guide (`CONTENT_GUIDE.md`) describing the lesson format and the writing rules: explain to a 15-year-old, analogy first, define every term, no invented facts or numbers.
+
+#### Acceptance criteria
+
+- [ ] A new lesson can be added by writing one data file and listing its id in the curriculum. No component changes are needed.
+- [ ] The content test fails for a lesson that is missing a part, has a broken reference, has code that does not parse, or has an exercise solution that fails its tests.
+- [ ] All six foundation lessons pass validation and read clearly for a complete beginner, with every technical word explained before it is used.
+- [ ] The lesson page renders every reading section, works from 320 px upward, and is navigable by keyboard.
+- [ ] Visiting, bookmarking and completing a lesson show up on the dashboard.
+- [ ] Lessons are loaded on demand, not bundled into the first page load.
+- [ ] No section is shown for parts that are not built yet (demo, experiment, quiz); nothing is presented as a placeholder.
+- [ ] `npm test` and `npm run build` pass.
+
+#### Testing requirements
+
+- Validator: a complete lesson passes; one test per rule shows the violation is caught.
+- Content suite over every lesson in the curriculum, including running code samples and exercise solutions.
+- Loader: loads a known lesson; rejects an unknown id.
+- Lesson page: renders all sections from a fixture; bookmark and complete call the store; previous and next are correct at the first and last lesson.
+- Routes: a real lesson; an unknown lesson id.
+
+#### Dependencies
+
+- Step 4 (#4): progress store.
+- Steps 2 and 3: components, navigation, curriculum outline.
+<!-- issue-5:end -->
+
+---
+
+### Step 6 · Issue #6 · Learn → Experiment → Understand
+
+- **Branch:** `feat/006-learning-workflow` (exists on the remote; fast-forward to the latest `main` before use)
+- **Status:** `BRANCH READY`
+- **Depends on:** step 5
+
+<!-- issue-6:start -->
+#### Objective
+
+Build the core learning loop. Every lesson gets three phases: **Learn** (the explanation), **Experiment** (a visual playground that runs the real algorithm on inputs the learner chooses, step by step) and **Understand** (questions with immediate, explained feedback). This step delivers the reusable visualizer engine and the quiz engine that every later topic plugs into.
+
+#### Scope
+
+In scope:
+
+- The three-phase lesson flow.
+- The visualizer engine: trace format, step player, shell, input editor, registry, and the first views.
+- The quiz engine with several question types, scoring and persistence.
+- Experiments and quizzes for the six programming-foundations lessons.
+
+Out of scope:
+
+- Topic visualizers beyond what the foundation lessons need (#7 onward).
+- Running learner-written code (#11). Coding exercises stay as practice cards.
+- Interview mode (#22).
+
+#### Implementation tasks
+
+- [ ] Lesson page restructured into Learn, Experiment and Understand, with the current phase in the URL so it can be linked and survives reload, and a clear indication of which phases the learner has done.
+- [ ] Trace format in `src/visualizers/`: a trace holds the code being run, a list of steps and the final result. A step holds a snapshot of the state, the highlights (active, compared, changed, done), the active code line, the operation name and a plain-language note.
+- [ ] A recorder helper so a tracer is the real algorithm with "record a step" calls, written as a pure function of its input.
+- [ ] `useStepPlayer`: play, pause, step forward, step backward, seek, speed, reset. It stops at the ends, pauses when the tab is hidden, and under reduced motion moves between steps without animation.
+- [ ] `VisualizerShell`: the stage, the controls, a scrubber, a step counter, the code panel with the active line highlighted, the explanation of the current step (announced to screen readers), the operation name, the final result, and the complexity panel. Keyboard shortcuts for play/pause and stepping, active only when the shell has focus.
+- [ ] Input editor: the learner edits the input, with validation and size limits that explain themselves, plus presets and a random input. Changing the input re-runs the tracer.
+- [ ] A registry mapping a visualizer id to its tracer, view, input rules and presets, loaded on demand. Lessons refer to visualizers by id.
+- [ ] First views: `VariablesView` (named boxes holding values) and `ArrayView` version 1 (cells with index labels, highlight states, named pointers). Transitions between steps animated with GSAP, derived only from the trace.
+- [ ] First tracers, one per foundation lesson that needs one: following a recipe-like algorithm, variable assignment and reassignment, a branch being chosen, a loop summing a list, a loop finding the largest value, a function call and return.
+- [ ] Quiz engine in the Understand phase, with these question types: multiple choice, predict the output, find the bug, fill in the blank, put the steps in order. Each answer gets immediate feedback that explains why it is right or wrong. The score is saved through the progress store, and the quiz can be retaken.
+- [ ] Lesson completion: a lesson is marked complete when its quiz is passed at 70 % or better; the learner can also mark it by hand.
+- [ ] `demo`, `experiment` and `quiz` data added to the six foundation lessons, and the validator now requires them.
+- [ ] Content tests extended: every "predict the output" answer is checked by actually running the snippet; every multiple-choice question has exactly one correct option and an explanation for each wrong one.
+- [ ] `gsap` added as a dependency.
+
+#### Acceptance criteria
+
+- [ ] In every foundation lesson the learner can move through Learn, Experiment and Understand.
+- [ ] In Experiment, changing the input changes the execution shown, and the final result is the algorithm's real result for that input.
+- [ ] Reset, play, pause, step forward, step backward and speed all work, by mouse and by keyboard.
+- [ ] At every step the highlighted code line, the highlighted values and the explanation agree with each other.
+- [ ] Adding a new visualizer needs only a tracer, a registry entry and (if no existing view fits) a view. The player and shell are not copied.
+- [ ] Quiz feedback explains every answer; scores appear on the dashboard; passing the quiz completes the lesson.
+- [ ] With reduced motion requested, nothing animates and everything still works.
+- [ ] Screen-reader users get the explanation of each step as text.
+- [ ] `npm test` and `npm run build` pass.
+
+#### Testing requirements
+
+- Step player with fake timers: play advances at the chosen speed, pause stops, forward and back respect the ends, seek, reset, speed change while playing.
+- Each tracer: for many inputs (including empty and single-element where they are valid), the trace's final result equals the result computed directly; every step has a note and a code line that exists; the number of steps is bounded.
+- Shell: controls call the player; the highlighted line matches the step; the explanation updates; keyboard shortcuts work only when focused.
+- Input editor: valid input accepted, invalid input rejected with a message, size limit enforced.
+- Quiz engine: checking for each question type, scoring, pass threshold, saving the score, retake.
+- Lesson flow: phase in the URL, phase switching, completion on pass.
+
+#### Dependencies
+
+- Step 5 (#5): lesson schema, lesson page, foundation lessons.
+- Step 4 (#4): progress store for scores and completion.
+- New dependency: `gsap`.
+<!-- issue-6:end -->
+
+---
+
+### Step 7 · Issue #7 · Big O visualizer
+
+- **Branch:** `feat/007-big-o-visualizer` (exists on the remote; fast-forward to the latest `main` before use)
+- **Status:** `BRANCH READY`
+- **Depends on:** step 6
+
+<!-- issue-7:start -->
+#### Objective
+
+Teach time and space complexity from zero. Learners should come away able to say, in plain words, what "this takes O(n) time" means, and to work out the complexity of simple code. Big O, Big Omega and Big Theta are shown through visualizers that count real operations, not through formulas alone.
+
+#### Scope
+
+In scope:
+
+- The "Time and space complexity" module with its lessons.
+- Four visualizers: growth-rate explorer, operation counter, bounds explorer, memory meter.
+- Reusable complexity components for all later lessons.
+
+Out of scope:
+
+- Complexity of specific data structures and algorithms. Each later topic covers its own.
+- Amortized analysis in depth. It is introduced with dynamic arrays in #8.
+
+#### Implementation tasks
+
+- [ ] Lessons, each with all 19 parts:
+  1. `counting-steps`: why we count steps instead of timing with a stopwatch
+  2. `big-o-notation`: describing how work grows as the input grows
+  3. `common-growth-rates`: constant, logarithmic, linear, linearithmic, quadratic, exponential, factorial, each with an everyday example
+  4. `best-average-worst`: best, average and worst case, and what Big Omega and Big Theta add to Big O
+  5. `space-complexity`: how much extra memory an algorithm needs
+  6. `analyzing-code`: reading loops, nested loops, halving loops and recursion; dropping constants and smaller terms
+- [ ] Growth-rate explorer: an SVG chart of the common growth rates with a slider for input size, curves that can be switched on and off, a linear or logarithmic vertical scale, and a table of exact step counts with a translation into time ("at one step per millisecond this takes …"), clearly labelled as an illustration and not a measurement.
+- [ ] Operation counter: runs real instrumented code (single access, one loop, two nested loops, a halving loop, a doubling recursion) for an input size the learner picks, counts the operations actually executed, and plots the measured counts against the matching curve. For small sizes it can be stepped through in the visualizer shell with code-line highlighting.
+- [ ] Bounds explorer: the learner picks a function such as `3n + 5`, a bound, a constant and a starting point, and sees whether the function stays under (Big O), over (Big Omega) or between (Big Theta) the bound from that point on. Each bound has an everyday analogy.
+- [ ] Memory meter: shows the extra memory cells in use over time for an in-place algorithm beside one that copies its input.
+- [ ] `ComplexityBadge` and `ComplexityTable` components, used by every lesson's complexity section.
+- [ ] An SVG chart component built in the project. No chart library.
+
+#### Acceptance criteria
+
+- [ ] Operation counts shown are produced by running the code, and match the known formulas.
+- [ ] The growth-rate chart stays readable when exponential and factorial curves are switched on (clipping and scale are handled and explained).
+- [ ] The bounds explorer gives the correct verdict for the chosen function, bound, constant and starting point.
+- [ ] Every chart has a text or table alternative with the same information.
+- [ ] Estimated times are labelled as illustrations, separate from anything measured.
+- [ ] All six lessons pass content validation and explain every term in plain language.
+- [ ] `npm test` and `npm run build` pass.
+
+#### Testing requirements
+
+- Operation counters against closed forms: `n`, `n(n − 1)/2`, `⌊log₂ n⌋ + 1`, `2ⁿ − 1` and so on, for a range of sizes.
+- Chart scale functions: linear and logarithmic mapping, clipping, tick generation.
+- Bounds logic: cases that hold, cases that fail, and the boundary at the starting point.
+- Component tests for the explorers' controls and for `ComplexityBadge` and `ComplexityTable`.
+- Content suite for the new lessons.
+
+#### Dependencies
+
+- Step 6 (#6): visualizer engine and quiz engine.
+<!-- issue-7:end -->
+
+---
+
+### Step 8 · Issue #8 · Array and string visualizers
+
+- **Branch:** `feat/008-array-string-visualizer` (exists on the remote; fast-forward to the latest `main` before use)
+- **Status:** `BRANCH READY`
+- **Depends on:** step 6 (and step 7 for the complexity components)
+
+<!-- issue-8:start -->
+#### Objective
+
+Teach arrays and strings, the first real data structures, using the row-of-numbered-lockers analogy, and let learners perform every operation themselves and watch what it costs. This step also completes the array view that most later topics build on.
+
+#### Scope
+
+In scope:
+
+- The "Arrays" and "Strings" modules with their lessons.
+- The full array view, a grid view and a string view.
+- The array lab, where learners run operations on their own array.
+- A live mini demo on the landing page.
+
+Out of scope:
+
+- Searching and sorting (#9).
+- Two pointers, sliding window and prefix sums (#14).
+- Hash-based techniques (#13).
+
+#### Implementation tasks
+
+- [ ] Lessons, each with all 19 parts:
+  1. `arrays-intro`: a row of numbered lockers; values and indexes; why counting starts at 0
+  2. `array-access-and-update`: reading and changing a locker in one step
+  3. `array-insert-and-delete`: why everything after the position has to shift
+  4. `array-traversal`: visiting every item; sum, largest, counting matches
+  5. `dynamic-arrays`: how `push` keeps working when the array is full; resizing; the idea of amortized cost
+  6. `two-dimensional-arrays`: grids, rows and columns
+  7. `strings-intro`: a string as a row of characters; why strings cannot be changed in place
+  8. `string-operations`: reversing, checking a palindrome, counting characters
+  9. `building-strings`: the hidden cost of repeated joining
+- [ ] `ArrayView` version 2: insertion with visible shifting, deletion with closing the gap, capacity and resizing, pointer labels, out-of-bounds feedback.
+- [ ] `GridView` for two-dimensional arrays and `StringView` for characters with indexes, showing that a changed string is a new string.
+- [ ] Tracers: access, update, insert at index, delete at index, push with resize, pop, traverse, find the largest, reverse in place, palindrome check, character count.
+- [ ] Array lab: the learner builds an array and applies operations (get, set, insert, delete, push, pop, find). Each operation runs as a real trace, reports how many elementary steps it took and states its complexity, so the cost of inserting at the front can be compared with pushing at the end.
+- [ ] Landing page: replace one static illustration with a small live array demo built on the engine.
+
+#### Acceptance criteria
+
+- [ ] Every operation in the array lab changes the array exactly as the real operation would, including the error cases (index out of range, deleting from an empty array).
+- [ ] The step count shown for an operation equals the number of elements actually moved or visited.
+- [ ] Insertion and deletion animations show each individual shift, tied to the highlighted code line.
+- [ ] Strings are shown as immutable: an "edit" visibly creates a new string.
+- [ ] All nine lessons pass content validation; the locker analogy is carried through consistently.
+- [ ] Views are usable at 320 px (long arrays scroll inside their container) and by keyboard.
+- [ ] `npm test` and `npm run build` pass.
+
+#### Testing requirements
+
+- Each tracer against the equivalent built-in or direct computation over many inputs, including empty arrays, one element, first and last positions.
+- Shift counts: inserting at index `i` in an array of `n` items moves `n − i` items; deleting moves `n − i − 1`.
+- Resize behaviour of the dynamic array tracer.
+- Array lab: operation sequence produces the right array; invalid operations are rejected with a message.
+- View tests for highlight states, pointers and text alternatives.
+- Content suite for the new lessons.
+
+#### Dependencies
+
+- Step 6 (#6): engine and `ArrayView` version 1.
+- Step 7 (#7): complexity components.
+<!-- issue-8:end -->
+
+---
+
+### Step 9 · Issue #9 · Searching and sorting animations
+
+- **Branch:** `feat/009-search-sort-visualizer` (exists on the remote; fast-forward to the latest `main` before use)
+- **Status:** `BRANCH READY`
+- **Depends on:** step 8
+
+<!-- issue-9:start -->
+#### Objective
+
+Teach how to find things and how to put things in order. Learners watch each algorithm work on their own input, see why binary search needs sorted data, and can compare sorting algorithms by the number of comparisons and moves they really make.
+
+#### Scope
+
+In scope:
+
+- The "Searching" and "Sorting" modules with their lessons.
+- Animated, steppable linear search, binary search and seven sorting algorithms.
+- A side-by-side comparison of two sorting algorithms on the same input.
+
+Out of scope:
+
+- Binary search patterns such as first and last occurrence, rotated arrays and searching on the answer (#14).
+- Heap sort (#16, with heaps).
+- A full treatment of recursion (#10). Merge sort and quick sort explain the idea briefly and link forward.
+
+#### Implementation tasks
+
+- [ ] Lessons, each with all 19 parts:
+  1. `linear-search`: checking every locker in turn
+  2. `binary-search`: the guessing game; halving the search area; why the data must be sorted
+  3. `bubble-sort`: neighbours swapping until the largest floats to the end
+  4. `selection-sort`: repeatedly picking the smallest remaining item
+  5. `insertion-sort`: sorting a hand of playing cards
+  6. `merge-sort`: split, sort the halves, merge
+  7. `quick-sort`: pick a pivot, partition, repeat
+  8. `counting-sort`: sorting by counting, without comparing
+  9. `choosing-a-sort`: stability, extra memory, nearly sorted data, and how JavaScript's built-in `sort` behaves (including the comparator pitfall with numbers)
+- [ ] `BarsView`: values as bars, with highlight states for compared, swapped, sorted region, pivot and partition boundary, and a secondary row for merge sort's helper array.
+- [ ] Binary search view on `ArrayView`: low, middle and high pointers, with the discarded half visibly crossed out.
+- [ ] Tracers for all nine algorithms, each counting comparisons, swaps and writes as they happen.
+- [ ] Input controls: custom values, size, and presets (random, already sorted, reversed, nearly sorted, many duplicates). For binary search, unsorted input is explained and sorted first with the learner's consent.
+- [ ] Compare mode: two algorithms run on the same input side by side, driven by one set of controls, with their running counts. Counts are labelled as operation counts, not time.
+- [ ] Summary table of all sorts: best, average and worst time, space, stable or not, each linking to its lesson.
+
+#### Acceptance criteria
+
+- [ ] Every sorting trace ends with the input correctly sorted, for any valid input.
+- [ ] Binary search returns the right index or "not found", and never reads outside the array.
+- [ ] The comparison and swap counts shown are the counts of operations actually performed.
+- [ ] Stable sorts keep equal items in their original order, and the visualizer can show this with labelled duplicates.
+- [ ] Compare mode keeps both algorithms in step and makes the difference in work visible.
+- [ ] All nine lessons pass content validation.
+- [ ] Views work at 320 px and by keyboard; under reduced motion bars change without animation.
+- [ ] `npm test` and `npm run build` pass.
+
+#### Testing requirements
+
+- Each sort against `[...input].sort((a, b) => a - b)` over many random inputs plus the edge cases: empty, one item, all equal, already sorted, reversed.
+- Stability checks for bubble, insertion, merge and counting sort using items with equal keys.
+- Known counts: bubble sort on reversed input makes `n(n − 1)/2` comparisons; selection sort always does.
+- Binary search against `indexOf` on sorted input, for present and absent targets, first and last positions, and empty arrays.
+- Compare mode: both traces advance together and finish correctly when their lengths differ.
+- Content suite for the new lessons.
+
+#### Dependencies
+
+- Step 8 (#8): `ArrayView` version 2 and the arrays lessons.
+- Step 7 (#7): complexity components.
+<!-- issue-9:end -->
+
+---
+
+### Step 10 · Issue #10 (not created) · Recursion and Backtracking Visualizer
+
+- **Branch:** `feat/010-recursion-visualizer` (to be created from the latest `main`)
+- **Status:** `NOT STARTED`
+- **Depends on:** step 6
+
+#### Objective
+
+Make recursion visible. Learners watch the call stack grow and shrink, see the tree of calls a recursive function makes, and then watch backtracking explore choices, hit dead ends and undo them.
+
+#### Implementation instructions
+
+- Lessons: `recursion-intro` (nesting dolls), `base-case-and-recursive-case`, `the-call-stack`, `recursion-trees` (why naive Fibonacci repeats work), `recursion-vs-loops`, `backtracking-intro` (finding a way through a maze), `subsets`, `permutations`, `n-queens`.
+- Views: `CallStackView` (frames pushed and popped, with arguments and return values), `RecursionTreeView` (the tree grows as calls happen; repeated calls are marked), `BacktrackingTreeView` (choices, dead ends, undo), `BoardView` for N-Queens.
+- Tracers: factorial, sum of a list, power, Fibonacci, subsets, permutations, N-Queens. Input limits keep traces small and are explained to the learner.
+- The call stack and the recursion tree stay linked: the active frame is the active tree node.
+
+#### Acceptance criteria
+
+- [ ] The call stack shown at each step matches the real chain of active calls.
+- [ ] Return values flow back up visibly, frame by frame.
+- [ ] Backtracking shows each choice, each dead end and each undo, and finds every valid solution for the given input.
+- [ ] A missing base case is demonstrated safely (a capped trace with an explanation), never a frozen page.
+- [ ] All lessons pass content validation. `npm test` and `npm run build` pass.
+
+#### Testing requirements
+
+- Tracer results against direct computation (factorial, Fibonacci, counts of subsets `2ⁿ` and permutations `n!`, known N-Queens solution counts).
+- Stack depth in the trace equals the real recursion depth; every push has a matching pop.
+- Step and depth caps are enforced.
+
+---
+
+### Step 11 · Issue #11 (not created) · JavaScript coding playground
+
+- **Branch:** `feat/011-coding-playground` (to be created from the latest `main`)
+- **Status:** `NOT STARTED`
+- **Depends on:** steps 5 and 6
+
+#### Objective
+
+Build a real coding playground: learners write JavaScript, run it in a sandbox and see genuine output, errors and test results. From this step on, every lesson's coding exercises are runnable.
+
+#### Implementation instructions
+
+- Sandbox: code runs in a Web Worker with no DOM, with network and import APIs removed. A time limit is enforced by terminating the worker, so infinite loops cannot freeze the page. Output volume is capped.
+- Runner interface with one implementation (`javascript`), shaped so a Python runner can be added later.
+- Editor: CodeMirror 6 with JavaScript syntax highlighting, line numbers, sensible keyboard behaviour (including a documented way to leave the editor with the keyboard).
+- Panels: input, output, console (log, warn, error), errors with line numbers.
+- Tests: example test cases, custom test cases the learner adds, expected versus actual output with a readable difference, pass and fail summary.
+- Problem mode: statement, examples, constraints, hints, several approaches (for example brute force and optimized), each with explanation and complexity, behind a deliberate "reveal".
+- Measured run time is shown as "measured on this device, varies between runs", apart from the "complexity estimate" taught in the lesson.
+- `/playground` route: a free scratchpad and a problem list drawn from all lessons' exercises.
+- Lesson exercise cards from step 5 become runnable; passing all tests records the exercise in the progress store.
+- New dependencies: `codemirror` and the CodeMirror JavaScript language packages.
+
+#### Acceptance criteria
+
+- [ ] Output, errors and test results come from actually executing the learner's code.
+- [ ] An infinite loop is stopped with a clear message and the page stays responsive.
+- [ ] Learner code cannot reach the page's DOM, storage or the network.
+- [ ] Runtime errors and syntax errors show the message and the line.
+- [ ] Custom test cases can be added, edited, removed and run.
+- [ ] Every existing exercise runs, and its reference solution passes in the browser sandbox.
+- [ ] Measured time and complexity estimates are never presented as the same thing.
+- [ ] `npm test` and `npm run build` pass.
+
+#### Testing requirements
+
+- Runner core (the part shared by worker and tests): return values, console capture, thrown errors, syntax errors, deep-equality comparison of results, output cap.
+- Timeout handling with a controllable worker stand-in.
+- Test-case manager: add, edit, remove, run, summary.
+- Sandbox guard: the removed APIs are not reachable from learner code.
+- Content suite: every exercise's solution passes and its starter fails, through the same runner core.
+
+---
+
+### Step 12 · Issue #12 (not created) · Linked list, stack and queue visualizers
+
+- **Branch:** `feat/012-linked-list-stack-queue` (to be created from the latest `main`)
+- **Status:** `NOT STARTED`
+- **Depends on:** steps 6 and 11
+
+#### Objective
+
+Teach the three classic linear structures beyond arrays, and show how they differ from arrays in what is cheap and what is costly.
+
+#### Implementation instructions
+
+- Lessons: `linked-lists-intro` (a treasure hunt where each clue points to the next), `singly-linked-list-operations`, `doubly-linked-lists`, `reversing-a-linked-list`, `fast-and-slow-pointers` (middle node, cycle detection), `stacks` (a pile of plates), `stack-applications` (matching brackets, undo), `queues` (a line at a counter), `circular-queues-and-deques`.
+- Views: `LinkedListView` (nodes and arrows, pointer labels, arrows being rewired one at a time), `StackView`, `QueueView`.
+- Tracers: insert and delete at head, tail and middle; search; reverse; find middle; detect cycle; push, pop, peek; bracket matching; enqueue, dequeue; circular buffer wrap-around.
+- Interactive labs for each structure, with the cost of every operation shown beside the array equivalent.
+
+#### Acceptance criteria
+
+- [ ] Pointer changes are shown one at a time, in the order the code makes them.
+- [ ] Operations on empty structures are handled and explained.
+- [ ] Stack and queue behave strictly last-in-first-out and first-in-first-out.
+- [ ] All lessons pass content validation and their exercises run. `npm test` and `npm run build` pass.
+
+#### Testing requirements
+
+- Tracers against reference implementations over random operation sequences.
+- Cycle detection on lists with and without cycles; reversal of empty, single and long lists.
+- Bracket matching on balanced, unbalanced and interleaved inputs.
+
+---
+
+### Step 13 · Issue #13 (not created) · Hash table visualizer
+
+- **Branch:** `feat/013-hash-table-visualizer` (to be created from the latest `main`)
+- **Status:** `NOT STARTED`
+- **Depends on:** steps 8 and 11
+
+#### Objective
+
+Show how hash maps and hash sets find things in a single step, what collisions are, and why the technique appears in so many interview problems.
+
+#### Implementation instructions
+
+- Lessons: `hashing-intro` (a coat check: a ticket number tells you the hook), `hash-functions`, `collisions-chaining`, `collisions-open-addressing`, `load-factor-and-resizing`, `maps-and-sets-in-javascript` (`Map`, `Set`, objects), `hashing-patterns` (counting, two-sum, removing duplicates, grouping anagrams).
+- View: `HashTableView` showing buckets, the hash being computed for a key step by step, chains or probe sequences on collision, and rehashing when the table grows.
+- Tracers: insert, look up and delete under chaining and under linear probing; resize; frequency count; two-sum with a map.
+- The learner can choose the table size and the hash function, to cause collisions on purpose.
+
+#### Acceptance criteria
+
+- [ ] The bucket shown for a key is the one the displayed hash function really produces.
+- [ ] Collisions, chains, probe sequences and deletion markers are shown correctly.
+- [ ] Resizing rehashes every key visibly.
+- [ ] Average-case and worst-case costs are both explained and can be reproduced in the visualizer.
+- [ ] All lessons pass content validation. `npm test` and `npm run build` pass.
+
+#### Testing requirements
+
+- Table tracers against `Map` and `Set` over random operation sequences.
+- Forced-collision cases, deletion under open addressing, resize thresholds.
+
+---
+
+### Step 14 · Issue #14 (not created) · Two pointers, sliding window and prefix sums
+
+- **Branch:** `feat/014-array-patterns` (to be created from the latest `main`)
+- **Status:** `NOT STARTED`
+- **Depends on:** steps 8, 9 and 11
+
+#### Objective
+
+Teach the array patterns that turn slow, nested-loop solutions into fast ones, and teach learners to recognise when each applies.
+
+#### Implementation instructions
+
+- Lessons: `two-pointers-opposite-ends` (pair with a target sum in sorted data), `two-pointers-same-direction` (removing duplicates in place), `sliding-window-fixed`, `sliding-window-variable` (longest stretch without a repeat), `prefix-sums` (range totals in one step), `binary-search-patterns` (first and last occurrence, insert position, rotated array, searching on the answer).
+- Views: `ArrayView` extended with a window bracket, moving pointers and a prefix row.
+- Each lesson shows the brute-force approach beside the pattern, with both operation counts.
+- Tracers for every problem named above.
+
+#### Acceptance criteria
+
+- [ ] Pattern and brute force produce the same answer on every input, and the difference in work is visible.
+- [ ] Window boundaries and pointer moves match the highlighted code line at every step.
+- [ ] Binary search variants terminate and return the right index on all inputs, including duplicates and empty arrays.
+- [ ] All lessons pass content validation. `npm test` and `npm run build` pass.
+
+#### Testing requirements
+
+- Every pattern tracer against a brute-force reference over random inputs.
+- Boundary cases for each binary search variant.
+
+---
+
+### Step 15 · Issue #15 (not created) · Binary tree and BST visualizers
+
+- **Branch:** `feat/015-tree-bst-visualizer` (to be created from the latest `main`)
+- **Status:** `NOT STARTED`
+- **Depends on:** steps 10 and 11
+
+#### Objective
+
+Teach trees: how hierarchical data is stored, how to walk a tree in each order, and how a binary search tree keeps data searchable.
+
+#### Implementation instructions
+
+- Lessons: `trees-intro` (a family tree; folders inside folders), `binary-trees`, `tree-traversals-depth-first` (pre-order, in-order, post-order), `tree-traversal-level-order`, `tree-height-and-depth`, `binary-search-trees`, `bst-insert-and-search`, `bst-delete` (the three cases), `balanced-trees` (why balance matters; rotations in outline), `lowest-common-ancestor`.
+- View: `TreeView` with automatic layout, node and edge highlights, a ribbon showing the visit order, and the call stack beside it for recursive traversals.
+- Tracers: the four traversals, height, search, insert, delete, validate a BST, lowest common ancestor.
+- Tree builder: the learner inserts and deletes values, or loads presets including a degenerate (list-like) tree.
+
+#### Acceptance criteria
+
+- [ ] Traversal orders are correct for any tree the learner builds.
+- [ ] BST insert, search and delete keep the ordering rule, and delete shows which of the three cases applies.
+- [ ] The degenerate tree makes the worst case visible.
+- [ ] All lessons pass content validation. `npm test` and `npm run build` pass.
+
+#### Testing requirements
+
+- Traversals against reference implementations; BST operations checked by validating the tree after every random operation and comparing its in-order walk with a sorted set.
+
+---
+
+### Step 16 · Issue #16 (not created) · Heap and trie visualizers
+
+- **Branch:** `feat/016-heap-trie-visualizer` (to be created from the latest `main`)
+- **Status:** `NOT STARTED`
+- **Depends on:** step 15
+
+#### Objective
+
+Teach two specialised trees: the heap, which always knows the most urgent item, and the trie, which stores words by their shared beginnings.
+
+#### Implementation instructions
+
+- Lessons: `heaps-intro` (a hospital waiting room where the most urgent patient goes first), `heap-as-an-array`, `heap-insert-and-extract`, `building-a-heap`, `heap-sort`, `priority-queues` (top-k problems, merging sorted lists), `tries-intro` (autocomplete), `trie-operations`.
+- Views: `HeapView` showing the tree and the array together, kept in step; `TrieView` with shared prefixes and end-of-word markers.
+- Tracers: sift up, sift down, insert, extract, heapify, heap sort, top-k; trie insert, search, prefix search, delete.
+
+#### Acceptance criteria
+
+- [ ] The tree and array pictures of the heap always agree.
+- [ ] The heap rule holds after every operation.
+- [ ] Trie search distinguishes a full word from a prefix.
+- [ ] All lessons pass content validation. `npm test` and `npm run build` pass.
+
+#### Testing requirements
+
+- Heap property checked after random operation sequences; extraction order against a sorted reference; heap sort against the built-in sort.
+- Trie against a `Set` of words for search and against filtering for prefix search.
+
+---
+
+### Step 17 · Issue #17 (not created) · Graph traversal visualizer
+
+- **Branch:** `feat/017-graph-traversal-visualizer` (to be created from the latest `main`)
+- **Status:** `NOT STARTED`
+- **Depends on:** steps 11 and 12
+
+#### Objective
+
+Teach graphs and the two fundamental ways of exploring them, breadth-first and depth-first, plus the ordering of tasks with prerequisites.
+
+#### Implementation instructions
+
+- Lessons: `graphs-intro` (cities and roads; friends in a social network), `graph-representations` (adjacency list, adjacency matrix, edge list), `breadth-first-search` (ripples spreading in a pond), `depth-first-search` (exploring a maze by always going deeper), `connected-components`, `cycle-detection`, `grid-traversal` (flood fill, counting islands), `topological-sort` (getting dressed in a workable order).
+- View: `GraphView` with draggable nodes, directed and undirected edges, weights, and states for unvisited, in the frontier and visited; the queue or stack shown beside the graph; `GridView` reused for grid problems.
+- Graph editor: add and remove nodes and edges, with presets.
+- Tracers: BFS, DFS (recursive and with an explicit stack), components, cycle detection in directed and undirected graphs, flood fill, topological sort (Kahn's algorithm and the DFS method).
+
+#### Acceptance criteria
+
+- [ ] Visit order matches the real algorithm for the learner's graph and starting node.
+- [ ] The queue or stack shown is the algorithm's actual queue or stack at each step.
+- [ ] Topological sort reports a cycle instead of an order when one exists.
+- [ ] The graph view has a text alternative listing nodes, edges and the current state.
+- [ ] All lessons pass content validation. `npm test` and `npm run build` pass.
+
+#### Testing requirements
+
+- BFS distances and DFS reachability against reference implementations on random graphs.
+- Topological orders validated against the edge list; cyclic graphs rejected.
+- Flood fill and island counts on fixed and random grids.
+
+---
+
+### Step 18 · Issue #18 (not created) · Shortest paths, spanning trees and union-find
+
+- **Branch:** `feat/018-shortest-path-mst-dsu` (to be created from the latest `main`)
+- **Status:** `NOT STARTED`
+- **Depends on:** steps 16 and 17
+
+#### Objective
+
+Teach how to find the cheapest route and the cheapest network, and the union-find structure that makes one of those algorithms fast.
+
+#### Implementation instructions
+
+- Lessons: `shortest-path-intro` (a map app choosing a route), `dijkstra`, `bellman-ford` (when roads can have negative cost), `floyd-warshall` (all pairs), `union-find` (merging friend groups; union by size; path compression), `minimum-spanning-trees` (wiring every house with the least cable), `kruskal`, `prim`.
+- Views: `GraphView` with edge states (considered, chosen, rejected), a distance table, the priority queue's contents, and a `ForestView` for union-find.
+- Tracers: Dijkstra, Bellman–Ford with negative-cycle detection, Floyd–Warshall on small graphs, union and find, Kruskal, Prim.
+- Dijkstra's failure on negative edges is shown on purpose with a preset.
+
+#### Acceptance criteria
+
+- [ ] Distances and paths shown are correct for the learner's graph.
+- [ ] The priority queue and distance table match the algorithm's state at each step.
+- [ ] Kruskal and Prim reach the same total weight.
+- [ ] Negative cycles are detected and explained.
+- [ ] All lessons pass content validation. `npm test` and `npm run build` pass.
+
+#### Testing requirements
+
+- Dijkstra against Bellman–Ford and Floyd–Warshall on random non-negative graphs.
+- Minimum spanning tree weight: Kruskal against Prim.
+- Union-find against a naive grouping over random unions.
+
+---
+
+### Step 19 · Issue #19 (not created) · Greedy algorithms and dynamic programming tables
+
+- **Branch:** `feat/019-greedy-dp-visualizer` (to be created from the latest `main`)
+- **Status:** `NOT STARTED`
+- **Depends on:** steps 10 and 11
+
+#### Objective
+
+Teach two ways of solving optimisation problems: taking the best-looking choice at each moment (greedy), and remembering answers to smaller problems so they are never solved twice (dynamic programming). Learners should be able to tell when greedy is safe and when it is not.
+
+#### Implementation instructions
+
+- Lessons, greedy: `greedy-intro` (giving change with the fewest coins), `interval-scheduling`, `jump-game`, `when-greedy-fails`.
+- Lessons, dynamic programming: `dp-intro` (writing answers down so you never redo them), `memoization-vs-tabulation`, `climbing-stairs`, `house-robber`, `coin-change`, `knapsack`, `longest-common-subsequence`, `longest-increasing-subsequence`, `edit-distance`, `grid-paths`.
+- Views: `DPTableView` for one- and two-dimensional tables, showing the fill order, arrows to the cells each new cell is computed from, and the reconstruction of the answer; the recursion tree with remembered calls marked.
+- Each dynamic programming lesson goes brute-force recursion → memoization → table, with operation counts for all three.
+- A coin set where greedy gives the wrong answer is used to motivate dynamic programming.
+
+#### Acceptance criteria
+
+- [ ] Every table cell shown is the value the algorithm computes, and the arrows point at the cells it actually read.
+- [ ] The reconstructed answer (which items, which characters, which path) is valid and optimal.
+- [ ] Greedy and dynamic programming results are compared on inputs where they agree and where they differ.
+- [ ] All lessons pass content validation. `npm test` and `npm run build` pass.
+
+#### Testing requirements
+
+- Table tracers against brute-force solutions on small random inputs.
+- Reconstructed solutions checked for validity and for matching the optimal value.
+- Greedy tracers checked against the proven-correct cases, and against the known counterexamples.
+
+---
+
+### Step 20 · Issue #20 (not created) · Bit manipulation and monotonic stack and queue
+
+- **Branch:** `feat/020-bits-monotonic-visualizer` (to be created from the latest `main`)
+- **Status:** `NOT STARTED`
+- **Depends on:** steps 11 and 12
+
+#### Objective
+
+Teach how numbers look as bits and what the bit operators do, and teach the monotonic stack and queue patterns behind "next greater element" and "sliding window maximum".
+
+#### Implementation instructions
+
+- Lessons, bits: `binary-numbers` (a row of light switches), `bitwise-operators` (AND, OR, XOR, NOT, shifts), `bit-tricks` (test, set, clear and toggle a bit; power of two; counting set bits), `xor-patterns` (the single number), `bitmasks-for-subsets`. JavaScript's 32-bit behaviour and `BigInt` are explained.
+- Lessons, monotonic: `monotonic-stack` (next greater element, daily temperatures), `largest-rectangle-in-histogram`, `monotonic-queue` (sliding window maximum).
+- Views: `BitsView` (bit rows aligned in columns, operations worked column by column, shifts animated), and a stack or deque beside `ArrayView` or `BarsView` for the monotonic patterns.
+- Tracers for every operation and problem above.
+
+#### Acceptance criteria
+
+- [ ] Bit results match JavaScript's operators, including negative numbers and shifts.
+- [ ] The monotonic structure shown keeps its ordering rule at every step, and every pop is explained.
+- [ ] Pattern results match brute force on every input.
+- [ ] All lessons pass content validation. `npm test` and `npm run build` pass.
+
+#### Testing requirements
+
+- Bit tracers against the native operators over random integers and edge values.
+- Monotonic tracers against brute-force references over random inputs.
+
+---
+
+### Step 21 · Issue #21 (not created) · Advanced strings, advanced patterns and competitive programming
+
+- **Branch:** `feat/021-advanced-algorithms` (to be created from the latest `main`)
+- **Status:** `NOT STARTED`
+- **Depends on:** steps 13, 14 and 19
+
+#### Objective
+
+Cover the advanced material that completes the curriculum: fast pattern matching in text, further algorithm patterns, range-query structures, and the fundamentals of competitive programming.
+
+#### Implementation instructions
+
+- Lessons, strings: `pattern-matching-intro` (the slow way and why it is slow), `kmp` (the "how far can I fall back" table), `rabin-karp` (rolling hash), `z-algorithm`.
+- Lessons, patterns: `merge-intervals`, `divide-and-conquer`, `line-sweep`, `matrix-patterns`, `fenwick-trees`, `segment-trees`.
+- Lessons, competitive programming: `reading-constraints` (choosing an algorithm from the input limits), `number-theory-basics` (greatest common divisor, sieve of primes, modular arithmetic), `contest-habits` (templates, testing against brute force, typical pitfalls including number precision in JavaScript).
+- Views: a pattern-alignment view (text and pattern sliding against each other with the helper table), an interval timeline, a segment tree view on `TreeView`.
+- Tracers for each algorithm named above.
+
+#### Acceptance criteria
+
+- [ ] Pattern matchers find every occurrence, and the helper tables shown are the real ones.
+- [ ] Range-query structures return the same answers as direct summation after arbitrary updates.
+- [ ] Every brief topic now has lessons; the curriculum map shows no unbuilt module.
+- [ ] All lessons pass content validation. `npm test` and `npm run build` pass.
+
+#### Testing requirements
+
+- Matchers against a naive search over random texts and patterns.
+- Fenwick and segment trees against brute force over random updates and queries.
+- Sieve, greatest common divisor and modular helpers against direct checks.
+- A curriculum coverage test: every module has at least one lesson.
+
+---
+
+### Step 22 · Issue #22 (not created) · Interview mode and question bank
+
+- **Branch:** `feat/022-interview-mode` (to be created from the latest `main`)
+- **Status:** `NOT STARTED`
+- **Depends on:** step 11 and the lessons from steps 5–21
+
+#### Objective
+
+Build the interview preparation section: a browsable bank of interview questions for every topic, each with a complete model answer, and guided practice that teaches a repeatable way to approach a problem.
+
+#### Implementation instructions
+
+- `/interview`: questions drawn from every lesson's interview data plus cross-topic questions, with filters for topic, level (beginner, intermediate, advanced) and type (concept, coding, predict the output, debugging, scenario, complexity analysis).
+- Each question shows, in order and behind deliberate reveals: progressive hints, what the interviewer expects, how to approach it, the step-by-step solution, why it works, time complexity, space complexity, alternative approaches, follow-up questions.
+- Coding questions open in the playground runner with tests.
+- Guided worksheet for the seven-step method: understand the problem, identify inputs and outputs, consider edge cases, think of a brute-force solution, optimize, explain the complexity, test.
+- Self-rating after each question (solid, shaky, missed) stored as interview performance in a Pinia store, with per-topic summaries on the dashboard.
+- Module "Interview problem-solving strategies": `the-seven-steps`, `thinking-out-loud`, `edge-case-checklist`, `recognising-patterns` (which signs in a problem point to which technique).
+- Content tests extend to the question bank: every question has every required part; coding questions' solutions pass their tests; complexity statements are present for every solution.
+
+#### Acceptance criteria
+
+- [ ] Every topic in the curriculum has interview questions at all three levels.
+- [ ] Every question has every part listed above, and model answers are technically correct and runnable where they contain code.
+- [ ] Filters combine correctly, and their state is in the URL.
+- [ ] Ratings persist and appear on the dashboard as real interview performance.
+- [ ] `npm test` and `npm run build` pass.
+
+#### Testing requirements
+
+- Question bank validation and solution execution.
+- Filter logic, including empty results.
+- Interview store: rating, history, per-topic summary, persistence.
+
+---
+
+### Step 23 · Issue #23 (not created) · Timed mock interviews
+
+- **Branch:** `feat/023-mock-interviews` (to be created from the latest `main`)
+- **Status:** `NOT STARTED`
+- **Depends on:** step 22
+
+#### Objective
+
+Let learners rehearse under realistic conditions: a timed session of mixed questions, followed by an honest report of how it went.
+
+#### Implementation instructions
+
+- `/interview/mock`: set up a session by topics, level, number of questions and duration; presets such as "30 minutes, arrays and hashing".
+- Session: a visible timer with warnings, one question at a time, coding questions run against tests in the sandbox, objective questions scored automatically, open questions self-rated against the model answer after the session.
+- A session survives a page reload. Leaving early ends it and records what was done.
+- Report: score, time per question, results by topic and by question type, the model answers, and suggested lessons to revisit.
+- History of past sessions with trends drawn only from recorded sessions.
+- Results feed weak-topic detection.
+
+#### Acceptance criteria
+
+- [ ] The timer is accurate across tab switches and reloads.
+- [ ] Automatic scores come from real test runs and real answer checks.
+- [ ] The report reflects exactly what happened in the session.
+- [ ] Session history persists.
+- [ ] `npm test` and `npm run build` pass.
+
+#### Testing requirements
+
+- Timer logic with fake time, including pause across reload and expiry.
+- Question selection: respects filters, no repeats, handles too few matching questions.
+- Scoring and report aggregation.
+- Session persistence and recovery.
+
+---
+
+### Step 24 · Issue #24 (not created) · Revision queue and weak-topic practice
+
+- **Branch:** `feat/024-revision-weak-topics` (to be created from the latest `main`)
+- **Status:** `NOT STARTED`
+- **Depends on:** steps 4, 6, 22 and 23
+
+#### Objective
+
+Turn recorded activity into personalised revision: detect the topics a learner is weak in, schedule reviews so knowledge sticks, and make everything easy to find again.
+
+#### Implementation instructions
+
+- Weak-topic model combining quiz scores, exercise attempts, interview ratings and mock results, with the reasoning shown to the learner ("you missed 3 of 5 questions on binary search").
+- Revision queue at `/review`: items become due on a spaced schedule; a review is a short set of questions from that lesson; the result moves the item forward or back.
+- "Due today" and weak topics on the dashboard.
+- Bookmarks management, global search across lessons, terms and interview questions, and a glossary page built from every lesson's terms.
+- Export and import of all progress as a file.
+
+#### Acceptance criteria
+
+- [ ] Weak topics and due reviews are derived only from recorded results, with the reason visible.
+- [ ] The schedule behaves as documented across days.
+- [ ] Search finds lessons, terms and questions, and works by keyboard.
+- [ ] Exported progress can be imported on another device and restores the same state; a bad file is rejected safely.
+- [ ] `npm test` and `npm run build` pass.
+
+#### Testing requirements
+
+- Weak-topic scoring on constructed histories.
+- Scheduling with an injected clock.
+- Search indexing and ranking.
+- Export and import round trip; invalid and outdated files.
+
+---
+
+### Step 25 · Issue #25 (not created) · Accessibility, responsiveness and release polish
+
+- **Branch:** `feat/025-polish-release` (to be created from the latest `main`)
+- **Status:** `NOT STARTED`
+- **Depends on:** all previous steps
+
+#### Objective
+
+Audit the finished application end to end and fix what the audit finds, so the release meets the quality bar in the master brief.
+
+#### Implementation instructions
+
+- Accessibility: automated checks with axe through Playwright on every route, a full keyboard pass, text alternatives for every visualizer, colour contrast, reduced motion.
+- Responsiveness: every page and visualizer from 320 px to wide desktop.
+- Performance: route-level code splitting checked, lessons and visualizers loaded on demand, bundle sizes reviewed against a stated budget.
+- Content: every lesson has all 19 parts; every code sample and solution runs; every internal link resolves.
+- Honesty pass: no control without a function, no statistic without a data source.
+- Robustness: error boundaries around visualizers and the playground, graceful behaviour when storage is unavailable.
+- Release: page metadata and social preview, final README, deployment configuration.
+- New dev dependencies: `@playwright/test` and `@axe-core/playwright`.
+
+#### Acceptance criteria
+
+- [ ] No axe violations at WCAG 2.1 AA on any route.
+- [ ] Every feature is operable by keyboard alone.
+- [ ] No horizontal scrolling at 320 px outside deliberately scrollable visualizer stages.
+- [ ] Every route in section 4 works on direct load and through navigation.
+- [ ] Every lesson passes the full content validation.
+- [ ] `npm test`, the end-to-end suite and `npm run build` pass.
+
+#### Testing requirements
+
+- End-to-end suite: route smoke tests, axe on every route, one full learner journey (open a lesson, run the experiment, pass the quiz, solve an exercise, see it on the dashboard).
+- A link checker over all content.
+- The complete unit and content suites.
