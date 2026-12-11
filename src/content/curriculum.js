@@ -4,8 +4,8 @@
 // interface, so the landing page, the curriculum map, the dashboard and the
 // lesson pages can all read the same list.
 //
-// A module becomes "built" when its `lessons` array holds lesson ids. Until
-// then the interface shows it as planned and never links to it.
+// A module becomes "built" when its `lessons` array holds lessons. Until then
+// the interface shows it as planned and never links to it.
 
 /** The three levels, in the order a learner meets them. */
 export const levels = Object.freeze([
@@ -72,7 +72,10 @@ export const requiredTopics = Object.freeze([
 //   summary  one sentence a complete beginner can read
 //   analogy  the everyday picture the module's lessons start from
 //   topics   which of the required topics this module teaches
-//   lessons  lesson ids in teaching order; empty until the module is built
+//   lessons  the module's lessons in teaching order, each { id, title };
+//            empty until the module is built. A lesson's id is used in
+//            addresses and in saved progress, so it must be unique across the
+//            whole curriculum and must never change.
 const definitions = [
   // ------------------------------------------------------------ beginner ---
   {
@@ -371,7 +374,13 @@ const definitions = [
 
 /** Every module, numbered from 1 in teaching order. */
 export const modules = Object.freeze(
-  definitions.map((module, index) => Object.freeze({ ...module, order: index + 1 })),
+  definitions.map((module, index) =>
+    Object.freeze({
+      ...module,
+      lessons: Object.freeze(module.lessons.map((lesson) => Object.freeze({ ...lesson }))),
+      order: index + 1,
+    }),
+  ),
 )
 
 /** True once a module has at least one lesson a learner can open. */

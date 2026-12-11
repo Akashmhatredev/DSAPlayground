@@ -16,6 +16,11 @@ describe('route table', () => {
     expect(router.resolve('/learn').name).toBe('learn')
   })
 
+  it('resolves /dashboard to the dashboard route', () => {
+    const router = createAppRouter(createMemoryHistory())
+    expect(router.resolve('/dashboard').name).toBe('dashboard')
+  })
+
   it('resolves /styleguide to the styleguide route', () => {
     const router = createAppRouter(createMemoryHistory())
     expect(router.resolve('/styleguide').name).toBe('styleguide')
@@ -65,6 +70,9 @@ describe('page titles', () => {
     await router.push('/learn')
     expect(document.title).toBe(`Curriculum · ${site.name}`)
 
+    await router.push('/dashboard')
+    expect(document.title).toBe(`Dashboard · ${site.name}`)
+
     await router.push('/')
     expect(document.title).toBe(site.name)
   })
@@ -90,6 +98,9 @@ describe('page descriptions', () => {
 
     await router.push('/learn')
     expect(description()).toBe(routes.find((route) => route.name === 'learn').meta.description)
+
+    await router.push('/dashboard')
+    expect(description()).toBe(routes.find((route) => route.name === 'dashboard').meta.description)
 
     await router.push('/no-such-page')
     expect(description()).toBe(routes.find((route) => route.name === 'not-found').meta.description)

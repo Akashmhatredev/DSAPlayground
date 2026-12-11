@@ -68,7 +68,7 @@ const differences = [
   },
 ]
 
-const built = ['This page', 'The curriculum map', 'The design system']
+const built = ['This page', 'The curriculum map', 'The dashboard, empty until there are lessons', 'The design system']
 const notBuilt = ['Lessons', 'Animations', 'The place to write and run code', 'Interview practice']
 </script>
 
@@ -112,6 +112,7 @@ const notBuilt = ['Lessons', 'Animations', 'The place to write and run code', 'I
         </BaseCard>
         <p class="hero-building">
           <BaseTag tone="warning">Being built</BaseTag>
+          {{ ' ' }}
           <span>This page and the curriculum map are ready. The lessons are not, yet.</span>
         </p>
       </div>
@@ -158,6 +159,7 @@ const notBuilt = ['Lessons', 'Animations', 'The place to write and run code', 'I
             <ul class="pictures">
               <li v-for="module in level.samples" :key="module.id" class="picture">
                 <span class="picture-analogy hand">{{ module.analogy }}</span>
+                {{ ' ' }}
                 <span class="picture-name label">{{ module.title }}</span>
               </li>
             </ul>

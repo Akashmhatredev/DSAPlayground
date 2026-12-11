@@ -50,7 +50,7 @@ describe('app shell', () => {
     expect(wrapper.find('footer nav a[href="/styleguide"]').text()).toBe('Styleguide')
   })
 
-  it.each(['/', '/learn', '/styleguide', '/no-such-page'])('has no link to a missing page on %s', async (path) => {
+  it.each(['/', '/learn', '/dashboard', '/styleguide', '/no-such-page'])('has no link to a missing page on %s', async (path) => {
     const { wrapper, router } = await mountApp(path)
 
     expect(brokenLinks(wrapper, router)).toEqual([])
@@ -66,6 +66,12 @@ describe('app shell', () => {
     const { wrapper } = await mountApp('/learn')
 
     expect(wrapper.find('main h1').text()).toBe('Curriculum')
+  })
+
+  it('renders the dashboard at /dashboard', async () => {
+    const { wrapper } = await mountApp('/dashboard')
+
+    expect(wrapper.find('main h1').text()).toBe('Dashboard')
   })
 
   it('renders the not-found page at an unknown path', async () => {

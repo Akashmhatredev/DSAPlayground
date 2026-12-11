@@ -2,7 +2,7 @@
 
 An interactive platform for learning data structures and algorithms from zero: plain-language explanations, everyday comparisons, animations that run the real algorithm one step at a time, a coding playground and interview practice.
 
-**Status:** under construction. The project is built in 25 reviewed steps. So far there is the project foundation (step 1), the design system (step 2), and the landing page, navigation and curriculum map (step 3). There are no lessons, visualizers or exercises yet. [IMPLEMENT.md](IMPLEMENT.md) tracks every step and its current state.
+**Status:** under construction. The project is built in 25 reviewed steps. So far there is the project foundation (step 1), the design system (step 2), the landing page, navigation and curriculum map (step 3), and progress tracking with its dashboard (step 4). There are no lessons, visualizers or exercises yet, so the dashboard has nothing to count and shows zeros. [IMPLEMENT.md](IMPLEMENT.md) tracks every step and its current state.
 
 ## Requirements
 
@@ -16,7 +16,7 @@ npm install
 npm run dev
 ```
 
-The dev server runs at <http://localhost:5190>. The curriculum map is at `/learn` and the design system is documented live at `/styleguide`.
+The dev server runs at <http://localhost:5190>. The curriculum map is at `/learn`, the dashboard at `/dashboard`, and the design system is documented live at `/styleguide`.
 
 ## Scripts
 
@@ -49,6 +49,11 @@ src/
     routes.js          route table, with a title and description per page
     navigation.js      the one list the header, menu and footer are built from
     index.js           router factory
+  stores/
+    progress.js        what the learner did: the only place activity is recorded
+  services/
+    storage.js         the one place the app touches the browser's storage
+  composables/         shared composition functions (where a lesson lives)
   pages/               one component per route
     styleguide/        the sections of the styleguide page
   components/
@@ -56,6 +61,7 @@ src/
     brand/             logo mark and wordmark
     layout/            site header (with the small-screen menu) and footer
     figures/           illustrations, each an SVG with a full text description
+    dashboard/         the parts of the dashboard page
   styles/
     tokens.css         every colour, size, spacing, border and shadow
     base.css           how plain HTML looks
@@ -63,12 +69,14 @@ src/
     figures.css        the shared pen and colours of the illustrations
     contrast-pairs.js  the colour combinations that are allowed
     index.js           loads fonts and stylesheets in order
-  utils/               pure helpers (token parser, contrast maths, code tokenizer)
+  utils/               pure helpers (tokens, contrast, code tokenizer, days,
+                       streaks, progress figures)
 tests/unit/            Vitest suites
+  fixtures/            a small stand-in curriculum for tests that need lessons
 IMPLEMENT.md           roadmap, issue descriptions and status for all 25 steps
 ```
 
-Folders for stores, lessons, visualizers and the playground are added by the steps that first need them. The planned layout is in section 4 of [IMPLEMENT.md](IMPLEMENT.md).
+Folders for lessons, visualizers and the playground are added by the steps that first need them. The planned layout is in section 4 of [IMPLEMENT.md](IMPLEMENT.md).
 
 ## Design system
 
@@ -78,22 +86,34 @@ The look is an original take on the raw, anti-polish aesthetic: cream paper with
 - **Colour roles.** Components ask for a role (`--surface-raised`, `--text-link`, `--accent`), not a raw colour. Roles point at the palette.
 - **Contrast.** `src/styles/contrast-pairs.js` lists every foreground and background combination the design allows. `tests/unit/tokens.test.js` measures each one against the WCAG 2.1 AA thresholds (4.5 to 1 for text, 3 to 1 for borders and focus rings). To use a new combination, add it to the list first.
 - **Typefaces.** Bricolage Grotesque for headlines, Atkinson Hyperlegible Next for text, Atkinson Hyperlegible Mono for code and labels, Shantell Sans for handwritten annotations.
-- **Components.** `src/components/ui/` holds `BaseButton`, `BaseCard`, `BaseTag`, `BaseCallout`, `CodeBlock`, `BaseTabs`, `ProgressBar`, `BaseDialog`, `BaseField`, `BaseIcon` and `AnnotationNote`. Each has a live example and usage note on the styleguide page.
+- **Components.** `src/components/ui/` holds `BaseButton`, `BaseCard`, `BaseTag`, `BaseCallout`, `CodeBlock`, `BaseTabs`, `ProgressBar`, `BaseDialog`, `BaseField`, `EmptyState`, `BaseIcon` and `AnnotationNote`. Each has a live example and usage note on the styleguide page.
 - **Layout helpers.** `src/styles/layout.css` provides `container`, `stack`, `cluster`, `grid-auto` and `split`, plus `tilt-left`, `tilt-right`, `shift-right` and `overlap-up` for breaking the grid on purpose.
 - **Motion.** Durations and easings are tokens. When a learner's device asks for reduced motion, nothing animates.
 
 ## Curriculum and navigation
 
-- **The curriculum is data.** `src/content/curriculum.js` lists all 32 topics in teaching order, each with a level, a one-sentence summary a beginner can read, and the everyday picture its lessons start from. It imports nothing. The landing page and the curriculum map both read it, and every count on screen ("32 topics", "no lessons built yet") is computed from it.
+- **The curriculum is data.** `src/content/curriculum.js` lists all 32 topics in teaching order, each with a level, a one-sentence summary a beginner can read, the everyday picture its lessons start from, and its lessons as `{ id, title }` entries (none yet). It imports nothing. The landing page and the curriculum map both read it, and every count on screen ("32 topics", "no lessons built yet") is computed from it.
 - **Nothing links to what does not exist.** A topic is "built" once its `lessons` array has entries. Until then the map draws it in outline, marks it "Not built yet", and does not make it a link.
 - **One navigation list.** `src/router/navigation.js` feeds the header, the small-screen menu and the footer. An entry is added only when its route exists, and a test resolves every entry against the route table.
 - **Illustrations describe themselves.** Each figure in `src/components/figures/` is one image to a screen reader, with a description that covers everything written in the picture. A test checks that no drawn word or number is missing from the description.
+
+## Progress and the dashboard
+
+Progress is kept in the browser, on the learner's own device. There is no account and nothing is sent anywhere.
+
+- **One store records activity.** `src/stores/progress.js` has an action for each thing a learner can do: open a lesson, finish it, try or solve an exercise, take a quiz, bookmark a lesson, erase everything. Nothing else writes progress, and there is no sample data. An action is refused when its lesson is not in the curriculum, so with no lessons built nothing can be recorded.
+- **Every figure is worked out, never stored.** The functions in `src/utils/progress.js` and `src/utils/streak.js` turn the saved data and the curriculum into what the dashboard shows: lessons finished, progress per topic, the streak, recent lessons, bookmarks, quiz scores, weak topics and the lesson to continue with. They are pure, so each is tested with plain data.
+- **Only lessons that exist are counted.** Progress is measured against the lessons in the curriculum, never against topics that are still planned.
+- **Storage goes through one service.** `src/services/storage.js` prefixes every key with `dsa:`, saves data with a version number, and never throws. Damaged data is reported and can be erased from the dashboard. When the browser refuses to store anything, the app keeps working for the session and the dashboard says that nothing is being saved.
+- **Tabs stay in step.** A change saved in one tab shows up in every other open tab.
+- **What counts as a streak day.** Finishing a lesson, solving an exercise or taking a quiz. Opening a page does not count. A streak is still alive the day after the last active day.
+- **What counts as a weak topic.** One whose latest quiz scores average below 70%.
 
 ## Architecture in brief
 
 - **Routing.** `src/router/routes.js` is the route table; pages are loaded on demand. `createAppRouter()` in `src/router/index.js` takes the history as a parameter, so the app runs on the browser's address bar and the tests run on an in-memory history. The router sets the tab title and the page description after each navigation.
 - **App shell.** `src/App.vue` provides the skip link, the header, the `<main>` landmark and the footer. After an in-app navigation it moves keyboard focus to `<main>`, so keyboard and screen-reader users start at the top of the new page.
-- **State.** Pinia is installed. Stores arrive with the features that need them.
+- **State.** Pinia holds the progress store. Further stores arrive with the features that need them.
 - **Imports.** `@` is an alias for `src`.
 
 The rules that later steps follow (curriculum content as pure data, visualizers as players of recorded algorithm steps, sandboxed code execution, progress built only from real activity) are set out in [IMPLEMENT.md](IMPLEMENT.md).

@@ -4,7 +4,7 @@ import { curriculumTotals, isBuilt, levels, modules, modulesByLevel } from '@/co
 import CurriculumPage from '@/pages/CurriculumPage.vue'
 import HomePage from '@/pages/HomePage.vue'
 import NotFoundPage from '@/pages/NotFoundPage.vue'
-import { brokenLinks, routerAt } from './helpers'
+import { accessibleText, brokenLinks, routerAt } from './helpers'
 
 enableAutoUnmount(afterEach)
 
@@ -137,12 +137,23 @@ describe('HomePage (landing)', () => {
     const [ready, notBuilt] = wrapper.findAll('#status .status-list')
 
     expect(ready.text()).toContain('The curriculum map')
+    expect(ready.text()).toContain('The dashboard, empty until there are lessons')
     expect(notBuilt.findAll('li').map((item) => item.text())).toEqual([
       'Lessons',
       'Animations',
       'The place to write and run code',
       'Interview practice',
     ])
+  })
+
+  it('keeps a space between words that sit side by side, so they are never read as one word', async () => {
+    const { wrapper } = await mountPage(HomePage, '/')
+    const [picture] = wrapper.findAll('#path .picture')
+
+    expect(accessibleText(wrapper.find('.hero-building').element)).toMatch(/^Being built This page/)
+    expect(accessibleText(picture.element)).toBe(
+      `${picture.find('.picture-analogy').text()} ${picture.find('.picture-name').text()}`,
+    )
   })
 
   it('links only to pages and sections that exist', async () => {
@@ -240,6 +251,7 @@ describe('CurriculumPage', () => {
 
       expect(card.find('.module-summary').text()).toBe(module.summary)
       expect(card.find('.module-analogy .hand').text()).toBe(module.analogy)
+      expect(accessibleText(card.find('.module-analogy').element)).toBe(`Think of ${module.analogy}`)
     },
   )
 

@@ -29,6 +29,12 @@ describe('navigation config', () => {
     for (const item of navigation) expect(item.header || item.footer, item.label).toBe(true)
   })
 
+  it('offers the dashboard in the header and in the footer', () => {
+    const dashboard = navigation.find((item) => item.route === 'dashboard')
+
+    expect(dashboard).toEqual({ route: 'dashboard', label: 'Dashboard', header: true, footer: true })
+  })
+
   it('feeds the header and the footer from the one list', () => {
     expect(headerNavigation).toEqual(navigation.filter((item) => item.header))
     expect(footerNavigation).toEqual(navigation.filter((item) => item.footer))
@@ -80,6 +86,7 @@ describe('SiteHeader', () => {
   it.each([
     ['/', 'Home'],
     ['/learn', 'Curriculum'],
+    ['/dashboard', 'Dashboard'],
   ])('marks the current page on %s', async (path, label) => {
     const { links } = await mountHeader(path)
     const current = links().filter((link) => link.attributes('aria-current') === 'page')

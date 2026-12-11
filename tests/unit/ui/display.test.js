@@ -1,5 +1,5 @@
 // Tests for the components that only display things:
-// BaseCard, BaseTag, BaseCallout, BaseIcon, AnnotationNote and ProgressBar.
+// BaseCard, BaseTag, BaseCallout, BaseIcon, AnnotationNote, ProgressBar and EmptyState.
 import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vitest'
 import AnnotationNote from '@/components/ui/AnnotationNote.vue'
@@ -7,6 +7,7 @@ import BaseCallout from '@/components/ui/BaseCallout.vue'
 import BaseCard from '@/components/ui/BaseCard.vue'
 import BaseIcon from '@/components/ui/BaseIcon.vue'
 import BaseTag from '@/components/ui/BaseTag.vue'
+import EmptyState from '@/components/ui/EmptyState.vue'
 import ProgressBar from '@/components/ui/ProgressBar.vue'
 import { calloutKinds } from '@/components/ui/callouts'
 import { iconNames, icons } from '@/components/ui/icons'
@@ -287,5 +288,34 @@ describe('ProgressBar', () => {
     const wrapper = mount(ProgressBar, { props: { label: 'x', value: 1, tone } })
 
     expect(wrapper.classes()).toContain(`progress-${tone}`)
+  })
+})
+
+describe('EmptyState', () => {
+  it('says that nothing is here yet, above whatever it is told will appear', () => {
+    const wrapper = mount(EmptyState, { slots: { default: '<p>Lessons you open will be listed here.</p>' } })
+
+    expect(wrapper.find('.empty-label').text()).toBe('Nothing here yet')
+    expect(wrapper.find('.empty-body').text()).toBe('Lessons you open will be listed here.')
+  })
+
+  it('takes a label of its own', () => {
+    const wrapper = mount(EmptyState, { props: { label: 'No bookmarks' } })
+
+    expect(wrapper.find('.empty-label').text()).toBe('No bookmarks')
+  })
+
+  it('has room for one action, and leaves no empty box when there is none', () => {
+    const withAction = mount(EmptyState, { slots: { action: '<a href="/learn">See the curriculum</a>' } })
+    const without = mount(EmptyState)
+
+    expect(withAction.find('.empty-action a').attributes('href')).toBe('/learn')
+    expect(without.find('.empty-action').exists()).toBe(false)
+  })
+
+  it('is not a button or a link itself', () => {
+    const wrapper = mount(EmptyState, { slots: { default: '<p>Nothing.</p>' } })
+
+    expect(wrapper.findAll('a, button')).toHaveLength(0)
   })
 })

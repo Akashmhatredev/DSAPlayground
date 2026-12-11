@@ -10,6 +10,7 @@ import BaseIcon from '@/components/ui/BaseIcon.vue'
 import BaseTabs from '@/components/ui/BaseTabs.vue'
 import BaseTag from '@/components/ui/BaseTag.vue'
 import CodeBlock from '@/components/ui/CodeBlock.vue'
+import EmptyState from '@/components/ui/EmptyState.vue'
 import ProgressBar from '@/components/ui/ProgressBar.vue'
 import { iconNames } from '@/components/ui/icons'
 import StyleguideSection from './StyleguideSection.vue'
@@ -259,6 +260,23 @@ const dialogOpen = ref(false)
     </StyleguideSpecimen>
 
     <StyleguideSpecimen
+      title="EmptyState"
+      note="What a list or a panel shows while it has nothing in it. It says what will appear there, and it is drawn in outline so it is never mistaken for content. It can carry one link or button that leads somewhere useful."
+    >
+      <div class="grid-auto empties">
+        <EmptyState>
+          <p>The lessons you open will be listed here, the most recent first.</p>
+        </EmptyState>
+        <EmptyState label="No bookmarks">
+          <p>A bookmark marks a lesson you want to come back to.</p>
+          <template #action>
+            <a href="#components">A link that leads somewhere</a>
+          </template>
+        </EmptyState>
+      </div>
+    </StyleguideSpecimen>
+
+    <StyleguideSpecimen
       title="BaseDialog"
       note="For decisions that should not be missed. It holds keyboard focus while open, closes on Escape, the close button or a click outside, and returns focus to the button that opened it."
     >
@@ -321,6 +339,12 @@ const dialogOpen = ref(false)
 .callouts {
   --grid-min: 20rem;
   --grid-gap: var(--space-5);
+
+  align-items: start;
+}
+
+.empties {
+  --grid-min: 18rem;
 
   align-items: start;
 }

@@ -3,9 +3,9 @@
 This file is the single source of truth for what gets built, in what order, and where each step stands. It is updated at the start and at the end of every step, so work can resume from it at any time.
 
 - **Last updated:** 2026-12-11
-- **Current step:** 3, Landing page and navigation
+- **Current step:** 4, Learning dashboard and progress
 - **Current status:** `WAITING FOR MANUAL MERGE`
-- **Next action (owner):** review the uncommitted work on `feat/003-landing-page` (run `npm run dev`, look at `/` and `/learn`, and try the menu on a narrow window), commit it **including `IMPLEMENT.md`**, merge it into `main` (section 3, "Manual merge instructions"), then send `next`. The descriptions for issues #1–#9 in section 6 still need pasting into GitHub.
+- **Next action (owner):** review the uncommitted work on `feat/004-learning-dashboard` (run `npm run dev` and open `/dashboard`), commit it **including `IMPLEMENT.md`**, merge it into `main` (section 3, "Manual merge instructions"), then send `next`. The descriptions for issues #1–#9 in section 6 still need pasting into GitHub.
 
 ---
 
@@ -70,8 +70,8 @@ The **Description** column tracks the issue text on GitHub separately: `PENDING`
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | #1 | Project setup and architecture | `feat/001-project-foundation` | exists, closed | `PENDING` | `COMPLETED` |
 | 2 | #2 | Design system and branding | `feat/002-dsa-design-system` | exists, closed | `PENDING` | `COMPLETED` |
-| 3 | #3 | Landing page and navigation | `feat/003-landing-page` | exists | `PENDING` | `WAITING FOR MANUAL MERGE` |
-| 4 | #4 | Learning dashboard and progress | `feat/004-learning-dashboard` | exists | `PENDING` | `BRANCH READY` |
+| 3 | #3 | Landing page and navigation | `feat/003-landing-page` | exists, closed | `PENDING` | `COMPLETED` |
+| 4 | #4 | Learning dashboard and progress | `feat/004-learning-dashboard` | exists | `PENDING` | `WAITING FOR MANUAL MERGE` |
 | 5 | #5 | Curriculum and lesson engine | `feat/005-curriculum-engine` | exists | `PENDING` | `BRANCH READY` |
 | 6 | #6 | Learn → Experiment → Understand | `feat/006-learning-workflow` | exists | `PENDING` | `BRANCH READY` |
 | 7 | #7 | Big O visualizer | `feat/007-big-o-visualizer` | exists | `PENDING` | `BRANCH READY` |
@@ -105,12 +105,11 @@ Where the roadmap comes from:
 
 - GitHub CLI is installed but **not logged in**. By instruction it is never logged in from this workflow.
 - The repository is public, so issues can be **read** through GitHub's public API without a login. They cannot be edited that way.
-- Issues #1–#9 exist. #1 and #2 are closed; #3–#9 are open. All nine still have **empty descriptions**.
-- Pull request #10 merged step 1 and pull request #11 merged step 2. `main` is at `7a3badf`.
-- `feat/003-landing-page` was fast-forwarded locally from `0d4f1b3` to `7a3badf` for step 3. That fast-forward has not been pushed; the remote branch is still at `0d4f1b3`.
-- Remote branches `feat/004-…` through `feat/009-…` still point at `489ef57` ("first commit") and hold no work.
-
-**This file on `main` is out of date.** The step 2 commit (`6542944`) included every step 2 file except `IMPLEMENT.md`, so `main` still carries the step 1 version of this tracker. The up-to-date version has travelled as an uncommitted change in the working tree and now also holds step 3. Include `IMPLEMENT.md` when committing step 3 and `main` catches up.
+- Issues #1–#9 exist. #1, #2 and #3 are closed; #4–#9 are open. All nine still have **empty descriptions**.
+- Pull request #10 merged step 1, #11 merged step 2 and #12 merged step 3. `main` is at `4a0728a`.
+- `feat/004-learning-dashboard` was already at `4a0728a`, level with `main`, when step 4 started: the owner had brought it up to date. Nothing had to be fast-forwarded.
+- This file on `main` is current again: the step 3 commit (`0c124c8`) included it.
+- Remote branches `feat/005-…` through `feat/009-…` hold no work of their own yet.
 
 **Manual action for the owner:** paste the descriptions from section 6 into issues #1–#9. See "Updating issue descriptions by hand" below.
 
@@ -231,7 +230,7 @@ src/
   router/            route table and router factory
   stores/            Pinia stores (progress, preferences, interview, revision)
   pages/             one component per route
-  components/        reusable UI (ui/, lesson/, figures/, layout/)
+  components/        reusable UI (ui/, lesson/, figures/, layout/, dashboard/)
   content/           curriculum data: pure JavaScript, no Vue imports
   visualizers/       tracers, step player, views, shell, registry
   playground/        code editor, sandboxed runner, test harness
@@ -250,7 +249,16 @@ A folder is created in the step that first puts a file in it.
 
 **The playground is a sandbox.** Learner code runs in a Web Worker with no DOM access and with network APIs removed. A run that exceeds its time limit is stopped by terminating the worker. Console output and errors are captured and shown. Measured runtime is displayed apart from the educational complexity estimate. The runner sits behind a small language interface so a Python runner can be added later.
 
-**Progress is local and real.** Pinia stores persist through one storage service that namespaces keys with `dsa:`, versions the saved data and survives corrupt data, quota errors and private mode. Every number on the dashboard is derived from recorded activity.
+**Progress is local and real.** Pinia stores persist through one storage service (`src/services/storage.js`) that namespaces keys with `dsa:`, versions the saved data and survives corrupt data, quota errors and private mode. Every number on the dashboard is derived from recorded activity.
+
+Since step 4:
+
+- **The progress store** (`src/stores/progress.js`) is the only thing that records activity. Its actions are `visitLesson`, `completeLesson`, `uncompleteLesson`, `attemptExercise`, `completeExercise`, `recordQuiz`, `toggleBookmark` and `reset`. Each returns `false` and records nothing when the lesson is not in the curriculum.
+- **Every figure is worked out by pure functions** in `src/utils/progress.js` and `src/utils/streak.js`, from the saved data and the curriculum. Nothing derived is stored, so a figure cannot disagree with the data behind it.
+- **A lesson in the curriculum is `{ id, title }`** inside its module's `lessons` array. Lesson ids are unique across the whole curriculum and never change, because saved progress is keyed by them.
+- **The lesson route must be named `lesson`, with one parameter `lessonId`** (`src/composables/lessonLink.js`). Anything that names a lesson asks that helper for its location and shows plain text while the route does not exist, so the dashboard starts linking to lessons the moment step 5 adds the route.
+- **A streak day** is a day on which the learner finished a lesson, solved an exercise or took a quiz. Opening a page does not count.
+- **A weak topic** is one whose latest quiz scores average below 70% (`WEAK_TOPIC_THRESHOLD`). Step 24 builds on this.
 
 **Styling.** All colours, type sizes, spacing, borders and shadows are CSS variables in `src/styles/tokens.css`. Components use scoped styles built on those tokens.
 
@@ -709,8 +717,8 @@ How the merge was to be verified on `next`: after `git fetch`, `origin/main` mus
 
 ### Step 3 · Issue #3 · Landing page and navigation
 
-- **Branch:** `feat/003-landing-page` (fast-forwarded locally to `7a3badf`, the same commit as `main`; the remote copy is still at `0d4f1b3`)
-- **Status:** `WAITING FOR MANUAL MERGE` (implemented and validated 2026-12-11; not committed, not merged)
+- **Branch:** `feat/003-landing-page`
+- **Status:** `COMPLETED` (merged into `main` through pull request #12, verified 2026-12-11)
 - **Depends on:** step 2
 
 <!-- issue-3:start -->
@@ -886,14 +894,16 @@ Known limitations and open points:
 - **Dev-dependency advisories** are unchanged: 5 moderate, all under `@vue/test-utils`, none shipped to the browser.
 - **Issue descriptions** for #1–#9 are still empty on GitHub.
 
-How the merge will be verified on `next`: after `git fetch`, `origin/main` must contain this step's files (for example `src/content/curriculum.js` and `src/pages/CurriculumPage.vue`), and `IMPLEMENT.md` on `main` should show step 3.
+How the merge was to be verified on `next`: after `git fetch`, `origin/main` must contain this step's files (for example `src/content/curriculum.js` and `src/pages/CurriculumPage.vue`), and `IMPLEMENT.md` on `main` should show step 3.
+
+**2026-12-11: merge verified.** The owner committed the work as `0c124c8`, this tracker included, and merged it through pull request #12. After `git fetch`, `origin/main` is at `4a0728a`, `0c124c8` is an ancestor of it, and the step's files are present there.
 
 ---
 
 ### Step 4 · Issue #4 · Learning dashboard and progress
 
-- **Branch:** `feat/004-learning-dashboard` (exists on the remote at `489ef57`; fast-forward to the latest `main` before use)
-- **Status:** `BRANCH READY`
+- **Branch:** `feat/004-learning-dashboard` (at `4a0728a`, level with `main`, when the step started)
+- **Status:** `WAITING FOR MANUAL MERGE` (implemented and validated 2026-12-11; not committed, not merged)
 - **Depends on:** step 3
 
 <!-- issue-4:start -->
@@ -906,9 +916,10 @@ Record what a learner really does and show it back to them: a persistent progres
 In scope:
 
 - A storage service over `localStorage`.
-- A Pinia progress store: lesson visits and completions, exercise completions, quiz scores, bookmarks, recently visited lessons, learning streak, and a first weak-topic calculation.
+- A Pinia progress store: lesson visits and completions, exercise attempts and completions, quiz scores, bookmarks, recently visited lessons, learning streak, and a first weak-topic calculation.
 - The dashboard page at `/dashboard`, added to the navigation.
 - Reset of all progress, behind a confirmation.
+- The shape of a lesson entry in the curriculum (`{ id, title }`), because the store and the dashboard need to name lessons.
 
 Out of scope:
 
@@ -918,21 +929,24 @@ Out of scope:
 
 #### Implementation tasks
 
-- [ ] `src/services/storage.js`: keys namespaced with `dsa:`; saved data wrapped with a schema version; corrupt or unreadable data falls back to defaults without throwing; quota and private-mode failures fall back to in-memory storage and set a flag the UI can show; a migration hook for future versions.
-- [ ] `src/utils/streak.js`: pure functions that compute current and longest streak from a list of local calendar days, with "today" passed in so they can be tested. A streak is alive if the last active day is today or yesterday.
+- [ ] `src/services/storage.js`: keys namespaced with `dsa:`; saved data wrapped with a schema version; a read reports whether the data was empty, fine, migrated or unreadable, and never throws; quota and private-mode failures fall back to in-memory storage and tell the caller, so the UI can say so; a migration hook for future versions; a way to hear about changes made in another tab.
+- [ ] `src/utils/days.js` and `src/utils/streak.js`: pure functions for local calendar days and for the current and longest streak, with "today" passed in so they can be tested. A streak is alive if the last active day is today or yesterday.
+- [ ] `src/utils/progress.js`: the shape of saved progress, a cleaner that turns anything read from storage into well-formed progress, and pure functions for every figure the dashboard shows.
 - [ ] `src/stores/progress.js`:
-  - State: lessons (first visit, last visit, completion time), exercises (completion time, attempts), quizzes (best score, last score, attempts, time), bookmarks, recent lessons (most recent first, capped), active days.
-  - Actions: `visitLesson`, `completeLesson`, `uncompleteLesson`, `completeExercise`, `recordQuiz`, `toggleBookmark`, `reset`.
-  - Getters: completed lesson count, per-module progress against the lessons that exist in the curriculum, current and longest streak, recent lessons, bookmarks, quiz summary, weak topics (modules whose quiz results are below a stated threshold), and the lesson to continue with.
-  - Persists on change, loads on start, and stays in step across browser tabs.
+  - State: lessons (first visit, last visit, completion time), exercises (attempts, completion time), quizzes (best score, last score, attempts, time), bookmarks, active days.
+  - Actions: `visitLesson`, `completeLesson`, `uncompleteLesson`, `attemptExercise`, `completeExercise`, `recordQuiz`, `toggleBookmark`, `reset`. An action is refused when its lesson is not in the curriculum.
+  - Getters: lesson totals, per-module progress against the lessons that exist in the curriculum, current and longest streak, the last 14 days of activity, recent lessons (most recent first, capped), bookmarks, quiz results and summary, weak topics (modules whose latest quiz results average below a stated threshold), and the lesson to continue with.
+  - Persists after every action, loads on first use, and stays in step across browser tabs.
+- [ ] `src/content/curriculum.js`: a lesson entry is `{ id, title }`; lesson ids are unique across the curriculum.
 - [ ] `/dashboard`:
   - Continue where you left off.
   - Overall progress and progress per module.
-  - Streak, with the rule explained in plain words.
+  - Streak, with the rule explained in plain words and the last 14 days drawn day by day.
   - Recently visited lessons, bookmarks, quiz scores, weak topics.
   - Empty states that say what will appear and point to `/learn`.
-  - A notice when progress cannot be saved on this device.
-  - Reset progress, with a confirmation dialog.
+  - A notice when progress cannot be saved on this device, and another when saved progress could not be read.
+  - Reset progress, with a confirmation dialog. Damaged saved data can be erased the same way.
+- [ ] `EmptyState` component, with an example on the styleguide.
 - [ ] Dashboard added to the navigation config.
 
 #### Acceptance criteria
@@ -940,7 +954,7 @@ Out of scope:
 - [ ] With no recorded activity, the dashboard shows zeros and empty states. No sample or seeded data exists anywhere in the build.
 - [ ] Every number on the dashboard changes only through a store action and matches the stored data.
 - [ ] Progress survives a reload and a browser restart.
-- [ ] Corrupt saved data does not break the app.
+- [ ] Corrupt saved data does not break the app, is reported to the learner, and can be erased.
 - [ ] When storage is unavailable, the app still works for the session and says that progress will not be saved.
 - [ ] Totals count only lessons that exist in the curriculum, so progress never shows against content that is not built.
 - [ ] Reset clears everything after confirmation and cannot be triggered by accident.
@@ -949,9 +963,10 @@ Out of scope:
 
 #### Testing requirements
 
-- Storage service: round trip, namespacing, version mismatch, corrupt JSON, write failure fallback.
-- Streak: empty history, single day, consecutive days, a gap, duplicate entries for one day, last activity yesterday (alive) and two days ago (broken), month and year boundaries.
-- Store: every action and getter, the recent-lessons cap and ordering, bookmark toggle, quiz best and last, persistence round trip, reset.
+- Storage service: round trip, namespacing, version mismatch, corrupt JSON, write failure fallback, changes from another tab.
+- Streak: empty history, single day, consecutive days, a gap, duplicate entries for one day, last activity yesterday (alive) and two days ago (broken), month and year boundaries, leap years, daylight-saving changes.
+- Progress functions: cleaning of damaged data; every figure, including the recent-lessons cap and ordering; lessons outside the curriculum never counted.
+- Store: every action and getter, bookmark toggle, quiz best and last, persistence round trip, reset, two tabs, storage failure, and every figure recalculated after a change.
 - Dashboard: empty state; populated state driven through store actions shows the right numbers; reset flow with confirmation and cancel.
 - Route test for `/dashboard` and the navigation item.
 
@@ -959,6 +974,150 @@ Out of scope:
 
 - Step 3 (#3): navigation and the curriculum outline.
 <!-- issue-4:end -->
+
+#### Work log
+
+**2026-12-11: implemented on `feat/004-learning-dashboard`.** On `next`, step 3 was verified as merged (pull request #12, `main` at `4a0728a`). The working tree was clean and the branch was already level with `main`, so nothing had to be fast-forwarded. All step 4 work is uncommitted in the working tree. Nothing was pushed or merged.
+
+Changes to the issue text made during the step (all are in the description above):
+
+- **Recent lessons are worked out, not stored.** The list is sorted from each lesson's last-visit time. Keeping a second stored list would let the two disagree.
+- **`attemptExercise` was added** beside `completeExercise`, because the state records attempts and a failed try has to be recordable.
+- **The pure logic moved into `src/utils/progress.js`**, so the store stays thin and every figure can be tested without a store.
+- **The lesson entry shape (`{ id, title }`) is fixed here**, one step earlier than planned, because the dashboard has to name lessons.
+- **An `EmptyState` component** joined the design system.
+- **Damaged saved data is reported and can be erased.** Found while checking in the browser: with no lessons to record against, the "could not be read" warning could otherwise never be cleared.
+
+What was built:
+
+- **Storage service** (`src/services/storage.js`): every key starts with `dsa:`; every value is saved as `{ version, data }`; a read returns a status (`empty`, `ok`, `migrated`, `unreadable`) and never throws; when the device refuses a write the value is kept in memory for the tab and `write` returns `false`; `subscribe` reports changes made in another tab.
+- **Day and streak helpers** (`src/utils/days.js`, `src/utils/streak.js`): local calendar days as `YYYY-MM-DD`, whole-day arithmetic that daylight-saving changes cannot disturb, and the current and longest streak with "today" passed in.
+- **Progress logic** (`src/utils/progress.js`): the saved shape, a cleaner that keeps the well-formed parts of whatever was read and drops the rest, and one pure function per figure: lesson totals, progress per topic, recent lessons, bookmarks, exercise totals, quiz results and summary, weak topics, and the lesson to continue with.
+- **Progress store** (`src/stores/progress.js`): eight actions, each refused for a lesson that is not in the curriculum; saves after every action; loads on first use; reloads when another tab saves, without writing back.
+- **Dashboard** at `/dashboard`, in the header, the small-screen menu and the footer:
+  - **Continue**: start, resume, next or "every lesson is finished", or "nothing to continue yet" while no lessons exist.
+  - **Streak**: days in a row, the longest run, one sentence on where it stands today, the last 14 days as a strip of boxes, and the counting rule in plain words.
+  - **Lessons**: finished out of those that exist, with a bar overall and a bar per topic that has lessons.
+  - **Recently opened** and **Bookmarks**: lists with the topic, the day in words, and a "Finished" tag.
+  - **Quiz scores**: latest score, best score and tries per lesson, and **Topics to practise** with its 70% rule stated.
+  - **Start over**: says what is stored, asks for confirmation in a dialog, erases, and says that it did.
+  - **Notices**: why everything is zero (while no lessons exist), progress cannot be saved, saved progress could not be read.
+- **`EmptyState`** (`src/components/ui/EmptyState.vue`) with an example on the styleguide.
+- **Lesson link helper** (`src/composables/lessonLink.js`): gives a lesson's location, or nothing while lesson pages do not exist.
+
+What the dashboard shows today: the curriculum has no lessons, so the store refuses every recording and the page shows honest zeros, four empty states and a note explaining why. The populated state was built and tested against a five-lesson stand-in curriculum (`tests/unit/fixtures/curriculum.js`).
+
+Two defects found and fixed along the way:
+
+- **Figures did not update after a change.** A lookup written with `Object.hasOwn` is invisible to Vue's change tracking, so a figure read once kept its old value. `recordOf` in `src/utils/progress.js` now checks with `in` first. Thirteen regression tests read each figure, change the data and read it again; they fail without the fix.
+- **Words ran together.** Two pieces of text side by side in a flex row ("0" and "lessons finished") had no space between them in the page text, so they would be read out and copied as "0lessons". Fixed in the new components, and in three places from step 3 that had the same fault (`HomePage.vue` twice, `CurriculumPage.vue` once).
+
+Decisions worth knowing for later steps:
+
+- **Step 5 records activity by calling the store.** `visitLesson(id)` when a lesson page opens, `completeLesson(id)` and `uncompleteLesson(id)` for "mark complete", `toggleBookmark(id)` for the bookmark button, with `isCompleted(id)` and `isBookmarked(id)` for their state. Step 6 calls `recordQuiz(id, { correct, total })`. Step 11 calls `attemptExercise` and `completeExercise`.
+- **Step 5 must name its route `lesson` with the parameter `lessonId`.** The dashboard then links to lessons without being touched.
+- **Step 5 must update `tests/unit/dashboard.test.js`.** It asserts the dashboard against a curriculum with no lessons, and says so in its first test.
+- **To change what is saved**, raise `PROGRESS_VERSION` and add a function to `migrations` in `src/utils/progress.js`.
+- **Progress on a lesson that leaves the curriculum** stays on the device but is never counted or listed. It is included in what "Start over" says is stored, and erased with the rest.
+- **Exercise totals are counts only.** The curriculum does not list exercises, so the dashboard says "3 exercises solved", not "3 of 12".
+
+Files added:
+
+```
+src/services/storage.js
+src/stores/progress.js
+src/utils/days.js
+src/utils/streak.js
+src/utils/progress.js
+src/utils/words.js
+src/composables/lessonLink.js
+src/pages/DashboardPage.vue
+src/components/dashboard/ContinueCard.vue
+src/components/dashboard/StreakCard.vue
+src/components/dashboard/LessonList.vue
+src/components/dashboard/LessonRef.vue
+src/components/dashboard/ResetProgress.vue
+src/components/ui/EmptyState.vue
+tests/unit/fixtures/curriculum.js
+tests/unit/storage.test.js
+tests/unit/days.test.js
+tests/unit/streak.test.js
+tests/unit/words.test.js
+tests/unit/progress-data.test.js
+tests/unit/progress-store.test.js
+tests/unit/dashboard.test.js
+tests/unit/dashboard.populated.test.js
+```
+
+Files changed:
+
+```
+IMPLEMENT.md                                 step 3 completed, step 4 work log, architecture notes
+README.md                                    progress and dashboard section, layout
+src/content/curriculum.js                    lesson entries are { id, title } and frozen
+src/router/routes.js                         /dashboard
+src/router/navigation.js                     Dashboard entry
+src/pages/HomePage.vue                       dashboard listed as ready; two missing spaces
+src/pages/CurriculumPage.vue                 one missing space
+src/pages/styleguide/SectionComponents.vue   EmptyState example
+tests/unit/app.test.js                       /dashboard
+tests/unit/router.test.js                    /dashboard, its title and description
+tests/unit/navigation.test.js                Dashboard entry and current-page mark
+tests/unit/pages.test.js                     status list, spaces between words
+tests/unit/curriculum.test.js                lesson entry rules
+tests/unit/curriculum-page.built.test.js     lesson entries as { id, title }
+tests/unit/styleguide.test.js                EmptyState
+tests/unit/ui/display.test.js                EmptyState
+```
+
+No dependency was added or changed.
+
+Validation results:
+
+| Check | Result |
+| --- | --- |
+| `npm test` | Passed: 1006 tests in 27 files (606 in 19 before this step). |
+| `npm run build` | Passed with no errors or warnings. Main bundle 109.7 kB; the dashboard is a 25.6 kB chunk loaded on demand. |
+| Clean copy: `npm ci`, `npm test`, `npm run build` on only the files that would be committed | Passed. |
+| `npm run dev` on port 5190 | Served `/dashboard` and its modules; no errors or warnings in the server log. |
+| Browser check in Chrome | Passed: 100 of 100 checks, plus 8 of 8 in a second script. |
+| Accessibility scan (axe, WCAG 2.1 A and AA) in Chrome | No violations in any of 11 states (listed below). |
+| TypeScript files or `lang="ts"` | None. |
+
+The browser checks and the accessibility scan were run with throwaway scripts that borrow Playwright and axe from another project on the same machine; they are not part of this repository. They ran against two builds:
+
+- **The real production build**, where no lessons exist: titles and description; the header link, current-page mark and focus moving to the page; zeros and empty states; nothing stored by opening the page; every recording refused; every link leading to the curriculum; a focus ring on all 13 tab stops; no sideways scrolling at 320, 375, 768, 1024 and 1440 px; the phone menu listing the dashboard; the header fitting on one line at 641, 660, 700 and 800 px; the warning when storage is blocked and when `localStorage` cannot be touched at all; damaged data reported, erased and staying gone.
+- **A throwaway build with the five-lesson stand-in curriculum**, built outside the repository, with the store driven as lesson pages will drive it: figures updating without a reload; bars drawn to the right length; saving under `dsa:progress` only; the page reading the same after a reload and after closing and reopening the whole browser; two tabs keeping each other up to date in both directions without overwriting each other; the erase dialog (a real modal, focus kept inside, Escape, "Keep my progress" and a click outside all erasing nothing, confirmation erasing everything, focus moving to the message, the other tab emptying); the quiz table scrolling inside its own region by keyboard at 320 px; progress bars not animating under reduced motion.
+
+Accessibility scans covered: the real dashboard on desktop, at 320 px, on a phone with the menu open, and with the storage warning; the stand-in dashboard before any activity, with activity on desktop and at 320 px, with the erase dialog open, and just after erasing.
+
+Acceptance criteria:
+
+| Criterion | Result |
+| --- | --- |
+| With no recorded activity, the dashboard shows zeros and empty states; no sample or seeded data exists anywhere in the build | Met. A new store is empty and writes nothing; the only lesson data in `src/` is the real curriculum, which has none. The stand-in curriculum lives under `tests/` and is not part of the build. |
+| Every number changes only through a store action and matches the stored data | Met. The saved data is private to the store; every figure is a pure function of it; tests compare figures with what is saved. |
+| Progress survives a reload and a browser restart | Met (unit tests; reload and full browser restart checked in Chrome). |
+| Corrupt saved data does not break the app, is reported and can be erased | Met. |
+| When storage is unavailable, the app still works for the session and says that progress will not be saved | Met, for a full or blocked store and for a browser that refuses access to `localStorage` altogether. |
+| Totals count only lessons that exist in the curriculum | Met. Actions refuse unknown lessons, and saved progress on a lesson that has left the curriculum is never counted. |
+| Reset clears everything after confirmation and cannot be triggered by accident | Met. Two deliberate presses are needed, the dialog does not put focus on the erase button, and every way of dismissing it erases nothing. |
+| The dashboard follows the design system and does not look like a generic analytics dashboard | Met in my judgement; for the owner to confirm by looking. The test for hard-coded values passes on all 39 `.vue` files. |
+| `npm test` and `npm run build` pass | Met. |
+
+Known limitations and open points:
+
+- **The dashboard is empty in the real app, and stays empty until step 5.** No lessons exist, so nothing can be recorded. This is the honest state, and the page says so.
+- **The populated dashboard has never run against real lessons.** It was tested with a stand-in curriculum, in unit tests and in a throwaway browser build. Step 5 is the first time real lessons drive it.
+- **Lesson names on the dashboard are plain text** until step 5 adds the lesson route.
+- **Progress stays on one device and one browser.** There is no account and no sync, by design in this step.
+- **The storage warnings appear on the dashboard only.** When lesson pages arrive, a learner whose progress cannot be saved should be told there too. Noted for step 5.
+- **The streak counts finishing things, not opening pages.** A learner who only reads on a given day gets no streak day. This is a deliberate rule, stated on the page; say so if you want opening a lesson to count.
+- **Two changes reach outside the dashboard**: the three missing spaces in step 3 pages, and "The dashboard" added to the landing page's list of what is ready.
+- **Dev-dependency advisories** are unchanged: 5 moderate, all under `@vue/test-utils`, none shipped to the browser.
+- **Issue descriptions** for #1–#9 are still empty on GitHub. The description for #4 above was revised in this step.
+
+How the merge will be verified on `next`: after `git fetch`, `origin/main` must contain this step's files (for example `src/stores/progress.js` and `src/pages/DashboardPage.vue`), and `IMPLEMENT.md` on `main` should show step 4.
 
 ---
 
@@ -996,9 +1155,9 @@ Out of scope:
 - [ ] Interview question format ready for interview mode: level, type, what the interviewer expects, approach, step-by-step solution, why it works, time and space complexity, alternatives, hints, follow-ups.
 - [ ] Exercise format: prompt, examples, constraints, starter code, hints, tests, one or more solutions with explanations and complexity.
 - [ ] `src/content/validate.js` and `tests/unit/content.test.js`, checking for every lesson: required parts present and long enough to be meaningful; ids unique across the curriculum; `related` and curriculum references resolve; every term used in `terms` is defined; every JavaScript sample parses; every runnable sample runs without error; every exercise solution passes its tests and its starter code fails at least one.
-- [ ] `src/content/curriculum.js` extended with ordered lesson ids per module, and a loader that imports a lesson module on demand.
-- [ ] Routes: `/learn/:lessonId`; an unknown lesson id shows a clear "lesson not found" state. `/learn` now links the lessons that exist.
-- [ ] Lesson page: header (title, level, minutes, module), "new words" panel, all reading sections in the teaching order, in-page section navigation, previous and next lesson, related lessons, bookmark toggle, mark complete. Visiting records the lesson in the progress store.
+- [ ] `src/content/curriculum.js` extended with each module's lessons in order, as `{ id, title }` entries (the shape set in #4), and a loader that imports a lesson module on demand. The content test checks that each entry's title matches its lesson file.
+- [ ] Routes: `/learn/:lessonId`, named `lesson` with the parameter `lessonId` (the name the dashboard's links already expect); an unknown lesson id shows a clear "lesson not found" state. `/learn` now links the lessons that exist.
+- [ ] Lesson page: header (title, level, minutes, module), "new words" panel, all reading sections in the teaching order, in-page section navigation, previous and next lesson, related lessons, bookmark toggle, mark complete. Visiting records the lesson in the progress store. A learner whose progress cannot be saved is told so on the lesson page, as on the dashboard.
 - [ ] Section components in `src/components/lesson/`, including the code walkthrough (code beside its explanation, with the matching lines highlighted), the complexity table, interview questions with expandable model answers, and exercise practice cards.
 - [ ] Illustrations as original SVG components in `src/components/figures/`, referenced from lessons by key, each with a text alternative.
 - [ ] Module "Programming foundations", six lessons, each complete in every reading part:
@@ -1028,6 +1187,7 @@ Out of scope:
 - Loader: loads a known lesson; rejects an unknown id.
 - Lesson page: renders all sections from a fixture; bookmark and complete call the store; previous and next are correct at the first and last lesson.
 - Routes: a real lesson; an unknown lesson id.
+- Dashboard: `tests/unit/dashboard.test.js` is rewritten for a curriculum that has lessons, and the dashboard's lesson names are checked to be working links.
 
 #### Dependencies
 
