@@ -11,6 +11,11 @@ describe('route table', () => {
     expect(router.resolve('/').name).toBe('home')
   })
 
+  it('resolves /styleguide to the styleguide route', () => {
+    const router = createAppRouter(createMemoryHistory())
+    expect(router.resolve('/styleguide').name).toBe('styleguide')
+  })
+
   it('resolves unknown paths to the not-found route', () => {
     const router = createAppRouter(createMemoryHistory())
     expect(router.resolve('/no-such-page').name).toBe('not-found')
@@ -48,6 +53,9 @@ describe('page titles', () => {
 
     await router.push('/no-such-page')
     expect(document.title).toBe(`Page not found · ${site.name}`)
+
+    await router.push('/styleguide')
+    expect(document.title).toBe(`Styleguide · ${site.name}`)
 
     await router.push('/')
     expect(document.title).toBe(site.name)

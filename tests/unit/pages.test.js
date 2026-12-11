@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { site } from '@/config/site'
 import HomePage from '@/pages/HomePage.vue'
 import NotFoundPage from '@/pages/NotFoundPage.vue'
-import { routerAt } from './helpers'
+import { brokenLinks, routerAt } from './helpers'
 
 enableAutoUnmount(afterEach)
 
@@ -21,10 +21,13 @@ describe('HomePage', () => {
     expect(wrapper.text()).toContain('no lessons')
   })
 
-  it('offers no links or buttons to features that do not exist', async () => {
-    const wrapper = mount(HomePage, { global: { plugins: [await routerAt('/')] } })
+  it('links only to pages that exist, and has no buttons that do nothing', async () => {
+    const router = await routerAt('/')
+    const wrapper = mount(HomePage, { global: { plugins: [router] } })
+    const links = wrapper.findAll('a')
 
-    expect(wrapper.findAll('a')).toHaveLength(0)
+    expect(links.map((link) => link.attributes('href'))).toEqual(['/styleguide'])
+    expect(brokenLinks(wrapper, router)).toEqual([])
     expect(wrapper.findAll('button')).toHaveLength(0)
   })
 })

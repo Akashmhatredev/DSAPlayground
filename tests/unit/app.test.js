@@ -1,7 +1,7 @@
 import { enableAutoUnmount, flushPromises } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vitest'
 import { site } from '@/config/site'
-import { mountApp } from './helpers'
+import { accessibleText, brokenLinks, mountApp } from './helpers'
 
 enableAutoUnmount(afterEach)
 
@@ -25,19 +25,36 @@ describe('app shell', () => {
     expect(document.body.querySelector('a, button, input, select, textarea')).toBe(skipLink.element)
   })
 
-  it('has exactly one main landmark and one banner', async () => {
+  it('has exactly one banner, one main landmark and one footer', async () => {
     const { wrapper } = await mountApp('/')
 
+    expect(wrapper.findAll('.site > header')).toHaveLength(1)
     expect(wrapper.findAll('main')).toHaveLength(1)
-    expect(wrapper.findAll('header')).toHaveLength(1)
+    expect(wrapper.findAll('.site > footer')).toHaveLength(1)
   })
 
   it('shows the product name as a link to the home page', async () => {
     const { wrapper } = await mountApp('/no-such-page')
     const brand = wrapper.find('header a.brand')
 
-    expect(brand.text()).toBe(site.name)
+    // The logo mark is a picture of the letters; the name is read out once.
+    expect(accessibleText(brand.element)).toBe(site.name)
     expect(brand.attributes('href')).toBe('/')
+  })
+
+  it('links to the styleguide from the footer', async () => {
+    const { wrapper } = await mountApp('/')
+    const link = wrapper.find('footer nav a')
+
+    expect(wrapper.find('footer nav').attributes('aria-label')).toBe('Footer')
+    expect(link.text()).toBe('Styleguide')
+    expect(link.attributes('href')).toBe('/styleguide')
+  })
+
+  it.each(['/', '/styleguide', '/no-such-page'])('has no link to a missing page on %s', async (path) => {
+    const { wrapper, router } = await mountApp(path)
+
+    expect(brokenLinks(wrapper, router)).toEqual([])
   })
 
   it('renders the home page at /', async () => {
@@ -61,6 +78,17 @@ describe('app shell', () => {
 
     expect(router.currentRoute.value.name).toBe('home')
     expect(wrapper.find('main h1').text()).toBe(site.name)
+  })
+
+  it('reaches the styleguide from the home page', async () => {
+    const { wrapper, router } = await mountApp('/')
+
+    await wrapper.find('main a[href="/styleguide"]').trigger('click')
+    await flushPromises()
+
+    expect(router.currentRoute.value.name).toBe('styleguide')
+    expect(wrapper.find('main h1').text()).toBe('Styleguide')
+    expect(document.activeElement).toBe(wrapper.find('main').element)
   })
 })
 

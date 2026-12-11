@@ -1,25 +1,27 @@
 <script setup>
-import { RouterLink, useRoute } from 'vue-router'
+import { useRoute } from 'vue-router'
+import BaseButton from '@/components/ui/BaseButton.vue'
+import BaseIcon from '@/components/ui/BaseIcon.vue'
+import BaseTag from '@/components/ui/BaseTag.vue'
 
 const route = useRoute()
 </script>
 
 <template>
-  <section class="page">
-    <p class="eyebrow">Error 404</p>
+  <div class="container stack stack-loose not-found">
+    <div>
+      <BaseTag class="tilt-left" tone="danger">Error 404</BaseTag>
+    </div>
     <h1>Page not found</h1>
-    <p>
-      There is no page at <code class="path">{{ route.path }}</code
+    <p class="lead prose">
+      There is no page at <code>{{ route.path }}</code
       >.
     </p>
-    <p>
-      <RouterLink :to="{ name: 'home' }">Go to the home page</RouterLink>
-    </p>
-  </section>
+    <div>
+      <BaseButton variant="primary" :to="{ name: 'home' }">
+        <BaseIcon name="arrow-left" size="sm" />
+        Go to the home page
+      </BaseButton>
+    </div>
+  </div>
 </template>
-
-<style scoped>
-.path {
-  overflow-wrap: anywhere;
-}
-</style>

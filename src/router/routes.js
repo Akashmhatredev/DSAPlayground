@@ -8,6 +8,12 @@ export const routes = [
     meta: { title: null },
   },
   {
+    path: '/styleguide',
+    name: 'styleguide',
+    component: () => import('@/pages/StyleguidePage.vue'),
+    meta: { title: 'Styleguide' },
+  },
+  {
     // Must stay last: it matches every path no other route claimed.
     path: '/:pathMatch(.*)*',
     name: 'not-found',
