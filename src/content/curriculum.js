@@ -85,7 +85,14 @@ const definitions = [
     summary: 'What code is, and the handful of ideas every program is built from.',
     analogy: 'A recipe: ingredients, steps in order, and some steps done again and again.',
     topics: ['programming-foundations'],
-    lessons: [],
+    lessons: [
+      { id: 'what-is-an-algorithm', title: 'What is an algorithm?' },
+      { id: 'variables-and-values', title: 'Variables and values' },
+      { id: 'conditions', title: 'Conditions: making decisions' },
+      { id: 'loops', title: 'Loops: repeating work' },
+      { id: 'functions', title: 'Functions: reusable machines' },
+      { id: 'tracing-code', title: 'Tracing code by hand' },
+    ],
   },
   {
     id: 'complexity',

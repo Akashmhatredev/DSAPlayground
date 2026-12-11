@@ -12,6 +12,7 @@ import BaseTag from '@/components/ui/BaseTag.vue'
 import CodeBlock from '@/components/ui/CodeBlock.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import ProgressBar from '@/components/ui/ProgressBar.vue'
+import RevealBox from '@/components/ui/RevealBox.vue'
 import { iconNames } from '@/components/ui/icons'
 import StyleguideSection from './StyleguideSection.vue'
 import StyleguideSpecimen from './StyleguideSpecimen.vue'
@@ -273,6 +274,20 @@ const dialogOpen = ref(false)
             <a href="#components">A link that leads somewhere</a>
           </template>
         </EmptyState>
+      </div>
+    </StyleguideSpecimen>
+
+    <StyleguideSpecimen
+      title="RevealBox"
+      note="Keeps a hint or an answer out of sight until the learner asks for it. It is the browser's own disclosure element, so it opens with a click, with Enter or with Space, and says whether it is open."
+    >
+      <div class="stack">
+        <RevealBox summary="Show a hint">
+          <p>What do you need to remember as you go through the list?</p>
+        </RevealBox>
+        <RevealBox summary="Show the answer">
+          <p>Remember the largest number seen so far, and replace it whenever a bigger one appears.</p>
+        </RevealBox>
       </div>
     </StyleguideSpecimen>
 

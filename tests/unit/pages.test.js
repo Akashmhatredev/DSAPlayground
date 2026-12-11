@@ -126,21 +126,49 @@ describe('HomePage (landing)', () => {
     const beingBuilt = (selector) =>
       wrapper.findAll(`${selector} .tag`).filter((tag) => tag.text() === 'Being built')
 
-    // One on the hero, one on each lesson phase, one on each reason.
+    // Reading is live in the first lessons. Animations, quizzes and interview practice are not.
     expect(beingBuilt('.hero')).toHaveLength(1)
-    expect(beingBuilt('#how .phase')).toHaveLength(3)
-    expect(beingBuilt('#different .difference')).toHaveLength(3)
+    expect(beingBuilt('#how .phase')).toHaveLength(2)
+    expect(beingBuilt('#different .difference')).toHaveLength(2)
+  })
+
+  it('marks as ready only what a learner can really use today', async () => {
+    const { wrapper } = await mountPage(HomePage, '/')
+    const ready = (selector) =>
+      wrapper
+        .findAll(selector)
+        .filter((item) => item.findAll('.tag').some((tag) => tag.text() === 'Ready in the first lessons'))
+        .map((item) => item.find('h3').text())
+
+    expect(ready('#how .phase')).toEqual(['Learn'])
+    expect(ready('#different .difference')).toEqual(['No word goes unexplained.'])
+  })
+
+  it('offers the first lesson as the main action', async () => {
+    const { wrapper, router } = await mountPage(HomePage, '/')
+    const [main] = wrapper.findAll('.hero-actions a')
+    const firstLesson = modules.flatMap((module) => module.lessons)[0]
+
+    expect(main.text()).toBe('Start the first lesson')
+    expect(main.attributes('href')).toBe(`/learn/${firstLesson.id}`)
+    expect(router.resolve(main.attributes('href')).name).toBe('lesson')
   })
 
   it('says plainly what is ready and what is not', async () => {
     const { wrapper } = await mountPage(HomePage, '/')
     const [ready, notBuilt] = wrapper.findAll('#status .status-list')
 
-    expect(ready.text()).toContain('The curriculum map')
-    expect(ready.text()).toContain('The dashboard, empty until there are lessons')
+    expect(ready.findAll('li').map((item) => item.text())).toEqual([
+      'This page',
+      'The curriculum map',
+      `The first ${totals.lessons} lessons: programming foundations`,
+      'The dashboard, which keeps track of what you finish',
+      'The design system',
+    ])
     expect(notBuilt.findAll('li').map((item) => item.text())).toEqual([
-      'Lessons',
+      `Lessons for the other ${totals.modules - totals.builtModules} topics`,
       'Animations',
+      'Quizzes',
       'The place to write and run code',
       'Interview practice',
     ])
@@ -150,7 +178,9 @@ describe('HomePage (landing)', () => {
     const { wrapper } = await mountPage(HomePage, '/')
     const [picture] = wrapper.findAll('#path .picture')
 
-    expect(accessibleText(wrapper.find('.hero-building').element)).toMatch(/^Being built This page/)
+    expect(accessibleText(wrapper.find('.hero-building').element)).toBe(
+      `Being built The first ${totals.lessons} lessons are ready to read. The animations, the quizzes and the other ${totals.modules - totals.builtModules} topics are not, yet.`,
+    )
     expect(accessibleText(picture.element)).toBe(
       `${picture.find('.picture-analogy').text()} ${picture.find('.picture-name').text()}`,
     )
@@ -265,6 +295,23 @@ describe('CurriculumPage', () => {
       expect(card.find('.tag').text(), module.id).toBe('Not built yet')
       expect(card.findAll('a'), module.id).toHaveLength(0)
       expect(card.findAll('button'), module.id).toHaveLength(0)
+    }
+  })
+
+  it('lists the lessons of every built topic, in order, each a link to its lesson page', async () => {
+    const { wrapper, router } = await mountPage(CurriculumPage, '/learn')
+    const builtModules = modules.filter(isBuilt)
+
+    expect(builtModules.length).toBeGreaterThan(0)
+    for (const module of builtModules) {
+      const card = wrapper.find(`#topic-${module.id}`)
+      const links = card.findAll('.module-lessons a')
+
+      expect(card.classes(), module.id).not.toContain('is-planned')
+      expect(card.find('.tag').text(), module.id).toBe(`${module.lessons.length} lessons`)
+      expect(links.map((link) => link.text())).toEqual(module.lessons.map((lesson) => lesson.title))
+      expect(links.map((link) => link.attributes('href'))).toEqual(module.lessons.map((lesson) => `/learn/${lesson.id}`))
+      for (const link of links) expect(router.resolve(link.attributes('href')).name).toBe('lesson')
     }
   })
 

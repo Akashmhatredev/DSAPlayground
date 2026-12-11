@@ -3,9 +3,9 @@
 This file is the single source of truth for what gets built, in what order, and where each step stands. It is updated at the start and at the end of every step, so work can resume from it at any time.
 
 - **Last updated:** 2026-12-11
-- **Current step:** 4, Learning dashboard and progress
+- **Current step:** 5, Curriculum and lesson engine
 - **Current status:** `WAITING FOR MANUAL MERGE`
-- **Next action (owner):** review the uncommitted work on `feat/004-learning-dashboard` (run `npm run dev` and open `/dashboard`), commit it **including `IMPLEMENT.md`**, merge it into `main` (section 3, "Manual merge instructions"), then send `next`. The descriptions for issues #1–#9 in section 6 still need pasting into GitHub.
+- **Next action (owner):** review the uncommitted work on `feat/005-curriculum-engine` (run `npm run dev` and read a lesson, for example `/learn/loops`), commit it **including `IMPLEMENT.md`**, merge it into `main` (section 3, "Manual merge instructions"), then send `next`. The descriptions for issues #1–#9 in section 6 still need pasting into GitHub.
 
 ---
 
@@ -71,8 +71,8 @@ The **Description** column tracks the issue text on GitHub separately: `PENDING`
 | 1 | #1 | Project setup and architecture | `feat/001-project-foundation` | exists, closed | `PENDING` | `COMPLETED` |
 | 2 | #2 | Design system and branding | `feat/002-dsa-design-system` | exists, closed | `PENDING` | `COMPLETED` |
 | 3 | #3 | Landing page and navigation | `feat/003-landing-page` | exists, closed | `PENDING` | `COMPLETED` |
-| 4 | #4 | Learning dashboard and progress | `feat/004-learning-dashboard` | exists | `PENDING` | `WAITING FOR MANUAL MERGE` |
-| 5 | #5 | Curriculum and lesson engine | `feat/005-curriculum-engine` | exists | `PENDING` | `BRANCH READY` |
+| 4 | #4 | Learning dashboard and progress | `feat/004-learning-dashboard` | exists, closed | `PENDING` | `COMPLETED` |
+| 5 | #5 | Curriculum and lesson engine | `feat/005-curriculum-engine` | exists | `PENDING` | `WAITING FOR MANUAL MERGE` |
 | 6 | #6 | Learn → Experiment → Understand | `feat/006-learning-workflow` | exists | `PENDING` | `BRANCH READY` |
 | 7 | #7 | Big O visualizer | `feat/007-big-o-visualizer` | exists | `PENDING` | `BRANCH READY` |
 | 8 | #8 | Array and string visualizers | `feat/008-array-string-visualizer` | exists | `PENDING` | `BRANCH READY` |
@@ -105,11 +105,11 @@ Where the roadmap comes from:
 
 - GitHub CLI is installed but **not logged in**. By instruction it is never logged in from this workflow.
 - The repository is public, so issues can be **read** through GitHub's public API without a login. They cannot be edited that way.
-- Issues #1–#9 exist. #1, #2 and #3 are closed; #4–#9 are open. All nine still have **empty descriptions**.
-- Pull request #10 merged step 1, #11 merged step 2 and #12 merged step 3. `main` is at `4a0728a`.
-- `feat/004-learning-dashboard` was already at `4a0728a`, level with `main`, when step 4 started: the owner had brought it up to date. Nothing had to be fast-forwarded.
-- This file on `main` is current again: the step 3 commit (`0c124c8`) included it.
-- Remote branches `feat/005-…` through `feat/009-…` hold no work of their own yet.
+- Issues #1–#9 exist. #1 to #4 are closed; #5–#9 are open. All nine still have **empty descriptions**.
+- Pull request #10 merged step 1, #11 step 2, #12 step 3 and #13 step 4. `main` is at `cdc4e44`.
+- `feat/005-curriculum-engine` was already at `cdc4e44`, level with `main`, when step 5 started: the owner had brought it up to date. Nothing had to be fast-forwarded.
+- This file on `main` is current: the step 4 commit (`527bbb0`) included it.
+- Remote branches `feat/006-…` through `feat/009-…` hold no work of their own yet.
 
 **Manual action for the owner:** paste the descriptions from section 6 into issues #1–#9. See "Updating issue descriptions by hand" below.
 
@@ -245,6 +245,18 @@ A folder is created in the step that first puts a file in it.
 
 **Content is data.** A lesson is one plain JavaScript module with no imports. `src/content/curriculum.js` is the single source of truth for modules, lesson ids and their order. Code samples are keyed by language (`{ javascript: '…' }`). A validator and a content test suite check every lesson: required parts, unique ids, working cross-references, code that parses and runs, quiz answers that are really correct, exercise solutions that pass their tests.
 
+Since step 5:
+
+- **The lesson format** is described in `src/content/schema.js`, enforced by `src/content/validate.js`, and explained for authors in `CONTENT_GUIDE.md`. A lesson lives at `src/content/lessons/<module id>/<lesson id>.js`.
+- **Adding a lesson** means writing that file and listing `{ id, title }` in the curriculum. Nothing else changes.
+- **Lesson text** is plain strings with two markings, `**bold**` and `` `code` ``. No HTML is read from lesson text. Longer parts are lists of blocks: paragraph, list, code, callout, table, figure.
+- **No word before it is taught.** Each lesson lists its new words in `terms`. `validateCurriculum` fails if any lesson uses a word that a later lesson teaches, anywhere in its text except `related`.
+- **Exercises come in three kinds**: `steps` (answered on paper), `program` (lines that print, tested by their output for given values) and `function` (tested by return values). `program` exists so that lessons before "functions" can have checked exercises.
+- **Lesson code is run only by the tests** (`tests/unit/content/runner.js`), never in the app. Running a learner's code safely is step 11's job.
+- **Lessons and figures are fetched on demand.** `src/content/lessons.js` and `src/components/figures/lessonFigures.js` find them by file name, so neither needs a registry edited by hand.
+- **The lesson page's sections** are listed once, in `src/components/lesson/sections.js`. Step 6 adds the demonstration, the experiment and the quiz there.
+- **Reading time and level are worked out**, from the lesson's words and from its module. A lesson does not store either.
+
 **Visualizers are trace players.** Each algorithm has a *tracer*: a pure function that runs the real algorithm on the given input and records a list of steps. A step is a snapshot: the state to draw, what to highlight, the active code line, the operation name and a plain-language note. A single *step player* (play, pause, forward, back, seek, speed, reset) drives any trace, and stepping backward is free because steps are snapshots. *Views* (array, bars, linked list, tree, graph, table, bits and so on) draw one step. A *shell* supplies the controls, the code panel with line highlighting, the explanation, the result and the complexity panel. Adding an algorithm means writing a tracer and choosing a view.
 
 **The playground is a sandbox.** Learner code runs in a Web Worker with no DOM access and with network APIs removed. A run that exceeds its time limit is stopped by terminating the worker. Console output and errors are captured and shown. Measured runtime is displayed apart from the educational complexity estimate. The runner sits behind a small language interface so a Python runner can be added later.
@@ -256,7 +268,7 @@ Since step 4:
 - **The progress store** (`src/stores/progress.js`) is the only thing that records activity. Its actions are `visitLesson`, `completeLesson`, `uncompleteLesson`, `attemptExercise`, `completeExercise`, `recordQuiz`, `toggleBookmark` and `reset`. Each returns `false` and records nothing when the lesson is not in the curriculum.
 - **Every figure is worked out by pure functions** in `src/utils/progress.js` and `src/utils/streak.js`, from the saved data and the curriculum. Nothing derived is stored, so a figure cannot disagree with the data behind it.
 - **A lesson in the curriculum is `{ id, title }`** inside its module's `lessons` array. Lesson ids are unique across the whole curriculum and never change, because saved progress is keyed by them.
-- **The lesson route must be named `lesson`, with one parameter `lessonId`** (`src/composables/lessonLink.js`). Anything that names a lesson asks that helper for its location and shows plain text while the route does not exist, so the dashboard starts linking to lessons the moment step 5 adds the route.
+- **The lesson route is named `lesson`, with one parameter `lessonId`.** Anything that links to a lesson gets its location from `lessonLocation()` in `src/router/locations.js`. (Step 4 shipped this as a helper that returned nothing while the route did not exist; step 5 added the route and replaced the helper.)
 - **A streak day** is a day on which the learner finished a lesson, solved an exercise or took a quiz. Opening a page does not count.
 - **A weak topic** is one whose latest quiz scores average below 70% (`WEAK_TOPIC_THRESHOLD`). Step 24 builds on this.
 
@@ -902,8 +914,8 @@ How the merge was to be verified on `next`: after `git fetch`, `origin/main` mus
 
 ### Step 4 · Issue #4 · Learning dashboard and progress
 
-- **Branch:** `feat/004-learning-dashboard` (at `4a0728a`, level with `main`, when the step started)
-- **Status:** `WAITING FOR MANUAL MERGE` (implemented and validated 2026-12-11; not committed, not merged)
+- **Branch:** `feat/004-learning-dashboard`
+- **Status:** `COMPLETED` (merged into `main` through pull request #13, verified 2026-12-11)
 - **Depends on:** step 3
 
 <!-- issue-4:start -->
@@ -1117,14 +1129,16 @@ Known limitations and open points:
 - **Dev-dependency advisories** are unchanged: 5 moderate, all under `@vue/test-utils`, none shipped to the browser.
 - **Issue descriptions** for #1–#9 are still empty on GitHub. The description for #4 above was revised in this step.
 
-How the merge will be verified on `next`: after `git fetch`, `origin/main` must contain this step's files (for example `src/stores/progress.js` and `src/pages/DashboardPage.vue`), and `IMPLEMENT.md` on `main` should show step 4.
+How the merge was to be verified on `next`: after `git fetch`, `origin/main` must contain this step's files (for example `src/stores/progress.js` and `src/pages/DashboardPage.vue`), and `IMPLEMENT.md` on `main` should show step 4.
+
+**2026-12-11: merge verified.** The owner committed the work as `527bbb0`, this tracker included, and merged it through pull request #13. After `git fetch`, `origin/main` is at `cdc4e44`, `527bbb0` is an ancestor of it, and the step's files are present there.
 
 ---
 
 ### Step 5 · Issue #5 · Curriculum and lesson engine
 
-- **Branch:** `feat/005-curriculum-engine` (exists on the remote; fast-forward to the latest `main` before use)
-- **Status:** `BRANCH READY`
+- **Branch:** `feat/005-curriculum-engine` (at `cdc4e44`, level with `main`, when the step started)
+- **Status:** `WAITING FOR MANUAL MERGE` (implemented and validated 2026-12-11; not committed, not merged)
 - **Depends on:** step 4
 
 <!-- issue-5:start -->
@@ -1150,16 +1164,19 @@ Out of scope:
 
 #### Implementation tasks
 
-- [ ] `src/content/schema.js` describing a lesson: `id`, `module`, `title`, `summary`, `level`, `minutes`, `terms` (each new word with its plain meaning), `intro`, `why`, `analogy`, `beginner`, `technical`, `figures`, `demo`, `walkthrough` (code plus notes per line or block), `experiment`, `complexity` (time for best, average and worst case, space, and plain-language reasons), `prosCons`, `mistakes`, `applications`, `interview`, `exercises`, `quiz`, `summary`, `related`.
+- [ ] `src/content/schema.js` describing a lesson: `id`, `module`, `title`, `summary` (one sentence), `terms` (each new word with its plain meaning), `intro`, `why`, `analogy`, `beginner`, `technical`, `figures`, `walkthrough` (code, a note for every line that does something, and what it prints), `complexity` (time in the best, typical and worst case, space, and plain-language reasons), `prosCons`, `mistakes`, `applications`, `interview`, `exercises`, `takeaways` (the summary) and `related`. `demo`, `experiment` and `quiz` are named as parts that arrive in #6. The level comes from the module and the reading time is counted from the words, so neither is stored.
+- [ ] Lesson text as plain strings with two markings (bold and code) and a small set of blocks (paragraph, list, code, callout, table, figure). No HTML is read from lesson text.
 - [ ] Code samples keyed by language (`{ javascript: '…' }`) with a helper that picks the active language, so Python can be added without changing lessons' structure.
-- [ ] Interview question format ready for interview mode: level, type, what the interviewer expects, approach, step-by-step solution, why it works, time and space complexity, alternatives, hints, follow-ups.
-- [ ] Exercise format: prompt, examples, constraints, starter code, hints, tests, one or more solutions with explanations and complexity.
-- [ ] `src/content/validate.js` and `tests/unit/content.test.js`, checking for every lesson: required parts present and long enough to be meaningful; ids unique across the curriculum; `related` and curriculum references resolve; every term used in `terms` is defined; every JavaScript sample parses; every runnable sample runs without error; every exercise solution passes its tests and its starter code fails at least one.
+- [ ] Interview question format ready for interview mode: level, type (concept, steps, trace, coding, debugging), what the interviewer expects, approach, step-by-step solution, why it works, time and space complexity, alternatives, hints, follow-ups.
+- [ ] Exercise format: prompt, examples, constraints, starter code, hints, tests, one or more solutions with explanations and complexity. Three kinds: answered on paper, a program tested by what it prints for given values, and a function tested by what it returns.
+- [ ] `src/content/validate.js` and `tests/unit/content.test.js`, checking for every lesson: required parts present and long enough to be meaningful; ids unique across the curriculum; `related` and curriculum references resolve; every word in `terms` has a meaning and is introduced in bold; no word is used before the lesson that teaches it; every JavaScript sample parses; every runnable sample runs without error; a walkthrough prints exactly what the lesson says; every exercise solution passes its tests and its starter code fails at least one.
 - [ ] `src/content/curriculum.js` extended with each module's lessons in order, as `{ id, title }` entries (the shape set in #4), and a loader that imports a lesson module on demand. The content test checks that each entry's title matches its lesson file.
 - [ ] Routes: `/learn/:lessonId`, named `lesson` with the parameter `lessonId` (the name the dashboard's links already expect); an unknown lesson id shows a clear "lesson not found" state. `/learn` now links the lessons that exist.
 - [ ] Lesson page: header (title, level, minutes, module), "new words" panel, all reading sections in the teaching order, in-page section navigation, previous and next lesson, related lessons, bookmark toggle, mark complete. Visiting records the lesson in the progress store. A learner whose progress cannot be saved is told so on the lesson page, as on the dashboard.
 - [ ] Section components in `src/components/lesson/`, including the code walkthrough (code beside its explanation, with the matching lines highlighted), the complexity table, interview questions with expandable model answers, and exercise practice cards.
-- [ ] Illustrations as original SVG components in `src/components/figures/`, referenced from lessons by key, each with a text alternative.
+- [ ] A `RevealBox` component for hints and answers that stay closed until asked for, with an example on the styleguide.
+- [ ] Illustrations as original SVG components in `src/components/figures/lessons/`, referenced from lessons by key, fetched on demand, each with a text alternative.
+- [ ] The landing page and the curriculum map updated to say truthfully what is now ready.
 - [ ] Module "Programming foundations", six lessons, each complete in every reading part:
   1. `what-is-an-algorithm`: a recipe that always works
   2. `variables-and-values`: labelled boxes
@@ -1194,6 +1211,184 @@ Out of scope:
 - Step 4 (#4): progress store.
 - Steps 2 and 3: components, navigation, curriculum outline.
 <!-- issue-5:end -->
+
+#### Work log
+
+**2026-12-11: implemented on `feat/005-curriculum-engine`.** On `next`, step 4 was verified as merged (pull request #13, `main` at `cdc4e44`). The working tree was clean and the branch was already level with `main`. All step 5 work is uncommitted in the working tree. Nothing was pushed or merged.
+
+Changes to the issue text made during the step (all are in the description above):
+
+- **`minutes` and `level` are not stored in a lesson.** The reading time is counted from the lesson's words and the level comes from its module, so neither can go stale.
+- **The summary section is the field `takeaways`**, because `summary` is already the one-sentence description.
+- **Exercises have three kinds.** Lessons that come before "functions" cannot ask for a function, so a `program` kind was added: the learner's lines are run with some values already set and are tested by what they print. Lesson 1, which comes before any code, uses the `steps` kind, answered on paper.
+- **"No word before it is taught" became a check**, not just a writing rule.
+- **`RevealBox`** joined the design system.
+- **The landing page and the curriculum map** had to change, because what they said about lessons was no longer true.
+
+What was built:
+
+- **Lesson format** (`src/content/schema.js`) with helpers: picking a sample's language, collecting a lesson's prose, counting words, working out reading time.
+- **Validator** (`src/content/validate.js`): `validateLesson` for one lesson (every part present and long enough, markings balanced, blocks well formed, code that parses, every walkthrough line explained, question and exercise rules) and `validateCurriculum` across lessons (files and curriculum agree, ids unique, references resolve, no word taught twice or used early).
+- **Loader** (`src/content/lessons.js`): the catalog of lessons, where a lesson sits and what comes before and after it, and fetching one lesson's content on demand.
+- **Lesson page** at `/learn/:lessonId`:
+  - a header with the topic, the position ("Lesson 4 of 6"), the summary, the level, the reading time and a bookmark button
+  - an "On this page" list that follows the reader on wide screens
+  - seventeen sections: new words, the sixteen reading parts in teaching order
+  - a code walkthrough where picking a step marks its lines in the code
+  - hints and model answers that stay closed until asked for
+  - exercises as practice cards that say plainly that code cannot be run on the page yet
+  - "I have finished this lesson", and previous and next lesson
+  - states for loading, for a lesson that does not exist, and for a lesson whose file did not arrive (with "Try again")
+  - a warning when progress cannot be saved
+- **Six lessons**, "Programming foundations": what is an algorithm, variables and values, conditions, loops, functions, tracing code. Each has every reading part, three interview questions with full model answers and two exercises. Between them they teach 30 new words.
+- **Six illustrations** (`src/components/figures/lessons/`), one per lesson.
+- **Content tests** (`tests/unit/content.test.js`): every sample runs, every walkthrough prints what it claims, every caption of the form "Prints …" is true, every solution passes its tests, every starter fails at least one.
+- **`CONTENT_GUIDE.md`**: how to add a lesson and how to write one.
+- **The curriculum map** lists the lessons of a built topic as links. **The landing page** offers the first lesson as its main action, and its "ready" and "not built" lists are worked out from the curriculum.
+- **The dashboard** links every lesson it names.
+
+Defects found and fixed along the way:
+
+- **The page scrolled sideways on a phone.** A grid with one implicit column grew as wide as its widest code line. Found in Chrome at 360 px, not by the unit tests. The lesson grids now have a column that may shrink.
+- **Three illustrations had drawing faults** seen only in the browser: a note cut off at the edge, tape drawn across the value it was sealing, and a label touching an arrowhead.
+- **A comment before a component's root element** made it two-rooted while developing, which broke `RevealBox` in tests. Comments now sit inside the root.
+- **The tab title was reset by links to a section.** The router set the route's generic title again on every navigation, including a jump within the page. It now leaves the title alone when only the part of the page changes.
+
+Decisions worth knowing for later steps:
+
+- **Step 6 adds `demo`, `experiment` and `quiz`** to the six lessons, to `lessonSections` and to the validator's required parts. The lesson page already ignores them when absent.
+- **Step 6 records quiz scores** with `progress.recordQuiz(lessonId, { correct, total })`.
+- **Step 11 runs exercise code in a sandbox.** The test format is ready for it: `program` tests give values and expect printed lines; `function` tests give arguments and expect a return value. `tests/unit/content/runner.js` shows the expected behaviour, including how printed values are shown, but it is not a sandbox and must not be shipped.
+- **Interview mode (step 22)** can collect every lesson's `interview` list. Question ids are unique across the curriculum and start with the lesson id.
+- **A term is matched as a whole word with common endings** (`loop`, `loops`, `looped`, `looping`). Where a common word would be awkward to ban from earlier lessons, teach a phrase instead: this module teaches "function call" and "return value", not "call" and "return".
+- **`tests/unit/dashboard.test.js` now expects real lessons.** It reads its numbers from the curriculum, so it does not need changing when more lessons are added.
+
+Files added:
+
+```
+CONTENT_GUIDE.md
+src/content/schema.js
+src/content/validate.js
+src/content/lessons.js
+src/content/lessons/foundations/what-is-an-algorithm.js
+src/content/lessons/foundations/variables-and-values.js
+src/content/lessons/foundations/conditions.js
+src/content/lessons/foundations/loops.js
+src/content/lessons/foundations/functions.js
+src/content/lessons/foundations/tracing-code.js
+src/pages/LessonPage.vue
+src/components/lesson/sections.js
+src/components/lesson/RichText.vue
+src/components/lesson/ProseBlocks.vue
+src/components/lesson/LessonFigure.vue
+src/components/lesson/CodeWalkthrough.vue
+src/components/lesson/InterviewQuestion.vue
+src/components/lesson/ExerciseCard.vue
+src/components/lesson/LessonContent.vue
+src/components/ui/RevealBox.vue
+src/components/figures/lessonFigures.js
+src/components/figures/lessons/FigureInputStepsOutput.vue
+src/components/figures/lessons/FigureLabelledBoxes.vue
+src/components/figures/lessons/FigureDecisionFork.vue
+src/components/figures/lessons/FigureLoopLaps.vue
+src/components/figures/lessons/FigureFunctionMachine.vue
+src/components/figures/lessons/FigureTraceTable.vue
+src/router/locations.js
+src/utils/richText.js
+tests/unit/content.test.js
+tests/unit/content/runner.js
+tests/unit/content-schema.test.js
+tests/unit/content-validate.test.js
+tests/unit/lessons-loader.test.js
+tests/unit/lesson-content.test.js
+tests/unit/lesson-page.test.js
+tests/unit/lesson-page.loading.test.js
+tests/unit/rich-text.test.js
+tests/unit/fixtures/lesson.js
+```
+
+Files changed:
+
+```
+IMPLEMENT.md                                 step 4 completed, step 5 work log, architecture notes
+README.md                                    lessons section, layout, status
+src/content/curriculum.js                    the six foundation lessons
+src/router/routes.js                         /learn/:lessonId
+src/router/index.js                          setPageMeta; title kept on links within a page
+src/pages/CurriculumPage.vue                 built topics list their lessons as links
+src/pages/HomePage.vue                       first lesson as the main action; honest ready and not-built lists
+src/pages/styleguide/SectionComponents.vue   RevealBox example
+src/components/dashboard/LessonRef.vue       always a link, now that lessons have pages
+src/components/dashboard/ContinueCard.vue    always has its button, for the same reason
+tests/unit/dashboard.test.js                 rewritten for a curriculum with lessons
+tests/unit/dashboard.populated.test.js       lesson names are links
+tests/unit/pages.test.js                     landing page and curriculum map with lessons
+tests/unit/figures.test.js                   the six lesson figures
+tests/unit/router.test.js                    lesson route; page titles
+tests/unit/app.test.js                       lesson pages in the link check
+tests/unit/styleguide.test.js                RevealBox
+tests/unit/ui/display.test.js                RevealBox
+```
+
+File removed:
+
+```
+src/composables/lessonLink.js                replaced by src/router/locations.js
+```
+
+No dependency was added or changed.
+
+Validation results:
+
+| Check | Result |
+| --- | --- |
+| `npm test` | Passed: 1435 tests in 35 files (1006 in 27 before this step). |
+| `npm run build` | Passed with no errors or warnings. Main bundle 112.2 kB. The lesson page is a 30.0 kB chunk; each lesson is its own chunk of 19 to 20 kB and each illustration its own chunk of about 2 kB. |
+| Clean copy: `npm ci`, `npm test`, `npm run build` on only the files that would be committed | Passed. |
+| `npm run dev` on port 5190 | Served `/learn/loops` and its modules; no errors or warnings in the server log. |
+| Browser check of the production build in Chrome | Passed: 115 of 115 checks. |
+| Accessibility scan (axe, WCAG 2.1 A and AA) in Chrome | No violations in any of 14 states (listed below). |
+| TypeScript files or `lang="ts"` | None. |
+
+The browser check and the accessibility scan were run with throwaway scripts that borrow Playwright and axe from another project on the same machine; they are not part of this repository. The check covered:
+
+- **Every lesson:** tab title, heading, description, seventeen sections, seventeen working section links, a drawn illustration, no empty section.
+- **Loading on demand:** the landing page, the curriculum map and the dashboard fetch no lesson; opening one lesson fetches that lesson and its one illustration only.
+- **Reading:** the section list following the reader; section links scrolling to their section and keeping the tab title; back; an address ending in a section; the walkthrough by mouse, keyboard and touch; answers opening and closing from the keyboard; no Run button; a focus ring on every tab stop.
+- **Progress:** the visit recorded; bookmark and finish by keyboard, surviving a reload; next lesson starting at the top with focus on the page; the dashboard showing all of it and linking back; finish taken back; the ends of the curriculum.
+- **Getting there:** from the landing page, from the curriculum map, and a crawl of every internal link from the landing page finding no dead one.
+- **When things go wrong:** an unknown lesson; storage blocked; a lesson file that does not arrive, and "Try again" recovering once it can.
+- **Small screens:** no sideways scrolling in any lesson at 320, 360 and 768 px; the section list at the top; the walkthrough stacked; a wide table scrolling in its own region by keyboard.
+- **Reduced motion**, and every request staying on the app's own origin.
+
+Accessibility scans covered: each of the six lessons on desktop; one lesson with every hint and answer open; the dashboard with real lessons recorded; the landing page; the curriculum map; "lesson not found"; a lesson with the storage warning; one lesson on a phone and one at 320 px.
+
+Acceptance criteria:
+
+| Criterion | Result |
+| --- | --- |
+| A new lesson can be added by writing one data file and listing its id in the curriculum, with no component changes | Met. Lessons and figures are found by file name; the content tests pick new ones up by themselves. |
+| The content test fails for a lesson that is missing a part, has a broken reference, has code that does not parse, or has an exercise solution that fails its tests | Met. 98 tests each feed the validator one fault and check that it is reported; the content tests run every solution. |
+| All six foundation lessons pass validation and read clearly for a complete beginner, with every technical word explained before it is used | Validation: met. No lesson uses a word that a later lesson teaches. Reading clearly: met in my judgement; **for the owner to confirm by reading them.** |
+| The lesson page renders every reading section, works from 320 px upward, and is navigable by keyboard | Met. |
+| Visiting, bookmarking and completing a lesson show up on the dashboard | Met (unit tests through the whole app, and in Chrome). |
+| Lessons are loaded on demand, not bundled into the first page load | Met (checked from the network requests in Chrome). |
+| No section is shown for parts that are not built yet; nothing is presented as a placeholder | Met. Exercises say that code cannot be run on the page yet, and offer no Run button. |
+| `npm test` and `npm run build` pass | Met. |
+
+Known limitations and open points:
+
+- **The lessons have been read by nobody but their author.** The checks cover format, code and vocabulary order. They cannot judge whether an explanation is clear or a comparison lands. This is the part of the step that most needs the owner's eyes.
+- **Reading only.** No animation, no experiment, no quiz: those are step 6. Exercises are practice cards; code cannot be run on the page until step 11.
+- **The "no word before it is taught" check knows only the words lessons list in `terms`.** A technical word nobody listed is invisible to it.
+- **The walkthrough marks lines by sight only.** Each step names its lines in words ("Lines 4 to 6"), so nothing is lost to a screen reader, but the highlight itself is not announced.
+- **Reading time is an estimate** at 160 words a minute over all the lesson's text, including answers and hints.
+- **One topic of 32 has lessons.** The landing page and the curriculum map say so.
+- **Progress on a lesson cannot be recorded from more than opening, bookmarking and finishing** until quizzes (step 6) and runnable exercises (step 11) exist.
+- **Dev-dependency advisories** are unchanged: 5 moderate, all under `@vue/test-utils`, none shipped to the browser.
+- **Issue descriptions** for #1–#9 are still empty on GitHub. The description for #5 above was revised in this step.
+
+How the merge will be verified on `next`: after `git fetch`, `origin/main` must contain this step's files (for example `src/content/validate.js`, `src/pages/LessonPage.vue` and `src/content/lessons/foundations/loops.js`), and `IMPLEMENT.md` on `main` should show step 5.
 
 ---
 
@@ -1236,7 +1431,7 @@ Out of scope:
 - [ ] First tracers, one per foundation lesson that needs one: following a recipe-like algorithm, variable assignment and reassignment, a branch being chosen, a loop summing a list, a loop finding the largest value, a function call and return.
 - [ ] Quiz engine in the Understand phase, with these question types: multiple choice, predict the output, find the bug, fill in the blank, put the steps in order. Each answer gets immediate feedback that explains why it is right or wrong. The score is saved through the progress store, and the quiz can be retaken.
 - [ ] Lesson completion: a lesson is marked complete when its quiz is passed at 70 % or better; the learner can also mark it by hand.
-- [ ] `demo`, `experiment` and `quiz` data added to the six foundation lessons, and the validator now requires them.
+- [ ] `demo`, `experiment` and `quiz` data added to the six foundation lessons, their sections added to `src/components/lesson/sections.js`, and the validator now requires them. (Step 5 already names the three parts and the lesson page already ignores them when absent.)
 - [ ] Content tests extended: every "predict the output" answer is checked by actually running the snippet; every multiple-choice question has exactly one correct option and an explanation for each wrong one.
 - [ ] `gsap` added as a dependency.
 

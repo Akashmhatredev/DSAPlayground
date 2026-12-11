@@ -1,19 +1,13 @@
 <script setup>
-import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
-import { useLessonLocation } from '@/composables/lessonLink'
+import { lessonLocation } from '@/router/locations'
 
-const props = defineProps({
-  /** The lesson to name: { id, title }. */
+defineProps({
+  /** The lesson to link to: { id, title }. */
   lesson: { type: Object, required: true },
 })
-
-const lessonLocation = useLessonLocation()
-const location = computed(() => lessonLocation(props.lesson.id))
 </script>
 
 <template>
-  <!-- A link once lesson pages exist; until then the lesson's name as plain text. -->
-  <RouterLink v-if="location" class="lesson-ref" :to="location">{{ lesson.title }}</RouterLink>
-  <span v-else class="lesson-ref">{{ lesson.title }}</span>
+  <RouterLink class="lesson-ref" :to="lessonLocation(lesson.id)">{{ lesson.title }}</RouterLink>
 </template>

@@ -1,5 +1,5 @@
 // Tests for the components that only display things:
-// BaseCard, BaseTag, BaseCallout, BaseIcon, AnnotationNote, ProgressBar and EmptyState.
+// BaseCard, BaseTag, BaseCallout, BaseIcon, AnnotationNote, ProgressBar, EmptyState and RevealBox.
 import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vitest'
 import AnnotationNote from '@/components/ui/AnnotationNote.vue'
@@ -9,6 +9,7 @@ import BaseIcon from '@/components/ui/BaseIcon.vue'
 import BaseTag from '@/components/ui/BaseTag.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import ProgressBar from '@/components/ui/ProgressBar.vue'
+import RevealBox from '@/components/ui/RevealBox.vue'
 import { calloutKinds } from '@/components/ui/callouts'
 import { iconNames, icons } from '@/components/ui/icons'
 
@@ -317,5 +318,40 @@ describe('EmptyState', () => {
     const wrapper = mount(EmptyState, { slots: { default: '<p>Nothing.</p>' } })
 
     expect(wrapper.findAll('a, button')).toHaveLength(0)
+  })
+})
+
+describe('RevealBox', () => {
+  const mountBox = () =>
+    mount(RevealBox, { props: { summary: 'Show the answer' }, slots: { default: '<p>The answer is 9.</p>' }, attachTo: document.body })
+
+  it("is the browser's own disclosure element, closed to begin with", () => {
+    const wrapper = mountBox()
+
+    expect(wrapper.element.tagName).toBe('DETAILS')
+    expect(wrapper.element.open).toBe(false)
+    expect(wrapper.find('summary').text()).toBe('Show the answer')
+  })
+
+  it('holds its content inside, ready to be shown', () => {
+    const wrapper = mountBox()
+
+    expect(wrapper.find('.reveal-body').text()).toBe('The answer is 9.')
+  })
+
+  it('opens and closes', async () => {
+    const wrapper = mountBox()
+
+    wrapper.element.open = true
+    expect(wrapper.element.hasAttribute('open')).toBe(true)
+
+    wrapper.element.open = false
+    expect(wrapper.element.hasAttribute('open')).toBe(false)
+  })
+
+  it('hides its arrow from screen readers, which announce open and closed themselves', () => {
+    const wrapper = mountBox()
+
+    expect(wrapper.find('summary svg').attributes('aria-hidden')).toBe('true')
   })
 })

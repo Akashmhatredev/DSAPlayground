@@ -10,8 +10,12 @@ import BaseIcon from '@/components/ui/BaseIcon.vue'
 import BaseTag from '@/components/ui/BaseTag.vue'
 import { site } from '@/config/site'
 import { curriculumTotals, modules, modulesByLevel } from '@/content/curriculum'
+import { lessonLocation } from '@/router/locations'
 
 const totals = curriculumTotals()
+
+// The very first lesson, if any lesson exists, for the "start here" button.
+const firstLesson = modules.flatMap((module) => module.lessons)[0] ?? null
 
 // The three moves every lesson makes, in order.
 const phases = [
@@ -21,6 +25,7 @@ const phases = [
     title: 'Learn',
     figure: FigureLearn,
     text: 'First the idea, in plain words, starting from something you already know: a row of lockers, a pile of plates, a treasure hunt. Then a picture. Only then the code.',
+    ready: true,
   },
   {
     id: 'experiment',
@@ -61,6 +66,7 @@ const differences = [
   {
     title: 'No word goes unexplained.',
     text: 'Everything is written for someone who has never programmed. A new word is explained the first time it appears, and every idea begins with an everyday comparison.',
+    ready: true,
   },
   {
     title: 'It gets you ready for the interview.',
@@ -68,8 +74,22 @@ const differences = [
   },
 ]
 
-const built = ['This page', 'The curriculum map', 'The dashboard, empty until there are lessons', 'The design system']
-const notBuilt = ['Lessons', 'Animations', 'The place to write and run code', 'Interview practice']
+// What can be used today, and what cannot. The lesson counts come from the curriculum.
+const firstTopic = modules.find((module) => module.lessons.length > 0)
+const built = [
+  'This page',
+  'The curriculum map',
+  ...(firstTopic ? [`The first ${totals.lessons} lessons: ${firstTopic.title.toLowerCase()}`] : []),
+  'The dashboard, which keeps track of what you finish',
+  'The design system',
+]
+const notBuilt = [
+  totals.lessons === 0 ? 'Lessons' : `Lessons for the other ${totals.modules - totals.builtModules} topics`,
+  'Animations',
+  'Quizzes',
+  'The place to write and run code',
+  'Interview practice',
+]
 </script>
 
 <template>
@@ -98,9 +118,13 @@ const notBuilt = ['Lessons', 'Animations', 'The place to write and run code', 'I
         </dl>
 
         <div class="cluster hero-actions">
-          <BaseButton variant="primary" :to="{ name: 'learn' }">
-            See the curriculum
+          <BaseButton v-if="firstLesson" variant="primary" :to="lessonLocation(firstLesson.id)">
+            Start the first lesson
             <BaseIcon name="arrow-right" size="sm" />
+          </BaseButton>
+          <BaseButton :variant="firstLesson ? 'secondary' : 'primary'" :to="{ name: 'learn' }">
+            See the curriculum
+            <BaseIcon v-if="!firstLesson" name="arrow-right" size="sm" />
           </BaseButton>
           <BaseButton variant="ghost" href="#how">How it teaches</BaseButton>
         </div>
@@ -113,7 +137,11 @@ const notBuilt = ['Lessons', 'Animations', 'The place to write and run code', 'I
         <p class="hero-building">
           <BaseTag tone="warning">Being built</BaseTag>
           {{ ' ' }}
-          <span>This page and the curriculum map are ready. The lessons are not, yet.</span>
+          <span v-if="totals.lessons === 0">This page and the curriculum map are ready. The lessons are not, yet.</span>
+          <span v-else>
+            The first {{ totals.lessons }} lessons are ready to read. The animations, the quizzes and the other
+            {{ totals.modules - totals.builtModules }} topics are not, yet.
+          </span>
         </p>
       </div>
     </section>
@@ -133,7 +161,8 @@ const notBuilt = ['Lessons', 'Animations', 'The place to write and run code', 'I
               <component :is="phase.figure" class="phase-figure" />
               <h3 class="phase-title">{{ phase.title }}</h3>
               <p>{{ phase.text }}</p>
-              <BaseTag tone="warning">Being built</BaseTag>
+              <BaseTag v-if="phase.ready && totals.lessons > 0" tone="success">Ready in the first lessons</BaseTag>
+              <BaseTag v-else tone="warning">Being built</BaseTag>
             </BaseCard>
           </li>
         </ol>
@@ -196,7 +225,8 @@ const notBuilt = ['Lessons', 'Animations', 'The place to write and run code', 'I
           <div class="difference-body">
             <h3 class="difference-title">{{ difference.title }}</h3>
             <p class="prose">{{ difference.text }}</p>
-            <BaseTag tone="warning">Being built</BaseTag>
+            <BaseTag v-if="difference.ready && totals.lessons > 0" tone="success">Ready in the first lessons</BaseTag>
+            <BaseTag v-else tone="warning">Being built</BaseTag>
           </div>
         </li>
       </ol>

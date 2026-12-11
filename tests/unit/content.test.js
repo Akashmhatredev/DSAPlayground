@@ -1,0 +1,152 @@
+// Every lesson in the curriculum, checked for real: the format rules, the
+// references between lessons, and the code. Code samples are run, printed
+// output is compared with what the lesson says is printed, every exercise
+// solution must pass every test, and every starter must fail at least one.
+import { describe, expect, it } from 'vitest'
+import { lessonFigureKeys } from '@/components/figures/lessonFigures'
+import { modules } from '@/content/curriculum'
+import { lessonCatalog } from '@/content/lessons'
+import { pickCode, readingMinutes, wordCount } from '@/content/schema'
+import { validateCurriculum, validateLesson } from '@/content/validate'
+import { runFunctionTests, runProgram, runProgramTests } from './content/runner'
+
+const files = import.meta.glob('/src/content/lessons/*/*.js', { eager: true, import: 'default' })
+const sources = import.meta.glob('/src/content/lessons/*/*.js', { eager: true, query: '?raw', import: 'default' })
+
+const lessons = Object.entries(files).map(([path, lesson]) => {
+  const [, module, id] = path.match(/lessons\/([^/]+)\/([^/]+)\.js$/)
+  return { module, id, lesson, path }
+})
+const byId = new Map(lessons.map((file) => [file.id, file.lesson]))
+const inOrder = lessonCatalog.map((entry) => byId.get(entry.id)).filter(Boolean)
+
+/** Every block of a given type anywhere in a lesson. */
+function blocksOf(part, type, found = []) {
+  if (Array.isArray(part)) part.forEach((item) => blocksOf(item, type, found))
+  else if (typeof part === 'object' && part !== null) {
+    if (part.type === type) found.push(part)
+    Object.values(part).forEach((value) => blocksOf(value, type, found))
+  }
+  return found
+}
+
+describe('the lessons as a whole', () => {
+  it('finds the lesson files', () => {
+    expect(lessons.length).toBeGreaterThan(0)
+    expect(lessons.length).toBe(lessonCatalog.length)
+  })
+
+  it('agrees with the curriculum, and no lesson breaks a rule that spans lessons', () => {
+    expect(validateCurriculum({ modules, lessons })).toEqual([])
+  })
+
+  it('keeps lesson files as pure data: no imports', () => {
+    for (const [path, source] of Object.entries(sources)) expect(source, path).not.toMatch(/^\s*import\s/m)
+  })
+
+  it('teaches the programming foundations in six lessons, in this order', () => {
+    expect(modules.find((module) => module.id === 'foundations').lessons.map((lesson) => lesson.id)).toEqual([
+      'what-is-an-algorithm',
+      'variables-and-values',
+      'conditions',
+      'loops',
+      'functions',
+      'tracing-code',
+    ])
+  })
+})
+
+describe.each(inOrder.map((lesson) => [lesson.id, lesson]))('lesson "%s"', (id, lesson) => {
+  it('follows the lesson format', () => {
+    expect(validateLesson(lesson, { figures: lessonFigureKeys })).toEqual([])
+  })
+
+  it('is a real lesson, not a stub', () => {
+    expect(wordCount(lesson)).toBeGreaterThan(1500)
+    expect(readingMinutes(lesson)).toBeGreaterThanOrEqual(8)
+  })
+
+  it('has a walkthrough whose code runs and prints exactly what the lesson says', () => {
+    const { printed, error } = runProgram(pickCode(lesson.walkthrough.code))
+
+    expect(error).toBeNull()
+    expect(printed).toEqual(lesson.walkthrough.output ?? [])
+  })
+
+  it('has code samples in its text that all run without an error', () => {
+    for (const block of blocksOf(lesson, 'code')) {
+      if (block.run === false) continue
+      const { error } = runProgram(pickCode(block.code))
+      expect(error, pickCode(block.code)).toBeNull()
+    }
+  })
+
+  it('prints what its captions claim', () => {
+    // A caption of the form "Prints 25, then 30." is a promise about the output.
+    for (const block of blocksOf(lesson, 'code')) {
+      const claim = block.caption?.match(/^Prints (.+?)\.?$/)
+      if (!claim || block.run === false) continue
+
+      const { printed } = runProgram(pickCode(block.code))
+      const words = claim[1].replace(/, which is not in the list/, '')
+      for (const line of printed) expect(words, `${block.caption} / printed ${printed.join(' | ')}`).toContain(line)
+    }
+  })
+
+  it('shows "works" code that really works', () => {
+    for (const mistake of lesson.mistakes) {
+      if (!mistake.right) continue
+      expect(runProgram(pickCode(mistake.right)).error, mistake.title).toBeNull()
+    }
+  })
+
+  it('has interview answers whose code runs', () => {
+    for (const question of lesson.interview) {
+      if (question.snippet) expect(runProgram(pickCode(question.snippet)).error, `${question.id} snippet`).toBeNull()
+      if (question.code) expect(runProgram(pickCode(question.code)).error, `${question.id} answer`).toBeNull()
+    }
+  })
+
+  const runnable = lesson.exercises.filter((exercise) => exercise.kind !== 'steps')
+
+  it.each(runnable.map((exercise) => [exercise.id, exercise]))('exercise "%s": every solution passes every test', (exerciseId, exercise) => {
+    for (const solution of exercise.solutions) {
+      const code = pickCode(solution.code)
+
+      if (exercise.kind === 'function') {
+        for (const result of runFunctionTests(code, exercise)) {
+          expect(result.got, `${solution.title}: ${exercise.functionName}(${JSON.stringify(result.args).slice(1, -1)})`).toEqual(result.returns)
+        }
+      } else {
+        for (const result of runProgramTests(code, exercise)) {
+          expect(result.error, `${solution.title} with ${JSON.stringify(result.given)}`).toBeNull()
+          expect(result.got, `${solution.title} with ${JSON.stringify(result.given)}`).toEqual(result.prints)
+        }
+      }
+    }
+  })
+
+  it.each(runnable.map((exercise) => [exercise.id, exercise]))('exercise "%s": the starter runs, and fails at least one test', (exerciseId, exercise) => {
+    const code = pickCode(exercise.starter)
+    const failures =
+      exercise.kind === 'function'
+        ? runFunctionTests(code, exercise).filter((result) => !Object.is(result.got, result.returns))
+        : runProgramTests(code, exercise).filter((result) => result.error || result.got.join('\n') !== result.prints.join('\n'))
+
+    expect(failures.length).toBeGreaterThan(0)
+    if (exercise.kind === 'program') {
+      // A starter may be unfinished, but it must not crash.
+      for (const result of runProgramTests(code, exercise)) expect(result.error).toBeNull()
+    }
+  })
+
+  it('shows examples that agree with its tests', () => {
+    // Each example of a function exercise is written as a call, such as "area(3, 4)".
+    for (const exercise of lesson.exercises.filter((candidate) => candidate.kind === 'function')) {
+      for (const example of exercise.examples) {
+        const fn = new Function(`${pickCode(exercise.solutions[0].code)}\nreturn ${example.input}`)
+        expect(fn(), `${exercise.id}: ${example.input}`).toEqual(new Function(`return ${example.output}`)())
+      }
+    }
+  })
+})

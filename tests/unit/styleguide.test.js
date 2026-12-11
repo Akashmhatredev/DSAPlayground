@@ -21,6 +21,7 @@ const componentNames = [
   'ProgressBar',
   'BaseField',
   'EmptyState',
+  'RevealBox',
   'BaseDialog',
   'BaseIcon',
   'AnnotationNote',

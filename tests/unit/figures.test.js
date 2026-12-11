@@ -1,5 +1,7 @@
-import { enableAutoUnmount, mount } from '@vue/test-utils'
-import { afterEach, describe, expect, it } from 'vitest'
+import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { h } from 'vue'
+import { lessonFigure, lessonFigureKeys } from '@/components/figures/lessonFigures'
 import FigureExperiment from '@/components/figures/FigureExperiment.vue'
 import FigureLearn from '@/components/figures/FigureLearn.vue'
 import FigureLockers from '@/components/figures/FigureLockers.vue'
@@ -7,7 +9,13 @@ import FigureUnderstand from '@/components/figures/FigureUnderstand.vue'
 
 enableAutoUnmount(afterEach)
 
-const figures = { FigureLockers, FigureLearn, FigureExperiment, FigureUnderstand }
+// The figures lessons use are found by their files, so a new one is covered the moment it is added.
+const lessonFiles = import.meta.glob('/src/components/figures/lessons/Figure*.vue', { eager: true, import: 'default' })
+const lessonFigures = Object.fromEntries(
+  Object.entries(lessonFiles).map(([path, component]) => [path.match(/(Figure\w+)\.vue$/)[1], component]),
+)
+
+const figures = { FigureLockers, FigureLearn, FigureExperiment, FigureUnderstand, ...lessonFigures }
 
 // The text drawn inside a picture, as a list of its separate pieces.
 const drawnText = (wrapper) => wrapper.findAll('text').map((text) => text.text())
@@ -80,5 +88,95 @@ describe('FigureUnderstand', () => {
     expect(wrapper.findAll('rect.fig-done')).toHaveLength(1)
     expect(wrapper.findAll('g path')).toHaveLength(1)
     expect(wrapper.find('g:has(rect.fig-done) text').text()).toBe('the one you put on last')
+  })
+})
+
+describe('lesson figures', () => {
+  it('has one for each of the six foundation lessons', () => {
+    expect(lessonFigureKeys).toEqual([
+      'decision-fork',
+      'function-machine',
+      'input-steps-output',
+      'labelled-boxes',
+      'loop-laps',
+      'trace-table',
+    ])
+  })
+
+  it('names each figure after its file', () => {
+    expect(Object.keys(lessonFigures).sort()).toEqual([
+      'FigureDecisionFork',
+      'FigureFunctionMachine',
+      'FigureInputStepsOutput',
+      'FigureLabelledBoxes',
+      'FigureLoopLaps',
+      'FigureTraceTable',
+    ])
+  })
+
+  it.each(lessonFigureKeys.map((key) => [key]))('finds "%s" by its key and draws it', async (key) => {
+    // A figure is fetched on demand, so it is drawn inside a host, as a lesson would draw it.
+    const wrapper = mount({ render: () => h(lessonFigure(key)) })
+    await vi.dynamicImportSettled()
+    await flushPromises()
+
+    expect(wrapper.find('svg.figure').attributes('role')).toBe('img')
+  })
+
+  it('gives the same component each time a key is asked for', () => {
+    expect(lessonFigure('loop-laps')).toBe(lessonFigure('loop-laps'))
+  })
+
+  it('has nothing for a key that is not a figure', () => {
+    expect(lessonFigure('no-such-figure')).toBeNull()
+    expect(lessonFigure('constructor')).toBeNull()
+    expect(lessonFigure(undefined)).toBeNull()
+  })
+})
+
+describe('FigureDecisionFork', () => {
+  it('highlights exactly one branch, the one the example value takes', () => {
+    const wrapper = mount(lessonFigures.FigureDecisionFork)
+
+    // age is 11, so "age >= 13" is false.
+    expect(wrapper.findAll('rect.fig-active')).toHaveLength(1)
+    expect(wrapper.attributes('aria-label')).toContain('the false branch is the one taken')
+    expect(wrapper.find('g:has(rect.fig-active) .fig-body').text()).toBe('Sorry, too young.')
+  })
+})
+
+describe('FigureFunctionMachine', () => {
+  it('shows a result that really is what the machine makes of its arguments', () => {
+    const wrapper = mount(lessonFigures.FigureFunctionMachine)
+    const [first, second] = wrapper.findAll('rect.fig-active + text').map((text) => Number(text.text()))
+    const result = Number(wrapper.find('rect.fig-done + text').text())
+
+    expect(wrapper.find('.fig-body').text()).toBe('return a + b')
+    expect(first + second).toBe(result)
+  })
+})
+
+describe('FigureTraceTable', () => {
+  it('shows totals that really are the running sum of the prices', () => {
+    const wrapper = mount(lessonFigures.FigureTraceTable)
+    const rows = wrapper.findAll('g:has(.fig-body)').map((row) => row.findAll('text').map((text) => text.text()))
+
+    let total = 0
+    for (const [line, price, shown] of rows) {
+      if (price !== '—') total += Number(price)
+      expect(Number(shown), line).toBe(total)
+    }
+    expect(rows).toHaveLength(4)
+    expect(total).toBe(10)
+  })
+})
+
+describe('FigureInputStepsOutput', () => {
+  it('shows an output that really is the largest of the input', () => {
+    const wrapper = mount(lessonFigures.FigureInputStepsOutput)
+    const input = wrapper.findAll('rect.fig-sunk + text').map((text) => Number(text.text()))
+
+    expect(input).toEqual([4, 9, 2, 7])
+    expect(Number(wrapper.find('rect.fig-done + text').text())).toBe(Math.max(...input))
   })
 })

@@ -22,6 +22,18 @@ export const routes = [
     },
   },
   {
+    // The page replaces this title and description with the lesson's own once it has loaded.
+    path: '/learn/:lessonId',
+    name: 'lesson',
+    component: () => import('@/pages/LessonPage.vue'),
+    props: true,
+    meta: {
+      title: 'Lesson',
+      description:
+        'A DSA Playground lesson: the idea in plain words, an everyday picture, the code explained line by line, practice and interview questions.',
+    },
+  },
+  {
     path: '/dashboard',
     name: 'dashboard',
     component: () => import('@/pages/DashboardPage.vue'),
