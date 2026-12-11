@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseCard from '@/components/ui/BaseCard.vue'
 import BaseIcon from '@/components/ui/BaseIcon.vue'
-import { useLessonLocation } from '@/composables/lessonLink'
+import { lessonLocation } from '@/router/locations'
 import LessonRef from './LessonRef.vue'
 
 const props = defineProps({
@@ -13,8 +13,6 @@ const props = defineProps({
    */
   next: { type: Object, default: null },
 })
-
-const lessonLocation = useLessonLocation()
 
 // The words for each kind of suggestion that names a lesson.
 const wording = {
@@ -50,7 +48,7 @@ const location = computed(() => (props.next?.lesson ? lessonLocation(props.next.
         {{ ' ' }}
         <span class="label">{{ next.lesson.moduleTitle }}</span>
       </p>
-      <BaseButton v-if="location" variant="primary" :to="location">
+      <BaseButton variant="primary" :to="location">
         {{ words.action }}
         <BaseIcon name="arrow-right" size="sm" />
       </BaseButton>

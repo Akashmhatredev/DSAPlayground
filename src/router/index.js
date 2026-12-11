@@ -1,4 +1,4 @@
-import { createRouter, createWebHistory } from 'vue-router'
+import { START_LOCATION, createRouter, createWebHistory } from 'vue-router'
 import { site } from '@/config/site'
 import { routes } from './routes'
 
@@ -30,6 +30,16 @@ function setDescription(text) {
 }
 
 /**
+ * Sets the browser tab title and the page description. The router does this
+ * from the route table after each navigation. A page whose title is only known
+ * once its content has loaded, such as a lesson, calls it again itself.
+ */
+export function setPageMeta(title, description = site.description) {
+  document.title = pageTitle(title)
+  setDescription(description)
+}
+
+/**
  * Builds the app's router. The history is a parameter so the app can use the
  * browser's address bar while tests use an in-memory history.
  */
@@ -38,8 +48,10 @@ export function createAppRouter(history = createWebHistory(import.meta.env.BASE_
 
   router.afterEach((to, from, failure) => {
     if (failure) return
-    document.title = pageTitle(to.meta.title)
-    setDescription(to.meta.description ?? site.description)
+    // Following a link to another part of the same page is not a new page.
+    // The title stays, including one the page set for itself.
+    if (from !== START_LOCATION && to.path === from.path) return
+    setPageMeta(to.meta.title, to.meta.description)
   })
 
   return router

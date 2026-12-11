@@ -1,9 +1,11 @@
 <script setup>
+import { RouterLink } from 'vue-router'
 import AnnotationNote from '@/components/ui/AnnotationNote.vue'
 import BaseCallout from '@/components/ui/BaseCallout.vue'
 import BaseCard from '@/components/ui/BaseCard.vue'
 import BaseTag from '@/components/ui/BaseTag.vue'
 import { curriculumTotals, isBuilt, modulesByLevel } from '@/content/curriculum'
+import { lessonLocation } from '@/router/locations'
 
 const levels = modulesByLevel()
 const totals = curriculumTotals()
@@ -49,7 +51,8 @@ const lessonCount = (module) =>
       </p>
       <p v-else>
         {{ totals.builtModules }} of {{ totals.modules }} topics have lessons so far,
-        {{ totals.lessons }} lessons in all. The rest are marked <strong>not built yet</strong>.
+        {{ totals.lessons }} lessons in all. Those topics list their lessons, and each lesson is a link. The rest are
+        marked <strong>not built yet</strong>.
       </p>
     </BaseCallout>
 
@@ -81,7 +84,14 @@ const lessonCount = (module) =>
               {{ ' ' }}
               <span class="hand">{{ module.analogy }}</span>
             </p>
-            <BaseTag v-if="isBuilt(module)" tone="success">{{ lessonCount(module) }}</BaseTag>
+            <template v-if="isBuilt(module)">
+              <BaseTag tone="success">{{ lessonCount(module) }}</BaseTag>
+              <ol class="module-lessons">
+                <li v-for="lesson in module.lessons" :key="lesson.id">
+                  <RouterLink :to="lessonLocation(lesson.id)">{{ lesson.title }}</RouterLink>
+                </li>
+              </ol>
+            </template>
             <BaseTag v-else tone="paper">Not built yet</BaseTag>
           </BaseCard>
         </li>
@@ -90,7 +100,8 @@ const lessonCount = (module) =>
 
     <p class="curriculum-end">
       <AnnotationNote arrow="none" tone="cobalt" tilt="right">
-        that is all {{ totals.modules }}. the first lessons come next.
+        that is all {{ totals.modules }}.
+        {{ totals.lessons === 0 ? 'the first lessons come next.' : 'more lessons are on the way.' }}
       </AnnotationNote>
     </p>
   </div>
@@ -214,6 +225,20 @@ const lessonCount = (module) =>
 
 .module-analogy .hand {
   line-height: var(--leading-heading);
+}
+
+/* The lessons of a built topic, numbered in the order to read them. */
+.module-lessons {
+  display: grid;
+  gap: var(--space-2);
+  inline-size: 100%;
+  margin: 0;
+  padding: var(--space-3) 0 0 var(--space-5);
+  border-block-start: var(--border-dashed);
+}
+
+.module-lessons li {
+  margin: 0;
 }
 
 .curriculum-end {

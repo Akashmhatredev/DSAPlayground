@@ -1,0 +1,509 @@
+// Checks lessons against the format in schema.js.
+//
+// validateLesson looks at one lesson on its own. validateCurriculum looks at
+// all of them together: ids, titles, references between lessons, and the rule
+// that no word is used before the lesson that teaches it.
+//
+// Both return a list of problems as plain sentences, each starting with where
+// the problem is ("walkthrough.steps[2]: ..."). An empty list means the
+// content is sound. Nothing here runs lesson code; code is only checked to see
+// that it parses. Running it is the job of the content tests.
+import { countWords, inlineProblem, plainText } from '@/utils/richText'
+import {
+  CALLOUT_KINDS,
+  DEFAULT_LANGUAGE,
+  EXERCISE_KINDS,
+  INTERVIEW_TYPES,
+  LEVELS,
+  pickCode,
+  proseOf,
+  wordCount,
+} from './schema'
+
+const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
+const IDENTIFIER = /^[A-Za-z_$][\w$]*$/
+
+const KNOWN_PARTS = new Set([
+  'id',
+  'module',
+  'title',
+  'summary',
+  'terms',
+  'intro',
+  'why',
+  'analogy',
+  'beginner',
+  'technical',
+  'figures',
+  'walkthrough',
+  'complexity',
+  'prosCons',
+  'mistakes',
+  'applications',
+  'interview',
+  'exercises',
+  'takeaways',
+  'related',
+  // Added with their engines in a later step.
+  'demo',
+  'experiment',
+  'quiz',
+])
+
+// The fewest words each reading part may have and still say something.
+const MINIMUM_WORDS = { intro: 40, why: 40, analogy: 40, beginner: 120, technical: 80 }
+
+const isRecord = (value) => typeof value === 'object' && value !== null && !Array.isArray(value)
+const isText = (value) => typeof value === 'string' && value.trim().length > 0
+const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+/** Why a piece of code does not parse, or null when it does. */
+export function syntaxProblem(code) {
+  try {
+    // Building a function compiles the code without running any of it.
+    new Function(code)
+    return null
+  } catch (error) {
+    return error.message
+  }
+}
+
+/**
+ * A pattern that finds a term in running text: as a whole word, in any case,
+ * with the common endings (loop, loops, looped, looping).
+ */
+export function termPattern(term) {
+  return new RegExp(`(?<![\\w-])${escapeRegExp(term)}(?:s|es|d|ed|ing)?(?![\\w-])`, 'i')
+}
+
+// ---------------------------------------------------------------------------
+// One lesson
+// ---------------------------------------------------------------------------
+
+/**
+ * Checks one lesson. `figures` is the list of figure keys that exist; leave it
+ * out to skip that check.
+ */
+export function validateLesson(lesson, { figures = null } = {}) {
+  const problems = []
+  const report = (where, message) => problems.push(`${where}: ${message}`)
+
+  if (!isRecord(lesson)) return ['lesson: is not an object']
+
+  // --- small checkers, each reporting under the path it is given ----------
+
+  function text(value, where, { min = 1, sentence = false } = {}) {
+    if (!isText(value)) return report(where, 'is missing or empty')
+    const marking = inlineProblem(value)
+    if (marking) report(where, marking)
+    if (plainText(value).trim().length < min) report(where, `is too short to be useful (under ${min} characters)`)
+    // A sentence may close a quotation or a bracket after its full stop.
+    if (sentence && !/[.?!][”’"')]?$/.test(plainText(value).trim())) report(where, 'does not end like a sentence')
+  }
+
+  function list(value, where, { min = 1, each }) {
+    if (!Array.isArray(value)) return report(where, 'is missing or is not a list')
+    if (value.length < min) report(where, `needs at least ${min}, has ${value.length}`)
+    value.forEach((item, index) => each(item, `${where}[${index}]`))
+  }
+
+  const texts = (value, where, options = {}) =>
+    list(value, where, { min: options.min ?? 1, each: (item, path) => text(item, path, { min: options.minLength ?? 10 }) })
+
+  function code(sample, where) {
+    if (!isRecord(sample) || !isText(sample[DEFAULT_LANGUAGE])) {
+      return report(where, `is missing its ${DEFAULT_LANGUAGE} code`)
+    }
+    const problem = syntaxProblem(sample[DEFAULT_LANGUAGE])
+    if (problem) report(where, `does not parse (${problem})`)
+  }
+
+  function block(value, where) {
+    if (typeof value === 'string') return text(value, where, { min: 10 })
+    if (!isRecord(value)) return report(where, 'is neither text nor a block')
+
+    switch (value.type) {
+      case 'list':
+        texts(value.items, `${where}.items`, { min: 2, minLength: 3 })
+        break
+      case 'code':
+        code(value.code, `${where}.code`)
+        if (value.caption !== undefined) text(value.caption, `${where}.caption`)
+        break
+      case 'callout':
+        if (!CALLOUT_KINDS.includes(value.kind)) report(`${where}.kind`, `"${value.kind}" is not a kind of callout`)
+        text(value.text, `${where}.text`, { min: 20 })
+        break
+      case 'table':
+        texts(value.head, `${where}.head`, { min: 2, minLength: 1 })
+        list(value.rows, `${where}.rows`, {
+          each(row, path) {
+            if (!Array.isArray(row) || row.length !== value.head?.length) {
+              return report(path, 'does not have one cell for each column')
+            }
+            row.forEach((cell, index) => text(cell, `${path}[${index}]`))
+          },
+        })
+        break
+      case 'figure':
+        figure(value, where)
+        break
+      default:
+        report(where, `"${value.type}" is not a type of block`)
+    }
+  }
+
+  function blocks(value, where, minWords = 0) {
+    list(value, where, { each: block })
+    if (Array.isArray(value) && wordCount(value) < minWords) {
+      report(where, `is too thin: ${wordCount(value)} words, needs at least ${minWords}`)
+    }
+  }
+
+  function figure(value, where) {
+    if (!isRecord(value)) return report(where, 'is not a figure')
+    if (!isText(value.figure)) report(`${where}.figure`, 'is missing')
+    else if (figures && !figures.includes(value.figure)) report(`${where}.figure`, `there is no figure called "${value.figure}"`)
+    text(value.caption, `${where}.caption`, { min: 20 })
+  }
+
+  function level(value, where) {
+    if (!LEVELS.includes(value)) report(where, `"${value}" is not a level`)
+  }
+
+  function ownId(value, where) {
+    if (typeof value !== 'string' || !ID.test(value)) return report(where, 'is not an id (lowercase words joined by hyphens)')
+    if (isText(lesson.id) && !value.startsWith(`${lesson.id}-`)) report(where, `must start with "${lesson.id}-"`)
+  }
+
+  function cost(value, where) {
+    if (!isRecord(value)) return report(where, 'is missing')
+    text(value.time, `${where}.time`, { min: 5 })
+    text(value.space, `${where}.space`, { min: 5 })
+  }
+
+  // --- the parts, in the order of schema.js -------------------------------
+
+  for (const key of Object.keys(lesson)) {
+    if (!KNOWN_PARTS.has(key)) report(key, 'is not a part of a lesson (check the spelling)')
+  }
+
+  if (typeof lesson.id !== 'string' || !ID.test(lesson.id)) report('id', 'is not an id (lowercase words joined by hyphens)')
+  if (typeof lesson.module !== 'string' || !ID.test(lesson.module)) report('module', 'is not a module id')
+  text(lesson.title, 'title', { min: 3 })
+  if (isText(lesson.title) && lesson.title.length > 70) report('title', 'is longer than 70 characters')
+  text(lesson.summary, 'summary', { min: 40, sentence: true })
+  if (isText(lesson.summary) && plainText(lesson.summary).length > 220) report('summary', 'is longer than one sentence should be')
+
+  // New words. Each must be introduced in bold somewhere in the reading parts.
+  const reading = ['intro', 'why', 'analogy', 'beginner', 'technical'].flatMap((key) => proseOf(lesson[key]))
+  const introduced = reading.flatMap((string) => [...string.matchAll(/\*\*([^*]+)\*\*/g)].map((match) => match[1].toLowerCase()))
+  const seenTerms = new Set()
+  list(lesson.terms, 'terms', {
+    each(entry, where) {
+      if (!isRecord(entry)) return report(where, 'is not a term with a meaning')
+      text(entry.term, `${where}.term`)
+      text(entry.meaning, `${where}.meaning`, { min: 20, sentence: true })
+      if (!isText(entry.term)) return
+
+      const term = entry.term.toLowerCase()
+      if (seenTerms.has(term)) report(`${where}.term`, `"${entry.term}" is defined twice`)
+      seenTerms.add(term)
+      if (!introduced.some((word) => termPattern(term).test(word))) {
+        report(`${where}.term`, `"${entry.term}" is never introduced in bold (**${entry.term}**) in the reading parts`)
+      }
+    },
+  })
+
+  for (const [key, minWords] of Object.entries(MINIMUM_WORDS)) blocks(lesson[key], key, minWords)
+
+  list(lesson.figures, 'figures', { each: figure })
+
+  // The code walkthrough: every line that does something must be explained.
+  const walkthrough = lesson.walkthrough
+  if (!isRecord(walkthrough)) {
+    report('walkthrough', 'is missing')
+  } else {
+    text(walkthrough.intro, 'walkthrough.intro', { min: 20 })
+    code(walkthrough.code, 'walkthrough.code')
+
+    const lines = pickCode(walkthrough.code).replace(/\n$/, '').split('\n')
+    const explained = new Set()
+    list(walkthrough.steps, 'walkthrough.steps', {
+      min: 3,
+      each(step, where) {
+        if (!isRecord(step)) return report(where, 'is not a step')
+        text(step.text, `${where}.text`, { min: 20 })
+
+        const [from, to = from] = Array.isArray(step.lines) ? step.lines : []
+        if (!Number.isInteger(from) || !Number.isInteger(to) || from < 1 || to < from) {
+          return report(`${where}.lines`, 'must be [line] or [first line, last line]')
+        }
+        if (to > lines.length) return report(`${where}.lines`, `line ${to} is past the end of the code (${lines.length} lines)`)
+        for (let line = from; line <= to; line += 1) explained.add(line)
+      },
+    })
+    lines.forEach((line, index) => {
+      // A line holding only brackets does nothing that needs explaining.
+      if (/[A-Za-z0-9]/.test(line) && !explained.has(index + 1)) {
+        report('walkthrough.steps', `line ${index + 1} of the code is never explained`)
+      }
+    })
+
+    if (walkthrough.output !== undefined) {
+      list(walkthrough.output, 'walkthrough.output', {
+        each(line, where) {
+          if (typeof line !== 'string') report(where, 'is not a line of text')
+        },
+      })
+    }
+  }
+
+  if (!isRecord(lesson.complexity)) {
+    report('complexity', 'is missing')
+  } else {
+    const { time, space } = lesson.complexity
+    if (!isRecord(time)) {
+      report('complexity.time', 'is missing')
+    } else {
+      for (const key of ['summary', 'best', 'average', 'worst']) {
+        text(time[key], `complexity.time.${key}`, { min: 15, sentence: true })
+      }
+      blocks(time.why, 'complexity.time.why', 20)
+    }
+    if (!isRecord(space)) {
+      report('complexity.space', 'is missing')
+    } else {
+      text(space.summary, 'complexity.space.summary', { min: 15, sentence: true })
+      blocks(space.why, 'complexity.space.why', 15)
+    }
+  }
+
+  if (!isRecord(lesson.prosCons)) {
+    report('prosCons', 'is missing')
+  } else {
+    texts(lesson.prosCons.pros, 'prosCons.pros', { min: 2, minLength: 20 })
+    texts(lesson.prosCons.cons, 'prosCons.cons', { min: 2, minLength: 20 })
+  }
+
+  list(lesson.mistakes, 'mistakes', {
+    min: 2,
+    each(mistake, where) {
+      if (!isRecord(mistake)) return report(where, 'is not a mistake')
+      text(mistake.title, `${where}.title`, { min: 5 })
+      text(mistake.text, `${where}.text`, { min: 40 })
+      if (mistake.wrong !== undefined) code(mistake.wrong, `${where}.wrong`)
+      if (mistake.right !== undefined) code(mistake.right, `${where}.right`)
+    },
+  })
+
+  list(lesson.applications, 'applications', {
+    min: 2,
+    each(application, where) {
+      if (!isRecord(application)) return report(where, 'is not an application')
+      text(application.title, `${where}.title`, { min: 3 })
+      text(application.text, `${where}.text`, { min: 40 })
+    },
+  })
+
+  list(lesson.interview, 'interview', {
+    min: 2,
+    each(question, where) {
+      if (!isRecord(question)) return report(where, 'is not a question')
+      ownId(question.id, `${where}.id`)
+      level(question.level, `${where}.level`)
+      if (!INTERVIEW_TYPES.includes(question.type)) report(`${where}.type`, `"${question.type}" is not a type of question`)
+      text(question.question, `${where}.question`, { min: 15 })
+      text(question.expects, `${where}.expects`, { min: 40 })
+      text(question.approach, `${where}.approach`, { min: 40 })
+      texts(question.steps, `${where}.steps`, { min: 2 })
+      text(question.why, `${where}.why`, { min: 40 })
+      texts(question.hints, `${where}.hints`)
+      texts(question.followUps, `${where}.followUps`)
+      if (!Array.isArray(question.alternatives)) report(`${where}.alternatives`, 'is missing (use an empty list when there are none)')
+      else texts(question.alternatives, `${where}.alternatives`, { min: 0 })
+
+      const needsSnippet = ['trace', 'debugging'].includes(question.type)
+      const needsCode = ['coding', 'debugging'].includes(question.type)
+      if (question.snippet !== undefined || needsSnippet) code(question.snippet, `${where}.snippet`)
+      if (question.code !== undefined || needsCode) code(question.code, `${where}.code`)
+      if (question.complexity !== undefined || question.type === 'coding') cost(question.complexity, `${where}.complexity`)
+    },
+  })
+
+  list(lesson.exercises, 'exercises', {
+    each(exercise, where) {
+      if (!isRecord(exercise)) return report(where, 'is not an exercise')
+      ownId(exercise.id, `${where}.id`)
+      text(exercise.title, `${where}.title`, { min: 3 })
+      level(exercise.level, `${where}.level`)
+      blocks(exercise.prompt, `${where}.prompt`, 10)
+      texts(exercise.hints, `${where}.hints`)
+      texts(exercise.constraints, `${where}.constraints`, { min: 0, minLength: 5 })
+      list(exercise.examples, `${where}.examples`, {
+        min: 0,
+        each(example, path) {
+          if (!isRecord(example) || !isText(example.input) || !isText(example.output)) {
+            report(path, 'needs an input and an output, both as text')
+          }
+        },
+      })
+
+      const kind = exercise.kind
+      if (!EXERCISE_KINDS.includes(kind)) return report(`${where}.kind`, `"${kind}" is not a kind of exercise`)
+
+      list(exercise.solutions, `${where}.solutions`, {
+        each(solution, path) {
+          if (!isRecord(solution)) return report(path, 'is not a solution')
+          text(solution.title, `${path}.title`, { min: 3 })
+          text(solution.explanation, `${path}.explanation`, { min: 40 })
+          cost(solution.complexity, `${path}.complexity`)
+          if (kind === 'steps') texts(solution.steps, `${path}.steps`, { min: 3 })
+          else code(solution.code, `${path}.code`)
+        },
+      })
+
+      if (kind === 'steps') return
+      code(exercise.starter, `${where}.starter`)
+
+      if (kind === 'program') {
+        const given = exercise.given
+        if (!Array.isArray(given) || given.some((name) => !IDENTIFIER.test(name))) {
+          report(`${where}.given`, 'must list the names of the values that are set for the learner')
+        }
+        list(exercise.tests, `${where}.tests`, {
+          min: 2,
+          each(test, path) {
+            const names = isRecord(test?.given) ? Object.keys(test.given).sort().join() : null
+            if (names === null || (Array.isArray(given) && names !== [...given].sort().join())) {
+              report(`${path}.given`, 'must set exactly the values named in `given`')
+            }
+            if (!Array.isArray(test?.prints) || test.prints.some((line) => typeof line !== 'string')) {
+              report(`${path}.prints`, 'must list the lines the program should print')
+            }
+          },
+        })
+      }
+
+      if (kind === 'function') {
+        if (typeof exercise.functionName !== 'string' || !IDENTIFIER.test(exercise.functionName)) {
+          report(`${where}.functionName`, 'is not a name a function can have')
+        }
+        list(exercise.tests, `${where}.tests`, {
+          min: 3,
+          each(test, path) {
+            if (!Array.isArray(test?.args)) report(`${path}.args`, 'must be the list of arguments to call with')
+            if (!isRecord(test) || !('returns' in test)) report(`${path}.returns`, 'is missing')
+          },
+        })
+      }
+    },
+  })
+
+  texts(lesson.takeaways, 'takeaways', { min: 3, minLength: 20 })
+
+  list(lesson.related, 'related', {
+    each(entry, where) {
+      if (!isRecord(entry)) return report(where, 'is not a reference')
+      const targets = ['lesson', 'module'].filter((key) => entry[key] !== undefined)
+      if (targets.length !== 1) report(where, 'must name exactly one of `lesson` or `module`')
+      else if (typeof entry[targets[0]] !== 'string' || !ID.test(entry[targets[0]])) report(`${where}.${targets[0]}`, 'is not an id')
+      text(entry.why, `${where}.why`, { min: 20 })
+    },
+  })
+
+  return problems
+}
+
+// ---------------------------------------------------------------------------
+// All the lessons together
+// ---------------------------------------------------------------------------
+
+/**
+ * Checks the lessons against the curriculum and against each other.
+ *
+ *   modules  the curriculum's modules
+ *   lessons  every lesson file found: [{ module: folder name, id: file name, lesson }]
+ */
+export function validateCurriculum({ modules, lessons }) {
+  const problems = []
+  const report = (where, message) => problems.push(`${where}: ${message}`)
+
+  const listed = modules.flatMap((module) => module.lessons.map((entry) => ({ ...entry, module: module.id })))
+  const moduleIds = new Set(modules.map((module) => module.id))
+  const files = new Map(lessons.map((file) => [file.id, file]))
+
+  // Every lesson in the curriculum has a file in the right folder, and every file is in the curriculum.
+  for (const entry of listed) {
+    const file = files.get(entry.id)
+    if (!file) {
+      report(entry.id, `is in the curriculum but has no file at lessons/${entry.module}/${entry.id}.js`)
+      continue
+    }
+    if (file.module !== entry.module) report(entry.id, `is in the folder "${file.module}" but the curriculum puts it in "${entry.module}"`)
+    if (file.lesson?.id !== entry.id) report(entry.id, `the file says its id is "${file.lesson?.id}"`)
+    if (file.lesson?.module !== entry.module) report(entry.id, `the file says its module is "${file.lesson?.module}"`)
+    if (file.lesson?.title !== entry.title) {
+      report(entry.id, `is titled "${file.lesson?.title}" in its file and "${entry.title}" in the curriculum`)
+    }
+  }
+  const listedIds = new Set(listed.map((entry) => entry.id))
+  for (const file of lessons) {
+    if (!listedIds.has(file.id)) report(file.id, 'has a file but is not listed in the curriculum')
+  }
+
+  // Lessons in teaching order, for the checks that depend on order.
+  const ordered = listed.map((entry) => files.get(entry.id)?.lesson).filter((lesson) => typeof lesson === 'object' && lesson !== null)
+
+  // Question and exercise ids are unique across the whole curriculum.
+  const owners = new Map()
+  for (const lesson of ordered) {
+    for (const item of [...(lesson.interview ?? []), ...(lesson.exercises ?? [])]) {
+      if (owners.has(item?.id)) report(lesson.id, `the id "${item.id}" is already used in "${owners.get(item.id)}"`)
+      else owners.set(item?.id, lesson.id)
+    }
+  }
+
+  // References lead somewhere real.
+  for (const lesson of ordered) {
+    for (const [index, entry] of (lesson.related ?? []).entries()) {
+      const where = `${lesson.id} related[${index}]`
+      if (entry?.lesson !== undefined) {
+        if (entry.lesson === lesson.id) report(where, 'points at the lesson itself')
+        else if (!listedIds.has(entry.lesson)) report(where, `there is no lesson called "${entry.lesson}"`)
+      }
+      if (entry?.module !== undefined && !moduleIds.has(entry.module)) report(where, `there is no module called "${entry.module}"`)
+    }
+  }
+
+  // A word is taught once, and never used before the lesson that teaches it.
+  const taughtIn = new Map()
+  for (const lesson of ordered) {
+    for (const entry of lesson.terms ?? []) {
+      const term = String(entry?.term ?? '').toLowerCase()
+      if (!term) continue
+      if (taughtIn.has(term)) report(lesson.id, `teaches "${entry.term}", which "${taughtIn.get(term)}" already taught`)
+      else taughtIn.set(term, lesson.id)
+    }
+  }
+  ordered.forEach((lesson, position) => {
+    // What points forward to later lessons is allowed to name them.
+    const { related, ...rest } = lesson
+    const words = proseOf(rest).map(plainText)
+
+    for (const later of ordered.slice(position + 1)) {
+      for (const entry of later.terms ?? []) {
+        if (taughtIn.get(String(entry?.term ?? '').toLowerCase()) !== later.id) continue
+        const pattern = termPattern(entry.term)
+        const found = words.find((text) => pattern.test(text))
+        if (found) {
+          const at = found.search(pattern)
+          const excerpt = found.slice(Math.max(0, at - 30), at + entry.term.length + 30).trim()
+          report(lesson.id, `uses "${entry.term}" before "${later.id}" teaches it: "...${excerpt}..."`)
+        }
+      }
+    }
+  })
+
+  return problems
+}

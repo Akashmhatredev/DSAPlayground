@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createMemoryHistory } from 'vue-router'
 import { site } from '@/config/site'
-import { createAppRouter, pageTitle, scrollBehavior } from '@/router'
+import { createAppRouter, pageTitle, scrollBehavior, setPageMeta } from '@/router'
 import { routes } from '@/router/routes'
 import { routerAt } from './helpers'
 
@@ -14,6 +14,26 @@ describe('route table', () => {
   it('resolves /learn to the curriculum route', () => {
     const router = createAppRouter(createMemoryHistory())
     expect(router.resolve('/learn').name).toBe('learn')
+  })
+
+  it('resolves /learn/<lesson id> to the lesson route, with the id as a parameter', () => {
+    const router = createAppRouter(createMemoryHistory())
+    const target = router.resolve('/learn/loops')
+
+    expect(target.name).toBe('lesson')
+    expect(target.params).toEqual({ lessonId: 'loops' })
+  })
+
+  it('keeps /learn itself as the curriculum, not a lesson', () => {
+    const router = createAppRouter(createMemoryHistory())
+
+    expect(router.resolve('/learn').name).toBe('learn')
+    expect(router.resolve('/learn/').name).toBe('learn')
+    expect(router.resolve('/learn/loops/extra').name).toBe('not-found')
+  })
+
+  it('hands the lesson id to the lesson page as a prop', () => {
+    expect(routes.find((route) => route.name === 'lesson').props).toBe(true)
   })
 
   it('resolves /dashboard to the dashboard route', () => {
@@ -74,6 +94,58 @@ describe('page titles', () => {
     expect(document.title).toBe(`Dashboard · ${site.name}`)
 
     await router.push('/')
+    expect(document.title).toBe(site.name)
+  })
+})
+
+describe('titles set by a page for itself', () => {
+  it('sets the tab title and the description together', () => {
+    setPageMeta('Loops', 'About loops.')
+
+    expect(document.title).toBe(`Loops · ${site.name}`)
+    expect(document.querySelector('meta[name="description"]').getAttribute('content')).toBe('About loops.')
+  })
+
+  it('falls back to the site description', () => {
+    setPageMeta('Loops')
+
+    expect(document.querySelector('meta[name="description"]').getAttribute('content')).toBe(site.description)
+  })
+
+  it('are kept when the learner follows a link to another part of the same page', async () => {
+    const router = await routerAt('/learn/loops')
+    setPageMeta('Loops: repeating work', 'About loops.')
+
+    await router.push('/learn/loops#why')
+
+    expect(document.title).toBe(`Loops: repeating work · ${site.name}`)
+    expect(document.querySelector('meta[name="description"]').getAttribute('content')).toBe('About loops.')
+  })
+
+  it('are replaced when the learner goes to a different page', async () => {
+    const router = await routerAt('/learn/loops')
+    setPageMeta('Loops: repeating work', 'About loops.')
+
+    await router.push('/dashboard')
+
+    expect(document.title).toBe(`Dashboard · ${site.name}`)
+  })
+
+  it('are replaced when the learner goes from one lesson to another', async () => {
+    const router = await routerAt('/learn/loops')
+    setPageMeta('Loops: repeating work', 'About loops.')
+
+    await router.push('/learn/functions')
+
+    // The route's own title, until the new lesson has loaded and set its own.
+    expect(document.title).toBe(`Lesson · ${site.name}`)
+  })
+
+  it('still sets the title on the very first page load', async () => {
+    document.title = 'something else'
+
+    await routerAt('/')
+
     expect(document.title).toBe(site.name)
   })
 })

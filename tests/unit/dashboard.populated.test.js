@@ -28,13 +28,9 @@ afterEach(() => {
   localStorage.clear()
 })
 
-/**
- * Mounts the dashboard. `before` runs against the store first, to record
- * activity. `lessonPages` adds a lesson route, as a later step will.
- */
-async function mountDashboard({ before, lessonPages = false } = {}) {
+/** Mounts the dashboard. `before` runs against the store first, to record activity. */
+async function mountDashboard({ before } = {}) {
   const router = await routerAt('/dashboard')
-  if (lessonPages) router.addRoute({ path: '/learn/:lessonId', name: 'lesson', component: { render: () => null } })
 
   const pinia = createPinia()
   const progress = useProgressStore(pinia)
@@ -366,31 +362,38 @@ describe('DashboardPage with recorded activity', () => {
 })
 
 describe('DashboardPage: lesson names', () => {
-  it('are plain text while lesson pages do not exist, so nothing leads nowhere', async () => {
-    const { wrapper } = await mountDashboard({ before: aWeekOfLearning })
-
-    expect(wrapper.findAll('.lesson-ref').length).toBeGreaterThan(5)
-    for (const name of wrapper.findAll('.lesson-ref')) expect(name.element.tagName).toBe('SPAN')
-    expect(wrapper.find('.continue a').exists()).toBe(false)
-    expect(wrapper.findAll('a[href^="/learn/"]')).toHaveLength(0)
-  })
-
-  it('become links to the lesson once lesson pages exist', async () => {
-    const { wrapper, router } = await mountDashboard({ before: aWeekOfLearning, lessonPages: true })
+  it('are links to the lesson, everywhere a lesson is named', async () => {
+    const { wrapper, router } = await mountDashboard({ before: aWeekOfLearning })
     const names = wrapper.findAll('.lesson-ref')
 
-    for (const name of names) expect(name.element.tagName).toBe('A')
+    expect(names.length).toBeGreaterThan(5)
+    for (const name of names) {
+      expect(name.element.tagName).toBe('A')
+      expect(router.resolve(name.attributes('href')).name).toBe('lesson')
+    }
     expect(wrapper.find('[aria-labelledby="recent-title"] .lesson-ref').attributes('href')).toBe('/learn/strings-intro')
     expect(wrapper.find('#quizzes .lesson-ref').attributes('href')).toBe('/learn/arrays-intro')
     expect(brokenLinks(wrapper, router)).toEqual([])
   })
 
-  it('give the continue card a button that opens the lesson, once lesson pages exist', async () => {
-    const { wrapper } = await mountDashboard({ before: aWeekOfLearning, lessonPages: true })
+  it('give the continue card a button that opens the lesson', async () => {
+    const { wrapper } = await mountDashboard({ before: aWeekOfLearning })
     const button = wrapper.find('.continue a.button')
 
     expect(button.text()).toBe('Back to this lesson')
     expect(button.attributes('href')).toBe('/learn/strings-intro')
+  })
+
+  it('leave the continue card without a lesson button when every lesson is finished', async () => {
+    const { wrapper } = await mountDashboard({
+      before(progress) {
+        for (const id of ['arrays-intro', 'array-reading', 'array-inserting', 'strings-intro', 'string-searching']) {
+          progress.completeLesson(id)
+        }
+      },
+    })
+
+    expect(wrapper.find('.continue a.button').attributes('href')).toBe('/learn')
   })
 })
 

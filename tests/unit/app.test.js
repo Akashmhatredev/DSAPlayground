@@ -1,5 +1,5 @@
 import { enableAutoUnmount, flushPromises } from '@vue/test-utils'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { site } from '@/config/site'
 import { accessibleText, brokenLinks, mountApp } from './helpers'
 
@@ -50,8 +50,10 @@ describe('app shell', () => {
     expect(wrapper.find('footer nav a[href="/styleguide"]').text()).toBe('Styleguide')
   })
 
-  it.each(['/', '/learn', '/dashboard', '/styleguide', '/no-such-page'])('has no link to a missing page on %s', async (path) => {
+  it.each(['/', '/learn', '/learn/loops', '/learn/no-such-lesson', '/dashboard', '/styleguide', '/no-such-page'])('has no link to a missing page on %s', async (path) => {
     const { wrapper, router } = await mountApp(path)
+    await vi.dynamicImportSettled()
+    await flushPromises()
 
     expect(brokenLinks(wrapper, router)).toEqual([])
   })
