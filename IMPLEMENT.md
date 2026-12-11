@@ -2,10 +2,10 @@
 
 This file is the single source of truth for what gets built, in what order, and where each step stands. It is updated at the start and at the end of every step, so work can resume from it at any time.
 
-- **Last updated:** 2026-12-09
-- **Current step:** 1, Project setup and architecture
+- **Last updated:** 2026-12-11
+- **Current step:** 3, Landing page and navigation
 - **Current status:** `WAITING FOR MANUAL MERGE`
-- **Next action (owner):** review the uncommitted work on `feat/001-project-foundation`, commit it, merge it into `main` (section 3, "Manual merge instructions"), then send `next`. Also paste the descriptions for issues #1–#9 from section 6.
+- **Next action (owner):** review the uncommitted work on `feat/003-landing-page` (run `npm run dev`, look at `/` and `/learn`, and try the menu on a narrow window), commit it **including `IMPLEMENT.md`**, merge it into `main` (section 3, "Manual merge instructions"), then send `next`. The descriptions for issues #1–#9 in section 6 still need pasting into GitHub.
 
 ---
 
@@ -68,44 +68,49 @@ The **Description** column tracks the issue text on GitHub separately: `PENDING`
 
 | Step | Issue | Title | Branch | Issue | Description | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | #1 | Project setup and architecture | `feat/001-project-foundation` | exists | `PENDING` | `WAITING FOR MANUAL MERGE` |
-| 2 | #2 | Design system and branding | `feat/002-dsa-design-system` | exists | `PENDING` | `BRANCH READY` |
-| 3 | #3 | Landing page and navigation | `feat/003-landing-page` | exists | `PENDING` | `BRANCH READY` |
+| 1 | #1 | Project setup and architecture | `feat/001-project-foundation` | exists, closed | `PENDING` | `COMPLETED` |
+| 2 | #2 | Design system and branding | `feat/002-dsa-design-system` | exists, closed | `PENDING` | `COMPLETED` |
+| 3 | #3 | Landing page and navigation | `feat/003-landing-page` | exists | `PENDING` | `WAITING FOR MANUAL MERGE` |
 | 4 | #4 | Learning dashboard and progress | `feat/004-learning-dashboard` | exists | `PENDING` | `BRANCH READY` |
 | 5 | #5 | Curriculum and lesson engine | `feat/005-curriculum-engine` | exists | `PENDING` | `BRANCH READY` |
 | 6 | #6 | Learn → Experiment → Understand | `feat/006-learning-workflow` | exists | `PENDING` | `BRANCH READY` |
 | 7 | #7 | Big O visualizer | `feat/007-big-o-visualizer` | exists | `PENDING` | `BRANCH READY` |
 | 8 | #8 | Array and string visualizers | `feat/008-array-string-visualizer` | exists | `PENDING` | `BRANCH READY` |
 | 9 | #9 | Searching and sorting animations | `feat/009-search-sort-visualizer` | exists | `PENDING` | `BRANCH READY` |
-| 10 | #10 expected | Recursion and Backtracking Visualizer | `feat/010-recursion-visualizer` | not created | n/a | `NOT STARTED` |
-| 11 | #11 expected | JavaScript coding playground | `feat/011-coding-playground` | not created | n/a | `NOT STARTED` |
-| 12 | #12 expected | Linked list, stack and queue visualizers | `feat/012-linked-list-stack-queue` | not created | n/a | `NOT STARTED` |
-| 13 | #13 expected | Hash table visualizer | `feat/013-hash-table-visualizer` | not created | n/a | `NOT STARTED` |
-| 14 | #14 expected | Two pointers, sliding window and prefix sums | `feat/014-array-patterns` | not created | n/a | `NOT STARTED` |
-| 15 | #15 expected | Binary tree and BST visualizers | `feat/015-tree-bst-visualizer` | not created | n/a | `NOT STARTED` |
-| 16 | #16 expected | Heap and trie visualizers | `feat/016-heap-trie-visualizer` | not created | n/a | `NOT STARTED` |
-| 17 | #17 expected | Graph traversal visualizer | `feat/017-graph-traversal-visualizer` | not created | n/a | `NOT STARTED` |
-| 18 | #18 expected | Shortest paths, spanning trees and union-find | `feat/018-shortest-path-mst-dsu` | not created | n/a | `NOT STARTED` |
-| 19 | #19 expected | Greedy algorithms and dynamic programming tables | `feat/019-greedy-dp-visualizer` | not created | n/a | `NOT STARTED` |
-| 20 | #20 expected | Bit manipulation and monotonic stack and queue | `feat/020-bits-monotonic-visualizer` | not created | n/a | `NOT STARTED` |
-| 21 | #21 expected | Advanced strings, advanced patterns and competitive programming | `feat/021-advanced-algorithms` | not created | n/a | `NOT STARTED` |
-| 22 | #22 expected | Interview mode and question bank | `feat/022-interview-mode` | not created | n/a | `NOT STARTED` |
-| 23 | #23 expected | Timed mock interviews | `feat/023-mock-interviews` | not created | n/a | `NOT STARTED` |
-| 24 | #24 expected | Revision queue and weak-topic practice | `feat/024-revision-weak-topics` | not created | n/a | `NOT STARTED` |
-| 25 | #25 expected | Accessibility, responsiveness and release polish | `feat/025-polish-release` | not created | n/a | `NOT STARTED` |
+| 10 | to be created | Recursion and Backtracking Visualizer | `feat/010-recursion-visualizer` | not created | n/a | `NOT STARTED` |
+| 11 | to be created | JavaScript coding playground | `feat/011-coding-playground` | not created | n/a | `NOT STARTED` |
+| 12 | to be created | Linked list, stack and queue visualizers | `feat/012-linked-list-stack-queue` | not created | n/a | `NOT STARTED` |
+| 13 | to be created | Hash table visualizer | `feat/013-hash-table-visualizer` | not created | n/a | `NOT STARTED` |
+| 14 | to be created | Two pointers, sliding window and prefix sums | `feat/014-array-patterns` | not created | n/a | `NOT STARTED` |
+| 15 | to be created | Binary tree and BST visualizers | `feat/015-tree-bst-visualizer` | not created | n/a | `NOT STARTED` |
+| 16 | to be created | Heap and trie visualizers | `feat/016-heap-trie-visualizer` | not created | n/a | `NOT STARTED` |
+| 17 | to be created | Graph traversal visualizer | `feat/017-graph-traversal-visualizer` | not created | n/a | `NOT STARTED` |
+| 18 | to be created | Shortest paths, spanning trees and union-find | `feat/018-shortest-path-mst-dsu` | not created | n/a | `NOT STARTED` |
+| 19 | to be created | Greedy algorithms and dynamic programming tables | `feat/019-greedy-dp-visualizer` | not created | n/a | `NOT STARTED` |
+| 20 | to be created | Bit manipulation and monotonic stack and queue | `feat/020-bits-monotonic-visualizer` | not created | n/a | `NOT STARTED` |
+| 21 | to be created | Advanced strings, advanced patterns and competitive programming | `feat/021-advanced-algorithms` | not created | n/a | `NOT STARTED` |
+| 22 | to be created | Interview mode and question bank | `feat/022-interview-mode` | not created | n/a | `NOT STARTED` |
+| 23 | to be created | Timed mock interviews | `feat/023-mock-interviews` | not created | n/a | `NOT STARTED` |
+| 24 | to be created | Revision queue and weak-topic practice | `feat/024-revision-weak-topics` | not created | n/a | `NOT STARTED` |
+| 25 | to be created | Accessibility, responsiveness and release polish | `feat/025-polish-release` | not created | n/a | `NOT STARTED` |
 
 Where the roadmap comes from:
 
 - **Steps 1–9:** the titles are the titles of the existing GitHub issues #1–#9, and the branches are the nine branches that already exist on the remote.
 - **Step 10:** title and branch are the example given in the workflow instructions.
+- **Issue numbers from step 10 on:** not known until each issue is created. Pull request #10 took the number 10 (see "Issue numbers and step numbers" in section 3), so this file records the real number when an issue is made.
 - **Steps 11–25:** titles, branch names and order are **proposed** in this file to cover the rest of the master brief. No roadmap for them was found in the repository or in the issues. Rename or reorder them here before their step starts and the workflow follows the file.
 
-### GitHub state (checked 2026-12-09)
+### GitHub state (checked 2026-12-11)
 
 - GitHub CLI is installed but **not logged in**. By instruction it is never logged in from this workflow.
 - The repository is public, so issues can be **read** through GitHub's public API without a login. They cannot be edited that way.
-- Issues #1–#9 exist, are open, and have **empty descriptions**. No other issues or pull requests exist.
-- Remote branches `feat/001-…` through `feat/009-…` exist. All nine point at `489ef57` ("first commit"), the same commit as `main`, and hold no work.
+- Issues #1–#9 exist. #1 and #2 are closed; #3–#9 are open. All nine still have **empty descriptions**.
+- Pull request #10 merged step 1 and pull request #11 merged step 2. `main` is at `7a3badf`.
+- `feat/003-landing-page` was fast-forwarded locally from `0d4f1b3` to `7a3badf` for step 3. That fast-forward has not been pushed; the remote branch is still at `0d4f1b3`.
+- Remote branches `feat/004-…` through `feat/009-…` still point at `489ef57` ("first commit") and hold no work.
+
+**This file on `main` is out of date.** The step 2 commit (`6542944`) included every step 2 file except `IMPLEMENT.md`, so `main` still carries the step 1 version of this tracker. The up-to-date version has travelled as an uncommitted change in the working tree and now also holds step 3. Include `IMPLEMENT.md` when committing step 3 and `main` catches up.
 
 **Manual action for the owner:** paste the descriptions from section 6 into issues #1–#9. See "Updating issue descriptions by hand" below.
 
@@ -177,6 +182,8 @@ Because nothing is committed without an explicit request, a finished step sits a
    git push origin <branch>
    ```
 
+   `git add -A` stages everything, including this file. If files are staged one by one instead, remember `IMPLEMENT.md`: it is updated in every step.
+
 3. Merge into `main`, either way:
 
    - **Locally, without a pull request:**
@@ -202,16 +209,11 @@ sed -n '/^<!-- issue-1:start -->$/,/^<!-- issue-1:end -->$/p' IMPLEMENT.md | sed
 
 Then open the issue on GitHub, choose **Edit** on the description, paste and save. Do not change the issue titles. When a description is pasted, tell the workflow (or change `PENDING` to `UPDATED` in the status board) so it can be verified.
 
-### Keeping issue numbers equal to step numbers
+### Issue numbers and step numbers
 
-GitHub numbers issues and pull requests from the same counter. Issues #1–#9 exist today, so the next issue **or pull request** becomes #10. If step 1 is merged through a pull request before issue #10 exists, that pull request takes #10 and "step 10 = issue #10" no longer holds.
+GitHub numbers issues and pull requests from the same counter. Step 1 was merged through pull request #10, so the number 10 is taken, and every further pull request takes another number. From step 10 onward an issue's number will therefore **not** equal its step number.
 
-Two ways to keep the numbers aligned:
-
-- create issues #10–#25 now, in order, with the titles from the status board (descriptions can be pasted later from this file); or
-- merge locally without pull requests.
-
-If the numbers drift anyway, this file is updated with the real issue numbers and stays the reference.
+This file is the map between the two. The status board lists the real issue number for every step once the issue exists, and branch names keep using the step number (`feat/010-…` is step 10 whatever its issue is called).
 
 ---
 
@@ -316,7 +318,7 @@ Until step 11 lands, coding exercises appear in lessons as practice cards (probl
 ### Step 1 · Issue #1 · Project setup and architecture
 
 - **Branch:** `feat/001-project-foundation` (exists on the remote)
-- **Status:** `WAITING FOR MANUAL MERGE` (implemented and validated 2026-12-09; not committed, not merged)
+- **Status:** `COMPLETED` (merged into `main` by the owner through pull request #10, merge commit `0d4f1b3`; verified 2026-12-10)
 - **Depends on:** none
 
 <!-- issue-1:start -->
@@ -468,14 +470,16 @@ Known limitations and open points:
 - **No linting, formatting or CI**, as scoped.
 - **Issue descriptions** for #1–#9 are still empty on GitHub and have to be pasted by hand.
 
-How the merge will be verified on `next`: after `git fetch`, `origin/main` must contain this step's files (for example `package.json`, `src/main.js` and `IMPLEMENT.md`) with the same content as the branch. The branch pointing at the same commit as `main` does not count, because that was already true before any work existed.
+How the merge was to be verified on `next`: after `git fetch`, `origin/main` must contain this step's files (for example `package.json`, `src/main.js` and `IMPLEMENT.md`) with the same content as the branch. The branch pointing at the same commit as `main` does not count, because that was already true before any work existed.
+
+**2026-12-10: merge verified.** The owner committed the work as `702d350` and merged it through pull request #10. After `git fetch`, `702d350` is an ancestor of `origin/main` (`0d4f1b3`). A first `next` was refused earlier the same day because `origin/main` was then still at `489ef57`.
 
 ---
 
 ### Step 2 · Issue #2 · Design system and branding
 
-- **Branch:** `feat/002-dsa-design-system` (exists on the remote; fast-forward to the latest `main` before use)
-- **Status:** `BRANCH READY`
+- **Branch:** `feat/002-dsa-design-system` (exists on the remote, at `0d4f1b3`, the same commit as `main`)
+- **Status:** `COMPLETED` (merged into `main` by the owner through pull request #11, merge commit `7a3badf`; verified 2026-12-11)
 - **Depends on:** step 1
 
 <!-- issue-2:start -->
@@ -488,7 +492,7 @@ Give DSA Playground its own visual identity and a set of reusable building block
 In scope:
 
 - Design tokens as CSS variables: colour, typography, spacing, borders, hard offset shadows, motion.
-- Self-hosted fonts: a bold display face, a text face and a monospace for labels and code.
+- Self-hosted fonts: a bold display face, a text face, a monospace for labels and code, and a handwritten face used only for annotations.
 - Brand: an original wordmark and logo mark, favicon, tagline.
 - Base styles and layout primitives.
 - A core set of UI components.
@@ -507,9 +511,10 @@ Reference for the direction, not for copying: <https://www.uistyleguide.com/styl
 
 - [ ] `src/styles/tokens.css`:
   - Colour: paper (warm cream) and paper tints, ink (near-black), electric orange, cobalt blue, and semantic colours for success, warning, danger and highlight. Each visualizer state (active, compared, done, discarded) gets a named token for later steps.
-  - Type: a modular scale, with separate families for display, text and mono.
+  - Type: a fixed size scale, with separate families for display, text, mono and handwriting.
   - Spacing scale, border widths (thick by default), hard offset shadows (no blur), radii (square or nearly square), z-index scale, durations and easings.
 - [ ] Fonts installed from `@fontsource` packages and self-hosted. The chosen families are recorded in `IMPLEMENT.md`.
+- [ ] `src/styles/contrast-pairs.js`: the list of every foreground and background combination the design allows, with the contrast each must reach.
 - [ ] `src/styles/base.css` rebuilt on the tokens: reset, typography, links, lists, focus ring, selection colour, reduced-motion handling.
 - [ ] Layout primitives: page container, stack, cluster, grid, and helpers for the deliberate offsets and overlaps of the asymmetric layouts.
 - [ ] Components in `src/components/ui/`, each keyboard accessible and documented on the styleguide page:
@@ -545,6 +550,7 @@ Reference for the direction, not for copying: <https://www.uistyleguide.com/styl
 - Keyboard tests for `BaseTabs` (arrow keys, Home, End) and `BaseDialog` (opens, closes with Escape, restores focus).
 - Tokenizer tests for `CodeBlock`: keywords, strings, numbers, comments and template literals are classified correctly, and the output text is identical to the input.
 - A contrast test that reads the colour tokens and asserts the AA ratio for every declared text and background pair.
+- A test that reads every `.vue` file and fails if one hard-codes a colour, a font size, a spacing value, a border or a shadow.
 - A route test for `/styleguide`.
 
 #### Dependencies
@@ -553,12 +559,158 @@ Reference for the direction, not for copying: <https://www.uistyleguide.com/styl
 - Allowed new dependencies: `@fontsource` font packages only.
 <!-- issue-2:end -->
 
+#### Work log
+
+**2026-12-10: implemented on `feat/002-dsa-design-system`.** The branch was already at `0d4f1b3`, the same commit as `main`, with a clean working tree. All work is uncommitted in the working tree. Nothing was pushed or merged.
+
+Changes to the issue text made when the step started (both are in the description above):
+
+- **A fourth typeface.** The plan named three (display, text, mono). A handwritten face was added for annotations only, because the reference style is built on hand-drawn touches and the brief asks for playful annotations.
+- **Two extra safeguards.** The list of allowed colour pairs (`contrast-pairs.js`) and the test that rejects hard-coded values were added so the two main acceptance criteria are enforced by tests, not by review.
+
+What was built:
+
+- **Tokens** (`src/styles/tokens.css`): a 14-colour palette, colour roles (surfaces, text, accents, states, focus), visualizer-state colours, code colours, four font families, a nine-step type scale, a ten-step spacing scale, borders, hard offset shadows, tilts, layers, durations and easings.
+- **Typefaces**, all self-hosted from `@fontsource` packages: Bricolage Grotesque (display, with its width axis for condensed headlines), Atkinson Hyperlegible Next (text), Atkinson Hyperlegible Mono (code and labels), Shantell Sans (annotations).
+- **Base styles** rebuilt on the tokens, with a light paper grain behind the content, a highlighter hover on links, one focus ring for everything, and a reduced-motion rule that stops all movement.
+- **Layout helpers** (`src/styles/layout.css`): `container`, `stack`, `cluster`, `grid-auto`, `split`, `scroll-x`, and `tilt-left`, `tilt-right`, `tilt-strong`, `shift-right`, `shift-left`, `overlap-up`.
+- **Eleven components** in `src/components/ui/`: `BaseButton`, `BaseCard`, `BaseTag`, `BaseCallout`, `CodeBlock`, `BaseTabs`, `ProgressBar`, `BaseDialog`, `BaseField`, `BaseIcon` (24 original icons), `AnnotationNote`.
+- **A JavaScript tokenizer** (`src/utils/highlight.js`) for colouring code samples, including the code inside template-literal expressions.
+- **Brand**: a logo mark (D, S and A in three array cells, with optional index numbers), a wordmark, a version of both for dark surfaces, and a new favicon.
+- **`/styleguide`**: six sections (brand, colour, type, space and motion, layout, components) generated from the real token file, with every component live and a table of all 60 allowed colour pairs with measured contrast.
+- **App shell**: restyled header with the wordmark, a new footer linking to the styleguide, and restyled home and "page not found" pages.
+
+Decisions worth knowing for later steps:
+
+- **Colour roles, not raw colours.** Components use `--surface-*`, `--text-*`, `--accent` and so on. Coloured surfaces re-point `--text-link` and `--focus` so links and focus rings stay readable on them.
+- **A new colour combination must be listed first.** Add it to `src/styles/contrast-pairs.js`; the contrast test then measures it.
+- **Bright fills always sit inside an ink border.** Orange, green, red and yellow are too light to mark an edge against paper on their own.
+- **Font-size tokens are named `--font-size-*`**, so they cannot be confused with the text-colour roles (`--text`, `--text-soft`).
+- **Vitest keeps stylesheets** (`css: true` in `vite.config.js`), because the token tests and the styleguide read the real text of `tokens.css`.
+- **jsdom has no `<dialog>` methods.** `tests/unit/setup.js` provides stand-ins for `showModal()` and `close()`. Focus trapping, the inert page and Escape were verified in Chrome.
+
+Files added:
+
+```
+src/styles/tokens.css
+src/styles/layout.css
+src/styles/contrast-pairs.js
+src/styles/index.js
+src/utils/tokens.js
+src/utils/contrast.js
+src/utils/highlight.js
+src/components/ui/AnnotationNote.vue
+src/components/ui/BaseButton.vue
+src/components/ui/BaseCallout.vue
+src/components/ui/BaseCard.vue
+src/components/ui/BaseDialog.vue
+src/components/ui/BaseField.vue
+src/components/ui/BaseIcon.vue
+src/components/ui/BaseTabs.vue
+src/components/ui/BaseTag.vue
+src/components/ui/CodeBlock.vue
+src/components/ui/ProgressBar.vue
+src/components/ui/callouts.js
+src/components/ui/icons.js
+src/components/brand/BrandMark.vue
+src/components/brand/BrandWordmark.vue
+src/components/layout/SiteHeader.vue
+src/components/layout/SiteFooter.vue
+src/pages/StyleguidePage.vue
+src/pages/styleguide/designTokens.js
+src/pages/styleguide/SectionBrand.vue
+src/pages/styleguide/SectionColour.vue
+src/pages/styleguide/SectionComponents.vue
+src/pages/styleguide/SectionLayout.vue
+src/pages/styleguide/SectionSpace.vue
+src/pages/styleguide/SectionType.vue
+src/pages/styleguide/StyleguideSection.vue
+src/pages/styleguide/StyleguideSpecimen.vue
+tests/unit/brand.test.js
+tests/unit/contrast.test.js
+tests/unit/highlight.test.js
+tests/unit/no-raw-values.test.js
+tests/unit/styleguide.test.js
+tests/unit/tokens.test.js
+tests/unit/ui/BaseButton.test.js
+tests/unit/ui/BaseDialog.test.js
+tests/unit/ui/BaseField.test.js
+tests/unit/ui/BaseTabs.test.js
+tests/unit/ui/CodeBlock.test.js
+tests/unit/ui/display.test.js
+```
+
+Files changed:
+
+```
+IMPLEMENT.md                  status, GitHub state, numbering, this work log
+README.md                     design system section, layout
+index.html                    theme colour
+package.json                  four font packages
+package-lock.json
+public/favicon.svg            new mark
+src/App.vue                   header and footer components, tokens
+src/config/site.js            description
+src/main.js                   loads src/styles
+src/pages/HomePage.vue        restyled, links to the styleguide
+src/pages/NotFoundPage.vue    restyled
+src/router/routes.js          /styleguide
+src/styles/base.css           rebuilt on tokens
+tests/unit/app.test.js        footer, brand name, link checks
+tests/unit/helpers.js         accessibleText, brokenLinks
+tests/unit/pages.test.js
+tests/unit/router.test.js     /styleguide
+tests/unit/setup.js           dialog stand-ins
+vite.config.js                keeps stylesheets in tests
+```
+
+Validation results:
+
+| Check | Result |
+| --- | --- |
+| `npm test` | Passed: 412 tests in 15 files. |
+| `npm run build` | Passed with no errors or warnings. Main bundle 98.4 kB; the styleguide is its own 47.8 kB chunk. |
+| Clean copy: `npm ci`, `npm test`, `npm run build` on only the files that would be committed | Passed. |
+| `npm run dev` on port 5190 | Served `/` and `/styleguide`; no errors or warnings in the server log. |
+| Browser check of the production build in Chrome | Passed: 52 of 52 checks. |
+| Accessibility scan (axe, WCAG 2.1 A and AA) in Chrome | No violations on the home page, the "page not found" page, and the styleguide (as loaded, with the dialog open, with the contrast table open, and at 320 px). |
+| TypeScript files or `lang="ts"` | None. |
+
+The browser check and the accessibility scan were run with throwaway scripts that borrow Playwright and axe from another project on the same machine. They are not part of this repository; the end-to-end suite is planned for step 25. The check covered: all three pages and their titles; all four typefaces loading and being used where intended; every network request staying on the app's own origin; in-page links; a focus ring on each of the 38 tab stops of the styleguide; arrow keys, Home and End on the tabs; the dialog opening as a modal, holding focus, closing on Escape and on a backdrop click, and returning focus to its opener; the slider driving the progress bars; the field error; stepped easing on buttons; nothing animating under reduced motion; and no horizontal scrolling at 320, 375 and 768 px.
+
+Acceptance criteria:
+
+| Criterion | Result |
+| --- | --- |
+| No colour, font size, spacing, border or shadow hard-coded in a component | Met. Enforced by `tests/unit/no-raw-values.test.js` over all 27 `.vue` files; the test also proves it rejects each kind of hard-coded value. |
+| Every text and background pair meets WCAG 2.1 AA | Met. All 60 listed pairs pass in `tests/unit/tokens.test.js`, and axe found no contrast failure in Chrome. |
+| Fonts load from the app's own origin | Met. No request left the app's origin in the browser check. |
+| Every component works with the keyboard and shows focus | Met (unit tests for tabs, dialog and fields; browser check of all tab stops). |
+| `/styleguide` shows all tokens and component states and works at 320 px | Met. |
+| With reduced motion requested, nothing animates | Met (browser check with reduced motion emulated). |
+| Recognisably the raw aesthetic, not a generic dashboard | Met in my judgement; this one is for the owner to confirm by looking at `/styleguide`. |
+| `npm test` and `npm run build` pass | Met. |
+
+Known limitations and open points:
+
+- **Font weight on first load.** The three typefaces used on every page total about 127 kB, and the handwritten face adds 77 kB on pages that show an annotation. Text is shown in a fallback font until they arrive. Trimming or preloading is a job for step 25.
+- **Colouring covers JavaScript only.** Code in any other language is shown uncoloured. A Python tokenizer can be added beside the JavaScript one when Python examples arrive.
+- **The code colouring is not a parser.** It classifies tokens well enough for teaching samples and is tested for never changing the text, but unusual code may be coloured imperfectly.
+- **No dark theme**, as scoped.
+- **The home page is still a stand-in.** It is restyled and links to the styleguide; the real landing page is step 3.
+- **Dev-dependency advisories** are unchanged from step 1: 5 moderate, all under `@vue/test-utils`, none shipped to the browser.
+- **Issue descriptions** for #1–#9 are still empty on GitHub.
+
+How the merge was to be verified on `next`: after `git fetch`, `origin/main` must contain this step's files (for example `src/styles/tokens.css` and `src/pages/StyleguidePage.vue`).
+
+**2026-12-11: merge verified.** The owner committed the work as `6542944` (64 files) and merged it through pull request #11. After `git fetch`, `6542944` is an ancestor of `origin/main` (`7a3badf`) and the step's files are present there. One file was left out of that commit: `IMPLEMENT.md`. Its step 2 update stayed uncommitted in the working tree and is carried into step 3.
+
 ---
 
 ### Step 3 · Issue #3 · Landing page and navigation
 
-- **Branch:** `feat/003-landing-page` (exists on the remote; fast-forward to the latest `main` before use)
-- **Status:** `BRANCH READY`
+- **Branch:** `feat/003-landing-page` (fast-forwarded locally to `7a3badf`, the same commit as `main`; the remote copy is still at `0d4f1b3`)
+- **Status:** `WAITING FOR MANUAL MERGE` (implemented and validated 2026-12-11; not committed, not merged)
 - **Depends on:** step 2
 
 <!-- issue-3:start -->
@@ -573,7 +725,6 @@ In scope:
 - Global header navigation, mobile menu and footer.
 - Landing page at `/`.
 - Curriculum outline data and the curriculum map page at `/learn`.
-- Restyled "page not found" page.
 - Per-route titles and descriptions.
 
 Out of scope:
@@ -586,7 +737,7 @@ Out of scope:
 
 - [ ] `src/router/navigation.js`: one list of navigation items, each tied to a named route. The header, the mobile menu and the footer all read from it. An item is added only when its route exists.
 - [ ] Header: wordmark linking home, primary navigation, `aria-current="page"` on the current item.
-- [ ] Mobile menu: a disclosure button with `aria-expanded`, focus moves into the menu when it opens, Escape closes it and returns focus to the button, navigating closes it.
+- [ ] Mobile menu: a disclosure button with `aria-expanded`, focus moves into the menu when it opens, Escape closes it and returns focus to the button, and navigating, tabbing away or pressing anywhere outside closes it.
 - [ ] Footer: short description, navigation, link to the styleguide, link to the source repository.
 - [ ] `src/content/curriculum.js`: the full list of curriculum modules as pure data. Each has an id, title, one-line plain-language summary, everyday-analogy hook, level (beginner, intermediate, advanced), order and a lessons array that is empty until the module is built. The modules cover every topic in the master brief, from programming foundations to competitive programming fundamentals.
 - [ ] Landing page sections:
@@ -594,6 +745,7 @@ Out of scope:
   - How you learn: the Learn → Experiment → Understand loop, with original annotated illustrations.
   - What you will learn: the curriculum by level, from the outline data.
   - What makes it different: real algorithm execution, plain-language teaching, interview preparation. Only claims that are true of the finished product, and a clear "being built" marker where a feature is not live yet.
+  - Where the build is: a plain list of what is ready today and what is not.
 - [ ] `/learn`: curriculum map grouped by level. A module without lessons is clearly marked as not built yet and is not a link.
 - [ ] Original SVG illustrations in `src/components/figures/`, each with a text alternative.
 - [ ] Motion with CSS only, switched off under reduced motion.
@@ -614,7 +766,8 @@ Out of scope:
 
 - Navigation config: every item resolves to a registered route.
 - Header: renders the items, marks the current route.
-- Mobile menu: opens, closes, Escape, focus return, closes after navigation.
+- Mobile menu: opens, closes, Escape, focus return, closes after navigation, closes on a press outside.
+- Illustrations: each is one labelled image, and its description mentions every word and number drawn in it.
 - Curriculum data: ids unique, order values unique, required fields present, every brief topic covered by a module.
 - Curriculum map: renders every module; unbuilt modules are not links.
 - Link check: every router link rendered by the landing page and the curriculum map resolves to a registered route that is not the not-found route.
@@ -625,11 +778,121 @@ Out of scope:
 - Step 2 (#2): tokens, components, brand.
 <!-- issue-3:end -->
 
+#### Work log
+
+**2026-12-11: implemented on `feat/003-landing-page`.** On `next`, the branch was at `0d4f1b3` with no commits of its own, one merge behind `main`. It was fast-forwarded to `7a3badf` with `git merge --ff-only origin/main`. The working tree held one uncommitted change at that point, this tracker (see "GitHub state" above); it was left untouched by the fast-forward and checked afterwards against a copy taken beforehand. All step 3 work is uncommitted in the working tree. Nothing was pushed or merged.
+
+Changes to the issue text made when the step started (all are in the description above):
+
+- **The "page not found" page** was already restyled in step 2, so that item was removed from the scope.
+- **A fifth landing section**, "Where the build is", was added: a plain list of what is ready and what is not.
+- **The menu also closes on a press outside it**, in addition to Escape, tabbing away and following a link.
+- **A test for the illustrations** was added to the testing requirements.
+
+What was built:
+
+- **Curriculum data** (`src/content/curriculum.js`): 32 topics in teaching order across three levels (10 beginner, 12 intermediate, 10 advanced). Each has a stable id, a title, a one-sentence summary written for a beginner, an everyday picture, the brief topics it covers and an empty `lessons` list. The file imports nothing. It also lists the 32 topics from the master brief, and a test confirms every one is taught by a module.
+- **Navigation** (`src/router/navigation.js`): one list that feeds the header, the small-screen menu and the footer.
+- **Header** with the wordmark, the main navigation and `aria-current` on the current page. Below 40rem the links fold behind a Menu button.
+- **Small-screen menu**: the button reports open or closed, opening moves the keyboard to the first link, Escape closes it and returns focus to the button, and it closes when a link is followed, when the keyboard leaves it, or when anything outside it is pressed. While closed, its links are removed from the page for everyone, including keyboard and screen-reader users.
+- **Footer** with the wordmark, the tagline, the navigation, a link to the styleguide and a link to the source repository.
+- **Landing page** at `/`: a hero that explains the words "data structure" and "algorithm" before using them; "Three moves, every lesson" (Learn, Experiment, Understand); "From zero to interview-ready" (the three levels, each introduced through everyday pictures); "Why this one?"; and "Where the build is". Every feature that is not live carries a "Being built" tag.
+- **Curriculum map** at `/learn`: every topic under its level, numbered 01 to 32, with its summary and everyday picture. A topic without lessons is drawn in dashed outline, tagged "Not built yet" and is not a link. A built topic would show its lesson count.
+- **Four original illustrations** (`src/components/figures/`): the hero's row of lockers, and one each for Learn, Experiment and Understand. Each is a single labelled image whose description covers everything written in the picture.
+- **Page titles and descriptions**: every route has both, and the router updates the description tag on navigation.
+- **Motion**: one CSS animation (the marker in the hero drops into place in steps). It is off under reduced motion.
+
+Decisions worth knowing for later steps:
+
+- **To make a topic live**, put lesson ids in its `lessons` array in `curriculum.js`. The map and the landing page pick it up; no numbers on screen are typed by hand. Step 5 adds the lesson route and turns built topics on the map into links.
+- **Module ids are permanent.** They will appear in addresses and in saved progress.
+- **To add a page to the menu**, add one entry to `navigation.js` after its route exists.
+- **`order` is not stored.** It is the module's position in the list, so reordering the curriculum means moving an entry.
+- **Illustrations take their colours from `src/styles/figures.css`**, which uses the visualizer-state tokens, so orange and green mean the same in a drawing as they will in a live visualizer.
+- **The live array demo on the landing page is still planned for step 8**, when the visualizer engine and array view exist. Until then the hero shows a static figure.
+
+Files added:
+
+```
+src/content/curriculum.js
+src/router/navigation.js
+src/pages/CurriculumPage.vue
+src/components/figures/FigureLockers.vue
+src/components/figures/FigureLearn.vue
+src/components/figures/FigureExperiment.vue
+src/components/figures/FigureUnderstand.vue
+src/styles/figures.css
+tests/unit/curriculum.test.js
+tests/unit/curriculum-page.built.test.js
+tests/unit/figures.test.js
+tests/unit/navigation.test.js
+```
+
+Files changed:
+
+```
+IMPLEMENT.md                             steps 2 and 3: status, GitHub state, work logs
+README.md                                curriculum and navigation section, layout
+src/components/layout/SiteHeader.vue     navigation and the small-screen menu
+src/components/layout/SiteFooter.vue     navigation, source link, wordmark
+src/config/site.js                       repository address
+src/pages/HomePage.vue                   the landing page
+src/router/index.js                      page descriptions
+src/router/routes.js                     /learn, a description per route
+src/styles/index.js                      loads figures.css
+src/styles/layout.css                    shift helpers collapse on narrow screens
+tests/unit/app.test.js                   new pages, header and footer navigation
+tests/unit/no-raw-values.test.js         a border may use currentColor
+tests/unit/pages.test.js                 landing page and curriculum map
+tests/unit/router.test.js                /learn, descriptions
+```
+
+No dependency was added or changed.
+
+Validation results:
+
+| Check | Result |
+| --- | --- |
+| `npm test` | Passed: 606 tests in 19 files. |
+| `npm run build` | Passed with no errors or warnings. Main bundle 102.8 kB; the landing page is a 13.4 kB chunk and the curriculum map a 3.1 kB chunk. |
+| Clean copy: `npm ci`, `npm test`, `npm run build` on only the files that would be committed | Passed. |
+| `npm run dev` on port 5190 | Served `/` and `/learn`; no errors or warnings in the server log. |
+| Browser check of the production build in Chrome | Passed: 70 of 70 checks. |
+| Accessibility scan (axe, WCAG 2.1 A and AA) in Chrome | No violations on the landing page (desktop, 320 px, and on a phone with the menu open), the curriculum map (desktop and phone) and the "page not found" page. |
+| TypeScript files or `lang="ts"` | None. |
+
+The browser check and the accessibility scan were run with throwaway scripts that borrow Playwright and axe from another project on the same machine; they are not part of this repository. The check covered: titles, headings and descriptions of every page; header links, the current-page mark and focus moving to the new page; browser back; in-page links on both pages; a crawl from the landing page confirming every internal link leads to a real page; the footer links; a focus ring on every tab stop of both pages; the small-screen menu by keyboard (Tab to the button, Enter, focus on the first link, Escape, tabbing out) and by touch (tap to open, tap to close, tap a link, tap outside); no horizontal scrolling at 320, 375, 768 and 1024 px; nothing moving under reduced motion; and every request staying on the app's own origin.
+
+Acceptance criteria:
+
+| Criterion | Result |
+| --- | --- |
+| Every navigation item and every link leads to a page that exists | Met (unit tests resolve every link; the browser crawl found no dead link). |
+| Header, mobile menu and footer work from 320 px to wide desktop without horizontal scrolling | Met. |
+| The mobile menu is fully usable with the keyboard and announces its state | Met (unit tests and the browser check). |
+| The current page is marked in the navigation | Met. |
+| The curriculum map lists every module, and unbuilt modules are plainly marked | Met: all 32 listed, all 32 marked "Not built yet", none a link. |
+| The landing page explains the product to someone who has never programmed, without unexplained jargon | Met in my judgement: "data structure" and "algorithm" are defined in the hero, and topics are introduced by an everyday picture before their name. For the owner to confirm by reading it. |
+| The landing page follows the design system and uses asymmetric, editorial layout | Met in my judgement; for the owner to confirm by looking. The test for hard-coded values passes on all 32 `.vue` files. |
+| `npm test` and `npm run build` pass | Met. |
+
+Known limitations and open points:
+
+- **Nothing to learn yet.** The landing page describes the finished product and says so; every topic on the map is "Not built yet". The first lessons arrive in step 5.
+- **The hero picture is static.** The live demo is planned for step 8.
+- **Menu tests run with the button forced visible.** The test browser has a wide window, where the stylesheet hides the Menu button, so the unit tests show it by hand. The real narrow layout was verified in Chrome at 360 px.
+- **The footer links to the GitHub repository.** That address is in `src/config/site.js`; change or remove it there if the repository should not be linked.
+- **No social preview image or search-engine extras** beyond a title and description per page. Those are part of step 25.
+- **Dev-dependency advisories** are unchanged: 5 moderate, all under `@vue/test-utils`, none shipped to the browser.
+- **Issue descriptions** for #1–#9 are still empty on GitHub.
+
+How the merge will be verified on `next`: after `git fetch`, `origin/main` must contain this step's files (for example `src/content/curriculum.js` and `src/pages/CurriculumPage.vue`), and `IMPLEMENT.md` on `main` should show step 3.
+
 ---
 
 ### Step 4 · Issue #4 · Learning dashboard and progress
 
-- **Branch:** `feat/004-learning-dashboard` (exists on the remote; fast-forward to the latest `main` before use)
+- **Branch:** `feat/004-learning-dashboard` (exists on the remote at `489ef57`; fast-forward to the latest `main` before use)
 - **Status:** `BRANCH READY`
 - **Depends on:** step 3
 
@@ -1055,7 +1318,7 @@ Out of scope:
 
 ---
 
-### Step 10 · Issue #10 (not created) · Recursion and Backtracking Visualizer
+### Step 10 · Issue not created yet · Recursion and Backtracking Visualizer
 
 - **Branch:** `feat/010-recursion-visualizer` (to be created from the latest `main`)
 - **Status:** `NOT STARTED`
@@ -1088,7 +1351,7 @@ Make recursion visible. Learners watch the call stack grow and shrink, see the t
 
 ---
 
-### Step 11 · Issue #11 (not created) · JavaScript coding playground
+### Step 11 · Issue not created yet · JavaScript coding playground
 
 - **Branch:** `feat/011-coding-playground` (to be created from the latest `main`)
 - **Status:** `NOT STARTED`
@@ -1132,7 +1395,7 @@ Build a real coding playground: learners write JavaScript, run it in a sandbox a
 
 ---
 
-### Step 12 · Issue #12 (not created) · Linked list, stack and queue visualizers
+### Step 12 · Issue not created yet · Linked list, stack and queue visualizers
 
 - **Branch:** `feat/012-linked-list-stack-queue` (to be created from the latest `main`)
 - **Status:** `NOT STARTED`
@@ -1164,7 +1427,7 @@ Teach the three classic linear structures beyond arrays, and show how they diffe
 
 ---
 
-### Step 13 · Issue #13 (not created) · Hash table visualizer
+### Step 13 · Issue not created yet · Hash table visualizer
 
 - **Branch:** `feat/013-hash-table-visualizer` (to be created from the latest `main`)
 - **Status:** `NOT STARTED`
@@ -1196,7 +1459,7 @@ Show how hash maps and hash sets find things in a single step, what collisions a
 
 ---
 
-### Step 14 · Issue #14 (not created) · Two pointers, sliding window and prefix sums
+### Step 14 · Issue not created yet · Two pointers, sliding window and prefix sums
 
 - **Branch:** `feat/014-array-patterns` (to be created from the latest `main`)
 - **Status:** `NOT STARTED`
@@ -1227,7 +1490,7 @@ Teach the array patterns that turn slow, nested-loop solutions into fast ones, a
 
 ---
 
-### Step 15 · Issue #15 (not created) · Binary tree and BST visualizers
+### Step 15 · Issue not created yet · Binary tree and BST visualizers
 
 - **Branch:** `feat/015-tree-bst-visualizer` (to be created from the latest `main`)
 - **Status:** `NOT STARTED`
@@ -1257,7 +1520,7 @@ Teach trees: how hierarchical data is stored, how to walk a tree in each order, 
 
 ---
 
-### Step 16 · Issue #16 (not created) · Heap and trie visualizers
+### Step 16 · Issue not created yet · Heap and trie visualizers
 
 - **Branch:** `feat/016-heap-trie-visualizer` (to be created from the latest `main`)
 - **Status:** `NOT STARTED`
@@ -1287,7 +1550,7 @@ Teach two specialised trees: the heap, which always knows the most urgent item, 
 
 ---
 
-### Step 17 · Issue #17 (not created) · Graph traversal visualizer
+### Step 17 · Issue not created yet · Graph traversal visualizer
 
 - **Branch:** `feat/017-graph-traversal-visualizer` (to be created from the latest `main`)
 - **Status:** `NOT STARTED`
@@ -1320,7 +1583,7 @@ Teach graphs and the two fundamental ways of exploring them, breadth-first and d
 
 ---
 
-### Step 18 · Issue #18 (not created) · Shortest paths, spanning trees and union-find
+### Step 18 · Issue not created yet · Shortest paths, spanning trees and union-find
 
 - **Branch:** `feat/018-shortest-path-mst-dsu` (to be created from the latest `main`)
 - **Status:** `NOT STARTED`
@@ -1353,7 +1616,7 @@ Teach how to find the cheapest route and the cheapest network, and the union-fin
 
 ---
 
-### Step 19 · Issue #19 (not created) · Greedy algorithms and dynamic programming tables
+### Step 19 · Issue not created yet · Greedy algorithms and dynamic programming tables
 
 - **Branch:** `feat/019-greedy-dp-visualizer` (to be created from the latest `main`)
 - **Status:** `NOT STARTED`
@@ -1386,7 +1649,7 @@ Teach two ways of solving optimisation problems: taking the best-looking choice 
 
 ---
 
-### Step 20 · Issue #20 (not created) · Bit manipulation and monotonic stack and queue
+### Step 20 · Issue not created yet · Bit manipulation and monotonic stack and queue
 
 - **Branch:** `feat/020-bits-monotonic-visualizer` (to be created from the latest `main`)
 - **Status:** `NOT STARTED`
@@ -1417,7 +1680,7 @@ Teach how numbers look as bits and what the bit operators do, and teach the mono
 
 ---
 
-### Step 21 · Issue #21 (not created) · Advanced strings, advanced patterns and competitive programming
+### Step 21 · Issue not created yet · Advanced strings, advanced patterns and competitive programming
 
 - **Branch:** `feat/021-advanced-algorithms` (to be created from the latest `main`)
 - **Status:** `NOT STARTED`
@@ -1451,7 +1714,7 @@ Cover the advanced material that completes the curriculum: fast pattern matching
 
 ---
 
-### Step 22 · Issue #22 (not created) · Interview mode and question bank
+### Step 22 · Issue not created yet · Interview mode and question bank
 
 - **Branch:** `feat/022-interview-mode` (to be created from the latest `main`)
 - **Status:** `NOT STARTED`
@@ -1487,7 +1750,7 @@ Build the interview preparation section: a browsable bank of interview questions
 
 ---
 
-### Step 23 · Issue #23 (not created) · Timed mock interviews
+### Step 23 · Issue not created yet · Timed mock interviews
 
 - **Branch:** `feat/023-mock-interviews` (to be created from the latest `main`)
 - **Status:** `NOT STARTED`
@@ -1523,7 +1786,7 @@ Let learners rehearse under realistic conditions: a timed session of mixed quest
 
 ---
 
-### Step 24 · Issue #24 (not created) · Revision queue and weak-topic practice
+### Step 24 · Issue not created yet · Revision queue and weak-topic practice
 
 - **Branch:** `feat/024-revision-weak-topics` (to be created from the latest `main`)
 - **Status:** `NOT STARTED`
@@ -1558,7 +1821,7 @@ Turn recorded activity into personalised revision: detect the topics a learner i
 
 ---
 
-### Step 25 · Issue #25 (not created) · Accessibility, responsiveness and release polish
+### Step 25 · Issue not created yet · Accessibility, responsiveness and release polish
 
 - **Branch:** `feat/025-polish-release` (to be created from the latest `main`)
 - **Status:** `NOT STARTED`

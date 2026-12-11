@@ -106,6 +106,13 @@
   margin-right: clamp(0rem, 8vw, var(--space-9));
 }
 
+@media (max-width: 40rem) {
+  .shift-right,
+  .shift-left {
+    margin-inline: 0;
+  }
+}
+
 /* Pulls a block up over the one before it. */
 .overlap-up {
   position: relative;

@@ -42,25 +42,30 @@ describe('app shell', () => {
     expect(brand.attributes('href')).toBe('/')
   })
 
-  it('links to the styleguide from the footer', async () => {
+  it('has a main navigation in the header and a second one in the footer', async () => {
     const { wrapper } = await mountApp('/')
-    const link = wrapper.find('footer nav a')
 
+    expect(wrapper.find('header nav').attributes('aria-label')).toBe('Main')
     expect(wrapper.find('footer nav').attributes('aria-label')).toBe('Footer')
-    expect(link.text()).toBe('Styleguide')
-    expect(link.attributes('href')).toBe('/styleguide')
+    expect(wrapper.find('footer nav a[href="/styleguide"]').text()).toBe('Styleguide')
   })
 
-  it.each(['/', '/styleguide', '/no-such-page'])('has no link to a missing page on %s', async (path) => {
+  it.each(['/', '/learn', '/styleguide', '/no-such-page'])('has no link to a missing page on %s', async (path) => {
     const { wrapper, router } = await mountApp(path)
 
     expect(brokenLinks(wrapper, router)).toEqual([])
   })
 
-  it('renders the home page at /', async () => {
+  it('renders the landing page at /', async () => {
     const { wrapper } = await mountApp('/')
 
-    expect(wrapper.find('main h1').text()).toBe(site.name)
+    expect(wrapper.find('main h1').text()).toBe('Learn algorithms by watching them run.')
+  })
+
+  it('renders the curriculum map at /learn', async () => {
+    const { wrapper } = await mountApp('/learn')
+
+    expect(wrapper.find('main h1').text()).toBe('Curriculum')
   })
 
   it('renders the not-found page at an unknown path', async () => {
@@ -77,7 +82,28 @@ describe('app shell', () => {
     await flushPromises()
 
     expect(router.currentRoute.value.name).toBe('home')
-    expect(wrapper.find('main h1').text()).toBe(site.name)
+    expect(wrapper.find('main h1').text()).toBe('Learn algorithms by watching them run.')
+  })
+
+  it('reaches the curriculum from the header', async () => {
+    const { wrapper, router } = await mountApp('/')
+
+    await wrapper.find('header nav a[href="/learn"]').trigger('click')
+    await flushPromises()
+
+    expect(router.currentRoute.value.name).toBe('learn')
+    expect(wrapper.find('main h1').text()).toBe('Curriculum')
+    expect(wrapper.find('header nav a[aria-current="page"]').text()).toBe('Curriculum')
+    expect(document.activeElement).toBe(wrapper.find('main').element)
+  })
+
+  it('reaches the curriculum from the landing page', async () => {
+    const { wrapper, router } = await mountApp('/')
+
+    await wrapper.find('main a[href="/learn"]').trigger('click')
+    await flushPromises()
+
+    expect(router.currentRoute.value.name).toBe('learn')
   })
 
   it('reaches the styleguide from the home page', async () => {

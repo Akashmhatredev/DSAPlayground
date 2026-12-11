@@ -18,6 +18,17 @@ export function scrollBehavior(to, from, savedPosition) {
   return { top: 0 }
 }
 
+/** Writes the page summary into <meta name="description">, adding the tag if it is missing. */
+function setDescription(text) {
+  let tag = document.querySelector('meta[name="description"]')
+  if (!tag) {
+    tag = document.createElement('meta')
+    tag.setAttribute('name', 'description')
+    document.head.append(tag)
+  }
+  tag.setAttribute('content', text)
+}
+
 /**
  * Builds the app's router. The history is a parameter so the app can use the
  * browser's address bar while tests use an in-memory history.
@@ -28,6 +39,7 @@ export function createAppRouter(history = createWebHistory(import.meta.env.BASE_
   router.afterEach((to, from, failure) => {
     if (failure) return
     document.title = pageTitle(to.meta.title)
+    setDescription(to.meta.description ?? site.description)
   })
 
   return router
