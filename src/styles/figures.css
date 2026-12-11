@@ -1,0 +1,113 @@
+/*
+ * Shared drawing styles for the illustrations in src/components/figures/.
+ *
+ * Every figure is an inline SVG with class="figure". Its shapes use the
+ * classes below, so all figures draw with the same pen, the same paper and
+ * the same colours for the same meanings (orange = being looked at now,
+ * green = finished), and none of them carries a colour of its own.
+ */
+
+.figure {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+/* --- Shapes --- */
+
+.figure .fig-ink {
+  fill: var(--line);
+}
+
+.figure .fig-sheet {
+  fill: var(--surface-raised);
+  stroke: var(--line);
+  stroke-width: 4;
+}
+
+.figure .fig-sunk {
+  fill: var(--surface-sunk);
+  stroke: var(--line);
+  stroke-width: 4;
+}
+
+.figure .fig-dark {
+  fill: var(--surface-inverse);
+  stroke: var(--line);
+  stroke-width: 4;
+}
+
+.figure .fig-active {
+  fill: var(--viz-active);
+  stroke: var(--line);
+  stroke-width: 4;
+}
+
+.figure .fig-done {
+  fill: var(--viz-done);
+  stroke: var(--line);
+  stroke-width: 4;
+}
+
+.figure .fig-found {
+  fill: var(--viz-found);
+  stroke: var(--line);
+  stroke-width: 4;
+}
+
+.figure .fig-line {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 4;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+
+.figure .fig-line-thin {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 2.5;
+  stroke-linecap: square;
+}
+
+/* --- Lettering --- */
+
+.figure text {
+  fill: var(--text);
+  font-family: var(--font-mono);
+  font-weight: var(--weight-bold);
+}
+
+.figure .fig-on-dark {
+  fill: var(--text-inverse);
+}
+
+.figure .fig-soft {
+  fill: var(--text-soft);
+}
+
+.figure .fig-title {
+  font-family: var(--font-display);
+  font-weight: var(--weight-black);
+}
+
+.figure .fig-body {
+  font-family: var(--font-text);
+  font-weight: var(--weight-medium);
+}
+
+/* --- Handwritten notes and their arrows --- */
+
+.figure .fig-note {
+  fill: var(--text-link);
+  font-family: var(--font-hand);
+  font-weight: var(--weight-medium);
+}
+
+.figure .fig-pen {
+  fill: none;
+  stroke: var(--text-link);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

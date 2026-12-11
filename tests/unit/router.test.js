@@ -11,6 +11,11 @@ describe('route table', () => {
     expect(router.resolve('/').name).toBe('home')
   })
 
+  it('resolves /learn to the curriculum route', () => {
+    const router = createAppRouter(createMemoryHistory())
+    expect(router.resolve('/learn').name).toBe('learn')
+  })
+
   it('resolves /styleguide to the styleguide route', () => {
     const router = createAppRouter(createMemoryHistory())
     expect(router.resolve('/styleguide').name).toBe('styleguide')
@@ -57,8 +62,47 @@ describe('page titles', () => {
     await router.push('/styleguide')
     expect(document.title).toBe(`Styleguide · ${site.name}`)
 
+    await router.push('/learn')
+    expect(document.title).toBe(`Curriculum · ${site.name}`)
+
     await router.push('/')
     expect(document.title).toBe(site.name)
+  })
+})
+
+describe('page descriptions', () => {
+  const description = () => document.querySelector('meta[name="description"]')?.getAttribute('content')
+
+  it('gives every route a description of its own', () => {
+    const descriptions = routes.map((route) => route.meta.description)
+
+    for (const route of routes) expect(route.meta.description?.length, route.name).toBeGreaterThan(30)
+    expect(new Set(descriptions).size).toBe(descriptions.length)
+  })
+
+  it('describes the home page with the site description', () => {
+    expect(routes.find((route) => route.name === 'home').meta.description).toBe(site.description)
+  })
+
+  it('updates the description tag on every navigation', async () => {
+    const router = await routerAt('/')
+    expect(description()).toBe(site.description)
+
+    await router.push('/learn')
+    expect(description()).toBe(routes.find((route) => route.name === 'learn').meta.description)
+
+    await router.push('/no-such-page')
+    expect(description()).toBe(routes.find((route) => route.name === 'not-found').meta.description)
+  })
+
+  it('keeps a single description tag, adding one only if the page has none', async () => {
+    document.querySelector('meta[name="description"]')?.remove()
+
+    const router = await routerAt('/')
+    await router.push('/learn')
+    await router.push('/')
+
+    expect(document.querySelectorAll('meta[name="description"]')).toHaveLength(1)
   })
 })
 

@@ -32,7 +32,7 @@ const rules = [
   {
     kind: 'border',
     properties: /^(border|outline)(-(top|right|bottom|left|block|inline|block-start|block-end|inline-start|inline-end))?(-width)?$/,
-    keywords: ['solid', 'dashed', 'none', 'transparent'],
+    keywords: ['solid', 'dashed', 'none', 'transparent', 'currentColor'],
   },
   {
     kind: 'shadow',

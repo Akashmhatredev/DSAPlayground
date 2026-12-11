@@ -1,0 +1,397 @@
+// The curriculum: every topic DSA Playground teaches, in teaching order.
+//
+// This file is pure data. It imports nothing and knows nothing about the
+// interface, so the landing page, the curriculum map, the dashboard and the
+// lesson pages can all read the same list.
+//
+// A module becomes "built" when its `lessons` array holds lesson ids. Until
+// then the interface shows it as planned and never links to it.
+
+/** The three levels, in the order a learner meets them. */
+export const levels = Object.freeze([
+  {
+    id: 'beginner',
+    title: 'Beginner',
+    summary: 'Start here. You need no programming experience at all.',
+  },
+  {
+    id: 'intermediate',
+    title: 'Intermediate',
+    summary: 'The techniques and structures that turn slow solutions into fast ones.',
+  },
+  {
+    id: 'advanced',
+    title: 'Advanced',
+    summary: 'The harder ideas that show up in tough interviews and in programming contests.',
+  },
+])
+
+/**
+ * The topics the project set out to cover. Every one must be taught by at
+ * least one module; a test checks that nothing has been dropped.
+ */
+export const requiredTopics = Object.freeze([
+  { id: 'programming-foundations', title: 'Programming foundations' },
+  { id: 'time-and-space-complexity', title: 'Time and space complexity' },
+  { id: 'big-o-omega-theta', title: 'Big O, Big Omega and Big Theta' },
+  { id: 'arrays-and-strings', title: 'Arrays and strings' },
+  { id: 'searching-and-sorting', title: 'Searching and sorting' },
+  { id: 'recursion', title: 'Recursion' },
+  { id: 'backtracking', title: 'Backtracking' },
+  { id: 'linked-lists', title: 'Linked lists' },
+  { id: 'stacks-and-queues', title: 'Stacks and queues' },
+  { id: 'hash-maps-and-hash-sets', title: 'Hash maps and hash sets' },
+  { id: 'two-pointers', title: 'Two pointers' },
+  { id: 'sliding-window', title: 'Sliding window' },
+  { id: 'prefix-sums', title: 'Prefix sums' },
+  { id: 'binary-search-patterns', title: 'Binary search patterns' },
+  { id: 'trees-and-binary-trees', title: 'Trees and binary trees' },
+  { id: 'binary-search-trees', title: 'Binary search trees' },
+  { id: 'heaps-and-priority-queues', title: 'Heaps and priority queues' },
+  { id: 'tries', title: 'Tries' },
+  { id: 'graphs-and-graph-traversal', title: 'Graphs and graph traversal' },
+  { id: 'bfs-and-dfs', title: 'BFS and DFS' },
+  { id: 'topological-sorting', title: 'Topological sorting' },
+  { id: 'shortest-path-algorithms', title: 'Shortest path algorithms' },
+  { id: 'minimum-spanning-trees', title: 'Minimum spanning trees' },
+  { id: 'greedy-algorithms', title: 'Greedy algorithms' },
+  { id: 'dynamic-programming', title: 'Dynamic programming' },
+  { id: 'bit-manipulation', title: 'Bit manipulation' },
+  { id: 'disjoint-set-union', title: 'Disjoint Set Union' },
+  { id: 'monotonic-stacks-and-queues', title: 'Monotonic stacks and queues' },
+  { id: 'advanced-string-algorithms', title: 'Advanced string algorithms' },
+  { id: 'advanced-algorithm-patterns', title: 'Advanced algorithm patterns' },
+  { id: 'interview-problem-solving-strategies', title: 'Interview problem-solving strategies' },
+  { id: 'competitive-programming-fundamentals', title: 'Competitive programming fundamentals' },
+])
+
+// Each module:
+//   id       used in addresses and saved progress, so it must never change
+//   title    the proper name of the topic
+//   level    beginner, intermediate or advanced
+//   summary  one sentence a complete beginner can read
+//   analogy  the everyday picture the module's lessons start from
+//   topics   which of the required topics this module teaches
+//   lessons  lesson ids in teaching order; empty until the module is built
+const definitions = [
+  // ------------------------------------------------------------ beginner ---
+  {
+    id: 'foundations',
+    title: 'Programming foundations',
+    level: 'beginner',
+    summary: 'What code is, and the handful of ideas every program is built from.',
+    analogy: 'A recipe: ingredients, steps in order, and some steps done again and again.',
+    topics: ['programming-foundations'],
+    lessons: [],
+  },
+  {
+    id: 'complexity',
+    title: 'Time and space complexity',
+    level: 'beginner',
+    summary: 'How to measure the work a method takes, and the memory it needs, without a stopwatch.',
+    analogy: 'Finding a name in a phone book page by page, or by opening it in the middle.',
+    topics: ['time-and-space-complexity', 'big-o-omega-theta'],
+    lessons: [],
+  },
+  {
+    id: 'arrays',
+    title: 'Arrays',
+    level: 'beginner',
+    summary: 'A list of values kept in order, each with a numbered position.',
+    analogy: 'A row of numbered lockers, each holding one thing.',
+    topics: ['arrays-and-strings'],
+    lessons: [],
+  },
+  {
+    id: 'strings',
+    title: 'Strings',
+    level: 'beginner',
+    summary: 'Text, stored as a row of single characters.',
+    analogy: 'Letter magnets lined up on a fridge door.',
+    topics: ['arrays-and-strings'],
+    lessons: [],
+  },
+  {
+    id: 'searching',
+    title: 'Searching',
+    level: 'beginner',
+    summary: 'Finding one item among many, slowly or cleverly.',
+    analogy: 'Looking up a word in a dictionary.',
+    topics: ['searching-and-sorting'],
+    lessons: [],
+  },
+  {
+    id: 'sorting',
+    title: 'Sorting',
+    level: 'beginner',
+    summary: 'Putting items in order, and why some ways are far quicker than others.',
+    analogy: 'Arranging a hand of playing cards.',
+    topics: ['searching-and-sorting'],
+    lessons: [],
+  },
+  {
+    id: 'recursion',
+    title: 'Recursion',
+    level: 'beginner',
+    summary: 'Solving a problem by solving a smaller copy of the same problem.',
+    analogy: 'Nesting dolls: open one and there is a smaller one inside.',
+    topics: ['recursion'],
+    lessons: [],
+  },
+  {
+    id: 'linked-lists',
+    title: 'Linked lists',
+    level: 'beginner',
+    summary: 'A chain of items where each one knows only where the next one is.',
+    analogy: 'A treasure hunt: every clue tells you where to find the next clue.',
+    topics: ['linked-lists'],
+    lessons: [],
+  },
+  {
+    id: 'stacks-and-queues',
+    title: 'Stacks and queues',
+    level: 'beginner',
+    summary: 'Two ways of waiting your turn: last in goes first, or first in goes first.',
+    analogy: 'A pile of plates, and a line at a shop counter.',
+    topics: ['stacks-and-queues'],
+    lessons: [],
+  },
+  {
+    id: 'hashing',
+    title: 'Hash maps and hash sets',
+    level: 'beginner',
+    summary: 'Storing things so that any one of them can be found in a single step.',
+    analogy: 'A coat check: the number on your ticket says exactly which hook to look at.',
+    topics: ['hash-maps-and-hash-sets'],
+    lessons: [],
+  },
+
+  // -------------------------------------------------------- intermediate ---
+  {
+    id: 'two-pointers',
+    title: 'Two pointers',
+    level: 'intermediate',
+    summary: 'Walking through a list with two markers at once instead of one.',
+    analogy: 'Two people checking a bookshelf from opposite ends until they meet.',
+    topics: ['two-pointers'],
+    lessons: [],
+  },
+  {
+    id: 'sliding-window',
+    title: 'Sliding window',
+    level: 'intermediate',
+    summary: 'Studying a long list one stretch at a time, without starting over for each stretch.',
+    analogy: 'Watching a long train go by through a window.',
+    topics: ['sliding-window'],
+    lessons: [],
+  },
+  {
+    id: 'prefix-sums',
+    title: 'Prefix sums',
+    level: 'intermediate',
+    summary: 'Keeping running totals so the sum of any stretch takes one subtraction.',
+    analogy: 'The distance counter in a car: trip length is the end reading minus the start reading.',
+    topics: ['prefix-sums'],
+    lessons: [],
+  },
+  {
+    id: 'binary-search-patterns',
+    title: 'Binary search patterns',
+    level: 'intermediate',
+    summary: 'Halving the possibilities again and again, in problems that do not look like searching.',
+    analogy: 'The number-guessing game: "higher" or "lower" throws away half the numbers each time.',
+    topics: ['binary-search-patterns'],
+    lessons: [],
+  },
+  {
+    id: 'backtracking',
+    title: 'Backtracking',
+    level: 'intermediate',
+    summary: 'Trying choices one at a time and undoing a choice as soon as it cannot work.',
+    analogy: 'Finding a way through a maze: at a dead end, step back and take the next path.',
+    topics: ['backtracking'],
+    lessons: [],
+  },
+  {
+    id: 'trees',
+    title: 'Trees and binary trees',
+    level: 'intermediate',
+    summary: 'Information that branches: one item at the top, with items beneath it, and items beneath those.',
+    analogy: 'A family tree, or folders inside folders on a computer.',
+    topics: ['trees-and-binary-trees'],
+    lessons: [],
+  },
+  {
+    id: 'binary-search-trees',
+    title: 'Binary search trees',
+    level: 'intermediate',
+    summary: 'A tree that keeps its items in order, so finding one means following a single path down.',
+    analogy: 'A game of "smaller goes left, larger goes right" played from the top.',
+    topics: ['binary-search-trees'],
+    lessons: [],
+  },
+  {
+    id: 'heaps',
+    title: 'Heaps and priority queues',
+    level: 'intermediate',
+    summary: 'A structure that can always hand you the most important item next.',
+    analogy: 'A hospital waiting room, where the most urgent patient is seen first.',
+    topics: ['heaps-and-priority-queues'],
+    lessons: [],
+  },
+  {
+    id: 'tries',
+    title: 'Tries',
+    level: 'intermediate',
+    summary: 'A tree of letters, where words that start the same way share the same path.',
+    analogy: 'Autocomplete on a phone: type "ca" and it already knows "cat", "car" and "cake".',
+    topics: ['tries'],
+    lessons: [],
+  },
+  {
+    id: 'graphs',
+    title: 'Graphs and graph traversal',
+    level: 'intermediate',
+    summary: 'Things joined by connections, and the two basic ways of exploring them: breadth-first and depth-first search.',
+    analogy: 'Cities joined by roads, or friends in a social network.',
+    topics: ['graphs-and-graph-traversal', 'bfs-and-dfs'],
+    lessons: [],
+  },
+  {
+    id: 'greedy',
+    title: 'Greedy algorithms',
+    level: 'intermediate',
+    summary: 'Taking the best-looking choice at every step, and knowing when that is safe.',
+    analogy: 'Giving change using the largest coins first.',
+    topics: ['greedy-algorithms'],
+    lessons: [],
+  },
+  {
+    id: 'bit-manipulation',
+    title: 'Bit manipulation',
+    level: 'intermediate',
+    summary: 'Working directly with the ones and zeros a computer stores numbers as.',
+    analogy: 'A row of light switches, each either on or off.',
+    topics: ['bit-manipulation'],
+    lessons: [],
+  },
+
+  // ------------------------------------------------------------ advanced ---
+  {
+    id: 'topological-sort',
+    title: 'Topological sorting',
+    level: 'advanced',
+    summary: 'Putting tasks in a workable order when some must be finished before others can start.',
+    analogy: 'Getting dressed: socks before shoes.',
+    topics: ['topological-sorting'],
+    lessons: [],
+  },
+  {
+    id: 'shortest-paths',
+    title: 'Shortest path algorithms',
+    level: 'advanced',
+    summary: 'Finding the cheapest route between two points in a network.',
+    analogy: 'A map app choosing the quickest way home.',
+    topics: ['shortest-path-algorithms'],
+    lessons: [],
+  },
+  {
+    id: 'union-find',
+    title: 'Disjoint Set Union',
+    level: 'advanced',
+    summary: 'Keeping track of which items belong to the same group as groups keep merging.',
+    analogy: 'Friend groups joining up at a party.',
+    topics: ['disjoint-set-union'],
+    lessons: [],
+  },
+  {
+    id: 'minimum-spanning-trees',
+    title: 'Minimum spanning trees',
+    level: 'advanced',
+    summary: 'Connecting everything in a network using the least total cost.',
+    analogy: 'Wiring every house in a village with as little cable as possible.',
+    topics: ['minimum-spanning-trees'],
+    lessons: [],
+  },
+  {
+    id: 'dynamic-programming',
+    title: 'Dynamic programming',
+    level: 'advanced',
+    summary: 'Solving a big problem by solving small ones once and remembering the answers.',
+    analogy: 'Writing an answer down so you never have to work it out twice.',
+    topics: ['dynamic-programming'],
+    lessons: [],
+  },
+  {
+    id: 'monotonic-structures',
+    title: 'Monotonic stacks and queues',
+    level: 'advanced',
+    summary: 'A stack or queue kept in sorted order, for answering "what is the next bigger one?" quickly.',
+    analogy: 'Standing in a crowd and looking for the next person taller than you.',
+    topics: ['monotonic-stacks-and-queues'],
+    lessons: [],
+  },
+  {
+    id: 'advanced-strings',
+    title: 'Advanced string algorithms',
+    level: 'advanced',
+    summary: 'Finding a piece of text inside a much longer one without rereading what you have already seen.',
+    analogy: 'Searching a whole book for one phrase.',
+    topics: ['advanced-string-algorithms'],
+    lessons: [],
+  },
+  {
+    id: 'advanced-patterns',
+    title: 'Advanced algorithm patterns',
+    level: 'advanced',
+    summary: 'More problem-solving shapes worth recognising, from overlapping time slots to answering range questions fast.',
+    analogy: 'A toolbox: half the skill is knowing which tool fits the job.',
+    topics: ['advanced-algorithm-patterns'],
+    lessons: [],
+  },
+  {
+    id: 'interview-strategies',
+    title: 'Interview problem-solving strategies',
+    level: 'advanced',
+    summary: 'A calm, repeatable way to approach a problem you have never seen, out loud, with someone watching.',
+    analogy: "A pilot's checklist: the same steps every time, whatever the weather.",
+    topics: ['interview-problem-solving-strategies'],
+    lessons: [],
+  },
+  {
+    id: 'competitive-programming',
+    title: 'Competitive programming fundamentals',
+    level: 'advanced',
+    summary: 'Solving problems correctly and quickly, against the clock.',
+    analogy: 'Chess with a timer: thinking well is not enough, you also have to be fast.',
+    topics: ['competitive-programming-fundamentals'],
+    lessons: [],
+  },
+]
+
+/** Every module, numbered from 1 in teaching order. */
+export const modules = Object.freeze(
+  definitions.map((module, index) => Object.freeze({ ...module, order: index + 1 })),
+)
+
+/** True once a module has at least one lesson a learner can open. */
+export function isBuilt(module) {
+  return module.lessons.length > 0
+}
+
+/** The levels, each with its modules in teaching order. */
+export function modulesByLevel() {
+  return levels.map((level) => ({
+    ...level,
+    modules: modules.filter((module) => module.level === level.id),
+  }))
+}
+
+/** Honest totals for the whole curriculum, counted from the data above. */
+export function curriculumTotals() {
+  return {
+    modules: modules.length,
+    builtModules: modules.filter(isBuilt).length,
+    lessons: modules.reduce((total, module) => total + module.lessons.length, 0),
+  }
+}

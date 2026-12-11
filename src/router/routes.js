@@ -1,23 +1,44 @@
+import { site } from '@/config/site'
+
 // The route table. Pages are imported lazily so each one becomes its own chunk.
+//
 // `meta.title` is the page's own title; the router adds the site name to it.
+// `meta.description` is the summary search engines and link previews show.
 export const routes = [
   {
     path: '/',
     name: 'home',
     component: () => import('@/pages/HomePage.vue'),
-    meta: { title: null },
+    meta: { title: null, description: site.description },
+  },
+  {
+    path: '/learn',
+    name: 'learn',
+    component: () => import('@/pages/CurriculumPage.vue'),
+    meta: {
+      title: 'Curriculum',
+      description:
+        'The whole DSA Playground learning path, from the first idea of what code is to interview-level problems, with an honest note of what is built so far.',
+    },
   },
   {
     path: '/styleguide',
     name: 'styleguide',
     component: () => import('@/pages/StyleguidePage.vue'),
-    meta: { title: 'Styleguide' },
+    meta: {
+      title: 'Styleguide',
+      description:
+        'The DSA Playground design system: its colours, typefaces, spacing and components, all shown live.',
+    },
   },
   {
     // Must stay last: it matches every path no other route claimed.
     path: '/:pathMatch(.*)*',
     name: 'not-found',
     component: () => import('@/pages/NotFoundPage.vue'),
-    meta: { title: 'Page not found' },
+    meta: {
+      title: 'Page not found',
+      description: 'This page does not exist on DSA Playground.',
+    },
   },
 ]
