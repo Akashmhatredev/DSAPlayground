@@ -20,6 +20,7 @@ const componentNames = [
   'BaseTabs',
   'ProgressBar',
   'BaseField',
+  'EmptyState',
   'BaseDialog',
   'BaseIcon',
   'AnnotationNote',

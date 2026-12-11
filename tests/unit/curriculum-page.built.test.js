@@ -16,7 +16,10 @@ vi.mock('@/content/curriculum', () => {
       summary: 'A list of values kept in order.',
       analogy: 'A row of numbered lockers.',
       topics: ['arrays-and-strings'],
-      lessons: ['arrays-intro', 'array-access-and-update'],
+      lessons: [
+        { id: 'arrays-intro', title: 'What is an array?' },
+        { id: 'array-reading', title: 'Reading and changing items' },
+      ],
       order: 1,
     },
     {
@@ -26,7 +29,7 @@ vi.mock('@/content/curriculum', () => {
       summary: 'Text, stored as a row of characters.',
       analogy: 'Letter magnets on a fridge door.',
       topics: ['arrays-and-strings'],
-      lessons: ['strings-intro'],
+      lessons: [{ id: 'strings-intro', title: 'What is a string?' }],
       order: 2,
     },
     {

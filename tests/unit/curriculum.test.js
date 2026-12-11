@@ -68,6 +68,36 @@ describe('curriculum data', () => {
     expect(Object.isFrozen(modules)).toBe(true)
     expect(Object.isFrozen(modules[0])).toBe(true)
     expect(Object.isFrozen(levels)).toBe(true)
+    for (const module of modules) {
+      expect(Object.isFrozen(module.lessons), module.id).toBe(true)
+      for (const lesson of module.lessons) expect(Object.isFrozen(lesson), lesson.id).toBe(true)
+    }
+  })
+})
+
+// The curriculum has no lessons yet, so these pass on an empty list today.
+// They are here so the first lesson added is held to the rules from the start.
+describe('curriculum lessons', () => {
+  const lessons = modules.flatMap((module) => module.lessons.map((lesson) => ({ ...lesson, module: module.id })))
+
+  it('gives every lesson an id that is safe in an address and a title', () => {
+    for (const lesson of lessons) {
+      expect(lesson.id, lesson.module).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/)
+      expect(lesson.id.length, lesson.id).toBeLessThanOrEqual(80)
+      expect(lesson.title, lesson.id).toBeTruthy()
+    }
+  })
+
+  it('never uses a lesson id twice anywhere in the curriculum', () => {
+    const ids = lessons.map((lesson) => lesson.id)
+
+    expect(new Set(ids).size).toBe(ids.length)
+  })
+
+  it('never gives a lesson the id of a topic, so the two cannot be confused', () => {
+    const moduleIds = new Set(modules.map((module) => module.id))
+
+    for (const lesson of lessons) expect(moduleIds.has(lesson.id), lesson.id).toBe(false)
   })
 })
 
@@ -94,7 +124,7 @@ describe('curriculum coverage', () => {
 describe('curriculum helpers', () => {
   it('treats a module as built only when it has lessons', () => {
     expect(isBuilt({ lessons: [] })).toBe(false)
-    expect(isBuilt({ lessons: ['arrays-intro'] })).toBe(true)
+    expect(isBuilt({ lessons: [{ id: 'arrays-intro', title: 'What is an array?' }] })).toBe(true)
   })
 
   it('groups every module under its level, keeping teaching order', () => {

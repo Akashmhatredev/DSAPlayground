@@ -78,6 +78,7 @@ const lessonCount = (module) =>
             <p class="module-summary">{{ module.summary }}</p>
             <p class="module-analogy">
               <span class="label">Think of</span>
+              {{ ' ' }}
               <span class="hand">{{ module.analogy }}</span>
             </p>
             <BaseTag v-if="isBuilt(module)" tone="success">{{ lessonCount(module) }}</BaseTag>

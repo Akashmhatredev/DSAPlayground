@@ -22,6 +22,16 @@ export const routes = [
     },
   },
   {
+    path: '/dashboard',
+    name: 'dashboard',
+    component: () => import('@/pages/DashboardPage.vue'),
+    meta: {
+      title: 'Dashboard',
+      description:
+        'Your progress in DSA Playground: lessons finished, your streak, quiz scores and bookmarks, counted from what you have really done and kept on this device.',
+    },
+  },
+  {
     path: '/styleguide',
     name: 'styleguide',
     component: () => import('@/pages/StyleguidePage.vue'),

@@ -11,6 +11,7 @@
 export const navigation = Object.freeze([
   { route: 'home', label: 'Home', header: true, footer: true },
   { route: 'learn', label: 'Curriculum', header: true, footer: true },
+  { route: 'dashboard', label: 'Dashboard', header: true, footer: true },
   { route: 'styleguide', label: 'Styleguide', header: false, footer: true },
 ])
 
