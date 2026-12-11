@@ -1,0 +1,244 @@
+/*
+ * Design tokens for DSA Playground.
+ *
+ * Every colour, font size, spacing, border and shadow used anywhere in the app
+ * is defined here and read through var(). Components never hard-code these
+ * values; a test (tests/unit/no-raw-values.test.js) enforces that.
+ *
+ * The same file is parsed by src/utils/tokens.js, which feeds the styleguide
+ * page and the contrast test, so what is documented is what is shipped.
+ * Keep each declaration on one line and keep raw colours as 6-digit hex.
+ */
+
+:root {
+  /* ------------------------------------------------------------------ *
+   * Colour: the raw palette
+   * ------------------------------------------------------------------ */
+
+  /* Paper: warm cream, in three depths. */
+  --color-paper: #f4ecd9;
+  --color-paper-raised: #fffaf0;
+  --color-paper-sunk: #e6dcc3;
+
+  /* Ink: near-black for text and every border. */
+  --color-ink: #16130e;
+  --color-ink-soft: #4d463a;
+
+  /*
+   * Bright fills. They carry ink text, and always sit inside an ink border:
+   * on their own they are too light to mark an edge against paper.
+   */
+  --color-orange: #ff4f0a;
+  --color-green: #2fbf71;
+  --color-red: #ff6257;
+  --color-yellow: #ffd84d;
+  --color-cobalt-tint: #c7d3ff;
+
+  /* Cobalt is dark enough to be a fill with paper text, or text on paper. */
+  --color-cobalt: #2143d6;
+
+  /* Deep versions of the bright hues, for coloured text on paper. */
+  --color-orange-deep: #b23200;
+  --color-green-deep: #176a3a;
+  --color-red-deep: #b3201a;
+
+  /* ------------------------------------------------------------------ *
+   * Colour: roles. Components use these, not the raw palette.
+   * ------------------------------------------------------------------ */
+
+  --surface-page: var(--color-paper);
+  --surface-raised: var(--color-paper-raised);
+  --surface-sunk: var(--color-paper-sunk);
+  --surface-inverse: var(--color-ink);
+
+  --text: var(--color-ink);
+  --text-soft: var(--color-ink-soft);
+  --text-inverse: var(--color-paper);
+  --text-link: var(--color-cobalt);
+  --text-link-on-dark: var(--color-yellow);
+  --text-accent: var(--color-orange-deep);
+  --text-success: var(--color-green-deep);
+  --text-danger: var(--color-red-deep);
+
+  --accent: var(--color-orange);
+  --accent-2: var(--color-cobalt);
+  --highlight: var(--color-yellow);
+  --line: var(--color-ink);
+
+  --state-success: var(--color-green);
+  --state-warning: var(--color-yellow);
+  --state-danger: var(--color-red);
+  --state-info: var(--color-cobalt-tint);
+
+  /* The focus ring. Dark surfaces override it locally with --focus-on-dark. */
+  --focus: var(--color-cobalt);
+  --focus-on-dark: var(--color-yellow);
+
+  /* Dimmed backdrop behind dialogs. */
+  --overlay: color-mix(in srgb, var(--color-ink) 62%, transparent);
+
+  /*
+   * Visualizer states. Later steps colour array cells, nodes and bars with
+   * these, so "active" means the same thing in every visualizer.
+   */
+  --viz-idle: var(--color-paper-raised);
+  --viz-active: var(--color-orange);
+  --viz-compare: var(--color-cobalt);
+  --viz-done: var(--color-green);
+  --viz-found: var(--color-yellow);
+  --viz-discarded: var(--color-paper-sunk);
+  --viz-on-idle: var(--color-ink);
+  --viz-on-active: var(--color-ink);
+  --viz-on-compare: var(--color-paper-raised);
+  --viz-on-done: var(--color-ink);
+  --viz-on-found: var(--color-ink);
+  --viz-on-discarded: var(--color-ink-soft);
+
+  /* Code blocks: cream type on ink. */
+  --code-surface: var(--color-ink);
+  --code-line: #39332a;
+  --code-text: var(--color-paper);
+  --code-keyword: #ff8a50;
+  --code-string: var(--color-yellow);
+  --code-number: var(--color-cobalt-tint);
+  --code-literal: var(--color-green);
+  --code-comment: #aca38e;
+  --code-punctuation: #d8ceb7;
+  --code-marker: var(--color-orange);
+
+  /* ------------------------------------------------------------------ *
+   * Typography
+   * ------------------------------------------------------------------ */
+
+  --font-display: 'Bricolage Grotesque Variable', 'Arial Black', 'Helvetica Neue', Arial, sans-serif;
+  --font-text: 'Atkinson Hyperlegible Next Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'Atkinson Hyperlegible Mono Variable', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-hand: 'Shantell Sans Variable', 'Comic Sans MS', 'Segoe Print', cursive;
+
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.875rem;
+  --font-size-base: 1.0625rem;
+  --font-size-md: 1.25rem;
+  --font-size-lg: 1.5rem;
+  --font-size-xl: 2rem;
+  --font-size-2xl: clamp(2.25rem, 1.6rem + 3vw, 3.25rem);
+  --font-size-3xl: clamp(2.75rem, 1.4rem + 6.5vw, 5.25rem);
+  --font-size-4xl: clamp(3.25rem, 0.8rem + 12vw, 9rem);
+
+  --leading-display: 0.92;
+  --leading-heading: 1.1;
+  --leading-body: 1.6;
+  --leading-code: 1.6;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-bold: 700;
+  --weight-black: 800;
+
+  /* Display type is set tight and slightly condensed; labels are spaced out. */
+  --tracking-display: -0.035em;
+  --tracking-heading: -0.015em;
+  --tracking-label: 0.08em;
+  --stretch-display: 82%;
+
+  /* Comfortable line length for reading. */
+  --measure: 64ch;
+
+  /* ------------------------------------------------------------------ *
+   * Spacing
+   * ------------------------------------------------------------------ */
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+  --space-9: 6rem;
+  --space-10: 8rem;
+
+  /* Page side padding and the widest content column. */
+  --gutter: clamp(1rem, 5vw, 3rem);
+  --page-width: 76rem;
+
+  /* ------------------------------------------------------------------ *
+   * Sizes of fixed-size parts
+   * ------------------------------------------------------------------ */
+
+  --size-icon-sm: 1rem;
+  --size-icon-md: 1.25rem;
+  --size-icon-lg: 1.75rem;
+
+  /* Smallest comfortable target for a finger or a pointer. */
+  --size-control: 2.75rem;
+  --size-thumb: 1.5rem;
+  --size-track: 0.75rem;
+
+  /* Widest a dialog grows. */
+  --size-dialog: 34rem;
+
+  /* ------------------------------------------------------------------ *
+   * Borders, corners and shadows
+   * ------------------------------------------------------------------ */
+
+  --border-thin: 2px;
+  --border-base: 3px;
+  --border-thick: 5px;
+
+  --border: var(--border-base) solid var(--line);
+  --border-light: var(--border-thin) solid var(--line);
+  --border-heavy: var(--border-thick) solid var(--line);
+  --border-dashed: var(--border-thin) dashed var(--line);
+
+  /* Corners are square. The one exception is the uneven, hand-cut corner. */
+  --radius-none: 0;
+  --radius-rough: 3px 10px 4px 12px / 11px 4px 10px 3px;
+
+  /* Shadows are hard offsets with no blur, like a second sheet underneath. */
+  --offset-sm: 3px;
+  --offset-md: 6px;
+  --offset-lg: 10px;
+
+  --shadow-sm: var(--offset-sm) var(--offset-sm) 0 var(--line);
+  --shadow-md: var(--offset-md) var(--offset-md) 0 var(--line);
+  --shadow-lg: var(--offset-lg) var(--offset-lg) 0 var(--line);
+  --shadow-accent: var(--offset-md) var(--offset-md) 0 var(--accent);
+  --shadow-accent-2: var(--offset-md) var(--offset-md) 0 var(--accent-2);
+
+  --focus-width: 3px;
+  --focus-offset: 3px;
+
+  /* ------------------------------------------------------------------ *
+   * Tilt: small rotations that keep the layout from looking machine-made
+   * ------------------------------------------------------------------ */
+
+  --tilt-left: -1.5deg;
+  --tilt-right: 1.2deg;
+  --tilt-strong: -3deg;
+
+  /* ------------------------------------------------------------------ *
+   * Layering
+   * ------------------------------------------------------------------ */
+
+  --z-grain: -1;
+  --z-base: 0;
+  --z-raised: 1;
+  --z-sticky: 100;
+  --z-overlay: 1000;
+  --z-skip: 2000;
+
+  /* ------------------------------------------------------------------ *
+   * Motion: quick and stepped, like stop-motion, never smooth and floaty
+   * ------------------------------------------------------------------ */
+
+  --duration-fast: 90ms;
+  --duration-base: 160ms;
+  --duration-slow: 320ms;
+  --ease-step: steps(3, end);
+  --ease-out: cubic-bezier(0.2, 0.9, 0.3, 1);
+
+  /* Strength of the paper grain laid over the page background. */
+  --grain-opacity: 0.2;
+}

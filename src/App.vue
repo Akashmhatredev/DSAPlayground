@@ -1,7 +1,8 @@
 <script setup>
 import { nextTick, onBeforeUnmount, ref } from 'vue'
-import { RouterLink, RouterView, START_LOCATION, useRouter } from 'vue-router'
-import { site } from '@/config/site'
+import { RouterView, START_LOCATION, useRouter } from 'vue-router'
+import SiteFooter from '@/components/layout/SiteFooter.vue'
+import SiteHeader from '@/components/layout/SiteHeader.vue'
 
 const router = useRouter()
 const main = ref(null)
@@ -19,69 +20,48 @@ onBeforeUnmount(stopFocusHook)
 </script>
 
 <template>
-  <a class="skip-link" href="#main">Skip to main content</a>
+  <a class="skip-link label" href="#main">Skip to main content</a>
 
-  <header class="site-header">
-    <RouterLink class="brand" :to="{ name: 'home' }">{{ site.name }}</RouterLink>
-    <span class="build-note">Under construction</span>
-  </header>
+  <div class="site">
+    <SiteHeader />
 
-  <main id="main" ref="main" class="site-main" tabindex="-1">
-    <RouterView />
-  </main>
+    <main id="main" ref="main" class="site-main" tabindex="-1">
+      <RouterView />
+    </main>
+
+    <SiteFooter />
+  </div>
 </template>
 
 <style scoped>
 .skip-link {
   position: absolute;
-  top: 0.5rem;
-  left: 0.5rem;
-  z-index: 10;
-  padding: 0.6rem 0.9rem;
+  inset-block-start: var(--space-2);
+  inset-inline-start: var(--space-2);
+  z-index: var(--z-skip);
+  padding: var(--space-3) var(--space-4);
   border: var(--border);
-  background: var(--paper);
-  color: var(--ink);
-  font-weight: 700;
-  transform: translateY(-200%);
+  box-shadow: var(--shadow-md);
+  background: var(--highlight);
+  color: var(--text);
+  text-decoration: none;
+  translate: 0 -300%;
 }
 
 .skip-link:focus {
-  transform: translateY(0);
+  translate: none;
 }
 
-.site-header {
+/* Header on top, footer at the bottom, the page filling whatever is between. */
+.site {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.5rem 1.5rem;
-  padding: 1rem var(--gutter);
-  border-bottom: var(--border);
-}
-
-.brand {
-  color: var(--ink);
-  font-size: 1.25rem;
-  font-weight: 800;
-  letter-spacing: -0.01em;
-  text-decoration: none;
-}
-
-.brand:hover {
-  text-decoration: underline;
-  text-decoration-thickness: 3px;
-  text-decoration-color: var(--accent);
-}
-
-.build-note {
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  flex-direction: column;
+  min-block-size: 100vh;
 }
 
 .site-main {
-  padding: 2.5rem var(--gutter) 4rem;
+  flex: 1;
+  padding-block: var(--space-7) var(--space-9);
 }
 
 /* <main> takes focus only from code or the skip link, never from Tab. */

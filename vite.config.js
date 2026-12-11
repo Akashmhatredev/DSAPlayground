@@ -27,5 +27,8 @@ export default defineConfig({
     environment: 'jsdom',
     include: ['tests/unit/**/*.test.js'],
     setupFiles: ['tests/unit/setup.js'],
+    // Vitest blanks out stylesheets by default. The token and styleguide tests
+    // read the real text of tokens.css, so stylesheets are kept.
+    css: true,
   },
 })

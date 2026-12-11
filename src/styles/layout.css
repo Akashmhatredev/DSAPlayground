@@ -1,0 +1,114 @@
+/*
+ * Layout primitives. Small, composable classes for arranging things, so pages
+ * do not each invent their own spacing rules.
+ *
+ * Each primitive reads an optional custom property (for example --stack-gap)
+ * that a parent or an inline style can set to one of the spacing tokens.
+ */
+
+/* Centres content and keeps it off the screen edges. */
+.container {
+  width: min(100% - 2 * var(--gutter), var(--page-width));
+  margin-inline: auto;
+}
+
+/* Children one under another with even gaps. */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--stack-gap, var(--space-4));
+}
+
+.stack > * {
+  margin-block: 0;
+}
+
+.stack-tight {
+  --stack-gap: var(--space-2);
+}
+
+.stack-loose {
+  --stack-gap: var(--space-6);
+}
+
+.stack-section {
+  --stack-gap: var(--space-8);
+}
+
+/* Children side by side, wrapping onto new lines when they run out of room. */
+.cluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cluster-gap, var(--space-3));
+}
+
+/* As many equal columns as fit, each at least --grid-min wide. */
+.grid-auto {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(var(--grid-min, 16rem), 100%), 1fr));
+  gap: var(--grid-gap, var(--space-5));
+}
+
+/*
+ * Two unequal columns: the asymmetric layout the design leans on.
+ * They fold into one column on narrow screens.
+ */
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 3fr);
+  gap: var(--split-gap, var(--space-6));
+  align-items: start;
+}
+
+.split-reverse {
+  grid-template-columns: minmax(0, 3fr) minmax(0, 5fr);
+}
+
+@media (max-width: 52rem) {
+  .split,
+  .split-reverse {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/*
+ * Lets something wider than the screen (a table, a diagram) scroll sideways
+ * on its own instead of stretching the page. Give the element tabindex="0",
+ * role="region" and an aria-label so keyboard users can scroll it too.
+ */
+.scroll-x {
+  overflow-x: auto;
+}
+
+/* ---------------------------------------------------------------------- *
+ * Deliberate imperfection: tilts, offsets and overlaps
+ * ---------------------------------------------------------------------- */
+
+.tilt-left {
+  rotate: var(--tilt-left);
+}
+
+.tilt-right {
+  rotate: var(--tilt-right);
+}
+
+.tilt-strong {
+  rotate: var(--tilt-strong);
+}
+
+/* Pushes a block off the main column line. Collapses on narrow screens. */
+.shift-right {
+  margin-left: clamp(0rem, 8vw, var(--space-9));
+}
+
+.shift-left {
+  margin-right: clamp(0rem, 8vw, var(--space-9));
+}
+
+/* Pulls a block up over the one before it. */
+.overlap-up {
+  position: relative;
+  z-index: var(--z-raised);
+  margin-top: calc(-1 * var(--space-6));
+}

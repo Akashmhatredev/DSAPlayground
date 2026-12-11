@@ -1,24 +1,7 @@
 /*
- * Base stylesheet for the project foundation.
- *
- * The variables below are provisional. Step 2 (design system) replaces them
- * with the full token set in tokens.css; until then nothing outside this file
- * should hard-code a colour.
+ * Base styles: what plain HTML looks like before any component is involved.
+ * Everything here is built on the tokens in tokens.css.
  */
-
-:root {
-  --paper: #f6f0e1;
-  --ink: #14120f;
-  /* Orange is for marks and decoration only: it is too light for text on paper. */
-  --accent: #ff4d00;
-  --link: #1f3fd6;
-
-  --font-text: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
-
-  --border: 3px solid var(--ink);
-  --gutter: clamp(1rem, 5vw, 3rem);
-}
 
 *,
 *::before,
@@ -27,82 +10,295 @@
 }
 
 html {
+  background: var(--surface-page);
+  color: var(--text);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  scroll-padding-top: var(--space-6);
 }
 
 body {
   margin: 0;
   min-height: 100vh;
-  background: var(--paper);
-  color: var(--ink);
   font-family: var(--font-text);
-  font-size: 1.0625rem;
-  line-height: 1.6;
+  font-size: var(--font-size-base);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-body);
 }
 
+/*
+ * Paper grain. A small tile of generated noise sits between the page colour
+ * and the content, so the background reads as paper while text stays crisp:
+ * the grain is behind the text, never on top of it.
+ */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-grain);
+  pointer-events: none;
+  opacity: var(--grain-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .32 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-size: 240px 240px;
+}
+
+/* ---------------------------------------------------------------------- *
+ * Type
+ * ---------------------------------------------------------------------- */
+
 h1,
-h2 {
-  margin: 0 0 0.5em;
-  line-height: 1.05;
-  letter-spacing: -0.02em;
+h2,
+h3,
+h4 {
+  margin: 0 0 var(--space-4);
+  font-family: var(--font-display);
+  font-weight: var(--weight-black);
+  line-height: var(--leading-heading);
+  letter-spacing: var(--tracking-heading);
+  text-wrap: balance;
 }
 
 h1 {
-  font-size: clamp(2.5rem, 9vw, 5rem);
-  font-weight: 900;
+  font-size: var(--font-size-3xl);
+  font-stretch: var(--stretch-display);
+  line-height: var(--leading-display);
+  letter-spacing: var(--tracking-display);
 }
 
 h2 {
-  margin-top: 2em;
-  font-size: 1.5rem;
-  font-weight: 800;
+  font-size: var(--font-size-2xl);
+  font-stretch: var(--stretch-display);
+  line-height: var(--leading-display);
+  letter-spacing: var(--tracking-display);
+}
+
+h3 {
+  font-size: var(--font-size-lg);
+}
+
+h4 {
+  font-size: var(--font-size-md);
 }
 
 p {
-  margin: 0 0 1em;
+  margin: 0 0 var(--space-4);
+}
+
+ul,
+ol {
+  margin: 0 0 var(--space-4);
+  padding-left: var(--space-5);
+}
+
+li + li {
+  margin-top: var(--space-1);
+}
+
+li::marker {
+  color: var(--text-accent);
+  font-family: var(--font-mono);
+  font-weight: var(--weight-bold);
 }
 
 a {
-  color: var(--link);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.15em;
+  color: var(--text-link);
+  text-decoration-line: underline;
+  text-decoration-thickness: var(--border-thin);
+  text-underline-offset: 0.18em;
 }
 
-code {
-  font-family: var(--font-mono);
-  font-size: 0.9375em;
+/* Hovering a link swipes a highlighter across it. */
+a:hover {
+  background: var(--highlight);
+  color: var(--text);
 }
+
+strong,
+b {
+  font-weight: var(--weight-bold);
+}
+
+code,
+kbd,
+samp,
+pre {
+  font-family: var(--font-mono);
+}
+
+/* Inline code: a word of code inside a sentence. */
+:not(pre) > code {
+  padding: 0 var(--space-1);
+  border: var(--border-thin) solid var(--line);
+  background: var(--surface-sunk);
+  color: var(--text);
+  font-size: 0.9em;
+  overflow-wrap: anywhere;
+}
+
+kbd {
+  padding: 0 var(--space-1);
+  border: var(--border-light);
+  box-shadow: var(--shadow-sm);
+  background: var(--surface-raised);
+  font-size: 0.85em;
+}
+
+mark {
+  background: var(--highlight);
+  color: var(--text);
+}
+
+hr {
+  margin: var(--space-6) 0;
+  border: 0;
+  border-top: var(--border);
+}
+
+::selection {
+  background: var(--accent-2);
+  color: var(--text-inverse);
+}
+
+/* ---------------------------------------------------------------------- *
+ * Tables
+ * ---------------------------------------------------------------------- */
+
+table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-sm);
+}
+
+th,
+td {
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-light);
+  text-align: start;
+  vertical-align: top;
+}
+
+th {
+  background: var(--surface-inverse);
+  color: var(--text-inverse);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+td {
+  background: var(--surface-raised);
+}
+
+/* ---------------------------------------------------------------------- *
+ * Media and form controls
+ * ---------------------------------------------------------------------- */
+
+img,
+svg,
+video {
+  max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+/* ---------------------------------------------------------------------- *
+ * Focus: one visible ring for everything that can take keyboard focus
+ * ---------------------------------------------------------------------- */
 
 :focus-visible {
-  outline: 3px solid var(--link);
-  outline-offset: 3px;
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: var(--focus-offset);
 }
 
-/* Shared page frame used by every routed page in the foundation. */
-.page {
-  max-width: 62ch;
+/* ---------------------------------------------------------------------- *
+ * Text helpers
+ * ---------------------------------------------------------------------- */
+
+/* Hidden on screen, still read out by screen readers. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
 
-.eyebrow {
-  display: inline-block;
-  margin-bottom: 1.25rem;
-  padding: 0.2rem 0.6rem;
-  border: var(--border);
-  box-shadow: 4px 4px 0 var(--accent);
+/* The monospaced technical label used for captions, kickers and field names. */
+.label {
   font-family: var(--font-mono);
-  font-size: 0.8125rem;
+  font-size: var(--font-size-xs);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-label);
+  line-height: var(--leading-heading);
   text-transform: uppercase;
-  letter-spacing: 0.06em;
 }
+
+/* Small monospaced text shown exactly as written: values, units, code-like facts. */
+.mono {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  line-height: var(--leading-heading);
+}
+
+/* Poster-size type for the one loudest line on a page. */
+.display {
+  font-family: var(--font-display);
+  font-size: var(--font-size-4xl);
+  font-stretch: var(--stretch-display);
+  font-weight: var(--weight-black);
+  line-height: var(--leading-display);
+  letter-spacing: var(--tracking-display);
+}
+
+.lead {
+  font-size: var(--font-size-md);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-heading);
+}
+
+/* Handwritten notes, as if added to the page afterwards. */
+.hand {
+  font-family: var(--font-hand);
+  font-weight: var(--weight-medium);
+}
+
+.text-soft {
+  color: var(--text-soft);
+}
+
+/* Running text keeps to a readable line length. */
+.prose {
+  max-width: var(--measure);
+}
+
+/* ---------------------------------------------------------------------- *
+ * Reduced motion: when the learner asks for less movement, nothing moves
+ * ---------------------------------------------------------------------- */
 
 @media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+    --duration-slow: 0ms;
+  }
+
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    animation: none !important;
+    transition: none !important;
     scroll-behavior: auto !important;
   }
 }
