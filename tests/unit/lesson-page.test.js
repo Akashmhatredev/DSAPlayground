@@ -260,7 +260,9 @@ describe('LessonPage: the three phases', () => {
     learn.wrapper.unmount()
 
     const experiment = await openLesson('loops', 'experiment')
-    expect(experiment.wrapper.find('.lesson-onward-rule').text()).toBe('Experiment: done when you have followed a run to its last step.')
+    expect(experiment.wrapper.find('.lesson-onward-rule').text()).toBe(
+      'Experiment: done when you have followed a run to its last step, or changed a setting and seen what it does.',
+    )
   })
 
   it('marks Experiment as done once a run has been followed to its last step', async () => {
@@ -555,6 +557,102 @@ describe('LessonPage: a lesson that does not exist', () => {
 
     expect(wrapper.find('main h1').text()).toBe(first.title)
     expect(wrapper.findAll('main section.part')).toHaveLength(learnSections.length)
+  })
+})
+
+describe('LessonPage: lessons whose experiment is something to adjust', () => {
+  const doneTags = (wrapper) => wrapper.findAll('nav[aria-label="Parts of this lesson"] a').map((link) => link.find('.tag').exists())
+
+  it('shows the growth chart in the experiment, with every control unlocked', async () => {
+    const { wrapper } = await openLesson('common-growth-rates', 'experiment')
+
+    expect(wrapper.find('main .explorer').attributes('aria-label')).toBe('How fast the work grows')
+    expect(wrapper.findAll('main .explorer input[type="checkbox"]')).toHaveLength(7)
+    expect(wrapper.find('main form.editor').exists()).toBe(false)
+    expect(wrapper.find('main .tasks h3').text()).toBe('Things to try')
+  })
+
+  it('marks Experiment as done once a setting has been changed', async () => {
+    const { wrapper, progress } = await openLesson('common-growth-rates', 'experiment')
+    expect(progress.phasesOf('common-growth-rates').experiment).toBe(false)
+
+    await wrapper.find('main .explorer-size input').setValue('20')
+
+    expect(progress.phasesOf('common-growth-rates').experiment).toBe(true)
+    expect(doneTags(wrapper)).toEqual([false, true, false])
+  })
+
+  it('does not mark Experiment as done for moving the slider of the demonstration in Learn', async () => {
+    const { wrapper, progress } = await openLesson('common-growth-rates')
+    const demo = wrapper.find('main #watch-it-run')
+
+    // In the demonstration the curves are fixed. Only the size moves.
+    expect(demo.findAll('input[type="checkbox"]')).toHaveLength(0)
+    await demo.find('.explorer-size input').setValue('20')
+
+    expect(progress.phasesOf('common-growth-rates').experiment).toBe(false)
+  })
+
+  it('starts the experiment on the settings the lesson gives', async () => {
+    const { wrapper } = await openLesson('big-o-notation', 'experiment')
+    const labels = wrapper.findAll('main .explorer-controls label').map((label) => label.text())
+
+    // Only Big O has been taught by this lesson, so there is no menu of claims.
+    expect(labels).toEqual(['Steps the method takes', 'Compare it with', 'The constant', 'Starting point (n)'])
+    expect(clean(wrapper.find('main .explorer-claim').text())).toContain('from n = 1 on, 3n + 5 is never more than 4 × n')
+    expect(wrapper.find('main').text()).not.toMatch(/Omega|Theta/)
+  })
+
+  it('offers all three claims once the lesson has taught them', async () => {
+    const { wrapper } = await openLesson('best-average-worst', 'experiment')
+
+    expect(wrapper.findAll('main .explorer-controls label').map((label) => label.text())).toContain('The claim')
+    expect(clean(wrapper.find('main .explorer-claim').text())).toContain('3n + 5 is Θ(n)')
+  })
+
+  it('counts steps in the first lesson without naming a growth rate, which has not been taught yet', async () => {
+    const { wrapper } = await openLesson('counting-steps', 'experiment')
+
+    expect(wrapper.findAll('main .explorer-controls select option').map((option) => option.text())).toEqual(['One step, whatever the size', 'One loop'])
+    expect(wrapper.find('main .counter-growth').exists()).toBe(false)
+    expect(wrapper.find('main').text()).not.toMatch(/O\(n\)|Linear/)
+  })
+
+  it('names the growth rate in the last lesson, and offers all six pieces of code', async () => {
+    const { wrapper } = await openLesson('analyzing-code', 'experiment')
+
+    expect(wrapper.findAll('main .explorer-controls select option')).toHaveLength(6)
+    expect(clean(wrapper.find('main .counter-growth').text())).toContain('Quadratic O(n²)')
+  })
+
+  it('marks Experiment as done when a run of the step counter is followed to its end', async () => {
+    const { wrapper, progress } = await openLesson('analyzing-code', 'experiment')
+
+    await wrapper.find('main .viz').trigger('keydown', { key: 'End' })
+
+    expect(progress.phasesOf('analyzing-code').experiment).toBe(true)
+  })
+
+  it('shows the memory meter with a menu for the way of doing the job', async () => {
+    const { wrapper } = await openLesson('space-complexity', 'experiment')
+
+    expect(wrapper.find('main form.editor select').element.value).toBe('in-place')
+    expect(wrapper.find('main .viz .memory').exists()).toBe(true)
+
+    await wrapper.find('main form.editor select').setValue('copy')
+    await flushPromises()
+
+    expect(wrapper.find('main .viz .code-pre').text()).toContain('reversed.push(numbers[i])')
+  })
+
+  it('names growth rates from the lesson that teaches Big O, and not before', async () => {
+    const before = await openLesson('counting-steps')
+    expect(before.wrapper.find('main #time .growth').exists()).toBe(false)
+    before.wrapper.unmount()
+
+    const { wrapper } = await openLesson('big-o-notation')
+    expect(wrapper.findAll('main #time .growth-notation').map((badge) => badge.text())).toEqual(['O(n²)', 'O(n²)', 'O(n²)'])
+    expect(wrapper.find('main #space .growth-notation').text()).toBe('O(1)')
   })
 })
 

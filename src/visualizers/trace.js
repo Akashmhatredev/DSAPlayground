@@ -13,6 +13,9 @@
 //   result    { answer, text, correct? }  what the run produced, in the
 //             algorithm's own value and as a sentence. `correct` is set only
 //             by a visualizer that checks the code against the truth.
+//   memory?   { label, other: { label, cells } }  set by a visualizer that
+//             uses the 'memory' view: what this run is called, and the extra
+//             memory another way of doing the same job needed, step by step
 //
 // A STEP is:
 //
@@ -128,8 +131,9 @@ export function createRecorder({ code, language = 'javascript' }) {
       })
     },
 
-    finish(result) {
-      return { code, language, steps, result: copy(result) }
+    /** Ends the recording. `extras` is anything about the whole run that a view needs, such as { memory }. */
+    finish(result, extras = {}) {
+      return { ...copy(extras), code, language, steps, result: copy(result) }
     },
   }
 }

@@ -99,7 +99,7 @@ const phaseEvents = computed(() =>
 // What a learner has to do for each phase to count as done, in plain words.
 const doneWhen = {
   learn: 'Done when you reach the end and move on.',
-  experiment: 'Done when you have followed a run to its last step.',
+  experiment: 'Done when you have followed a run to its last step, or changed a setting and seen what it does.',
   understand: `Done when you pass the quiz with ${PASS_MARK}% or more.`,
 }
 </script>

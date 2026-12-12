@@ -25,7 +25,12 @@ const part = partsOf('experiment')
       <template #lead><RichText :text="lesson.experiment.intro" /></template>
 
       <div class="try">
-        <LessonVisualizer :visualizer="lesson.experiment.visualizer" editable @finished="$emit('finished')" />
+        <LessonVisualizer
+          :visualizer="lesson.experiment.visualizer"
+          :input="lesson.experiment.input ?? null"
+          editable
+          @finished="$emit('finished')"
+        />
 
         <aside class="tasks" aria-labelledby="tasks-title">
           <h3 id="tasks-title" class="tasks-title">Things to try</h3>

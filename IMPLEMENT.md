@@ -2,10 +2,10 @@
 
 This file is the single source of truth for what gets built, in what order, and where each step stands. It is updated at the start and at the end of every step, so work can resume from it at any time.
 
-- **Last updated:** 2026-12-12
-- **Current step:** 6, Learn → Experiment → Understand
+- **Last updated:** 2026-12-13
+- **Current step:** 7, Big O visualizer
 - **Current status:** `WAITING FOR MANUAL MERGE`
-- **Next action (owner):** review `feat/006-learning-workflow`, commit and push it, merge it into `main` by hand, then send `next`. The descriptions for issues #1–#9 in section 6 still need pasting into GitHub; the one for #6 was revised in this step.
+- **Next action (owner):** review `feat/007-big-o-visualizer`, commit and push it, merge it into `main` by hand, then send `next`. The descriptions for issues #1–#9 in section 6 still need pasting into GitHub; the one for #7 was revised in this step.
 
 ---
 
@@ -73,8 +73,8 @@ The **Description** column tracks the issue text on GitHub separately: `PENDING`
 | 3 | #3 | Landing page and navigation | `feat/003-landing-page` | exists, closed | `PENDING` | `COMPLETED` |
 | 4 | #4 | Learning dashboard and progress | `feat/004-learning-dashboard` | exists, closed | `PENDING` | `COMPLETED` |
 | 5 | #5 | Curriculum and lesson engine | `feat/005-curriculum-engine` | exists, closed | `PENDING` | `COMPLETED` |
-| 6 | #6 | Learn → Experiment → Understand | `feat/006-learning-workflow` | exists | `PENDING` | `WAITING FOR MANUAL MERGE` |
-| 7 | #7 | Big O visualizer | `feat/007-big-o-visualizer` | exists | `PENDING` | `BRANCH READY` |
+| 6 | #6 | Learn → Experiment → Understand | `feat/006-learning-workflow` | exists, closed | `PENDING` | `COMPLETED` |
+| 7 | #7 | Big O visualizer | `feat/007-big-o-visualizer` | exists | `PENDING` | `WAITING FOR MANUAL MERGE` |
 | 8 | #8 | Array and string visualizers | `feat/008-array-string-visualizer` | exists | `PENDING` | `BRANCH READY` |
 | 9 | #9 | Searching and sorting animations | `feat/009-search-sort-visualizer` | exists | `PENDING` | `BRANCH READY` |
 | 10 | to be created | Recursion and Backtracking Visualizer | `feat/010-recursion-visualizer` | not created | n/a | `NOT STARTED` |
@@ -101,15 +101,15 @@ Where the roadmap comes from:
 - **Issue numbers from step 10 on:** not known until each issue is created. Pull request #10 took the number 10 (see "Issue numbers and step numbers" in section 3), so this file records the real number when an issue is made.
 - **Steps 11–25:** titles, branch names and order are **proposed** in this file to cover the rest of the master brief. No roadmap for them was found in the repository or in the issues. Rename or reorder them here before their step starts and the workflow follows the file.
 
-### GitHub state (checked 2026-12-11)
+### GitHub state (checked 2026-12-12)
 
 - GitHub CLI is installed but **not logged in**. By instruction it is never logged in from this workflow.
 - The repository is public, so issues can be **read** through GitHub's public API without a login. They cannot be edited that way.
-- Issues #1–#9 exist. #1 to #5 are closed; #6–#9 are open. All nine still have **empty descriptions**.
-- Pull request #10 merged step 1, #11 step 2, #12 step 3, #13 step 4 and #14 step 5. `main` is at `4c4769c`.
-- `feat/006-learning-workflow` was already at `4c4769c`, level with `main`, when step 6 started: the owner had brought it up to date. Nothing had to be fast-forwarded. The step 6 work is in its working tree, uncommitted (2026-12-12).
-- This file on `main` is current: the step 5 commit (`61d8526`) included it.
-- Remote branches `feat/007-…` through `feat/009-…` hold no work of their own yet.
+- Issues #1–#9 exist. #1 to #6 are closed; #7–#9 are open. All nine still have **empty descriptions**.
+- Pull request #10 merged step 1, #11 step 2, #12 step 3, #13 step 4, #14 step 5 and #15 step 6. `main` is at `2944beb`.
+- `feat/007-big-o-visualizer` was already at `2944beb`, level with `main` and with its remote, when step 7 started: the owner had checked it out and brought it up to date. Nothing had to be fast-forwarded. The step 7 work is in its working tree, uncommitted (2026-12-13).
+- This file on `main` is current: the step 6 commit (`5383179`) included it.
+- Remote branches `feat/008-…` and `feat/009-…` hold no work of their own yet.
 
 **Manual action for the owner:** paste the descriptions from section 6 into issues #1–#9. See "Updating issue descriptions by hand" below.
 
@@ -230,7 +230,7 @@ src/
   router/            route table and router factory
   stores/            Pinia stores (progress, preferences, interview, revision)
   pages/             one component per route
-  components/        reusable UI (ui/, lesson/, quiz/, figures/, layout/, dashboard/)
+  components/        reusable UI (ui/, lesson/, quiz/, charts/, figures/, layout/, dashboard/)
   content/           curriculum data: pure JavaScript, no Vue imports
   visualizers/       tracers, step player, views, shell, registry
   quiz/              marking and scoring: pure functions
@@ -279,6 +279,25 @@ Since step 6:
 - **Small buttons are full-size under a finger.** `BaseButton` with `size="sm"` is at least `--size-control` tall when the pointer is coarse.
 - **Unit tests see no motion.** The test browser has no `matchMedia`, so `canAnimate()` is false and views render their final state at once.
 - **`tests/unit/quiz-helpers.js`** answers quiz questions through the page, right or wrong, for any test that needs a quiz taken.
+
+Since step 7:
+
+- **Two kinds of visualizer.** A definition without a `kind` records a run and plays it back, as before. A definition with `kind: 'explorer'` is something to adjust: it names a component, its `defaults` and a `check(settings)`. `LessonVisualizer` shows either. In a lesson's demonstration an explorer has its settings fixed and one control to move; in the experiment every control is unlocked. An explorer says `finished` the first time the learner changes something, which is what marks the Experiment phase as done for it.
+- **An explorer is a model and a component.** `src/visualizers/explorers/<name>Model.js` holds pure functions that turn settings into everything shown, including the chart in words and the table behind it. The component only draws that. The three are `step-counter`, `growth-rates` and `bounds`.
+- **Growth rates are data.** `src/utils/growth.js` lists the seven, in order, each with its name, formula, notation, plain meaning and the number of steps for a size (exactly, as a big whole number, where there is one). The badge, the growth chart, the step counter and the validator all read that one list.
+- **`LineChart`** (`src/components/charts/LineChart.vue`) is the project's only chart. It is SVG drawn at the measured size of its box, so lettering stays the same size at every width. It takes series, an even or a tenfold scale, a ceiling at which lines are cut and marked, a marker, a shaded region and a readout that follows the pointer. Its arithmetic is in `src/utils/chart.js`. There is no chart library. **Every chart is described in words and has its numbers in a table on the same page.**
+- **Chart colours are tokens**, chosen with a checker and not by eye. `--chart-1` to `--chart-3` (cobalt, orange, deep green) are for separate series, always in that order. `--growth-constant` to `--growth-factorial` are seven steps of cobalt, light to dark, because the growth rates are ordered. A chart that needs a fourth unordered series should be split into two charts, not given a new colour.
+- **Counted, worked out and illustrated are three different things**, and a page says which a number is. A count comes from running code. A step count on the growth chart is worked out from a formula. A time in seconds is an illustration and is labelled so. Nothing in this step is timed.
+- **The step counter's programs** (`src/visualizers/counting.js`) are each written once, as real code that counts its own steps, and used two ways: run plainly for the count at any size, or run with a recorder for the walk-through. `tests/unit/visualizer-counting.test.js` checks every count against a formula written separately in the test, at every size allowed.
+- **The bounds explorer decides exactly.** `src/utils/bounds.js` works with polynomials that have whole-number coefficients. For those, whether one stays under or over a multiple of another from a point on, for ever, can be settled by checking up to just past the largest root (Cauchy's bound). Functions with logarithms were left out because they cannot be settled that way.
+- **The memory view** counts extra memory from the variables a step really holds: one cell for a single value, one for each item of a list the code built. The input is drawn by the list view and is not counted. A definition gives the other way's run through `recorder.finish(result, { memory })`.
+- **New input kind `choice`**, a menu, for choosing between ways of doing the same job.
+- **`VisualizerShell` takes `counted`**, a sentence that replaces "n steps from start to finish" for code that keeps its own count.
+- **Lessons may name growth rates** with `complexity.time.growth` (one for each of best, average and worst) and `complexity.space.growth`. `ComplexityTable` and `ComplexityBadge` show them. The validator allows them only from the lesson that teaches the term "Big O" onwards.
+- **`experiment.input`** is the optional starting input, or starting settings, of a lesson's experiment.
+- **Words kept for later topics.** The complexity lessons never say "array", "recursion", "sort", "binary search", "stack", "queue", "pointer", "tree" or "graph", so that steps 8 to 17 can teach them as new words. They say "list", "a function that calls itself", "put in order" and "the halving method". `CONTENT_GUIDE.md` lists the rule. **Step 10 must not be surprised**: lesson `analyzing-code` shows a function that calls itself twice, without the word.
+- **A best case is an input of the same size**, never a smaller one. Four foundation lessons said otherwise and were corrected.
+- **Vue drops the line break between two elements written one after the other**, so text read by a screen reader can run together ("LinearO(n)"). Put `{{ ' ' }}` between them. This has now been found in steps 4, 6 and 7.
 
 **The playground is a sandbox.** Learner code runs in a Web Worker with no DOM access and with network APIs removed. A run that exceeds its time limit is stopped by terminating the worker. Console output and errors are captured and shown. Measured runtime is displayed apart from the educational complexity estimate. The runner sits behind a small language interface so a Python runner can be added later.
 
@@ -1419,7 +1438,7 @@ How the merge was to be verified on `next`: after `git fetch`, `origin/main` mus
 ### Step 6 · Issue #6 · Learn → Experiment → Understand
 
 - **Branch:** `feat/006-learning-workflow` (at `4c4769c`, level with `main`, when the step started)
-- **Status:** `WAITING FOR MANUAL MERGE` (implemented and validated 2026-12-12; not committed, not pushed, not merged)
+- **Status:** `COMPLETED` (merged into `main` through pull request #15, verified 2026-12-12)
 - **Depends on:** step 5
 
 <!-- issue-6:start -->
@@ -1672,14 +1691,16 @@ Known limitations and open points:
 - **Dev-dependency advisories** are unchanged: 5 moderate, all under `@vue/test-utils`, none shipped to the browser.
 - **Issue descriptions** for #1–#9 are still empty on GitHub. The description for #6 above was revised in this step.
 
-How the merge is to be verified on `next`: after `git fetch`, `origin/main` must contain this step's files (for example `src/visualizers/player.js`, `src/quiz/check.js` and `src/components/lesson/LessonExperiment.vue`), `src/components/lesson/LessonContent.vue` must be gone, and `IMPLEMENT.md` on `main` should show step 6 as `WAITING FOR MANUAL MERGE`.
+How the merge was to be verified on `next`: after `git fetch`, `origin/main` must contain this step's files (for example `src/visualizers/player.js`, `src/quiz/check.js` and `src/components/lesson/LessonExperiment.vue`), `src/components/lesson/LessonContent.vue` must be gone, and `IMPLEMENT.md` on `main` should show step 6 as `WAITING FOR MANUAL MERGE`.
+
+**2026-12-12: merge verified.** The owner committed the work as `5383179`, this tracker included, and merged it through pull request #15. After `git fetch`, `origin/main` is at `2944beb`, `5383179` is an ancestor of it, the step's files are present there, and the removed `src/components/lesson/LessonContent.vue` is gone.
 
 ---
 
 ### Step 7 · Issue #7 · Big O visualizer
 
-- **Branch:** `feat/007-big-o-visualizer` (exists on the remote; fast-forward to the latest `main` before use)
-- **Status:** `BRANCH READY`
+- **Branch:** `feat/007-big-o-visualizer` (at `2944beb`, level with `main`, when the step started)
+- **Status:** `WAITING FOR MANUAL MERGE` (implemented and validated 2026-12-13; not committed, not pushed, not merged)
 - **Depends on:** step 6
 
 <!-- issue-7:start -->
@@ -1691,8 +1712,9 @@ Teach time and space complexity from zero. Learners should come away able to say
 
 In scope:
 
-- The "Time and space complexity" module with its lessons.
-- Four visualizers: growth-rate explorer, operation counter, bounds explorer, memory meter.
+- The "Time and space complexity" module with its lessons. It covers two of the project's required topics: time and space complexity, and Big O, Big Omega and Big Theta.
+- Four visualizers: growth-rate explorer, step counter, bounds explorer, memory meter. A fifth, small one shows a best case and a worst case of the same search.
+- A second kind of visualizer in the engine, for things that are adjusted and not played back.
 - Reusable complexity components for all later lessons.
 
 Out of scope:
@@ -1709,28 +1731,33 @@ Out of scope:
   4. `best-average-worst`: best, average and worst case, and what Big Omega and Big Theta add to Big O
   5. `space-complexity`: how much extra memory an algorithm needs
   6. `analyzing-code`: reading loops, nested loops, halving loops and recursion; dropping constants and smaller terms
-- [ ] Growth-rate explorer: an SVG chart of the common growth rates with a slider for input size, curves that can be switched on and off, a linear or logarithmic vertical scale, and a table of exact step counts with a translation into time ("at one step per millisecond this takes …"), clearly labelled as an illustration and not a measurement.
-- [ ] Operation counter: runs real instrumented code (single access, one loop, two nested loops, a halving loop, a doubling recursion) for an input size the learner picks, counts the operations actually executed, and plots the measured counts against the matching curve. For small sizes it can be stepped through in the visualizer shell with code-line highlighting.
-- [ ] Bounds explorer: the learner picks a function such as `3n + 5`, a bound, a constant and a starting point, and sees whether the function stays under (Big O), over (Big Omega) or between (Big Theta) the bound from that point on. Each bound has an everyday analogy.
-- [ ] Memory meter: shows the extra memory cells in use over time for an in-place algorithm beside one that copies its input.
-- [ ] `ComplexityBadge` and `ComplexityTable` components, used by every lesson's complexity section.
-- [ ] An SVG chart component built in the project. No chart library.
+- [ ] The engine learns a second kind of visualizer, an **explorer**: a component with settings instead of a recorded run. In a demonstration its settings are fixed and one control moves; in the experiment all of them do. Changing a setting is what marks the Experiment phase as done for an explorer.
+- [ ] Growth-rate explorer: an SVG chart of the seven common growth rates with a slider for input size (2 to 30), curves that can be switched on and off, an ordinary or a tenfold (logarithmic) vertical scale, and a table of exact step counts with a translation into time ("at one step every millisecond"), clearly labelled as an illustration and not a measurement. A curve that outgrows the chart is cut off at the top, marked, and explained in words.
+- [ ] Step counter: runs real code that counts its own steps (one step, one loop, a loop inside a loop, every pair once, a halving loop, a function that calls itself twice) for an input size the learner picks, counts the steps actually taken, and plots the counted steps against the formula. For small sizes it can be stepped through in the visualizer shell with code-line highlighting. A lesson can limit which pieces of code are offered and hide the name of the growth rate.
+- [ ] Bounds explorer: the learner picks a step count such as `3n + 5`, a simple function to compare it with, a constant and a starting point, and sees whether it stays under (Big O), over (Big Omega) or between (Big Theta) from that point on. The verdict is exact for every n, says where a failed claim breaks, and says what would mend it. Each claim has an everyday promise it resembles. A lesson can limit which claims are offered.
+- [ ] Memory meter: a step-through of turning a list round, by swapping in place or by building a second list, with a meter that counts the extra memory cells in use from the variables the code really holds, and a chart of both ways over the whole run.
+- [ ] A step-through of the same search run twice on one list, for a number that is first and a number that is missing: a best case and a worst case.
+- [ ] `ComplexityBadge` and `ComplexityTable` components, used by every lesson's complexity section. Lessons name the growth rate of each case with `growth`, and may do so only from the lesson that teaches Big O onwards.
+- [ ] An SVG chart component built in the project, with colours chosen by a checker for colour-blind readers and for contrast. No chart library.
+- [ ] Earlier lessons kept true: the landing page names every topic that is built, and any earlier lesson that calls a small input a "best case" is corrected.
 
 #### Acceptance criteria
 
-- [ ] Operation counts shown are produced by running the code, and match the known formulas.
+- [ ] Step counts shown are produced by running the code, and match the known formulas.
 - [ ] The growth-rate chart stays readable when exponential and factorial curves are switched on (clipping and scale are handled and explained).
 - [ ] The bounds explorer gives the correct verdict for the chosen function, bound, constant and starting point.
 - [ ] Every chart has a text or table alternative with the same information.
 - [ ] Estimated times are labelled as illustrations, separate from anything measured.
 - [ ] All six lessons pass content validation and explain every term in plain language.
+- [ ] No lesson uses Big O notation, or names a growth rate, before the lesson that teaches it.
+- [ ] No word is borrowed from a later topic that has not been written yet.
 - [ ] `npm test` and `npm run build` pass.
 
 #### Testing requirements
 
-- Operation counters against closed forms: `n`, `n(n − 1)/2`, `⌊log₂ n⌋ + 1`, `2ⁿ − 1` and so on, for a range of sizes.
+- Step counters against closed forms written separately in the test: `1`, `n`, `n²`, `n(n − 1)/2`, `⌊log₂ n⌋ + 1`, `2ⁿ − 1`, for every size each one allows.
 - Chart scale functions: linear and logarithmic mapping, clipping, tick generation.
-- Bounds logic: cases that hold, cases that fail, and the boundary at the starting point.
+- Bounds logic: cases that hold, cases that fail, the boundary at the starting point, and agreement with checking every n one at a time for every setting the explorer offers.
 - Component tests for the explorers' controls and for `ComplexityBadge` and `ComplexityTable`.
 - Content suite for the new lessons.
 
@@ -1738,6 +1765,194 @@ Out of scope:
 
 - Step 6 (#6): visualizer engine and quiz engine.
 <!-- issue-7:end -->
+
+#### Work log
+
+**2026-12-12 and 2026-12-13: implemented on `feat/007-big-o-visualizer`.** On `next`, step 6 was verified as merged (pull request #15, `main` at `2944beb`). The working tree was clean and the branch was already level with `main`. All step 7 work is uncommitted in the working tree. Nothing was pushed or merged.
+
+Changes to the issue text made during the step (all are in the description above):
+
+- **Explorers are a second kind of visualizer.** A chart with sliders is not a recording of a run, so the engine was taught a kind that is adjusted and not played. This is a change to the engine from step 6, not only new content.
+- **The "operation counter" is called the step counter**, because the lessons teach "step count". It has six pieces of code, not five: a loop inside a loop (n × n) and every pair once (n × (n − 1) ÷ 2) are both there, because the difference between them is the lesson on constant factors.
+- **The bounds explorer works with polynomials only**, five step counts against three simple functions. For those the verdict can be exact for every n. It also says what would mend a failed claim.
+- **The memory meter is a step-through**, with a meter and a chart, so that the learner sees which line of code takes or gives back memory.
+- **A fifth visualizer**, the search run twice, was added for the lesson on best and worst case.
+- **Growth rates are named only once Big O has been taught.** The issue said the badge is "used by every lesson's complexity section". Showing "O(n)" in a lesson that comes before notation is taught would break the rule the project rests on, so the table is used by every lesson and the badge appears from `big-o-notation` on. The validator enforces it.
+- **Chart colours were checked, not chosen by eye**, and added to the design tokens.
+- **Four earlier lessons were corrected**, and the landing page was made to name every built topic.
+
+What was built:
+
+- **Six lessons**, "Time and space complexity": counting steps not seconds, Big O, the common growth rates, best, average and worst case (with Big Omega and Big Theta), space, and reading the Big O from code. Each has every part: about 3,500 words, an illustration, a demonstration, an experiment with four or five things to try, five quiz questions, three interview questions and two exercises. Between them they teach 27 new words.
+- **Six illustrations**: a stopwatch against a tally, a step count under its ceiling, the growth ladder, three searches, two shelves, and the shapes of loops.
+- **The engine's second kind of visualizer**: `kind: 'explorer'` in the registry, shown by `LessonVisualizer`, with the rule for marking the Experiment phase as done.
+- **Step counter** (`step-counter`): six programs in `src/visualizers/counting.js`, each real code counting its own steps; the count for any size; a walk-through for small sizes; a chart of counted steps as dots over the formula as a line; a table of the same numbers; the name of the growth rate.
+- **Growth explorer** (`growth-rates`): seven curves, a size slider, switches, an ordinary and a tenfold scale, cut-off curves marked and explained, a table of exact steps with illustrative times, and the full table of the chart.
+- **Bounds explorer** (`bounds`): Big O, Big Omega and Big Theta as a ceiling, a floor and both; an exact verdict; what breaks and what would mend it; a chart with the starting point marked and the region shaded; a table saying where the claim holds.
+- **Memory meter** (`reverse-memory`): turning a list round in place or by copying, with the new `memory` view.
+- **Search cases** (`search-cases`): one search, a lucky input and an unlucky one.
+- **`LineChart`** and its arithmetic (`src/utils/chart.js`): scales, round tick values, cutting a line at a ceiling, a readout that follows the pointer.
+- **`ComplexityBadge` and `ComplexityTable`**, and the `growth` field in the lesson format.
+- **Growth rates as data** (`src/utils/growth.js`) and **the bounds logic** (`src/utils/bounds.js`).
+- **A `choice` kind of visualizer input**, a `counted` sentence for the shell, and whole-run data on a trace.
+- **Chart colours in the design tokens**, with their contrast pairs.
+
+Defects found and fixed along the way:
+
+- **Caught by the tests written for this step:**
+  - The search visualizer lost what the first search had printed while the second one ran.
+  - The step counter crashed on any size too large to walk through. It asked for a kind of callout that does not exist.
+  - A screen reader would have heard "Constant1", "LinearO(n)" and "3 cellsMost so far: 3": elements written one after another with nothing between them.
+  - A formula given as a model answer returned −0, not 0, for an empty list.
+  - Illustrative times were cut down, not rounded: 2.76 years read "about 2 years".
+- **Found only in Chrome:**
+  - The growth badge was invisible inside the table's dark heading cell: cream lettering on a cream badge.
+  - Formulas in table headings were unreadable (soft grey on ink) and put into capitals, so `n` read as `N`.
+  - On the tenfold scale the numbers up the side were cut off: "10 million" read "0 million". The margin is now as wide as the longest number.
+  - On a phone the side title of every chart and the names at the ends of lines were cut off.
+  - Three illustrations had drawing faults: two labels running into each other, a label cut off at the edge, squares merging into a blot.
+  - **The last growth-rate switch could be unticked on screen while its curve stayed drawn.** It is now turned off, stays ticked, and says why.
+  - The row of the memory table for the step being shown had cream lettering on yellow.
+  - Under the step counter the shell said "14 steps from start to finish" beside code that had just counted 5. The shell can now be given its own sentence.
+- **Found by reading the earlier lessons against the new ones:** four foundation lessons gave a small input ("an empty list", "a list with one number") as their best case, which the new lesson on cases names as a mistake.
+
+Files added:
+
+```
+src/content/lessons/complexity/counting-steps.js
+src/content/lessons/complexity/big-o-notation.js
+src/content/lessons/complexity/common-growth-rates.js
+src/content/lessons/complexity/best-average-worst.js
+src/content/lessons/complexity/space-complexity.js
+src/content/lessons/complexity/analyzing-code.js
+src/components/figures/lessons/FigureStopwatchTally.vue
+src/components/figures/lessons/FigureCeilingLine.vue
+src/components/figures/lessons/FigureGrowthLadder.vue
+src/components/figures/lessons/FigureThreeCases.vue
+src/components/figures/lessons/FigureTwoShelves.vue
+src/components/figures/lessons/FigureLoopShapes.vue
+src/components/charts/LineChart.vue
+src/components/lesson/ComplexityBadge.vue
+src/components/lesson/ComplexityTable.vue
+src/composables/useElementWidth.js
+src/utils/growth.js
+src/utils/chart.js
+src/utils/bounds.js
+src/visualizers/counting.js
+src/visualizers/memory.js
+src/visualizers/views/MemoryView.vue
+src/visualizers/explorers/explorer.css
+src/visualizers/explorers/growthModel.js
+src/visualizers/explorers/GrowthExplorer.vue
+src/visualizers/explorers/counterModel.js
+src/visualizers/explorers/StepCounter.vue
+src/visualizers/explorers/boundsModel.js
+src/visualizers/explorers/BoundsExplorer.vue
+src/visualizers/definitions/step-counter.js
+src/visualizers/definitions/growth-rates.js
+src/visualizers/definitions/bounds.js
+src/visualizers/definitions/reverse-memory.js
+src/visualizers/definitions/search-cases.js
+tests/unit/growth.test.js
+tests/unit/chart.test.js
+tests/unit/bounds.test.js
+tests/unit/visualizer-counting.test.js
+tests/unit/visualizer-explorers.test.js
+tests/unit/complexity-components.test.js
+```
+
+Files changed:
+
+```
+IMPLEMENT.md                                 step 6 completed, step 7 work log, architecture notes
+README.md                                    explorers, chart, chart colours, layout, status
+CONTENT_GUIDE.md                             growth rates, explorers, the memory view, borrowed words
+src/content/curriculum.js                    the six complexity lessons
+src/content/schema.js                        `growth`, `experiment.input`
+src/content/validate.js                      growth-rate rules; the starting input of an experiment
+src/content/lessons/foundations/*.js         four best-case sentences; one sentence in the first lesson
+src/components/lesson/LessonLearn.vue        uses ComplexityTable and ComplexityBadge
+src/components/lesson/LessonExperiment.vue   passes on the experiment's starting input
+src/pages/LessonPage.vue                     what makes Experiment count, for explorers too
+src/pages/HomePage.vue                       names every built topic
+src/styles/tokens.css                        chart colours and the growth ramp
+src/styles/contrast-pairs.js                 their contrast pairs
+src/visualizers/registry.js                  the explorer kind
+src/visualizers/LessonVisualizer.vue         shows an explorer or a recorded run
+src/visualizers/VisualizerShell.vue          the memory view; `counted`
+src/visualizers/trace.js                     whole-run data on a trace
+src/visualizers/inputs.js                    the `choice` kind
+src/visualizers/InputEditor.vue              a menu for a `choice`
+tests/unit/content.test.js                   explorers, the new topic, the growth-rate rule
+tests/unit/content-validate.test.js          one test per new rule
+tests/unit/visualizer-tracers.test.js        the two new step-throughs; explorers set aside
+tests/unit/lesson-page.test.js               experiments that are explorers; growth badges
+tests/unit/figures.test.js                   the six new illustrations
+tests/unit/pages.test.js                     the landing page's new claim
+tests/unit/no-raw-values.test.js             the stylesheet the explorers share
+```
+
+No dependency was added or changed.
+
+Validation results:
+
+| Check | Result |
+| --- | --- |
+| `npm test` | Passed: 2827 tests in 48 files (2098 in 42 before this step). No Vue warnings in the output. |
+| `npm run build` | Passed with no errors or warnings. Main bundle 114.5 kB (114.4 before). The lesson page is a 148.0 kB chunk, 52.4 kB gzipped (129.2 kB before): the chart and the memory view ship with it. Each explorer is its own chunk of 4.6 to 5.8 kB; each new lesson is 22.6 to 24.6 kB. |
+| Clean copy: `npm ci`, `npm test`, `npm run build` on only the files that would be committed | Passed. |
+| `npm run dev` on port 5190 | All 18 new lesson pages used in Chrome: every slider, menu, switch and table, and a run to its end. No message in the console, so no Vue warning. |
+| Browser check of the production build in Chrome | Passed: 201 of 201 checks. |
+| Accessibility scan (axe, WCAG 2.1 A and AA) in Chrome | No violations in any of 44 states (listed below). |
+| Chart colours | Checked with a palette validator: the three series colours stay distinct for colour-blind readers and reach 3:1 against paper; the growth ramp is one hue with a clear step of lightness between neighbours, its lightest step at 3.19:1. |
+| TypeScript files or `lang="ts"` | None. |
+
+The browser check and the accessibility scan were run with throwaway scripts that borrow Playwright and axe from another project on the same machine; they are not part of this repository. The check covered:
+
+- **Every lesson, every phase**, all twelve: opens from its own address with the right heading and the right phase marked; no sideways scrolling.
+- **The growth explorer:** the exact steps for 10 and for 20 items; the slider by keyboard; cut-off curves marked and explained; the tenfold scale, numbered in words that fit; switches; the last switch turned off and freed again; one curve drawn whole; the readout under the pointer; the full table opened from the keyboard; Experiment marked as done by a change and still done after a reload; the demonstration with its curves fixed.
+- **The step counter:** every count against its formula for all six pieces of code, at small sizes and at the largest allowed; a run too long to follow still counted, with a way back; a small run followed to its end; the calls waiting inside a function that calls itself; the count kept apart from the moves; two pieces of code and no growth rate named in the first lesson; the demonstration as a walk-through alone.
+- **The bounds explorer:** the claim breaking one step too early and holding from the right starting point; the three kinds of advice; pressing the chart to move the starting point; the table; only Big O offered in the lesson that has only taught Big O; all three claims in the later lesson, with the ceiling breaking before the floor.
+- **The memory meter and the search:** three extra cells at most for swapping, a cell per item for copying, at six items and at eight; the chart of both; its table; one step and five steps for the two searches.
+- **Badges and illustrations:** growth rates named from the Big O lesson and not before; the badge readable in the dark heading; each new illustration drawn, described, and with none of its lettering cut off.
+- **Quizzes and the dashboard:** every right answer accepted in all six new quizzes; a fail; the dashboard counting six of twelve lessons.
+- **Other pages:** the landing page naming both built topics; the curriculum map linking all twelve lessons.
+- **Loading on demand:** an earlier lesson fetches no explorer; a lesson fetches its own explorer and no other.
+- **Small screens:** all eighteen new pages at 360 px with no sideways scrolling and no chart lettering cut off; switches at least 44 px tall and working by touch; the same at 320, 414, 768 and 1024 px.
+
+Accessibility scans covered: each of the six new lessons in each of the three phases, and the Learn phase of the six earlier lessons (24); the growth explorer on the tenfold scale, with one curve, and with its full table open; the step counter with a run too long to follow, with a function calling itself mid-run, and in the first lesson; the bounds explorer with a claim that fails, with its table open, and on Big Theta; the memory meter at the end of a run and with its table open; the dashboard, the landing page, the curriculum map and the styleguide; and five of the new pages on a phone.
+
+Acceptance criteria:
+
+| Criterion | Result |
+| --- | --- |
+| Step counts shown are produced by running the code, and match the known formulas | Met. Each count is compared with a formula written separately in the test, at every size allowed, and a test confirms the code does not consult its own formula. |
+| The growth-rate chart stays readable when exponential and factorial curves are switched on | Met. They are cut off at the top, marked, and the page says which, how tall the chart is, and how to see them whole. On the tenfold scale nothing is cut. |
+| The bounds explorer gives the correct verdict for the chosen function, bound, constant and starting point | Met. 15,750 combinations are compared with checking every n one at a time. |
+| Every chart has a text or table alternative with the same information | Met. Each chart has a description in words and a table of every number it draws. |
+| Estimated times are labelled as illustrations, separate from anything measured | Met. Nothing in this step is timed, and the page says so beside the times. |
+| All six lessons pass content validation and explain every term in plain language | Validation: met. Plain language: met in my judgement; **for the owner to confirm by reading them.** |
+| No lesson uses Big O notation, or names a growth rate, before the lesson that teaches it | Met, and enforced by the validator from now on. |
+| No word is borrowed from a later topic that has not been written yet | Met by care, not by a check: the validator only knows words that lessons list. |
+| `npm test` and `npm run build` pass | Met. |
+
+Known limitations and open points:
+
+- **The six lessons, 30 quiz questions and 29 experiment tasks have been read by nobody but their author.** The checks prove the code runs, the answers are right and no word is used early. They cannot judge whether the explanation of a logarithm, or of Big Theta, will land with a beginner. This is the part that most needs the owner's eyes.
+- **Not tried with a real screen reader.** Charts are described in words and have tables, and axe finds no violation, but nobody has listened to them.
+- **The bounds explorer has no logarithms.** `log n` and `n log n` cannot be chosen, because the exact verdict depends on the functions being polynomials.
+- **The growth chart stops at 30 items.** Beyond that the factorial numbers are too long to be useful.
+- **The pointer readout on a chart is for a mouse.** Keyboard and touch users get the same numbers from the slider and the tables, not from the chart itself.
+- **Growth curves share one hue.** On an ordinary scale the two darkest, 2ⁿ and n!, are hard to tell apart by colour. They are named at their ends and listed with keys, and the table has every value.
+- **An explorer counts as tried after one change of any control.** It does not check that the learner did the suggested tasks.
+- **The lesson page chunk grew again**, from 129 kB to 148 kB (52 kB gzipped). It is fetched only when a lesson is opened.
+- **"Average case" is explained with one assumption**, that the item is equally likely to be anywhere. Nothing harder is attempted.
+- **Amortized cost is not covered.** It belongs with dynamic arrays in step 8, as planned.
+- **Exercises still cannot be run on the page.** That is step 11.
+- **Dev-dependency advisories** are unchanged: 5 moderate, all under `@vue/test-utils`, none shipped to the browser.
+- **Issue descriptions** for #1–#9 are still empty on GitHub. The description for #7 above was revised in this step.
+
+How the merge is to be verified on `next`: after `git fetch`, `origin/main` must contain this step's files (for example `src/content/lessons/complexity/big-o-notation.js`, `src/visualizers/explorers/GrowthExplorer.vue` and `src/utils/bounds.js`), and `IMPLEMENT.md` on `main` should show step 7 as `WAITING FOR MANUAL MERGE`.
 
 ---
 

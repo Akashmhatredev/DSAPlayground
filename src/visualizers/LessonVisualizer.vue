@@ -1,23 +1,28 @@
 <script setup>
-import { computed, ref, shallowRef, watch } from 'vue'
+import { computed, markRaw, ref, shallowRef, watch } from 'vue'
 import BaseCallout from '@/components/ui/BaseCallout.vue'
 import InputEditor from './InputEditor.vue'
-import { loadVisualizer } from './registry'
+import { isExplorer, loadVisualizer } from './registry'
 import { copy } from './trace'
 import VisualizerShell from './VisualizerShell.vue'
 
 const props = defineProps({
   /** The id of the visualizer to show, such as 'sum-loop'. */
   visualizer: { type: String, required: true },
-  /** The input to start on. Without one, the visualizer's first ready-made input is used. */
+  /**
+   * The input to start on. Without one, the visualizer's first ready-made
+   * input is used. For an explorer these are settings, laid over its defaults.
+   */
   input: { type: Object, default: null },
-  /** Whether the learner may change the input. */
+  /** Whether the learner may change the input, or every setting of an explorer. */
   editable: { type: Boolean, default: false },
 })
 
 defineEmits(['finished'])
 
 const definition = shallowRef(null)
+// The component of an explorer, or null for a visualizer that plays a recorded run.
+const explorer = shallowRef(null)
 const status = ref('loading')
 // The input being run. Always plain data, replaced as a whole, never changed in place.
 const current = shallowRef(null)
@@ -30,8 +35,12 @@ async function load() {
     if (id !== props.visualizer) return
     if (!loaded) throw new Error(`There is no visualizer called "${id}".`)
 
+    const component = isExplorer(loaded) ? (await loaded.component()).default : null
+    if (id !== props.visualizer) return
+
     definition.value = loaded
-    current.value = copy(props.input ?? loaded.presets[0].input)
+    explorer.value = component ? markRaw(component) : null
+    current.value = component ? { ...copy(loaded.defaults), ...copy(props.input ?? {}) } : copy(props.input ?? loaded.presets[0].input)
     status.value = 'ready'
   } catch {
     if (id === props.visualizer) status.value = 'failed'
@@ -41,7 +50,7 @@ async function load() {
 watch(() => [props.visualizer, props.input], load, { immediate: true })
 
 // The trace is the real algorithm, run again every time the input changes.
-const trace = computed(() => (definition.value && current.value ? definition.value.trace(copy(current.value)) : null))
+const trace = computed(() => (definition.value && current.value && !explorer.value ? definition.value.trace(copy(current.value)) : null))
 </script>
 
 <template>
@@ -51,6 +60,15 @@ const trace = computed(() => (definition.value && current.value ? definition.val
     <BaseCallout v-else-if="status === 'failed'" kind="warning" title="This visualizer could not be loaded">
       <p>It did not arrive. Check your connection and open the page again.</p>
     </BaseCallout>
+
+    <component
+      :is="explorer"
+      v-else-if="explorer"
+      :title="definition.title"
+      :settings="current"
+      :editable="editable"
+      @finished="$emit('finished')"
+    />
 
     <template v-else>
       <InputEditor

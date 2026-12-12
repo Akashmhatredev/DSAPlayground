@@ -50,6 +50,8 @@ const isCurrent = (preset) => JSON.stringify(preset.input) === JSON.stringify(in
         v-for="field in fields"
         :key="field.name"
         v-model="texts[field.name]"
+        :type="field.kind === 'choice' ? 'select' : 'text'"
+        :options="field.options"
         :label="field.label"
         :hint="field.hint"
         :error="parsed.errors[field.name] ?? ''"

@@ -167,7 +167,7 @@ console.log(total)
   complexity: {
     time: {
       summary: 'A loop does one iteration for each item, so its work grows in step with the list.',
-      best: 'An empty list: the body never runs, and the program prints 0 straight away.',
+      best: 'There is no lucky list. Every price has to be added, so three prices always take three additions.',
       average: 'One iteration per item. Three prices take three additions; three thousand prices take three thousand.',
       worst: 'The same as the average. This loop always visits every item, because every price has to be added.',
       why: [

@@ -140,7 +140,7 @@ console.log(largest)
   complexity: {
     time: {
       summary: 'The work grows in step with the list: every number is looked at exactly once.',
-      best: 'A list with one number takes one look, and the answer is that number.',
+      best: 'No list is a lucky one. Whatever order the numbers come in, every one of them gets a look.',
       average:
         'A list of 100 numbers takes 100 looks. There is no shortcut, because any number you skipped might have been the largest.',
       worst:
@@ -148,7 +148,7 @@ console.log(largest)
       why: [
         'One way to judge an algorithm is to count how much work it does. Here the work is easy to count: one look at each number, and one check against the largest so far.',
         'So the work grows exactly as fast as the list does. Double the list and you double the work. That is a fair price, because no method can find the largest number without looking at every number at least once.',
-        'The next topic, time and space complexity, turns this kind of counting into a proper tool.',
+        'The next topic, on measuring work and memory, turns this kind of counting into a proper tool.',
       ],
     },
     space: {

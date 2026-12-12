@@ -34,7 +34,13 @@
 //   technical     BLOCKS  the precise version
 //   figures       [{ figure, caption }]  at least one illustration
 //   walkthrough   { intro: TEXT, code: CODE, steps: [{ lines: [from, to?], text: TEXT }], output?: [string] }
-//   complexity    { time: { summary, best, average, worst, why: BLOCKS }, space: { summary, why: BLOCKS } }
+//   complexity    { time: { summary, best, average, worst, why: BLOCKS, growth? },
+//                   space: { summary, why: BLOCKS, growth? } }
+//                 `growth` names a growth rate from src/utils/growth.js, such
+//                 as 'linear': one for each of best, average and worst under
+//                 `time`, a single one under `space`. The page then shows its
+//                 name and its notation, so only lessons that come after the
+//                 one teaching "Big O" may give it.
 //   prosCons      { pros: [TEXT], cons: [TEXT] }
 //   mistakes      [{ title, text: TEXT, wrong?: CODE, right?: CODE }]
 //   applications  [{ title, text: TEXT }]
@@ -47,9 +53,11 @@
 //
 //   demo          { visualizer: id, input: { name: value }, intro: TEXT }
 //                 the animated demonstration: a visualizer running on a fixed input
-//   experiment    { visualizer: id, intro: TEXT, tasks: [TEXT] }
+//   experiment    { visualizer: id, input?: { name: value }, intro: TEXT, tasks: [TEXT] }
 //                 the same or another visualizer with the input in the
-//                 learner's hands, and at least three things worth trying
+//                 learner's hands, and at least three things worth trying.
+//                 `input` is what it starts on; without one the visualizer
+//                 starts on its own first example.
 //   quiz          [QUIZ QUESTION]  at least five, of at least three kinds
 //
 // A QUIZ QUESTION has an id starting with the lesson id, a `type`, a
@@ -155,6 +163,7 @@ const NOT_PROSE = new Set([
   'fixed',
   'prints',
   'fixedPrints',
+  'growth',
 ])
 
 /**

@@ -51,6 +51,20 @@ export const contrastPairs = [
     ].map(([foreground, use]) => ({ foreground, background, min: TEXT, use })),
   ),
 
+  ...[
+    ['--chart-1', 'Chart: first series'],
+    ['--chart-2', 'Chart: second series'],
+    ['--chart-3', 'Chart: third series'],
+    ['--chart-axis', 'Chart: axes'],
+    ['--growth-constant', 'Chart: constant growth'],
+    ['--growth-logarithmic', 'Chart: logarithmic growth'],
+    ['--growth-linear', 'Chart: linear growth'],
+    ['--growth-linearithmic', 'Chart: linearithmic growth'],
+    ['--growth-quadratic', 'Chart: quadratic growth'],
+    ['--growth-exponential', 'Chart: exponential growth'],
+    ['--growth-factorial', 'Chart: factorial growth'],
+  ].map(([foreground, use]) => ({ foreground, background: '--surface-raised', min: UI, use })),
+
   ...onEverySurface('--line', UI, 'Borders'),
   ...onEverySurface('--focus', UI, 'Focus ring'),
   { foreground: '--focus-on-dark', background: '--surface-inverse', min: UI, use: 'Focus ring on ink' },

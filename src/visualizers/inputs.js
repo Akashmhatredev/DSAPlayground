@@ -4,6 +4,7 @@
 //
 //   { name, label, kind: 'number', min, max, hint? }
 //   { name, label, kind: 'number-list', min, max, minItems, maxItems, hint? }
+//   { name, label, kind: 'choice', options: [{ value, label }], hint? }
 //
 // Numbers are whole numbers. The limits keep a run short enough to follow and
 // small enough to draw, and every message says what the limit is, so that a
@@ -43,8 +44,14 @@ function parseNumberList(field, text) {
   return { value }
 }
 
+function parseChoice(field, text) {
+  const option = field.options.find((candidate) => String(candidate.value) === text)
+  return option ? { value: option.value } : { error: `Choose one of: ${field.options.map((candidate) => candidate.label).join(', ')}.` }
+}
+
 /** Reads one field from the text typed for it. Returns { value } or { error }. */
 export function parseField(field, text) {
+  if (field.kind === 'choice') return parseChoice(field, String(text))
   return field.kind === 'number-list' ? parseNumberList(field, String(text)) : parseNumber(field, String(text))
 }
 

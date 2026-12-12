@@ -8,6 +8,7 @@ import CodeBlock from '@/components/ui/CodeBlock.vue'
 import { count } from '@/utils/words'
 import { SPEEDS, useStepPlayer } from './player'
 import ArrayView from './views/ArrayView.vue'
+import MemoryView from './views/MemoryView.vue'
 import VariablesView from './views/VariablesView.vue'
 
 const props = defineProps({
@@ -15,10 +16,16 @@ const props = defineProps({
   title: { type: String, required: true },
   /** A trace made by running the real algorithm. See trace.js. */
   trace: { type: Object, required: true },
-  /** Which pictures to draw, in order: 'array', 'variables'. */
+  /** Which pictures to draw, in order: 'array', 'variables', 'memory'. */
   views: { type: Array, required: true },
   /** How the work and the memory grow, in plain words: { time, space }. */
   complexity: { type: Object, required: true },
+  /**
+   * What was counted in this run, as a sentence. Without it the shell says
+   * how many steps the run was shown in. A visualizer whose code keeps its
+   * own count gives that count here, so that the two are not confused.
+   */
+  counted: { type: String, default: '' },
 })
 
 const emit = defineEmits([
@@ -82,6 +89,7 @@ function onKeydown(event) {
         <template v-for="view in views" :key="view">
           <ArrayView v-if="view === 'array' && step.array" :array="step.array" />
           <VariablesView v-else-if="view === 'variables'" :scopes="step.scopes" />
+          <MemoryView v-else-if="view === 'memory' && trace.memory" :steps="trace.steps" :index="index" :memory="trace.memory" />
         </template>
 
         <div v-if="prints" class="viz-printed">
@@ -155,7 +163,7 @@ function onKeydown(event) {
     <dl class="viz-facts">
       <div class="viz-fact">
         <dt class="label">Counted in this run</dt>
-        <dd>{{ count(total, 'step') }} from start to finish.</dd>
+        <dd>{{ counted || `${count(total, 'step')} from start to finish.` }}</dd>
       </div>
       <div class="viz-fact">
         <dt class="label">How the work grows</dt>
