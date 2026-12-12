@@ -104,6 +104,18 @@ describe('lessonLocation', () => {
     expect(lessonLocation('loops')).toEqual({ name: 'lesson', params: { lessonId: 'loops' } })
   })
 
+  it('leaves the first phase out of the address, and adds the others', async () => {
+    const router = await routerAt('/')
+    const path = (phase) => router.resolve(lessonLocation('loops', phase)).path
+
+    expect(lessonLocation('loops', 'learn')).toEqual(lessonLocation('loops'))
+    expect([path('learn'), path('experiment'), path('understand')]).toEqual([
+      '/learn/loops',
+      '/learn/loops/experiment',
+      '/learn/loops/understand',
+    ])
+  })
+
   it.each(lessonCatalog.map((lesson) => [lesson.id]))('leads to /learn/%s', async (id) => {
     const router = await routerAt('/')
     const target = router.resolve(lessonLocation(id))

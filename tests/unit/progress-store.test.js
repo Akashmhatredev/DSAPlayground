@@ -472,6 +472,104 @@ describe('weak topics', () => {
   })
 })
 
+describe('completePhase', () => {
+  it('starts with no phase done', () => {
+    expect(openStore().phasesOf('arrays-intro')).toEqual({ learn: false, experiment: false, understand: false })
+  })
+
+  it('records each phase of a lesson separately', () => {
+    const progress = openStore()
+
+    expect(progress.completePhase('arrays-intro', 'learn')).toBe(true)
+    expect(progress.phasesOf('arrays-intro')).toEqual({ learn: true, experiment: false, understand: false })
+
+    progress.completePhase('arrays-intro', 'understand')
+    expect(progress.phasesOf('arrays-intro')).toEqual({ learn: true, experiment: false, understand: true })
+    expect(progress.phasesOf('strings-intro')).toEqual({ learn: false, experiment: false, understand: false })
+  })
+
+  it('keeps the first time a phase was done', () => {
+    const progress = openStore()
+    progress.completePhase('arrays-intro', 'experiment')
+
+    vi.setSystemTime(at(14))
+    progress.completePhase('arrays-intro', 'experiment')
+
+    expect(saved().data.phases['arrays-intro'].experiment).toBe(at(11).getTime())
+  })
+
+  it('does not by itself finish the lesson, open it or count towards the streak', () => {
+    const progress = openStore()
+
+    progress.completePhase('arrays-intro', 'learn')
+    progress.completePhase('arrays-intro', 'experiment')
+    progress.completePhase('arrays-intro', 'understand')
+
+    expect(progress.isCompleted('arrays-intro')).toBe(false)
+    expect(progress.lessonTotals).toEqual({ total: 5, opened: 0, completed: 0 })
+    expect(progress.streak.current).toBe(0)
+    expect(progress.isEmpty).toBe(false)
+  })
+
+  it.each([
+    ['a lesson that is not in the curriculum', 'heaps-intro', 'learn'],
+    ['a phase that does not exist', 'arrays-intro', 'revise'],
+    ['a missing phase', 'arrays-intro', undefined],
+    ['a name every object has', 'arrays-intro', 'constructor'],
+  ])('refuses %s', (label, lessonId, phase) => {
+    const progress = openStore()
+
+    expect(progress.completePhase(lessonId, phase)).toBe(false)
+    expect(progress.isEmpty).toBe(true)
+  })
+
+  it('answers "nothing done" for a lesson that is not in the curriculum', () => {
+    expect(openStore().phasesOf('heaps-intro')).toEqual({ learn: false, experiment: false, understand: false })
+  })
+
+  it('is read again after a change, not remembered from before', () => {
+    const progress = openStore()
+    expect(progress.phasesOf('arrays-intro').learn).toBe(false)
+
+    progress.completePhase('arrays-intro', 'learn')
+
+    expect(progress.phasesOf('arrays-intro').learn).toBe(true)
+  })
+
+  it('comes back after a reload, and goes when progress is erased', () => {
+    const before = openStore()
+    before.completePhase('arrays-intro', 'learn')
+
+    const after = openStore()
+    expect(after.phasesOf('arrays-intro').learn).toBe(true)
+
+    after.reset()
+    expect(after.phasesOf('arrays-intro').learn).toBe(false)
+    expect(openStore().isEmpty).toBe(true)
+  })
+})
+
+describe('quizOf', () => {
+  it('has nothing for a lesson whose quiz was never taken', () => {
+    expect(openStore().quizOf('arrays-intro')).toBeNull()
+    expect(openStore().quizOf('heaps-intro')).toBeNull()
+  })
+
+  it('gives the latest and the best score of one lesson, with percentages', () => {
+    const progress = openStore()
+    progress.recordQuiz('arrays-intro', { correct: 4, total: 5 })
+    vi.setSystemTime(at(12))
+    progress.recordQuiz('arrays-intro', { correct: 2, total: 5 })
+    progress.recordQuiz('strings-intro', { correct: 5, total: 5 })
+
+    expect(progress.quizOf('arrays-intro')).toMatchObject({
+      attempts: 2,
+      last: { correct: 2, total: 5, percent: 40 },
+      best: { correct: 4, total: 5, percent: 80 },
+    })
+  })
+})
+
 describe('toggleBookmark', () => {
   it('bookmarks a lesson and says it is now bookmarked', () => {
     const progress = openStore()
@@ -717,7 +815,7 @@ describe('saving and loading', () => {
 
     progress.visitLesson('arrays-intro')
     expect(Object.keys(localStorage)).toEqual([SAVED_KEY])
-    expect(saved().version).toBe(1)
+    expect(saved().version).toBe(2)
     expect(Object.keys(saved().data.lessons)).toEqual(['arrays-intro'])
 
     progress.toggleBookmark('strings-intro')
@@ -776,8 +874,41 @@ describe('saving and loading', () => {
     expect(openStore().loadFailed).toBe(false)
   })
 
+  it('loads progress saved before phases existed, and loses none of it', () => {
+    saveDirectly(
+      {
+        lessons: { 'arrays-intro': { firstVisitedAt: 100, lastVisitedAt: 200, completedAt: 150 } },
+        exercises: {},
+        quizzes: { 'arrays-intro': { attempts: 2, last: { correct: 3, total: 5, at: 200 }, best: { correct: 4, total: 5, at: 150 } } },
+        bookmarks: { 'strings-intro': 120 },
+        activeDays: ['2026-12-10', '2026-12-11'],
+      },
+      1,
+    )
+
+    const progress = openStore()
+
+    expect(progress.loadFailed).toBe(false)
+    expect(progress.lessonTotals).toEqual({ total: 5, opened: 1, completed: 1 })
+    expect(progress.quizOf('arrays-intro')).toMatchObject({ attempts: 2, best: { percent: 80 }, last: { percent: 60 } })
+    expect(progress.bookmarkedLessons.map((lesson) => lesson.id)).toEqual(['strings-intro'])
+    expect(progress.streak.current).toBe(2)
+    expect(progress.phasesOf('arrays-intro')).toEqual({ learn: false, experiment: false, understand: false })
+  })
+
+  it('saves in the new format the next time something is recorded', () => {
+    saveDirectly({ lessons: { 'arrays-intro': { firstVisitedAt: 100, lastVisitedAt: 200, completedAt: null } } }, 1)
+    const progress = openStore()
+
+    progress.completePhase('arrays-intro', 'learn')
+
+    expect(saved().version).toBe(2)
+    expect(saved().data.lessons['arrays-intro'].firstVisitedAt).toBe(100)
+    expect(saved().data.phases).toEqual({ 'arrays-intro': { learn: at(11).getTime() } })
+  })
+
   it('does not load data saved by a newer version', () => {
-    saveDirectly({ lessons: { 'arrays-intro': { firstVisitedAt: 1, lastVisitedAt: 1, completedAt: 1 } } }, 2)
+    saveDirectly({ lessons: { 'arrays-intro': { firstVisitedAt: 1, lastVisitedAt: 1, completedAt: 1 } } }, 3)
 
     const progress = openStore()
 

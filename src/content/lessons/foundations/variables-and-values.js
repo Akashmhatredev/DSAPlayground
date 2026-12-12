@@ -492,6 +492,111 @@ console.log('Hello, ' + name + '! Next year you will be ' + nextAge + '.')
     },
   ],
 
+  demo: {
+    visualizer: 'basket-total',
+    input: { price: 40, quantity: 2, newQuantity: 3 },
+    intro:
+      'The program from this lesson, running. Each box is a variable. Watch a value drop into a box when it is assigned, and notice which boxes do not change.',
+  },
+
+  experiment: {
+    visualizer: 'basket-total',
+    intro:
+      'Change the price and the two quantities, then run the program again. The code on the right is rewritten with your numbers, so what you see is what really runs.',
+    tasks: [
+      'Set the quantity at first to 0. What is printed first?',
+      'Make the two quantities the same. Does line 6 change anything you can see?',
+      'Step to line 6 and stop there. What does `total` hold, and is it still right?',
+      'Choose a price of 0. Why do both printed lines say 0?',
+    ],
+  },
+
+  quiz: [
+    {
+      id: 'variables-and-values-quiz-add',
+      type: 'output',
+      question: 'What does this program print?',
+      code: {
+        javascript: `let score = 10
+score = score + 5
+console.log(score)
+`,
+      },
+      answer: ['15'],
+      why: 'The right-hand side is worked out first, using what `score` holds at that moment: 10 + 5 is 15. Then 15 is assigned to `score`, replacing the 10.',
+    },
+    {
+      id: 'variables-and-values-quiz-equals',
+      type: 'choice',
+      question: 'What does the equals sign do in the line `total = 40`?',
+      options: [
+        {
+          text: 'It puts the value 40 into the variable `total`.',
+          correct: true,
+          why: 'In code, a single equals sign assigns: the value on the right goes into the variable on the left.',
+        },
+        {
+          text: 'It asks whether `total` is 40.',
+          why: 'A single equals sign never asks a question. It always puts a value into a variable.',
+        },
+        {
+          text: 'It declares a new variable named `total`.',
+          why: 'Declaring needs `let` or `const`. Without one of them, the variable must already exist.',
+        },
+        { text: 'It prints 40.', why: 'Nothing is printed unless the program uses `console.log`.' },
+      ],
+    },
+    {
+      id: 'variables-and-values-quiz-const',
+      type: 'blank',
+      question: 'Fill in the blank so that `price` is declared in a way that can never be assigned again.',
+      code: {
+        javascript: `___ price = 40
+console.log(price)
+`,
+      },
+      answers: ['const'],
+      prints: ['40'],
+      why: 'A variable declared with `const` is sealed: it keeps its first value for the whole program. `let` would allow the value to be replaced later.',
+    },
+    {
+      id: 'variables-and-values-quiz-capital',
+      type: 'bug',
+      question: 'This program should print `Hello, Asha` but stops with an error instead. Which line is wrong?',
+      code: {
+        javascript: `const name = 'Asha'
+const greeting = 'Hello, ' + Name
+console.log(greeting)
+`,
+      },
+      line: 2,
+      fixed: {
+        javascript: `const name = 'Asha'
+const greeting = 'Hello, ' + name
+console.log(greeting)
+`,
+      },
+      fixedPrints: ['Hello, Asha'],
+      why: 'Capital letters matter in names. `Name` and `name` are two different variables, and only `name` was ever declared, so the program cannot find `Name`.',
+    },
+    {
+      id: 'variables-and-values-quiz-copy',
+      type: 'output',
+      question: 'What does this program print?',
+      code: {
+        javascript: `let first = 5
+let second = first
+first = 8
+
+console.log(second)
+console.log(first)
+`,
+      },
+      answer: ['5', '8'],
+      why: 'Assigning `first` to `second` copies the value 5. The two variables are not linked afterwards, so changing `first` to 8 leaves `second` holding 5.',
+    },
+  ],
+
   takeaways: [
     'A variable is a name that holds a value. Think of a labelled box.',
     '`let` declares a variable whose value can change. `const` declares one whose value cannot.',

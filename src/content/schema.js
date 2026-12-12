@@ -43,9 +43,31 @@
 //   takeaways     [TEXT]  the summary: the points to remember
 //   related       [{ lesson: id, why: TEXT } | { module: id, why: TEXT }]
 //
-// Three more parts are added in a later step, with the engines that show
-// them: `demo`, `experiment` and `quiz`. Until then a lesson leaves them out
-// and the lesson page shows no section for them.
+// and three parts that are shown by an engine instead of being read:
+//
+//   demo          { visualizer: id, input: { name: value }, intro: TEXT }
+//                 the animated demonstration: a visualizer running on a fixed input
+//   experiment    { visualizer: id, intro: TEXT, tasks: [TEXT] }
+//                 the same or another visualizer with the input in the
+//                 learner's hands, and at least three things worth trying
+//   quiz          [QUIZ QUESTION]  at least five, of at least three kinds
+//
+// A QUIZ QUESTION has an id starting with the lesson id, a `type`, a
+// `question` (TEXT), and what its type needs:
+//
+//   choice  options: [{ text, why, correct?: true }]  three or more; exactly
+//           one is correct, and every option says why it is right or wrong
+//   output  code: CODE, answer: [string], why   what the code prints, line by line
+//   bug     line: number, why, and either
+//             code: CODE, fixed: CODE, fixedPrints: [string]   or
+//             steps: [TEXT]   for a fault in steps written in plain words
+//           `fixed` differs from `code` on that one line only
+//   blank   code: CODE containing ___ once, answers: [string], prints: [string], why
+//   order   steps: [TEXT] in the right order, why; code?: CODE
+//
+//   The content tests run all of it: an output answer is what the code really
+//   prints, every accepted blank answer makes the code print `prints`, and a
+//   bug's code really misbehaves while its fix prints `fixedPrints`.
 //
 // An INTERVIEW QUESTION:
 //
@@ -123,6 +145,16 @@ const NOT_PROSE = new Set([
   'tests',
   'functionName',
   'examples',
+  // Quiz, demo and experiment data that is not for reading.
+  'visualizer',
+  'input',
+  'answer',
+  'answers',
+  'correct',
+  'line',
+  'fixed',
+  'prints',
+  'fixedPrints',
 ])
 
 /**

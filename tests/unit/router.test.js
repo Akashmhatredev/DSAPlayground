@@ -32,8 +32,43 @@ describe('route table', () => {
     expect(router.resolve('/learn/loops/extra').name).toBe('not-found')
   })
 
-  it('hands the lesson id to the lesson page as a prop', () => {
-    expect(routes.find((route) => route.name === 'lesson').props).toBe(true)
+  it('resolves a phase of a lesson, with the phase as a second parameter', () => {
+    const router = createAppRouter(createMemoryHistory())
+
+    expect(router.resolve('/learn/loops/experiment').params).toEqual({ lessonId: 'loops', phase: 'experiment' })
+    expect(router.resolve('/learn/loops/understand').params).toEqual({ lessonId: 'loops', phase: 'understand' })
+    expect(router.resolve('/learn/loops/experiment').name).toBe('lesson')
+  })
+
+  it('gives the first phase the plain address, and no other', () => {
+    const router = createAppRouter(createMemoryHistory())
+
+    expect(router.resolve('/learn/loops').params.phase).toBeFalsy()
+    // "learn" is where a lesson opens, so it has no address of its own to go stale.
+    expect(router.resolve('/learn/loops/learn').name).toBe('not-found')
+  })
+
+  it.each(['quiz', 'practice', 'experiments', 'experiment/extra'])('treats /learn/loops/%s as a page that does not exist', (tail) => {
+    const router = createAppRouter(createMemoryHistory())
+
+    expect(router.resolve(`/learn/loops/${tail}`).name).toBe('not-found')
+  })
+
+  it('hands the lesson id and the phase to the lesson page as props', () => {
+    const { props } = routes.find((route) => route.name === 'lesson')
+
+    expect(props({ params: { lessonId: 'loops' } })).toEqual({ lessonId: 'loops', phase: 'learn' })
+    expect(props({ params: { lessonId: 'loops', phase: '' } })).toEqual({ lessonId: 'loops', phase: 'learn' })
+    expect(props({ params: { lessonId: 'loops', phase: 'understand' } })).toEqual({ lessonId: 'loops', phase: 'understand' })
+  })
+
+  it('does not mind capital letters in the phase', () => {
+    const router = createAppRouter(createMemoryHistory())
+    const { props } = routes.find((route) => route.name === 'lesson')
+    const target = router.resolve('/learn/loops/Experiment')
+
+    expect(target.name).toBe('lesson')
+    expect(props(target).phase).toBe('experiment')
   })
 
   it('resolves /dashboard to the dashboard route', () => {

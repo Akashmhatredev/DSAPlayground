@@ -17,6 +17,7 @@ import { modules } from '@/content/curriculum'
 import { storage } from '@/services/storage'
 import { dayKey } from '@/utils/days'
 import {
+  PHASES,
   PROGRESS_VERSION,
   bookmarkedLessons as listBookmarks,
   catalogLessons,
@@ -203,6 +204,21 @@ export const useProgressStore = defineStore('progress', () => {
     return !bookmarked
   }
 
+  /**
+   * The learner finished one phase of a lesson: learn, experiment or
+   * understand. The first time is the one kept.
+   */
+  function completePhase(lessonId, phase) {
+    if (!known.has(lessonId) || !PHASES.includes(phase)) return false
+
+    const time = clock()
+    const { phases } = data.value
+    if (!recordOf(phases, lessonId)) phases[lessonId] = {}
+    phases[lessonId][phase] ??= time
+    save()
+    return true
+  }
+
   /** Erases everything recorded, here and on the device. It cannot be undone. */
   function reset() {
     clock()
@@ -258,6 +274,15 @@ export const useProgressStore = defineStore('progress', () => {
   /** What is stored on the device, counted as it is. Shown before erasing it. */
   const stored = computed(() => storedCounts(data.value))
 
+  /** Which phases of a lesson are done: { learn, experiment, understand }, each true or false. */
+  function phasesOf(lessonId) {
+    const done = known.has(lessonId) ? recordOf(data.value.phases, lessonId) : undefined
+    return Object.fromEntries(PHASES.map((phase) => [phase, Boolean(done?.[phase])]))
+  }
+
+  /** The quiz result for one lesson ({ attempts, last, best }, each with its percentage), or null. */
+  const quizOf = (lessonId) => quizResults.value.find((result) => result.lesson.id === lessonId) ?? null
+
   const isCompleted = (lessonId) => known.has(lessonId) && Boolean(recordOf(data.value.lessons, lessonId)?.completedAt)
   const isBookmarked = (lessonId) => known.has(lessonId) && recordOf(data.value.bookmarks, lessonId) !== undefined
 
@@ -273,6 +298,7 @@ export const useProgressStore = defineStore('progress', () => {
     completeExercise,
     recordQuiz,
     toggleBookmark,
+    completePhase,
     reset,
     refreshToday,
 
@@ -291,5 +317,7 @@ export const useProgressStore = defineStore('progress', () => {
     stored,
     isCompleted,
     isBookmarked,
+    phasesOf,
+    quizOf,
   }
 })

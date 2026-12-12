@@ -7,7 +7,10 @@ import { lessonFigureKeys } from '@/components/figures/lessonFigures'
 import { modules } from '@/content/curriculum'
 import { lessonCatalog } from '@/content/lessons'
 import { pickCode, readingMinutes, wordCount } from '@/content/schema'
-import { validateCurriculum, validateLesson } from '@/content/validate'
+import { BLANK, validateCurriculum, validateLesson } from '@/content/validate'
+import { checkAnswer, startingOrder } from '@/quiz/check'
+import { inputProblem } from '@/visualizers/inputs'
+import { loadVisualizer, visualizerIds } from '@/visualizers/registry'
 import { runFunctionTests, runProgram, runProgramTests } from './content/runner'
 
 const files = import.meta.glob('/src/content/lessons/*/*.js', { eager: true, import: 'default' })
@@ -58,7 +61,87 @@ describe('the lessons as a whole', () => {
 
 describe.each(inOrder.map((lesson) => [lesson.id, lesson]))('lesson "%s"', (id, lesson) => {
   it('follows the lesson format', () => {
-    expect(validateLesson(lesson, { figures: lessonFigureKeys })).toEqual([])
+    expect(validateLesson(lesson, { figures: lessonFigureKeys, visualizers: visualizerIds })).toEqual([])
+  })
+
+  it('has a demonstration that runs: its input follows the rules of its visualizer', async () => {
+    const definition = await loadVisualizer(lesson.demo.visualizer)
+
+    expect(inputProblem(definition.inputs, lesson.demo.input)).toBeNull()
+    expect(definition.trace(lesson.demo.input).steps.length).toBeGreaterThan(3)
+  })
+
+  it('has an experiment on a visualizer whose input the learner can change', async () => {
+    const definition = await loadVisualizer(lesson.experiment.visualizer)
+
+    expect(definition.inputs.length).toBeGreaterThan(0)
+    expect(definition.presets.length).toBeGreaterThanOrEqual(3)
+  })
+
+  describe('its quiz', () => {
+    const ofType = (type) => lesson.quiz.filter((question) => question.type === type).map((question) => [question.id, question])
+    const printedBy = (code) => runProgram(code)
+
+    it('has at least five questions of at least three kinds', () => {
+      expect(lesson.quiz.length).toBeGreaterThanOrEqual(5)
+      expect(new Set(lesson.quiz.map((question) => question.type)).size).toBeGreaterThanOrEqual(3)
+    })
+
+    it('marks the right answer to every question as right', () => {
+      for (const question of lesson.quiz) {
+        const right = {
+          choice: () => question.options.findIndex((option) => option.correct),
+          output: () => question.answer.join('\n'),
+          bug: () => question.line,
+          blank: () => question.answers[0],
+          order: () => question.steps.map((unused, index) => index),
+        }[question.type]()
+
+        expect(checkAnswer(question, right), question.id).toBe(true)
+      }
+    })
+
+    it.each(ofType('choice'))('"%s": every option says why, and exactly one is correct', (id, question) => {
+      expect(question.options.filter((option) => option.correct)).toHaveLength(1)
+      for (const option of question.options) expect(option.why.length, option.text).toBeGreaterThan(20)
+      // No two options may read the same, or one of them could not be told from the other.
+      expect(new Set(question.options.map((option) => option.text)).size).toBe(question.options.length)
+    })
+
+    it.each(ofType('output'))('"%s": the code really prints the answer the quiz expects', (id, question) => {
+      const { printed, error } = printedBy(pickCode(question.code))
+
+      expect(error).toBeNull()
+      expect(printed).toEqual(question.answer)
+    })
+
+    it.each(ofType('blank'))('"%s": every accepted answer makes the code print what the quiz says', (id, question) => {
+      for (const accepted of question.answers) {
+        const { printed, error } = printedBy(pickCode(question.code).replace(BLANK, accepted))
+
+        expect(error, accepted).toBeNull()
+        expect(printed, accepted).toEqual(question.prints)
+      }
+    })
+
+    it.each(ofType('bug').filter(([, question]) => question.code))('"%s": the code really misbehaves, and the fix really works', (id, question) => {
+      const broken = printedBy(pickCode(question.code))
+      const mended = printedBy(pickCode(question.fixed))
+
+      expect(mended.error).toBeNull()
+      expect(mended.printed).toEqual(question.fixedPrints)
+      // The bug is real: the broken code stops with an error, or prints something else.
+      expect(broken.error !== null || broken.printed.join('\n') !== mended.printed.join('\n')).toBe(true)
+    })
+
+    it.each(ofType('order'))('"%s": starts mixed up, the same way every time', (id, question) => {
+      const order = startingOrder(question)
+
+      expect([...order].sort()).toEqual(question.steps.map((unused, index) => index))
+      expect(order).not.toEqual(question.steps.map((unused, index) => index))
+      expect(startingOrder(question)).toEqual(order)
+      if (question.code) expect(printedBy(pickCode(question.code)).error).toBeNull()
+    })
   })
 
   it('is a real lesson, not a stub', () => {

@@ -498,6 +498,125 @@ console.log(average([]))
     },
   ],
 
+  demo: {
+    visualizer: 'function-call',
+    input: { numbers: [4, 9, 2, 7] },
+    intro:
+      'One function call, followed all the way in and all the way out. Watch the function get variables of its own when it is called, and lose them when it returns.',
+  },
+
+  experiment: {
+    visualizer: 'function-call',
+    intro:
+      'Change the list that is passed to the function. The function itself never changes: the same steps work on whatever argument it is given.',
+    tasks: [
+      'Watch the boxes labelled “Inside largest”. When do they appear, and when do they go?',
+      'Pass a list with a single number. Does the loop body still run?',
+      'Pass negative numbers only. This function starts from the first item: does it get them right?',
+      'Step to the `return` line and stop. Which variable is about to be handed back?',
+    ],
+  },
+
+  quiz: [
+    {
+      id: 'functions-quiz-double',
+      type: 'output',
+      question: 'What does this program print?',
+      code: {
+        javascript: `function double(n) {
+  return n * 2
+}
+
+console.log(double(4))
+console.log(double(double(3)))
+`,
+      },
+      answer: ['8', '12'],
+      why: '`double(4)` returns 8. In the last line the inner call runs first: `double(3)` returns 6, and that 6 becomes the argument of the outer call, which returns 12.',
+    },
+    {
+      id: 'functions-quiz-arguments',
+      type: 'choice',
+      question: 'In the function call `add(3, 4)`, what are 3 and 4?',
+      options: [
+        {
+          text: 'Arguments.',
+          correct: true,
+          why: 'An argument is an actual value handed to a function in a call.',
+        },
+        {
+          text: 'Parameters.',
+          why: 'Parameters are the names in the definition of the function, such as `a` and `b`. The values put into them are arguments.',
+        },
+        { text: 'Return values.', why: 'A return value comes out of a function. 3 and 4 are going in.' },
+        {
+          text: 'Variables declared with `let`.',
+          why: 'They are plain values. The variables are the parameters that receive them.',
+        },
+      ],
+    },
+    {
+      id: 'functions-quiz-return',
+      type: 'blank',
+      question: 'Fill in the blank so that the function hands its answer back to the code that called it.',
+      code: {
+        javascript: `function area(width, height) {
+  ___ width * height
+}
+
+console.log(area(3, 4))
+`,
+      },
+      answers: ['return'],
+      prints: ['12'],
+      why: '`return` hands a value back and ends the function. Without it the function would work the answer out and then throw it away.',
+    },
+    {
+      id: 'functions-quiz-print',
+      type: 'bug',
+      question: 'This program should print `8`, but it prints `7` and then `NaN`. Which line is wrong?',
+      code: {
+        javascript: `function add(a, b) {
+  console.log(a + b)
+}
+
+const sum = add(3, 4)
+console.log(sum + 1)
+`,
+      },
+      line: 2,
+      fixed: {
+        javascript: `function add(a, b) {
+  return a + b
+}
+
+const sum = add(3, 4)
+console.log(sum + 1)
+`,
+      },
+      fixedPrints: ['8'],
+      why: 'The function prints its answer instead of returning it. The call therefore hands back `undefined`, and `undefined + 1` is not a number. Returning the value fixes both lines of output.',
+    },
+    {
+      id: 'functions-quiz-no-return',
+      type: 'choice',
+      question: 'What does a function hand back if it reaches its end without a `return`?',
+      options: [
+        {
+          text: '`undefined`',
+          correct: true,
+          why: 'A function with no `return` hands back the special value `undefined`.',
+        },
+        { text: '`0`', why: 'It is not a number at all. It is `undefined`, which means nothing was handed back.' },
+        {
+          text: 'The last value it worked out.',
+          why: 'Working a value out is not enough. Only `return` hands a value back.',
+        },
+        { text: 'Nothing: the program stops with an error.', why: 'It is not an error. The call quietly gives `undefined`.' },
+      ],
+    },
+  ],
+
   takeaways: [
     'A function is a named set of steps. You write it once and call it as often as you like.',
     'Parameters are the names in the definition. Arguments are the values in a call.',

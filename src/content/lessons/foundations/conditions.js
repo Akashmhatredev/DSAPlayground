@@ -575,6 +575,142 @@ console.log(largest)
     },
   ],
 
+  demo: {
+    visualizer: 'grade-branch',
+    input: { score: 72 },
+    intro:
+      'The grade program from this lesson, running on a score of 72. Watch which conditions are asked, which branch runs, and which lines are never reached.',
+  },
+
+  experiment: {
+    visualizer: 'grade-branch',
+    intro:
+      'Change the score and watch the path through the code change with it. Before each run, say which lines you expect to run. Then check.',
+    tasks: [
+      'Try 90, then 89. Which condition makes the difference?',
+      'Try 70, then 69.',
+      'Find a score that reaches the `else` branch. How many conditions were asked first?',
+      'Find a score for which only one condition is asked.',
+      'How many different paths through this program can you find? Is there a score that runs two branches?',
+    ],
+  },
+
+  quiz: [
+    {
+      id: 'conditions-quiz-grade',
+      type: 'output',
+      question: 'What does this program print?',
+      code: {
+        javascript: `const score = 85
+
+if (score >= 90) {
+  console.log('A')
+} else if (score >= 70) {
+  console.log('B')
+} else {
+  console.log('C')
+}
+`,
+      },
+      answer: ['B'],
+      why: 'The first condition, 85 at least 90, is false. The second, 85 at least 70, is true, so its branch runs and prints B. The `else` is skipped because a branch has already run.',
+    },
+    {
+      id: 'conditions-quiz-same',
+      type: 'choice',
+      question: 'Which of these asks “is `score` the same as 100?”',
+      options: [
+        {
+          text: '`score === 100`',
+          correct: true,
+          why: 'Three equals signs make a comparison: the answer is `true` or `false`, and nothing is changed.',
+        },
+        {
+          text: '`score = 100`',
+          why: 'A single equals sign assigns. This puts 100 into `score` instead of asking anything.',
+        },
+        {
+          text: '`score == 100`',
+          why: 'Two equals signs convert the values before comparing, which causes surprises. Use three.',
+        },
+        {
+          text: '`score => 100`',
+          why: 'That is not one of the six comparison signs. “At least” is written `>=`, with the bigger-than sign first.',
+        },
+      ],
+    },
+    {
+      id: 'conditions-quiz-under',
+      type: 'blank',
+      question: 'Fill in the blank so that the program prints `Free` for anyone under 5, and for nobody else.',
+      code: {
+        javascript: `const age = 3
+
+if (age ___ 5) {
+  console.log('Free')
+} else {
+  console.log('Full price')
+}
+`,
+      },
+      answers: ['<'],
+      prints: ['Free'],
+      why: '“Under 5” means smaller than 5, which is `<`. Using `<=` would let a 5-year-old in free as well, and the question said nobody else.',
+    },
+    {
+      id: 'conditions-quiz-assign',
+      type: 'bug',
+      question: 'This program should print `Keep going` for a score of 50, but it prints `Perfect!`. Which line is wrong?',
+      code: {
+        javascript: `let score = 50
+
+if (score = 100) {
+  console.log('Perfect!')
+} else {
+  console.log('Keep going')
+}
+`,
+      },
+      line: 3,
+      fixed: {
+        javascript: `let score = 50
+
+if (score === 100) {
+  console.log('Perfect!')
+} else {
+  console.log('Keep going')
+}
+`,
+      },
+      fixedPrints: ['Keep going'],
+      why: 'A single equals sign assigns 100 to `score` instead of comparing, and JavaScript then treats the 100 as a yes. A comparison needs three equals signs.',
+    },
+    {
+      id: 'conditions-quiz-one-branch',
+      type: 'choice',
+      question: 'A chain has an `if`, two `else if`s and an `else`. How many of its branches run?',
+      options: [
+        {
+          text: 'Exactly one.',
+          correct: true,
+          why: 'The conditions are asked from the top, the first true one wins, and the `else` catches the case where none is true. So one branch always runs, and only one.',
+        },
+        {
+          text: 'Every branch whose condition is true.',
+          why: 'That is what separate `if`s would do. In a chain, everything after the first true condition is skipped.',
+        },
+        {
+          text: 'At least one, and sometimes more.',
+          why: 'Never more than one. Once a branch has run, the chain is finished.',
+        },
+        {
+          text: 'None, if the first condition is false.',
+          why: 'When the first condition is false the next one is asked, and the `else` runs if they are all false.',
+        },
+      ],
+    },
+  ],
+
   takeaways: [
     'A condition is a question with a yes-or-no answer. The answer is a boolean: `true` or `false`.',
     'Comparisons such as `===`, `>` and `<=` build conditions. “The same as” is three equals signs.',

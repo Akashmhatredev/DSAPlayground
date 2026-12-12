@@ -126,10 +126,13 @@ describe('HomePage (landing)', () => {
     const beingBuilt = (selector) =>
       wrapper.findAll(`${selector} .tag`).filter((tag) => tag.text() === 'Being built')
 
-    // Reading is live in the first lessons. Animations, quizzes and interview practice are not.
+    // All three phases are live in the first lessons. Interview practice is not.
     expect(beingBuilt('.hero')).toHaveLength(1)
-    expect(beingBuilt('#how .phase')).toHaveLength(2)
-    expect(beingBuilt('#different .difference')).toHaveLength(2)
+    expect(beingBuilt('#how .phase')).toHaveLength(0)
+    expect(beingBuilt('#different .difference')).toHaveLength(1)
+    expect(beingBuilt('#different .difference')[0].element.closest('.difference').querySelector('h3').textContent).toBe(
+      'It gets you ready for the interview.',
+    )
   })
 
   it('marks as ready only what a learner can really use today', async () => {
@@ -140,8 +143,8 @@ describe('HomePage (landing)', () => {
         .filter((item) => item.findAll('.tag').some((tag) => tag.text() === 'Ready in the first lessons'))
         .map((item) => item.find('h3').text())
 
-    expect(ready('#how .phase')).toEqual(['Learn'])
-    expect(ready('#different .difference')).toEqual(['No word goes unexplained.'])
+    expect(ready('#how .phase')).toEqual(['Learn', 'Experiment', 'Understand'])
+    expect(ready('#different .difference')).toEqual(['The animations are real.', 'No word goes unexplained.'])
   })
 
   it('offers the first lesson as the main action', async () => {
@@ -161,14 +164,12 @@ describe('HomePage (landing)', () => {
     expect(ready.findAll('li').map((item) => item.text())).toEqual([
       'This page',
       'The curriculum map',
-      `The first ${totals.lessons} lessons: programming foundations`,
+      `The first ${totals.lessons} lessons: programming foundations, each with an animation and a quiz`,
       'The dashboard, which keeps track of what you finish',
       'The design system',
     ])
     expect(notBuilt.findAll('li').map((item) => item.text())).toEqual([
       `Lessons for the other ${totals.modules - totals.builtModules} topics`,
-      'Animations',
-      'Quizzes',
       'The place to write and run code',
       'Interview practice',
     ])
@@ -179,7 +180,7 @@ describe('HomePage (landing)', () => {
     const [picture] = wrapper.findAll('#path .picture')
 
     expect(accessibleText(wrapper.find('.hero-building').element)).toBe(
-      `Being built The first ${totals.lessons} lessons are ready to read. The animations, the quizzes and the other ${totals.modules - totals.builtModules} topics are not, yet.`,
+      `Being built The first ${totals.lessons} lessons are ready: read them, run their animations and take their quizzes. The other ${totals.modules - totals.builtModules} topics are not, yet.`,
     )
     expect(accessibleText(picture.element)).toBe(
       `${picture.find('.picture-analogy').text()} ${picture.find('.picture-name').text()}`,

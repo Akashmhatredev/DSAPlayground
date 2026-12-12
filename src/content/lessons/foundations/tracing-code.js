@@ -227,7 +227,7 @@ console.log(count)
     },
     {
       title: 'Tools that show code running',
-      text: 'A tool that shows code running one step at a time, such as the visualizers being built for this site, is doing exactly this: recording the state after every line.',
+      text: 'A tool that shows code running one step at a time, such as the visualizers in these lessons, is doing exactly this: recording the state after every line.',
     },
   ],
 
@@ -452,6 +452,135 @@ console.log(result)
           complexity: { time: 'One subtraction and one look-up.', space: 'One variable.' },
         },
       ],
+    },
+  ],
+
+  demo: {
+    visualizer: 'largest-bug',
+    input: { numbers: [4, 9, 2] },
+    intro:
+      'This code is meant to print the largest number in a list. It has a bug, but with this list everything looks fine. Step through it one line at a time and keep an eye on `best`.',
+  },
+
+  experiment: {
+    visualizer: 'largest-bug',
+    intro:
+      'The same code, with a list you choose. Your job is to make it give the wrong answer. The result box says honestly whether what the code printed is right.',
+    tasks: [
+      'Find a list that makes the code print the wrong answer.',
+      'Trace your list on paper first, then step through and check your table row by row.',
+      'Which line would you change to fix the bug, and what would you write instead?',
+      'Try an empty list. What does the code print, and is there a right answer at all?',
+      'Find a list containing a negative number for which the code is still right. Why does it work?',
+    ],
+  },
+
+  quiz: [
+    {
+      id: 'tracing-code-quiz-sum',
+      type: 'output',
+      question: 'Trace this program. What does it print?',
+      code: {
+        javascript: `let total = 0
+
+for (let i = 1; i <= 4; i++) {
+  total = total + i
+}
+
+console.log(total)
+`,
+      },
+      answer: ['10'],
+      why: '`i` takes the values 1, 2, 3 and 4, and 4 is included because the check is `<=`. `total` goes 1, 3, 6, 10.',
+    },
+    {
+      id: 'tracing-code-quiz-rows',
+      type: 'order',
+      question: 'Here is a program and four rows from its trace. Put the rows into the order they would be written.',
+      code: {
+        javascript: `let count = 0
+
+for (const number of [4, 7]) {
+  if (number % 2 === 0) {
+    count = count + 1
+  }
+}
+
+console.log(count)
+`,
+      },
+      steps: [
+        '`count` holds 0, and there is no `number` yet.',
+        '`number` holds 4, which is even, so `count` becomes 1.',
+        '`number` holds 7, which is odd, so `count` stays at 1.',
+        'The loop has ended and 1 is printed.',
+      ],
+      why: 'A trace follows the order the lines run in. The variable is declared first, the loop takes the items in the order of the list, and the printing comes after the loop.',
+    },
+    {
+      id: 'tracing-code-quiz-last',
+      type: 'bug',
+      question: 'This program should print the last item of the list, 2, but it prints `undefined`. Which line is wrong?',
+      code: {
+        javascript: `const items = [5, 9, 2]
+const position = items.length
+console.log(items[position])
+`,
+      },
+      line: 2,
+      fixed: {
+        javascript: `const items = [5, 9, 2]
+const position = items.length - 1
+console.log(items[position])
+`,
+      },
+      fixedPrints: ['2'],
+      why: 'Tracing shows it at once: `position` holds 3, but the positions of a list of three are 0, 1 and 2. The last position is always one less than the length.',
+    },
+    {
+      id: 'tracing-code-quiz-first-row',
+      type: 'choice',
+      question: 'You trace some code, and the third row of your trace table is not what you expected. What does that tell you?',
+      options: [
+        {
+          text: 'The bug is in the line that produced that row.',
+          correct: true,
+          why: 'The first row that differs from what you expected is where the state first goes wrong, so that is the line to look at.',
+        },
+        {
+          text: 'The bug is in the last line of the program.',
+          why: 'The last line only shows the damage. The trace points at where it started.',
+        },
+        {
+          text: 'Nothing, until the whole trace is finished.',
+          why: 'You do not need the rest. Everything after a wrong row is built on it.',
+        },
+        {
+          text: 'The input was a bad choice.',
+          why: 'An input that shows a bug is the best kind of input. It has done its job.',
+        },
+      ],
+    },
+    {
+      id: 'tracing-code-quiz-start',
+      type: 'blank',
+      question: 'Fill in the blank so that the program prints the largest number, even when every number is negative.',
+      code: {
+        javascript: `const numbers = [-5, -2, -9]
+let best = ___
+
+for (const number of numbers) {
+  if (number > best) {
+    best = number
+  }
+}
+
+console.log(best)
+`,
+      },
+      answers: ['numbers[0]', '-Infinity'],
+      prints: ['-2'],
+      why: 'The starting value has to be something that cannot be bigger than the real answer. The first item of the list always qualifies. Starting from 0 only works when the list holds a number that is at least 0.',
     },
   ],
 

@@ -2,7 +2,7 @@
 
 An interactive platform for learning data structures and algorithms from zero: plain-language explanations, everyday comparisons, animations that run the real algorithm one step at a time, a coding playground and interview practice.
 
-**Status:** under construction. The project is built in 25 reviewed steps. So far there is the project foundation (step 1), the design system (step 2), the landing page, navigation and curriculum map (step 3), progress tracking with its dashboard (step 4), and the lesson engine with the first six lessons, "Programming foundations" (step 5). The other 31 topics have no lessons yet, and there are no animations, quizzes or runnable exercises yet. [IMPLEMENT.md](IMPLEMENT.md) tracks every step and its current state.
+**Status:** under construction. The project is built in 25 reviewed steps. So far there is the project foundation (step 1), the design system (step 2), the landing page, navigation and curriculum map (step 3), progress tracking with its dashboard (step 4), the lesson engine with the first six lessons, "Programming foundations" (step 5), and the three-phase lesson (Learn, Experiment, Understand) with its visualizer engine and quiz engine (step 6). The other 31 topics have no lessons yet, and exercises cannot be run on the site yet. [IMPLEMENT.md](IMPLEMENT.md) tracks every step and its current state.
 
 ## Requirements
 
@@ -16,7 +16,7 @@ npm install
 npm run dev
 ```
 
-The dev server runs at <http://localhost:5190>. The curriculum map is at `/learn`, a lesson at `/learn/<lesson id>` (for example `/learn/loops`), the dashboard at `/dashboard`, and the design system is documented live at `/styleguide`.
+The dev server runs at <http://localhost:5190>. The curriculum map is at `/learn`, a lesson at `/learn/<lesson id>` (for example `/learn/loops`, then `/learn/loops/experiment` and `/learn/loops/understand`), the dashboard at `/dashboard`, and the design system is documented live at `/styleguide`.
 
 ## Scripts
 
@@ -32,7 +32,9 @@ Both ports are fixed. If one is taken, the command fails instead of picking anot
 
 ## Stack
 
-Vue 3 (`<script setup>`, JavaScript only), Vite, Vue Router, Pinia, plain CSS with CSS variables, Vitest and Vue Test Utils. There is no TypeScript and no UI framework. Fonts are bundled from `@fontsource` packages and served from the app itself.
+Vue 3 (`<script setup>`, JavaScript only), Vite, Vue Router, Pinia, plain CSS with CSS variables, GSAP for the motion inside visualizers, Vitest and Vue Test Utils. There is no TypeScript and no UI framework. Fonts are bundled from `@fontsource` packages and served from the app itself.
+
+GSAP is free to use under its own licence, the [GSAP standard licence](https://gsap.com/standard-license), which is not an open-source licence like the MIT licence of the other dependencies. Read it before reusing this project commercially.
 
 ## Project layout
 
@@ -54,6 +56,18 @@ src/
     navigation.js      the one list the header, menu and footer are built from
     locations.js       where a lesson lives, as a router location
     index.js           router factory
+  visualizers/
+    trace.js           records an algorithm's steps as it really runs
+    player.js          plays a recording: play, pause, step, back, speed
+    inputs.js          reads and checks what a learner types as input
+    registry.js        finds a visualizer by name and fetches it when needed
+    definitions/       one file per visualizer: the algorithm and its inputs
+    views/             the pictures: a list of cells, variables as boxes
+    VisualizerShell.vue  code, pictures, explanation, controls, keyboard
+    InputEditor.vue    the learner's input, ready-made inputs, a random one
+    LessonVisualizer.vue  puts those together for a lesson
+  quiz/
+    check.js           marks an answer and scores a quiz: pure functions
   stores/
     progress.js        what the learner did: the only place activity is recorded
   services/
@@ -66,7 +80,8 @@ src/
     layout/            site header (with the small-screen menu) and footer
     figures/           illustrations, each an SVG with a full text description
       lessons/         the figures lessons use, found by file name
-    lesson/            the parts of a lesson page
+    lesson/            the parts of a lesson page, one component per phase
+    quiz/              a quiz question of each kind, and the quiz itself
     dashboard/         the parts of the dashboard page
   styles/
     tokens.css         every colour, size, spacing, border and shadow
@@ -79,13 +94,14 @@ src/
                        streaks, progress figures, lesson text markings)
 tests/unit/            Vitest suites
   content.test.js      runs every lesson's code and checks every lesson's rules
+  visualizer-tracers.test.js  checks every visualizer against answers worked out directly
   content/             the helper that runs lesson code for those tests
   fixtures/            a stand-in curriculum and a stand-in lesson for tests
 CONTENT_GUIDE.md       how to write a lesson
 IMPLEMENT.md           roadmap, issue descriptions and status for all 25 steps
 ```
 
-Folders for lessons, visualizers and the playground are added by the steps that first need them. The planned layout is in section 4 of [IMPLEMENT.md](IMPLEMENT.md).
+The folder for the playground is added by the step that first needs it. The planned layout is in section 4 of [IMPLEMENT.md](IMPLEMENT.md).
 
 ## Design system
 
@@ -109,20 +125,43 @@ The look is an original take on the raw, anti-polish aesthetic: cream paper with
 ## Lessons
 
 - **A lesson is one data file.** `src/content/lessons/<topic>/<lesson>.js` exports a plain object and imports nothing. To add a lesson, write that file and list it in the curriculum. No component changes. [CONTENT_GUIDE.md](CONTENT_GUIDE.md) explains how to write one.
-- **Every lesson has the same parts**, in the same order: new words, introduction, why it exists, an everyday picture, a plain explanation, a precise explanation, an illustration, code explained line by line, time, space, good and bad points, common mistakes, uses, interview questions with model answers, practice exercises, a summary and where to go next. The animated demonstration, the experiment and the quiz join in step 6; until then the page shows nothing in their place.
-- **Lessons are checked, not trusted.** `src/content/validate.js` holds the format rules. `tests/unit/content.test.js` runs every code sample, compares what a walkthrough prints with what the lesson says it prints, runs every exercise solution against its tests, and requires every starter to fail at least one.
+- **Every lesson has the same parts, in three phases.** Learn: new words, introduction, why it exists, an everyday picture, a plain explanation, a precise explanation, an illustration, an animated demonstration, code explained line by line, time, space, good and bad points, common mistakes, uses and a summary. Experiment: the visualizer with the input in the learner's hands, and things worth trying. Understand: a quiz, interview questions with model answers, practice exercises and where to go next.
+- **The phase is in the address.** `/learn/loops` is Learn, `/learn/loops/experiment` and `/learn/loops/understand` are the other two, so a phase can be linked to, reloaded and reached with the browser's Back button. Which part belongs to which phase is one list, `src/components/lesson/sections.js`.
+- **A phase is done for a real reason.** Learn when the learner reaches its end and moves on, Experiment when they have followed a run to its last step, Understand when they pass the quiz.
+- **Lessons are checked, not trusted.** `src/content/validate.js` holds the format rules. `tests/unit/content.test.js` runs every code sample, compares what a walkthrough prints with what the lesson says it prints, runs every exercise solution against its tests, and requires every starter to fail at least one. It also runs the quiz: an "output" answer must be what the code really prints, every accepted answer to a blank must make the code work, and code with a bug must really misbehave while its fix works.
 - **No word before it is taught.** Each lesson lists the words it teaches. The validator fails if a lesson uses a word that a later lesson teaches, anywhere in its text.
 - **Lessons are fetched when opened.** Each lesson and each illustration is its own file in the build, so the first page load carries none of them.
 - **Reading time is counted, not typed.** It is worked out from the lesson's own words.
+
+## Visualizers
+
+- **A visualizer runs the real algorithm.** Each file in `src/visualizers/definitions/` runs its algorithm on the learner's input and records a snapshot after every step: the line that ran, what happened in words, every variable, the list, and what has been printed. Nothing is drawn by hand, so a different input gives different steps.
+- **The page plays the recording.** `useStepPlayer` in `src/visualizers/player.js` gives start again, play, pause, step forward, step back, a speed and a jump to any step. Because every step is a complete snapshot, stepping back is as exact as stepping forward. Playback pauses when the tab is hidden.
+- **One shell for every visualizer.** `VisualizerShell.vue` shows the code with the current line marked, the pictures, the explanation of the step, the controls and the result. With the keyboard inside it, Space plays or pauses, Left and Right step, Home and End jump to the ends. The keys do nothing while the keyboard is elsewhere on the page, in a text box, or on a code panel that needs them to scroll.
+- **The code shown is the code that ran.** The learner's input is written into it. A test runs that code and compares what it prints with the last recorded step.
+- **Counted and estimated are kept apart.** "Counted in this run" is the number of steps the run really took. "How the work grows" and "how the memory grows" are estimates, labelled as such.
+- **Inputs are checked before they run.** `src/visualizers/inputs.js` accepts what follows the visualizer's rules and explains what does not, including the size limit and the reason for it. While an input is invalid the last valid run stays on screen.
+- **Motion is optional.** GSAP animates a value that changes and a pointer that moves. When the device asks for reduced motion nothing animates, and every step still works.
+- **Checked against answers worked out directly.** `tests/unit/visualizer-tracers.test.js` runs each visualizer on many inputs, the smallest and largest allowed among them, and compares its result with the answer computed another way. A new visualizer without a test case fails the suite.
+- **Fetched when needed.** Each visualizer is its own file in the build, and GSAP ships with the lesson page, not with the first page load.
+
+[CONTENT_GUIDE.md](CONTENT_GUIDE.md) explains how to write one.
+
+## Quizzes
+
+- **Five kinds of question**: choose one answer, predict what code prints, find the line with the bug, fill in a blank, and put steps in order. Each is data in the lesson file.
+- **Every answer is explained**, right or wrong, as soon as it is checked. A question can be answered once per try, and the quiz can be taken as often as the learner likes.
+- **Marking is pure.** `src/quiz/check.js` marks an answer and scores a quiz. 70% or more is a pass.
+- **A pass is real progress.** The score is saved through the progress store; a pass finishes the lesson and marks its Understand phase as done. The dashboard shows the latest score, the best score and the number of tries.
 
 ## Progress and the dashboard
 
 Progress is kept in the browser, on the learner's own device. There is no account and nothing is sent anywhere.
 
-- **One store records activity.** `src/stores/progress.js` has an action for each thing a learner can do: open a lesson, finish it, try or solve an exercise, take a quiz, bookmark a lesson, erase everything. Nothing else writes progress, and there is no sample data. An action is refused when its lesson is not in the curriculum. Lesson pages record the visit, the bookmark and "finished"; quizzes and runnable exercises will record theirs when they are built.
+- **One store records activity.** `src/stores/progress.js` has an action for each thing a learner can do: open a lesson, finish it, try or solve an exercise, take a quiz, bookmark a lesson, erase everything. Nothing else writes progress, and there is no sample data. An action is refused when its lesson is not in the curriculum. Lesson pages record the visit, the bookmark, the phases done and "finished"; quizzes record their scores; runnable exercises will record theirs when they are built.
 - **Every figure is worked out, never stored.** The functions in `src/utils/progress.js` and `src/utils/streak.js` turn the saved data and the curriculum into what the dashboard shows: lessons finished, progress per topic, the streak, recent lessons, bookmarks, quiz scores, weak topics and the lesson to continue with. They are pure, so each is tested with plain data.
 - **Only lessons that exist are counted.** Progress is measured against the lessons in the curriculum, never against topics that are still planned.
-- **Storage goes through one service.** `src/services/storage.js` prefixes every key with `dsa:`, saves data with a version number, and never throws. Damaged data is reported and can be erased from the dashboard. When the browser refuses to store anything, the app keeps working for the session and the dashboard says that nothing is being saved.
+- **Storage goes through one service.** `src/services/storage.js` prefixes every key with `dsa:`, saves data with a version number, and never throws. Progress saved by an older version of the site is upgraded when it is read, not thrown away. Damaged data is reported and can be erased from the dashboard. When the browser refuses to store anything, the app keeps working for the session and the dashboard says that nothing is being saved.
 - **Tabs stay in step.** A change saved in one tab shows up in every other open tab.
 - **What counts as a streak day.** Finishing a lesson, solving an exercise or taking a quiz. Opening a page does not count. A streak is still alive the day after the last active day.
 - **What counts as a weak topic.** One whose latest quiz scores average below 70%.

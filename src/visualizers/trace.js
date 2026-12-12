@@ -1,0 +1,143 @@
+// The trace: a recording of an algorithm running.
+//
+// A visualizer never animates anything it made up. It runs the real algorithm
+// on the learner's input and records what happened as a list of steps. Each
+// step is a complete snapshot, so the player can show any step in any order:
+// stepping backwards is just showing an earlier snapshot.
+//
+// A TRACE is:
+//
+//   code      the text shown in the code panel
+//   language  'javascript', or 'text' for steps written in plain words
+//   steps     [STEP]
+//   result    { answer, text, correct? }  what the run produced, in the
+//             algorithm's own value and as a sentence. `correct` is set only
+//             by a visualizer that checks the code against the truth.
+//
+// A STEP is:
+//
+//   line       the line of `code` that is running, or null
+//   operation  a short name for what is happening: "compare", "assign"
+//   note       one plain sentence explaining this step
+//   scopes     [{ title, variables: [{ name, value, state }] }]
+//              state is new, changed, active or idle
+//   array      { name, cells: [{ index, value, state }], pointers: [{ name, index }] } or null
+//              state is changed, active, compared, done or idle
+//   printed    every line printed so far
+//
+// A tracer is the algorithm itself, written normally, with a call to
+// `recorder.step(...)` wherever something worth showing has happened.
+
+/** The most steps a trace may hold. Inputs are limited so that real runs stay far below it. */
+export const MAX_STEPS = 400
+
+export class TraceTooLongError extends Error {
+  constructor() {
+    super(`The run was stopped after ${MAX_STEPS} steps.`)
+    this.name = 'TraceTooLongError'
+  }
+}
+
+const ARRAY_STATES = ['changed', 'active', 'compared', 'done']
+
+/**
+ * A separate copy of plain data: numbers, text, lists and objects, however
+ * deeply nested. Written by hand because the built-in structuredClone refuses
+ * the wrapped objects that Vue hands to components, and a tracer must work
+ * whoever calls it.
+ */
+export function copy(value) {
+  if (Array.isArray(value)) return value.map(copy)
+  if (typeof value === 'object' && value !== null) {
+    return Object.fromEntries(Object.entries(value).map(([key, inner]) => [key, copy(inner)]))
+  }
+  return value
+}
+
+/** The variables of one scope as a list, each marked by comparing with the step before. */
+function snapshotScope(title, variables, previous, active) {
+  const before = new Map((previous?.variables ?? []).map((variable) => [variable.name, variable.value]))
+
+  return {
+    title,
+    variables: Object.entries(variables).map(([name, value]) => {
+      let state = 'idle'
+      if (!before.has(name)) state = 'new'
+      else if (!Object.is(before.get(name), value) && JSON.stringify(before.get(name)) !== JSON.stringify(value)) state = 'changed'
+      else if (active.includes(name)) state = 'active'
+      return { name, value: copy(value), state }
+    }),
+  }
+}
+
+function snapshotArray(array) {
+  if (!array) return null
+
+  const stateOf = (index) => ARRAY_STATES.find((state) => array[state]?.includes(index)) ?? 'idle'
+  return {
+    name: array.name,
+    cells: array.items.map((value, index) => ({ index, value: copy(value), state: stateOf(index) })),
+    pointers: Object.entries(array.pointers ?? {})
+      .filter(([, index]) => Number.isInteger(index))
+      .map(([name, index]) => ({ name, index })),
+  }
+}
+
+/**
+ * Starts a recording. `code` is what the code panel shows.
+ *
+ *   recorder.step({ line, operation, note, variables?, scopes?, active?, array?, printed? })
+ *
+ *     variables  { name: value }  the variables that exist now, in one unnamed scope
+ *     scopes     [{ title, variables: { name: value } }]  use instead, when a
+ *                function has variables of its own
+ *     active     [name]  variables being read in this step
+ *     array      { name, items, active?, compared?, changed?, done?, pointers?: { name: index } }
+ *                the lists of indexes say which cells are in which state
+ *     printed    every line printed so far
+ *
+ *   recorder.finish({ answer, text, correct? })  returns the trace
+ *
+ * Everything passed in is copied, so the algorithm can go on changing its own
+ * variables without altering steps already recorded.
+ */
+export function createRecorder({ code, language = 'javascript' }) {
+  const steps = []
+
+  return {
+    step({ line = null, operation, note, variables, scopes, active = [], array = null, printed = [] }) {
+      if (steps.length >= MAX_STEPS) throw new TraceTooLongError()
+
+      const previous = steps.at(-1)
+      const given = scopes ?? (variables ? [{ title: '', variables }] : [])
+
+      steps.push({
+        line,
+        operation,
+        note,
+        scopes: given.map((scope) =>
+          snapshotScope(
+            scope.title,
+            scope.variables,
+            previous?.scopes.find((candidate) => candidate.title === scope.title),
+            active,
+          ),
+        ),
+        array: snapshotArray(array),
+        printed: [...printed],
+      })
+    },
+
+    finish(result) {
+      return { code, language, steps, result: copy(result) }
+    },
+  }
+}
+
+/** How a value is written on screen: text in quotation marks, lists in square brackets. */
+export function formatValue(value) {
+  if (value === undefined) return 'undefined'
+  if (typeof value === 'string') return `'${value}'`
+  if (Array.isArray(value)) return `[${value.map(formatValue).join(', ')}]`
+  return String(value)
+}

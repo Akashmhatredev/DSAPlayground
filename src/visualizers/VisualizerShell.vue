@@ -1,0 +1,343 @@
+<script setup>
+import { computed, watch } from 'vue'
+import BaseButton from '@/components/ui/BaseButton.vue'
+import BaseField from '@/components/ui/BaseField.vue'
+import BaseIcon from '@/components/ui/BaseIcon.vue'
+import BaseTag from '@/components/ui/BaseTag.vue'
+import CodeBlock from '@/components/ui/CodeBlock.vue'
+import { count } from '@/utils/words'
+import { SPEEDS, useStepPlayer } from './player'
+import ArrayView from './views/ArrayView.vue'
+import VariablesView from './views/VariablesView.vue'
+
+const props = defineProps({
+  /** What this visualizer shows, in a few words. It names the whole box for screen readers. */
+  title: { type: String, required: true },
+  /** A trace made by running the real algorithm. See trace.js. */
+  trace: { type: Object, required: true },
+  /** Which pictures to draw, in order: 'array', 'variables'. */
+  views: { type: Array, required: true },
+  /** How the work and the memory grow, in plain words: { time, space }. */
+  complexity: { type: Object, required: true },
+})
+
+const emit = defineEmits([
+  /** The learner has reached the last step of a run. */
+  'finished',
+])
+
+const player = useStepPlayer(() => props.trace.steps)
+const { index, playing, speed, total, atStart, atEnd, step } = player
+
+watch(atEnd, (ended) => {
+  if (ended && total.value > 1) emit('finished')
+})
+
+const speeds = SPEEDS.map(({ id, label }) => ({ value: id, label }))
+const isSteps = computed(() => props.trace.language === 'text')
+const prints = computed(() => props.trace.steps.some((entry) => entry.printed.length > 0))
+const marked = computed(() => (step.value?.line ? [step.value.line] : []))
+
+// Shortcuts work only while the keyboard is inside this box, and never take a
+// key away from a control that needs it.
+/**
+ * True for a scrolling panel, such as the code on a narrow screen, that has
+ * more in it than fits. With the keyboard on it, the arrow keys, Home, End
+ * and Space are how it is scrolled, so the shortcuts leave them alone.
+ */
+function scrollsItsContent(element) {
+  return element.getAttribute('role') === 'region' && (element.scrollWidth > element.clientWidth || element.scrollHeight > element.clientHeight)
+}
+
+function onKeydown(event) {
+  const tag = event.target.tagName
+  if (['INPUT', 'SELECT', 'TEXTAREA'].includes(tag) || event.altKey || event.ctrlKey || event.metaKey) return
+  if (scrollsItsContent(event.target)) return
+
+  const actions = {
+    ArrowRight: player.next,
+    ArrowLeft: player.previous,
+    Home: player.reset,
+    End: () => player.seek(total.value - 1),
+  }
+  // On a button, Space presses that button, as it always does.
+  if (event.key === ' ' && tag !== 'BUTTON') actions[' '] = player.toggle
+
+  const action = actions[event.key]
+  if (!action) return
+  event.preventDefault()
+  action()
+}
+</script>
+
+<template>
+  <section class="viz" tabindex="0" role="group" :aria-label="title" @keydown="onKeydown">
+    <header class="viz-head">
+      <h3 class="viz-title">{{ title }}</h3>
+      <p class="viz-count label">Step {{ index + 1 }} of {{ total }}</p>
+    </header>
+
+    <div v-if="step" class="viz-body">
+      <div class="viz-stage">
+        <template v-for="view in views" :key="view">
+          <ArrayView v-if="view === 'array' && step.array" :array="step.array" />
+          <VariablesView v-else-if="view === 'variables'" :scopes="step.scopes" />
+        </template>
+
+        <div v-if="prints" class="viz-printed">
+          <p class="label viz-printed-title">Printed so far</p>
+          <pre v-if="step.printed.length > 0" class="viz-printed-text">{{ step.printed.join('\n') }}</pre>
+          <p v-else class="viz-printed-none mono">nothing yet</p>
+        </div>
+      </div>
+
+      <div class="viz-code">
+        <CodeBlock
+          :code="trace.code"
+          :language="trace.language"
+          :highlight="marked"
+          :label="isSteps ? 'The steps' : 'The code'"
+        />
+      </div>
+    </div>
+
+    <!-- What is happening now, in words. Read out as it changes. -->
+    <div v-if="step" class="viz-now">
+      <BaseTag tone="ink">{{ step.operation }}</BaseTag>
+      {{ ' ' }}
+      <p class="viz-note" aria-live="polite">{{ step.note }}</p>
+    </div>
+
+    <div class="viz-controls">
+      <div class="cluster viz-buttons" role="group" aria-label="Playback">
+        <BaseButton size="sm" :aria-disabled="atStart ? 'true' : undefined" @click="player.reset">
+          <BaseIcon name="reset" size="sm" />
+          Start again
+        </BaseButton>
+        <BaseButton size="sm" :aria-disabled="atStart ? 'true' : undefined" @click="player.previous">
+          <BaseIcon name="step-back" size="sm" />
+          Back
+        </BaseButton>
+        <BaseButton size="sm" variant="primary" :aria-disabled="total < 2 ? 'true' : undefined" @click="player.toggle">
+          <BaseIcon :name="playing ? 'pause' : 'play'" size="sm" />
+          {{ playing ? 'Pause' : atEnd ? 'Play again' : 'Play' }}
+        </BaseButton>
+        <BaseButton size="sm" :aria-disabled="atEnd ? 'true' : undefined" @click="player.next">
+          <BaseIcon name="step-forward" size="sm" />
+          Forward
+        </BaseButton>
+      </div>
+
+      <BaseField class="viz-speed" type="select" label="Speed" :options="speeds" :model-value="speed" @update:model-value="player.setSpeed" />
+      <BaseField
+        class="viz-seek"
+        type="range"
+        label="Go to step"
+        :min="1"
+        :max="Math.max(total, 1)"
+        :step="1"
+        :model-value="index + 1"
+        @update:model-value="(value) => player.seek(value - 1)"
+      />
+    </div>
+
+    <!-- The result belongs to the last step: it is what the run produced. -->
+    <div v-if="atEnd" class="viz-result" role="status">
+      <p class="label viz-result-title">Result</p>
+      <p class="viz-result-text">
+        <BaseTag v-if="trace.result.correct === true" tone="success">Right answer</BaseTag>
+        <BaseTag v-else-if="trace.result.correct === false" tone="danger">Wrong answer</BaseTag>
+        {{ ' ' }}
+        <span>{{ trace.result.text }}</span>
+      </p>
+    </div>
+
+    <dl class="viz-facts">
+      <div class="viz-fact">
+        <dt class="label">Counted in this run</dt>
+        <dd>{{ count(total, 'step') }} from start to finish.</dd>
+      </div>
+      <div class="viz-fact">
+        <dt class="label">How the work grows</dt>
+        <dd>{{ complexity.time }}</dd>
+      </div>
+      <div class="viz-fact">
+        <dt class="label">How the memory grows</dt>
+        <dd>{{ complexity.space }}</dd>
+      </div>
+    </dl>
+
+    <p class="viz-keys mono">
+      With the keyboard inside this box: Space plays or pauses, Left and Right step, Home goes to the start, End to the
+      finish.
+    </p>
+  </section>
+</template>
+
+<style scoped>
+.viz {
+  /* Named so that the layout inside can follow the width of the visualizer, not of the window. */
+  container: viz / inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border: var(--border-heavy);
+  box-shadow: var(--shadow-md);
+  background: var(--surface-raised);
+}
+
+.viz-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+
+.viz-title {
+  margin: 0;
+  font-size: var(--font-size-md);
+}
+
+.viz-count {
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  background: var(--surface-inverse);
+  color: var(--text-inverse);
+}
+
+.viz-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.viz-stage {
+  display: grid;
+  gap: var(--space-5);
+  padding: var(--space-4);
+  border: var(--border-dashed);
+  background: var(--surface-page);
+}
+
+.viz-code {
+  min-inline-size: 0;
+}
+
+.viz-printed-title {
+  margin: 0 0 var(--space-2);
+  color: var(--text-soft);
+}
+
+.viz-printed-text,
+.viz-printed-none {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-light);
+  background: var(--surface-raised);
+  font-size: var(--font-size-sm);
+  line-height: var(--leading-code);
+}
+
+.viz-printed-none {
+  color: var(--text-soft);
+}
+
+.viz-now {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-2) var(--space-3);
+  /* Tall enough for two lines, so the controls below do not jump as notes change length. */
+  min-block-size: 4.5rem;
+  padding: var(--space-3) var(--space-4);
+  border: var(--border);
+  background: var(--highlight);
+}
+
+.viz-note {
+  flex: 1;
+  min-inline-size: min(16rem, 100%);
+  margin: 0;
+  font-weight: var(--weight-medium);
+}
+
+/*
+  The buttons, the speed and the slider sit in one row when there is room and
+  wrap when there is not. The slider keeps a useful length: it moves to a row
+  of its own rather than shrinking to a stub.
+*/
+.viz-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-4);
+}
+
+.viz-speed {
+  flex: 0 1 10rem;
+}
+
+.viz-seek {
+  flex: 1 1 14rem;
+}
+
+.viz-result {
+  padding: var(--space-3) var(--space-4);
+  border: var(--border);
+  background: var(--surface-page);
+}
+
+.viz-result-title {
+  margin: 0 0 var(--space-2);
+}
+
+.viz-result-text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-3);
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--font-size-md);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-heading);
+}
+
+.viz-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding-block-start: var(--space-4);
+  border-block-start: var(--border-dashed);
+  font-size: var(--font-size-sm);
+}
+
+.viz-fact dt {
+  margin-block-end: var(--space-1);
+  color: var(--text-soft);
+}
+
+.viz-fact dd {
+  margin: 0;
+}
+
+.viz-keys {
+  margin: 0;
+  color: var(--text-soft);
+}
+
+/*
+  The pictures and the code go side by side when the visualizer itself is wide
+  enough, whatever the width of the window: on the Experiment page it shares
+  the row with the list of things to try.
+*/
+@container viz (min-width: 44rem) {
+  .viz-body {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+</style>

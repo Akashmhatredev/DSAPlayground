@@ -270,6 +270,88 @@ console.log(values[values.length - 1])
     },
   ],
 
+  demo: {
+    visualizer: 'sum-loop',
+    input: { prices: [7, 3, 9] },
+    intro: 'A loop going through an array of three values, one step at a time. Watch each place being visited.',
+  },
+
+  experiment: {
+    visualizer: 'sum-loop',
+    intro: 'Change the values in the array and run it again. Every place is still visited exactly once.',
+    tasks: [
+      'Use an empty array. What happens?',
+      'Use a single value. How many places are visited?',
+      'Use eight values, the most that fit.',
+    ],
+  },
+
+  quiz: [
+    {
+      id: 'arrays-intro-quiz-first',
+      type: 'choice',
+      question: 'What is the index of the first value in an array?',
+      options: [
+        { text: '0', correct: true, why: 'Counting starts at 0, so the first place is index 0.' },
+        { text: '1', why: 'Index 1 is the second place, because counting starts at 0.' },
+        { text: 'It depends on the array.', why: 'It is the same for every array: the first index is always 0.' },
+      ],
+    },
+    {
+      id: 'arrays-intro-quiz-print',
+      type: 'output',
+      question: 'What does this program print?',
+      code: {
+        javascript: `const scores = [7, 3, 9]
+console.log(scores[2])
+console.log(scores.length)
+`,
+      },
+      answer: ['9', '3'],
+      why: 'Index 2 is the third place, which holds 9. The length is the number of values, which is 3.',
+    },
+    {
+      id: 'arrays-intro-quiz-bug',
+      type: 'bug',
+      question: 'This program should print the last value, 9, but prints `undefined`. Which line is wrong?',
+      code: {
+        javascript: `const scores = [7, 3, 9]
+const last = scores.length
+console.log(scores[last])
+`,
+      },
+      line: 2,
+      fixed: {
+        javascript: `const scores = [7, 3, 9]
+const last = scores.length - 1
+console.log(scores[last])
+`,
+      },
+      fixedPrints: ['9'],
+      why: 'The last index is one less than the length, because counting starts at 0. Index 3 does not exist.',
+    },
+    {
+      id: 'arrays-intro-quiz-blank',
+      type: 'blank',
+      question: 'Fill in the blank so that the program prints the first value.',
+      code: {
+        javascript: `const scores = [7, 3, 9]
+console.log(scores[___])
+`,
+      },
+      answers: ['0'],
+      prints: ['7'],
+      why: 'The first value of an array is at index 0, so that is the index to read.',
+    },
+    {
+      id: 'arrays-intro-quiz-order',
+      type: 'order',
+      question: 'Put these steps for reading the last value of an array into the right order.',
+      steps: ['Find the length of the array.', 'Take one away from the length.', 'Read the value at that index.'],
+      why: 'The last index is worked out from the length, so the length has to be found first.',
+    },
+  ],
+
   takeaways: [
     'An array keeps values in order under one name.',
     'Each place has an index, and the first index is 0.',

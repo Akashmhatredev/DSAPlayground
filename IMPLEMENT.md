@@ -2,10 +2,10 @@
 
 This file is the single source of truth for what gets built, in what order, and where each step stands. It is updated at the start and at the end of every step, so work can resume from it at any time.
 
-- **Last updated:** 2026-12-11
-- **Current step:** 5, Curriculum and lesson engine
+- **Last updated:** 2026-12-12
+- **Current step:** 6, Learn → Experiment → Understand
 - **Current status:** `WAITING FOR MANUAL MERGE`
-- **Next action (owner):** review the uncommitted work on `feat/005-curriculum-engine` (run `npm run dev` and read a lesson, for example `/learn/loops`), commit it **including `IMPLEMENT.md`**, merge it into `main` (section 3, "Manual merge instructions"), then send `next`. The descriptions for issues #1–#9 in section 6 still need pasting into GitHub.
+- **Next action (owner):** review `feat/006-learning-workflow`, commit and push it, merge it into `main` by hand, then send `next`. The descriptions for issues #1–#9 in section 6 still need pasting into GitHub; the one for #6 was revised in this step.
 
 ---
 
@@ -72,8 +72,8 @@ The **Description** column tracks the issue text on GitHub separately: `PENDING`
 | 2 | #2 | Design system and branding | `feat/002-dsa-design-system` | exists, closed | `PENDING` | `COMPLETED` |
 | 3 | #3 | Landing page and navigation | `feat/003-landing-page` | exists, closed | `PENDING` | `COMPLETED` |
 | 4 | #4 | Learning dashboard and progress | `feat/004-learning-dashboard` | exists, closed | `PENDING` | `COMPLETED` |
-| 5 | #5 | Curriculum and lesson engine | `feat/005-curriculum-engine` | exists | `PENDING` | `WAITING FOR MANUAL MERGE` |
-| 6 | #6 | Learn → Experiment → Understand | `feat/006-learning-workflow` | exists | `PENDING` | `BRANCH READY` |
+| 5 | #5 | Curriculum and lesson engine | `feat/005-curriculum-engine` | exists, closed | `PENDING` | `COMPLETED` |
+| 6 | #6 | Learn → Experiment → Understand | `feat/006-learning-workflow` | exists | `PENDING` | `WAITING FOR MANUAL MERGE` |
 | 7 | #7 | Big O visualizer | `feat/007-big-o-visualizer` | exists | `PENDING` | `BRANCH READY` |
 | 8 | #8 | Array and string visualizers | `feat/008-array-string-visualizer` | exists | `PENDING` | `BRANCH READY` |
 | 9 | #9 | Searching and sorting animations | `feat/009-search-sort-visualizer` | exists | `PENDING` | `BRANCH READY` |
@@ -105,11 +105,11 @@ Where the roadmap comes from:
 
 - GitHub CLI is installed but **not logged in**. By instruction it is never logged in from this workflow.
 - The repository is public, so issues can be **read** through GitHub's public API without a login. They cannot be edited that way.
-- Issues #1–#9 exist. #1 to #4 are closed; #5–#9 are open. All nine still have **empty descriptions**.
-- Pull request #10 merged step 1, #11 step 2, #12 step 3 and #13 step 4. `main` is at `cdc4e44`.
-- `feat/005-curriculum-engine` was already at `cdc4e44`, level with `main`, when step 5 started: the owner had brought it up to date. Nothing had to be fast-forwarded.
-- This file on `main` is current: the step 4 commit (`527bbb0`) included it.
-- Remote branches `feat/006-…` through `feat/009-…` hold no work of their own yet.
+- Issues #1–#9 exist. #1 to #5 are closed; #6–#9 are open. All nine still have **empty descriptions**.
+- Pull request #10 merged step 1, #11 step 2, #12 step 3, #13 step 4 and #14 step 5. `main` is at `4c4769c`.
+- `feat/006-learning-workflow` was already at `4c4769c`, level with `main`, when step 6 started: the owner had brought it up to date. Nothing had to be fast-forwarded. The step 6 work is in its working tree, uncommitted (2026-12-12).
+- This file on `main` is current: the step 5 commit (`61d8526`) included it.
+- Remote branches `feat/007-…` through `feat/009-…` hold no work of their own yet.
 
 **Manual action for the owner:** paste the descriptions from section 6 into issues #1–#9. See "Updating issue descriptions by hand" below.
 
@@ -230,9 +230,10 @@ src/
   router/            route table and router factory
   stores/            Pinia stores (progress, preferences, interview, revision)
   pages/             one component per route
-  components/        reusable UI (ui/, lesson/, figures/, layout/, dashboard/)
+  components/        reusable UI (ui/, lesson/, quiz/, figures/, layout/, dashboard/)
   content/           curriculum data: pure JavaScript, no Vue imports
   visualizers/       tracers, step player, views, shell, registry
+  quiz/              marking and scoring: pure functions
   playground/        code editor, sandboxed runner, test harness
   composables/       shared composition functions
   services/          side-effect boundaries (storage)
@@ -254,10 +255,30 @@ Since step 5:
 - **Exercises come in three kinds**: `steps` (answered on paper), `program` (lines that print, tested by their output for given values) and `function` (tested by return values). `program` exists so that lessons before "functions" can have checked exercises.
 - **Lesson code is run only by the tests** (`tests/unit/content/runner.js`), never in the app. Running a learner's code safely is step 11's job.
 - **Lessons and figures are fetched on demand.** `src/content/lessons.js` and `src/components/figures/lessonFigures.js` find them by file name, so neither needs a registry edited by hand.
-- **The lesson page's sections** are listed once, in `src/components/lesson/sections.js`. Step 6 adds the demonstration, the experiment and the quiz there.
+- **The lesson page's sections** are listed once, in `src/components/lesson/sections.js`. Since step 6 that list is `lessonPhases`: three phases, each with its sections.
 - **Reading time and level are worked out**, from the lesson's words and from its module. A lesson does not store either.
 
 **Visualizers are trace players.** Each algorithm has a *tracer*: a pure function that runs the real algorithm on the given input and records a list of steps. A step is a snapshot: the state to draw, what to highlight, the active code line, the operation name and a plain-language note. A single *step player* (play, pause, forward, back, seek, speed, reset) drives any trace, and stepping backward is free because steps are snapshots. *Views* (array, bars, linked list, tree, graph, table, bits and so on) draw one step. A *shell* supplies the controls, the code panel with line highlighting, the explanation, the result and the complexity panel. Adding an algorithm means writing a tracer and choosing a view.
+
+Since step 6:
+
+- **A visualizer is one file**, `src/visualizers/definitions/<id>.js`, found by file name and fetched on demand (`src/visualizers/registry.js`). It exports `{ id, title, views, inputs, presets, random, complexity, trace(input) }`. Lessons name a visualizer by id in `demo` and `experiment`.
+- **A tracer is the algorithm with `recorder.step(...)` calls** (`src/visualizers/trace.js`). A trace is `{ code, language, steps, result }`. A step is `{ line, operation, note, scopes, array, printed }`: `scopes` holds the variables, each with a state (new, changed, active, idle) worked out by comparing with the step before; `array` holds the cells, each with a state (changed, active, compared, done, idle), and named pointers; `printed` is everything printed so far. The result is `{ answer, text }`, plus `correct` when the visualizer shows faulty code on purpose.
+- **A view that needs a new kind of state** (bars, a linked list, a tree, a graph, a table) adds its snapshot to `recorder.step` in `trace.js`, a component in `src/visualizers/views/`, and one line in `VisualizerShell.vue` that draws it. Views describe themselves in words (`role="img"` with a full label) and animate only through `canAnimate()` in `src/visualizers/motion.js`.
+- **The code a trace shows has the learner's input written into it**, so the code and the picture cannot disagree. `tests/unit/visualizer-tracers.test.js` runs that code and compares what it prints with the last step. Every visualizer needs an entry in that file's `cases` (inputs to try, and the right answer worked out directly); the suite fails without one.
+- **Copies are made by hand** (`copy()` in `trace.js`), not with `structuredClone`, which throws on the reactive objects Vue hands to a tracer.
+- **A run is at most 400 steps** (`MAX_STEPS`). Input limits keep real runs far below that.
+- **`useStepPlayer`** (`src/visualizers/player.js`) plays any trace: `play`, `pause`, `toggle`, `next`, `previous`, `seek`, `reset`, `setSpeed`. Speeds are slow, normal and fast (2600, 1500 and 650 ms a step).
+- **`VisualizerShell`** owns the controls and the keyboard: Space plays or pauses, Left and Right step, Home and End jump. The keys act only when the keyboard is inside the shell, and not in a text box, the speed menu, the slider, or a code panel that has to scroll. Buttons that have nothing to do are marked `aria-disabled` and stay focusable, so the keyboard focus is never dropped. Its layout follows its own width (a container query), because it does not always have the full page.
+- **Counted and estimated stay apart.** "Counted in this run" is the number of steps in the trace. `complexity.time` and `complexity.space` are sentences about how the cost grows. Step 7 can add counted operations beside them.
+- **`LessonVisualizer`** is what a lesson uses: a visualizer id, an input, and whether the learner may edit it. It reports `finished` when a run is followed to its last step.
+- **Quizzes.** Five question types (`choice`, `output`, `bug`, `blank`, `order`) are data in the lesson. `src/quiz/check.js` marks and scores them; `PASS_MARK` is 70. `QuizPanel` gives one try per question with explained feedback, saves the score with `progress.recordQuiz`, and on a pass calls `progress.completeLesson` and `progress.completePhase(lessonId, 'understand')`.
+- **Lesson phases.** `learn`, `experiment`, `understand`. The route is `/learn/:lessonId/:phase(experiment|understand)?`; Learn has no suffix. `lessonLocation(lessonId, phase)` builds the location. A phase is done when: Learn, the learner presses the onward button at its end; Experiment, a run in the Experiment phase reaches its last step; Understand, the quiz is passed.
+- **Saved progress is version 2.** It gained `phases: { [lessonId]: { learn?, experiment?, understand? } }`, each a time. `migrations` in `src/utils/progress.js` upgrades version 1 when it is read. **Any later change to the saved shape needs a new version number and a migration there**, so that learners keep their progress.
+- **New store functions:** `completePhase(lessonId, phase)`, `phasesOf(lessonId)`, `quizOf(lessonId)`.
+- **Small buttons are full-size under a finger.** `BaseButton` with `size="sm"` is at least `--size-control` tall when the pointer is coarse.
+- **Unit tests see no motion.** The test browser has no `matchMedia`, so `canAnimate()` is false and views render their final state at once.
+- **`tests/unit/quiz-helpers.js`** answers quiz questions through the page, right or wrong, for any test that needs a quiz taken.
 
 **The playground is a sandbox.** Learner code runs in a Web Worker with no DOM access and with network APIs removed. A run that exceeds its time limit is stopped by terminating the worker. Console output and errors are captured and shown. Measured runtime is displayed apart from the educational complexity estimate. The runner sits behind a small language interface so a Python runner can be added later.
 
@@ -282,7 +303,8 @@ Since step 4:
 | `/styleguide` | Living design-system reference | 2 |
 | `/learn` | Curriculum map | 3 |
 | `/dashboard` | Learning dashboard | 4 |
-| `/learn/:lessonId` | Lesson | 5 |
+| `/learn/:lessonId` | Lesson, Learn phase | 5 |
+| `/learn/:lessonId/experiment`, `/learn/:lessonId/understand` | Lesson, the other two phases | 6 |
 | `/playground` | Coding playground | 11 |
 | `/interview` | Interview mode | 22 |
 | `/interview/mock` | Timed mock interview | 23 |
@@ -1137,8 +1159,8 @@ How the merge was to be verified on `next`: after `git fetch`, `origin/main` mus
 
 ### Step 5 · Issue #5 · Curriculum and lesson engine
 
-- **Branch:** `feat/005-curriculum-engine` (at `cdc4e44`, level with `main`, when the step started)
-- **Status:** `WAITING FOR MANUAL MERGE` (implemented and validated 2026-12-11; not committed, not merged)
+- **Branch:** `feat/005-curriculum-engine`
+- **Status:** `COMPLETED` (merged into `main` through pull request #14, verified 2026-12-11)
 - **Depends on:** step 4
 
 <!-- issue-5:start -->
@@ -1388,14 +1410,16 @@ Known limitations and open points:
 - **Dev-dependency advisories** are unchanged: 5 moderate, all under `@vue/test-utils`, none shipped to the browser.
 - **Issue descriptions** for #1–#9 are still empty on GitHub. The description for #5 above was revised in this step.
 
-How the merge will be verified on `next`: after `git fetch`, `origin/main` must contain this step's files (for example `src/content/validate.js`, `src/pages/LessonPage.vue` and `src/content/lessons/foundations/loops.js`), and `IMPLEMENT.md` on `main` should show step 5.
+How the merge was to be verified on `next`: after `git fetch`, `origin/main` must contain this step's files (for example `src/content/validate.js`, `src/pages/LessonPage.vue` and `src/content/lessons/foundations/loops.js`), and `IMPLEMENT.md` on `main` should show step 5.
+
+**2026-12-11: merge verified.** The owner committed the work as `61d8526`, this tracker included, and merged it through pull request #14. After `git fetch`, `origin/main` is at `4c4769c`, `61d8526` is an ancestor of it, the step's files are present there, and the removed `src/composables/lessonLink.js` is gone.
 
 ---
 
 ### Step 6 · Issue #6 · Learn → Experiment → Understand
 
-- **Branch:** `feat/006-learning-workflow` (exists on the remote; fast-forward to the latest `main` before use)
-- **Status:** `BRANCH READY`
+- **Branch:** `feat/006-learning-workflow` (at `4c4769c`, level with `main`, when the step started)
+- **Status:** `WAITING FOR MANUAL MERGE` (implemented and validated 2026-12-12; not committed, not pushed, not merged)
 - **Depends on:** step 5
 
 <!-- issue-6:start -->
@@ -1420,19 +1444,23 @@ Out of scope:
 
 #### Implementation tasks
 
-- [ ] Lesson page restructured into Learn, Experiment and Understand, with the current phase in the URL so it can be linked and survives reload, and a clear indication of which phases the learner has done.
-- [ ] Trace format in `src/visualizers/`: a trace holds the code being run, a list of steps and the final result. A step holds a snapshot of the state, the highlights (active, compared, changed, done), the active code line, the operation name and a plain-language note.
+- [ ] Lesson page restructured into Learn, Experiment and Understand, with the current phase in the URL so it can be linked and survives reload: `/learn/<lesson>` for Learn, `/learn/<lesson>/experiment` and `/learn/<lesson>/understand`.
+- [ ] A clear indication of which phases the learner has done, each for a real reason: Learn when they reach its end and move on, Experiment when they have followed a run to its last step, Understand when they pass the quiz.
+- [ ] Trace format in `src/visualizers/`: a trace holds the code being run, a list of steps and the final result. A step holds the active code line, the operation name, a plain-language note, every variable with its state (new, changed, being read), the list with a state for each cell (active, compared, changed, done) and its named pointers, and everything printed so far.
 - [ ] A recorder helper so a tracer is the real algorithm with "record a step" calls, written as a pure function of its input.
 - [ ] `useStepPlayer`: play, pause, step forward, step backward, seek, speed, reset. It stops at the ends, pauses when the tab is hidden, and under reduced motion moves between steps without animation.
 - [ ] `VisualizerShell`: the stage, the controls, a scrubber, a step counter, the code panel with the active line highlighted, the explanation of the current step (announced to screen readers), the operation name, the final result, and the complexity panel. Keyboard shortcuts for play/pause and stepping, active only when the shell has focus.
 - [ ] Input editor: the learner edits the input, with validation and size limits that explain themselves, plus presets and a random input. Changing the input re-runs the tracer.
 - [ ] A registry mapping a visualizer id to its tracer, view, input rules and presets, loaded on demand. Lessons refer to visualizers by id.
 - [ ] First views: `VariablesView` (named boxes holding values) and `ArrayView` version 1 (cells with index labels, highlight states, named pointers). Transitions between steps animated with GSAP, derived only from the trace.
-- [ ] First tracers, one per foundation lesson that needs one: following a recipe-like algorithm, variable assignment and reassignment, a branch being chosen, a loop summing a list, a loop finding the largest value, a function call and return.
+- [ ] First tracers, one per foundation lesson: finding the largest number by following steps written in plain words, variable assignment and reassignment, a branch being chosen, a loop summing a list, a function call and its return value, and a loop with a bug in it to trace. The code a trace shows has the learner's input written into it.
 - [ ] Quiz engine in the Understand phase, with these question types: multiple choice, predict the output, find the bug, fill in the blank, put the steps in order. Each answer gets immediate feedback that explains why it is right or wrong. The score is saved through the progress store, and the quiz can be retaken.
 - [ ] Lesson completion: a lesson is marked complete when its quiz is passed at 70 % or better; the learner can also mark it by hand.
-- [ ] `demo`, `experiment` and `quiz` data added to the six foundation lessons, their sections added to `src/components/lesson/sections.js`, and the validator now requires them. (Step 5 already names the three parts and the lesson page already ignores them when absent.)
-- [ ] Content tests extended: every "predict the output" answer is checked by actually running the snippet; every multiple-choice question has exactly one correct option and an explanation for each wrong one.
+- [ ] The phases a learner has done are saved with the rest of their progress. The saved format moves to version 2, and progress saved by version 1 is upgraded when it is read, not discarded.
+- [ ] `demo`, `experiment` and `quiz` data added to the six foundation lessons (five quiz questions each, of at least three kinds), their sections grouped into phases in `src/components/lesson/sections.js`, and the validator now requires them.
+- [ ] Content tests extended: every "predict the output" answer is checked by actually running the snippet; every multiple-choice question has exactly one correct option and an explanation for every option; every accepted answer to a blank is put in the gap and run; code with a bug is run to show that it misbehaves and that its fix works.
+- [ ] The landing page updated to say truthfully what is now ready.
+- [ ] `CONTENT_GUIDE.md` extended: the three phases, the demonstration and the experiment, the five quiz question formats, and how to write a visualizer.
 - [ ] `gsap` added as a dependency.
 
 #### Acceptance criteria
@@ -1444,7 +1472,8 @@ Out of scope:
 - [ ] Adding a new visualizer needs only a tracer, a registry entry and (if no existing view fits) a view. The player and shell are not copied.
 - [ ] Quiz feedback explains every answer; scores appear on the dashboard; passing the quiz completes the lesson.
 - [ ] With reduced motion requested, nothing animates and everything still works.
-- [ ] Screen-reader users get the explanation of each step as text.
+- [ ] Screen-reader users get the explanation of each step as text, and each picture described in words.
+- [ ] Progress saved before this step is still there afterwards.
 - [ ] `npm test` and `npm run build` pass.
 
 #### Testing requirements
@@ -1454,7 +1483,8 @@ Out of scope:
 - Shell: controls call the player; the highlighted line matches the step; the explanation updates; keyboard shortcuts work only when focused.
 - Input editor: valid input accepted, invalid input rejected with a message, size limit enforced.
 - Quiz engine: checking for each question type, scoring, pass threshold, saving the score, retake.
-- Lesson flow: phase in the URL, phase switching, completion on pass.
+- Lesson flow: phase in the URL, phase switching, phases marked as done, completion on pass.
+- Saved progress: version 1 data is upgraded, and nothing in it is lost.
 
 #### Dependencies
 
@@ -1462,6 +1492,187 @@ Out of scope:
 - Step 4 (#4): progress store for scores and completion.
 - New dependency: `gsap`.
 <!-- issue-6:end -->
+
+#### Work log
+
+**2026-12-11 and 2026-12-12: implemented on `feat/006-learning-workflow`.** On `next`, step 5 was verified as merged (pull request #14, `main` at `4c4769c`). The working tree was clean and the branch was already level with `main`. All step 6 work is uncommitted in the working tree. Nothing was pushed or merged.
+
+Changes to the issue text made during the step (all are in the description above):
+
+- **What makes a phase "done" is written down.** The issue asked for "a clear indication of which phases the learner has done" without saying what counts. Each phase now has one real event.
+- **Learn has the plain address.** `/learn/loops` is the Learn phase, so every link made before this step still opens the lesson where it starts.
+- **The step format is spelled out**, including what has been printed so far, which the foundation lessons need.
+- **The six tracers are named as built.** The sixth lesson, on tracing code, runs code with a bug in it and says honestly whether the answer came out right.
+- **Saved progress moves to version 2**, with an upgrade for version 1.
+- **The content tests run more of the quiz** than the issue asked for: blanks and bugs as well as outputs and choices.
+- **The landing page and the content guide** had to change, because what they said was no longer true.
+
+What was built:
+
+- **Visualizer engine** (`src/visualizers/`):
+  - `trace.js`: the recorder a tracer calls after each step, and the trace it returns.
+  - `player.js`: `useStepPlayer`, with play, pause, step forward, step back, jump to a step, start again and three speeds. It stops at the ends and pauses when the tab is hidden.
+  - `inputs.js`: reading and checking what a learner types, with messages that give the limit and the reason for it.
+  - `registry.js`: finds a visualizer by id and fetches it when a lesson needs it.
+  - `VisualizerShell.vue`: the code with the current line marked, the pictures, the explanation of the step (read out as it changes), the operation, what has been printed, the controls, a slider over the steps, the result, and the cost panel with counted steps kept apart from estimates.
+  - `InputEditor.vue`: one labelled box per input, ready-made inputs, and a random one.
+  - `LessonVisualizer.vue`: the piece a lesson uses.
+  - `views/ArrayView.vue` and `views/VariablesView.vue`: a list as cells with positions, states and named pointers; variables as labelled boxes, grouped by where they live. Each is one described picture to a screen reader. GSAP pops a value that changes and slides a pointer that moves.
+- **Six visualizers** (`src/visualizers/definitions/`), one per lesson: `largest-steps`, `basket-total`, `grade-branch`, `sum-loop`, `function-call`, `largest-bug`.
+- **Quiz engine**: `src/quiz/check.js` (marking each of five question types, scoring, the 70% pass mark, the mixed-up starting order for "put in order"), `QuizQuestion.vue` (one question of any type) and `QuizPanel.vue` (one try per question, explained feedback, the score, the review, taking it again, the best score so far).
+- **Three-phase lesson page**: phase links under the lesson header with the current one marked and "Done" on those done; `LessonLearn`, `LessonExperiment` and `LessonUnderstand`; a card at the foot of Learn and of Experiment leading to the next phase and saying what makes the phase count; the tab title naming the phase.
+- **Lesson data**: a demonstration, an experiment with four or five things to try, and a five-question quiz for each of the six lessons. 27 things to try and 30 quiz questions in all, every question type used.
+- **Validator and content tests** for all of it.
+- **Progress**: phases saved per lesson; version 2 with a migration; `completePhase`, `phasesOf`, `quizOf`.
+- **Landing page**: all three phases and "the animations are real" are marked as ready in the first lessons; "Animations" and "Quizzes" left the not-built list.
+
+Defects found and fixed along the way:
+
+- **A visualizer crashed as soon as its input was edited.** `structuredClone` cannot copy the reactive objects Vue passes around. The recorder now copies by hand, and tests feed it reactive input.
+- **`/learn/loops/Experiment` opened a lesson with no phase.** Routes match whatever the capitals; the phase is now read in lower case.
+- **Found only in Chrome, not by the unit tests:**
+  - The slider's label broke onto three lines wherever the visualizer shared a row with the list of things to try. The shell's layout now follows its own width, and the slider takes a row of its own rather than shrinking.
+  - **Moving a quiz step with the keyboard dropped the keyboard focus.** The browser takes the focus away from a button that moves in the page. The focus is now put back on the same button, and the move is announced ("… is now step 1 of 5").
+  - **On a narrow screen the arrow keys could not scroll the code** inside a visualizer, because the shell used them to step. A code panel that has to scroll now keeps its keys.
+  - **Buttons were 35 to 38 px tall under a finger.** Small buttons are now at least 44 px on touch devices.
+- **Two statements had gone out of date**: the landing page's lists, and a sentence in the tracing lesson that called visualizers "being built".
+
+Files added:
+
+```
+src/visualizers/trace.js
+src/visualizers/player.js
+src/visualizers/inputs.js
+src/visualizers/registry.js
+src/visualizers/motion.js
+src/visualizers/VisualizerShell.vue
+src/visualizers/InputEditor.vue
+src/visualizers/LessonVisualizer.vue
+src/visualizers/views/ArrayView.vue
+src/visualizers/views/VariablesView.vue
+src/visualizers/definitions/largest-steps.js
+src/visualizers/definitions/basket-total.js
+src/visualizers/definitions/grade-branch.js
+src/visualizers/definitions/sum-loop.js
+src/visualizers/definitions/function-call.js
+src/visualizers/definitions/largest-bug.js
+src/quiz/check.js
+src/components/quiz/QuizQuestion.vue
+src/components/quiz/QuizPanel.vue
+src/components/lesson/LessonPart.vue
+src/components/lesson/LessonLearn.vue
+src/components/lesson/LessonExperiment.vue
+src/components/lesson/LessonUnderstand.vue
+tests/unit/visualizer-trace.test.js
+tests/unit/visualizer-player.test.js
+tests/unit/visualizer-inputs.test.js
+tests/unit/visualizer-tracers.test.js
+tests/unit/visualizer-ui.test.js
+tests/unit/quiz-check.test.js
+tests/unit/quiz-panel.test.js
+tests/unit/quiz-helpers.js
+```
+
+Files changed:
+
+```
+IMPLEMENT.md                                 step 5 completed, step 6 work log, architecture notes
+README.md                                    visualizers, quizzes, phases, layout, status, the GSAP licence
+CONTENT_GUIDE.md                             phases, demonstration, experiment, quiz formats, writing a visualizer
+package.json, package-lock.json              gsap
+src/content/schema.js                        demo, experiment and quiz described; their data kept out of the prose
+src/content/validate.js                      rules for demo, experiment and quiz; quiz ids unique
+src/content/lessons/foundations/*.js         all six: demo, experiment, quiz (and one sentence in tracing-code)
+src/components/lesson/sections.js            sections grouped into three phases
+src/pages/LessonPage.vue                     phase links, the phase's content, onward card, title per phase
+src/router/routes.js                         the phase in the lesson route
+src/router/locations.js                      lessonLocation(lessonId, phase)
+src/stores/progress.js                       completePhase, phasesOf, quizOf
+src/utils/progress.js                        version 2, phases, migration from version 1
+src/components/ui/BaseButton.vue             small buttons full-size under a finger
+src/pages/HomePage.vue                       what is ready, truthfully
+tests/unit/fixtures/lesson.js                demo, experiment and one quiz question of each type
+tests/unit/content.test.js                   demo, experiment and quiz checks, run for real
+tests/unit/content-validate.test.js          one test per new rule
+tests/unit/lesson-content.test.js            rewritten for the three phase components
+tests/unit/lesson-page.test.js               phases, phases done, finishing by quiz; whole-page checks on every phase
+tests/unit/lessons-loader.test.js            phase locations
+tests/unit/router.test.js                    phase routes
+tests/unit/progress-data.test.js             version 2, migration, phases
+tests/unit/progress-store.test.js            completePhase, phasesOf, quizOf
+tests/unit/pages.test.js                     the landing page's new claims
+```
+
+File removed:
+
+```
+src/components/lesson/LessonContent.vue      replaced by LessonLearn, LessonExperiment and LessonUnderstand
+```
+
+Dependency added: **`gsap` 3.15.1** (`^3.15.1`), used only by the two views. It is the first dependency of this project that is not under an open-source licence: it is free to use, commercial sites included, under the [GSAP standard licence](https://gsap.com/standard-license). The README says so. **For the owner to read before the project is reused commercially.**
+
+Validation results:
+
+| Check | Result |
+| --- | --- |
+| `npm test` | Passed: 2098 tests in 42 files (1435 in 35 before this step). No Vue warnings in the output. |
+| `npm run build` | Passed with no errors or warnings. Main bundle 114.4 kB (112.2 before). The lesson page is a 129.2 kB chunk, 46.4 kB gzipped (30.0 kB before): it now carries the visualizer engine, the quiz engine and GSAP. Each visualizer is its own chunk of 2.2 to 3.0 kB; each lesson is 22 to 24 kB. |
+| Clean copy: `npm ci`, `npm test`, `npm run build` on only the files that would be committed | Passed. |
+| `npm run dev` on port 5190 | All 18 lesson pages (six lessons, three phases) used in Chrome: stepping, playing, random inputs, an invalid input, a whole quiz. No message in the console, so no Vue warning. |
+| Browser check of the production build in Chrome | Passed: 174 of 174 checks. |
+| Accessibility scan (axe, WCAG 2.1 A and AA) in Chrome | No violations in any of 92 states (listed below). |
+| New regression tests | The tests for the focus fix and the scrolling fix were run against the code without the fixes and failed, as they should. |
+| TypeScript files or `lang="ts"` | None. |
+
+The browser check and the accessibility scan were run with throwaway scripts that borrow Playwright and axe from another project on the same machine; they are not part of this repository. The check covered:
+
+- **Every lesson, every phase:** opens from its own address with the right heading and the right phase marked; no sideways scrolling.
+- **The controls by mouse:** forward, back, start again, play, pause, play again from the end; fast really faster than slow; the slider jumping to a step and moving by its own arrow keys; buttons with nothing to do marked as off and still holding the focus; playback pausing when the tab is hidden.
+- **The picture agreeing with the code:** the marked line, the changed value, the state of each cell and the pointer under the item being read, at chosen steps; the result and the printed output at the end.
+- **The keyboard:** Tab reaching the visualizer and each control in order; a visible focus ring; Space, Left, Right, Home and End; Space not scrolling the page; Space and Enter on a focused button pressing only that button; keys left alone in the speed menu, the input box and a scrolling code panel; nothing happening while the keyboard is elsewhere.
+- **The input editor:** a valid input running at once; more items giving more steps; an empty list; text among numbers, too many numbers and a number out of range each rejected with its message while the last valid run stays; ready-made inputs; twelve random inputs, each valid and each summed correctly by the real code.
+- **The other five visualizers:** plain steps for lesson one; one box per input; the branch changing at the boundary; a function's variables kept apart from the program's; buggy code called wrong when it is wrong and right when it is right.
+- **Motion:** the pictures animate on a step change; with reduced motion requested no inline animation appears at all, and stepping and playing still work.
+- **Phases:** each has its own address and tab title; the browser's Back and Forward move between them; focus moves to the content; switching at the top does not mark Learn as done, pressing the onward button at its end does; unknown phases and unknown lessons get the right "not found" page.
+- **The quiz:** no checking without an answer; wrong and right feedback for every question type; focus moving to the next question and to the result; four of five passing, finishing the lesson and marking Understand; a second, failed try keeping the best score and the finished lesson; three of five not passing; the dashboard showing latest, best and tries; all six real quizzes passed with every right answer accepted; one question answered and one step moved with the keyboard alone.
+- **Saved progress:** data in the version 1 format read, shown and upgraded with nothing lost; phases surviving a reload; the visualizer and the phase marks still working with storage blocked.
+- **Loading on demand:** the landing page fetches no lesson, visualizer or animation code; a lesson fetches its own visualizer and no other.
+- **Small screens:** no sideways scrolling at 320, 360, 414, 768 and 1024 px in any phase; controls at least 44 px tall under a finger; the slider at a usable length; the controls and the quiz working by touch.
+
+Accessibility scans covered: each of the six lessons in each of the three phases on desktop (18); the Experiment phase with a result showing and with an input error showing; a quiz result; the dashboard with six quiz results; the landing page; one lesson's three phases on a phone; and, on desktop and on a phone, every type of quiz question unanswered, answered, and with right and wrong feedback, three quiz results, every visualizer in the middle of a run and at its end, and the "Wrong answer" verdict (66).
+
+Acceptance criteria:
+
+| Criterion | Result |
+| --- | --- |
+| In every foundation lesson the learner can move through Learn, Experiment and Understand | Met (unit tests through the whole app for all 18 pages, and in Chrome). |
+| In Experiment, changing the input changes the execution shown, and the final result is the algorithm's real result for that input | Met. Each tracer is compared with an answer worked out directly over many inputs, and the code it shows is run and compared with what it says was printed. |
+| Reset, play, pause, step forward, step backward and speed all work, by mouse and by keyboard | Met (in Chrome, both ways). |
+| At every step the highlighted code line, the highlighted values and the explanation agree with each other | Met for the tracers: one test walks a whole run and compares the line, the note, every cell's state and every variable on screen with the trace at each step. Whether each note is the *best* explanation of its step is a matter of reading. |
+| Adding a new visualizer needs only a tracer, a registry entry and (if no existing view fits) a view | Met, and with less: the registry finds a definition by its file name, so there is no entry to add. Six visualizers share one shell and one player. A test case is required. |
+| Quiz feedback explains every answer; scores appear on the dashboard; passing the quiz completes the lesson | Met. |
+| With reduced motion requested, nothing animates and everything still works | Met (measured in Chrome: no inline animation on any element). |
+| Screen-reader users get the explanation of each step as text, and each picture described in words | Met as built: the note is a live region and each picture carries a full description. **Not tried with a real screen reader.** |
+| Progress saved before this step is still there afterwards | Met (unit tests, and in Chrome with version 1 data put in storage). |
+| `npm test` and `npm run build` pass | Met. |
+
+Known limitations and open points:
+
+- **The 30 quiz questions and the 27 experiment tasks have been read by nobody but their author.** The checks prove that every answer is correct and every piece of code does what the quiz says. They cannot judge whether a question is fair or a wrong option is tempting. This, with the explanations inside the visualizers, is the part of the step that most needs the owner's eyes.
+- **Not tried with a real screen reader.** The markup follows the rules and axe finds no violation, but nobody has listened to a run.
+- **Motion is modest by design**: a value that changes pops, a new variable drops in, a pointer slides. Values do not fly from a cell into a variable. Whether that is enough is a design call for the owner.
+- **Only two kinds of picture exist**: a list of cells and variables as boxes. Bars, linked lists, trees, graphs and tables arrive with the topics that need them.
+- **"Counted in this run" counts recorded steps**, not comparisons or assignments. Counting operations is step 7's subject.
+- **A quiz in progress is not saved.** Leaving the page part-way through starts it again. Scores are saved only when a quiz is finished.
+- **The order of quiz questions and of choices is fixed.** Only "put in order" questions are mixed up. Taking a quiz again shows the same questions.
+- **Experiment is marked done by reaching the last step of any run**, including a run of an untouched example. It does not require that the input was changed.
+- **Learn is marked done by the onward button**, not by scrolling. A learner who reads to the end and then uses the phase links at the top is not marked.
+- **Exercises still cannot be run on the page.** That is step 11.
+- **The lesson page chunk grew from 30 kB to 129 kB** (46 kB gzipped), mostly GSAP. It is fetched only when a lesson is opened.
+- **Dev-dependency advisories** are unchanged: 5 moderate, all under `@vue/test-utils`, none shipped to the browser.
+- **Issue descriptions** for #1–#9 are still empty on GitHub. The description for #6 above was revised in this step.
+
+How the merge is to be verified on `next`: after `git fetch`, `origin/main` must contain this step's files (for example `src/visualizers/player.js`, `src/quiz/check.js` and `src/components/lesson/LessonExperiment.vue`), `src/components/lesson/LessonContent.vue` must be gone, and `IMPLEMENT.md` on `main` should show step 6 as `WAITING FOR MANUAL MERGE`.
 
 ---
 

@@ -1,9 +1,11 @@
 <script setup>
 import { computed, ref, shallowRef, watch } from 'vue'
 import { RouterLink } from 'vue-router'
-import LessonContent from '@/components/lesson/LessonContent.vue'
+import LessonExperiment from '@/components/lesson/LessonExperiment.vue'
+import LessonLearn from '@/components/lesson/LessonLearn.vue'
+import LessonUnderstand from '@/components/lesson/LessonUnderstand.vue'
 import RichText from '@/components/lesson/RichText.vue'
-import { lessonSections } from '@/components/lesson/sections'
+import { DEFAULT_PHASE, findPhase, lessonPhases, nextPhase } from '@/components/lesson/sections'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseCallout from '@/components/ui/BaseCallout.vue'
 import BaseCard from '@/components/ui/BaseCard.vue'
@@ -12,6 +14,7 @@ import BaseTag from '@/components/ui/BaseTag.vue'
 import { levels } from '@/content/curriculum'
 import { lessonPlace, loadLesson } from '@/content/lessons'
 import { readingMinutes } from '@/content/schema'
+import { PASS_MARK } from '@/quiz/check'
 import { setPageMeta } from '@/router'
 import { lessonLocation } from '@/router/locations'
 import { useProgressStore } from '@/stores/progress'
@@ -20,19 +23,33 @@ import { plainText } from '@/utils/richText'
 const props = defineProps({
   /** The lesson to show, from the address: /learn/<lessonId>. */
   lessonId: { type: String, required: true },
+  /** Which of the three phases to show, from the address: /learn/<lessonId>/<phase>. */
+  phase: { type: String, default: DEFAULT_PHASE },
 })
 
 const progress = useProgressStore()
+const views = { learn: LessonLearn, experiment: LessonExperiment, understand: LessonUnderstand }
 
 // What the curriculum knows about this lesson: its title, its topic, its
 // neighbours. Null when the address names a lesson that does not exist.
 const place = computed(() => lessonPlace(props.lessonId))
 const level = computed(() => levels.find((candidate) => candidate.id === place.value?.module.level))
 
+const current = computed(() => findPhase(props.phase) ?? findPhase(DEFAULT_PHASE))
+const following = computed(() => nextPhase(current.value.id))
+const done = computed(() => progress.phasesOf(props.lessonId))
+
 // The lesson's content, fetched on its own. `status` is one of:
 // loading, ready, failed (the lesson exists but could not be fetched).
 const lesson = shallowRef(null)
 const status = ref('loading')
+
+/** The tab title: the lesson, and the phase when it is not the first one. */
+function showTitle() {
+  if (!lesson.value) return
+  const title = current.value.id === DEFAULT_PHASE ? lesson.value.title : `${lesson.value.title}: ${current.value.title}`
+  setPageMeta(title, plainText(lesson.value.summary))
+}
 
 async function load() {
   const id = props.lessonId
@@ -52,7 +69,7 @@ async function load() {
 
     lesson.value = loaded
     status.value = 'ready'
-    setPageMeta(loaded.title, plainText(loaded.summary))
+    showTitle()
     // Opening a lesson is the activity the dashboard calls "opened".
     progress.visitLesson(id)
   } catch {
@@ -61,6 +78,9 @@ async function load() {
 }
 
 watch(() => props.lessonId, load, { immediate: true })
+// Moving between phases is a new address, so the router has just put the
+// route's own title back. Set the lesson's again.
+watch(() => props.phase, showTitle, { flush: 'post' })
 
 const minutes = computed(() => (lesson.value ? readingMinutes(lesson.value) : null))
 const finished = computed(() => progress.isCompleted(props.lessonId))
@@ -69,6 +89,18 @@ const bookmarked = computed(() => progress.isBookmarked(props.lessonId))
 function toggleFinished() {
   if (finished.value) progress.uncompleteLesson(props.lessonId)
   else progress.completeLesson(props.lessonId)
+}
+
+// Following a run to its last step is what makes the Experiment phase done.
+const phaseEvents = computed(() =>
+  current.value.id === 'experiment' ? { finished: () => progress.completePhase(props.lessonId, 'experiment') } : {},
+)
+
+// What a learner has to do for each phase to count as done, in plain words.
+const doneWhen = {
+  learn: 'Done when you reach the end and move on.',
+  experiment: 'Done when you have followed a run to its last step.',
+  understand: `Done when you pass the quiz with ${PASS_MARK}% or more.`,
 }
 </script>
 
@@ -113,6 +145,30 @@ function toggleFinished() {
       </div>
     </header>
 
+    <!-- ---------------------------------------------------------- Phases -->
+    <nav class="phases" aria-label="Parts of this lesson">
+      <ol class="phase-list">
+        <li v-for="(entry, index) in lessonPhases" :key="entry.id" class="phase">
+          <RouterLink
+            class="phase-link"
+            :class="{ 'is-current': entry.id === current.id }"
+            :to="lessonLocation(lessonId, entry.id)"
+            :aria-current="entry.id === current.id ? 'step' : undefined"
+          >
+            <span class="phase-top">
+              <span class="phase-number label">{{ index + 1 }}</span>
+              {{ ' ' }}
+              <span class="phase-title">{{ entry.title }}</span>
+              {{ ' ' }}
+              <BaseTag v-if="done[entry.id]" tone="success">Done</BaseTag>
+            </span>
+            {{ ' ' }}
+            <span class="phase-summary">{{ entry.summary }}</span>
+          </RouterLink>
+        </li>
+      </ol>
+    </nav>
+
     <BaseCallout v-if="!progress.canSave" kind="warning" title="Your progress cannot be saved on this device">
       <p>
         This browser is not letting the site store anything, which happens in some private windows and when storage is
@@ -129,25 +185,41 @@ function toggleFinished() {
       <BaseButton @click="load">Try again</BaseButton>
     </BaseCallout>
 
-    <div v-else class="lesson-layout">
-      <nav class="lesson-nav" aria-label="On this page">
+    <div v-else class="lesson-layout" :class="{ 'is-wide': current.sections.length < 2 }">
+      <nav v-if="current.sections.length > 1" class="lesson-nav" aria-label="On this page">
         <h2 class="lesson-nav-title label">On this page</h2>
         <ol class="lesson-nav-list">
-          <li v-for="section in lessonSections" :key="section.id">
+          <li v-for="section in current.sections" :key="section.id">
             <a :href="`#${section.id}`">{{ section.title }}</a>
           </li>
         </ol>
       </nav>
 
-      <LessonContent :lesson="lesson" />
+      <component :is="views[current.id]" :lesson="lesson" v-on="phaseEvents" />
     </div>
 
     <!-- ---------------------------------------------------------- Footer -->
     <footer v-if="status === 'ready'" class="lesson-foot">
-      <BaseCard class="lesson-finish" tone="highlight" label="When you have read it">
+      <!-- On to the next phase -->
+      <BaseCard v-if="following" class="lesson-onward" tone="ink" shadow="accent" :label="`Next: ${following.title}`">
+        <h2 class="lesson-onward-title">{{ current.id === 'learn' ? 'Read it? Now run it.' : 'Now check yourself.' }}</h2>
+        <p class="prose">{{ following.summary }}</p>
+        <p class="lesson-onward-rule">{{ current.title }}: {{ doneWhen[current.id].toLowerCase() }}</p>
+        <BaseButton
+          variant="primary"
+          :to="lessonLocation(lessonId, following.id)"
+          @click="current.id === 'learn' && progress.completePhase(lessonId, 'learn')"
+        >
+          Go to {{ following.title }}
+          <BaseIcon name="arrow-right" size="sm" />
+        </BaseButton>
+      </BaseCard>
+
+      <BaseCard class="lesson-finish" tone="highlight" label="Finishing">
         <h2 class="lesson-finish-title">Finished this lesson?</h2>
         <p class="prose">
-          Mark it as finished and it counts towards your progress and your streak on the
+          Passing the quiz in Understand marks the lesson as finished. You can also mark it yourself here. Either way it
+          counts towards your progress and your streak on the
           <RouterLink :to="{ name: 'dashboard' }">dashboard</RouterLink>. Press again to take it back.
         </p>
         <BaseButton variant="primary" :pressed="finished" @click="toggleFinished">
@@ -225,6 +297,70 @@ function toggleFinished() {
   font-family: var(--font-mono);
 }
 
+/* ------------------------------------------------------------------ Phases */
+
+.phase-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.phase {
+  margin: 0;
+}
+
+.phase-link {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  block-size: 100%;
+  padding: var(--space-4);
+  border: var(--border);
+  background: var(--surface-raised);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.phase-link:hover {
+  background: var(--highlight);
+}
+
+/* The phase you are in is stamped in ink and lifted off the page. */
+.phase-link.is-current {
+  --focus: var(--focus-on-dark);
+
+  box-shadow: var(--shadow-accent);
+  background: var(--surface-inverse);
+  color: var(--text-inverse);
+}
+
+.phase-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.phase-number {
+  padding: 0 var(--space-2);
+  border: var(--border-thin) solid currentColor;
+}
+
+.phase-title {
+  font-family: var(--font-display);
+  font-size: var(--font-size-lg);
+  font-weight: var(--weight-black);
+  line-height: var(--leading-heading);
+}
+
+.phase-summary {
+  font-size: var(--font-size-sm);
+  line-height: var(--leading-heading);
+}
+
 /* ------------------------------------------------------------------- Body */
 
 .lesson-layout {
@@ -232,6 +368,11 @@ function toggleFinished() {
   grid-template-columns: minmax(0, 14rem) minmax(0, 1fr);
   gap: var(--space-7);
   align-items: start;
+}
+
+/* A phase with a single section needs no list of sections, and gets the full width. */
+.lesson-layout.is-wide {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 /* The list of sections follows the reader down the page. */
@@ -283,16 +424,27 @@ function toggleFinished() {
 
 .lesson-foot {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-7);
 }
 
+.lesson-onward,
 .lesson-finish {
   max-inline-size: 44rem;
-  rotate: var(--tilt-left);
 }
 
+.lesson-onward-title,
 .lesson-finish-title {
   font-size: var(--font-size-xl);
+}
+
+.lesson-onward-rule {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+}
+
+.lesson-finish {
+  rotate: var(--tilt-left);
 }
 
 .lesson-turn {
@@ -356,8 +508,13 @@ function toggleFinished() {
 }
 
 @media (max-width: 40rem) {
+  .phase-list,
   .lesson-turn {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .phase-link {
+    block-size: auto;
   }
 
   .turn-next {

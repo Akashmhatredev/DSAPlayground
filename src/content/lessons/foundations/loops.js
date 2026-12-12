@@ -526,6 +526,120 @@ console.log(count)
     },
   ],
 
+  demo: {
+    visualizer: 'sum-loop',
+    input: { prices: [3, 5, 2] },
+    intro:
+      'The loop that adds up a basket, running on three prices. Watch `price` take each item in turn and `total` grow with every iteration.',
+  },
+
+  experiment: {
+    visualizer: 'sum-loop',
+    intro:
+      'Change the list of prices and run the loop again. Count the iterations: there is always exactly one for each item.',
+    tasks: [
+      'Empty the list. How many times does the loop body run, and what is printed?',
+      'Use a single item. How many iterations is that?',
+      'Use six items and read how many steps the run took. Then use three. What happens to the number of steps?',
+      'Put a 0 in the list. Does the loop skip it?',
+    ],
+  },
+
+  quiz: [
+    {
+      id: 'loops-quiz-countdown',
+      type: 'output',
+      question: 'What does this program print?',
+      code: {
+        javascript: `let count = 3
+
+while (count >= 1) {
+  console.log(count)
+  count = count - 1
+}
+
+console.log('Go')
+`,
+      },
+      answer: ['3', '2', '1', 'Go'],
+      why: 'The loop body prints the counter and then takes 1 away. It runs for 3, 2 and 1. When `count` is 0 the condition is false, the loop ends, and Go is printed once.',
+    },
+    {
+      id: 'loops-quiz-zero',
+      type: 'choice',
+      question: 'The condition of a `while` loop is false the very first time it is checked. How many iterations does the loop make?',
+      options: [
+        {
+          text: 'None.',
+          correct: true,
+          why: 'A `while` loop checks before every iteration, including the first. If the check fails at once, the loop body never runs.',
+        },
+        { text: 'One.', why: 'The check comes before the loop body, not after it, so the body does not get a first run.' },
+        {
+          text: 'It never stops.',
+          why: 'An infinite loop is one whose condition never becomes false. This one is false from the start.',
+        },
+        { text: 'The program stops with an error.', why: 'It is not an error. The program simply carries on below the loop.' },
+      ],
+    },
+    {
+      id: 'loops-quiz-of',
+      type: 'blank',
+      question: 'Fill in the blank so that the loop goes through every price in the list.',
+      code: {
+        javascript: `const prices = [3, 5, 2]
+let total = 0
+
+for (const price ___ prices) {
+  total = total + price
+}
+
+console.log(total)
+`,
+      },
+      answers: ['of'],
+      prints: ['10'],
+      why: '`for (const price of prices)` means “for each price of the list of prices”. The loop hands over the items one at a time and stops when they run out.',
+    },
+    {
+      id: 'loops-quiz-one-out',
+      type: 'bug',
+      question: 'This program should print the three prices, but it prints a fourth line saying `undefined`. Which line is wrong?',
+      code: {
+        javascript: `const prices = [3, 5, 2]
+
+for (let i = 0; i <= prices.length; i++) {
+  console.log(prices[i])
+}
+`,
+      },
+      line: 3,
+      fixed: {
+        javascript: `const prices = [3, 5, 2]
+
+for (let i = 0; i < prices.length; i++) {
+  console.log(prices[i])
+}
+`,
+      },
+      fixedPrints: ['3', '5', '2'],
+      why: 'Positions run from 0 to one less than the length. With `<=` the counter reaches 3, and there is no item at position 3. The check has to be `<`.',
+    },
+    {
+      id: 'loops-quiz-parts',
+      type: 'order',
+      question: 'A counting loop starts with `let lap = 1` and repeats while `lap <= 3`. Put what happens into the right order.',
+      steps: [
+        '`lap` is declared and assigned 1. This happens once.',
+        'The check `lap <= 3` is made for the first time.',
+        'The loop body runs.',
+        'The counter is changed: `lap` becomes 2.',
+        'The check is made again, with `lap` now holding 2.',
+      ],
+      why: 'The start happens once. After that the loop goes round the same three things: check, body, change. The check always comes before the loop body.',
+    },
+  ],
+
   takeaways: [
     'A loop repeats its body. One run through the body is one iteration.',
     'A counting loop has three parts: a start, a check and a change. Leave out the change and the loop never ends.',
