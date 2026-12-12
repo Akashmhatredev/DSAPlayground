@@ -130,6 +130,13 @@ const attributes = computed(() => {
   font-size: var(--font-size-xs);
 }
 
+/* Under a finger even a small button needs the full target, however small it is drawn with a mouse. */
+@media (pointer: coarse) {
+  .button-sm {
+    min-block-size: var(--size-control);
+  }
+}
+
 /* An on/off button that is on stays pressed in, in ink. */
 .button[aria-pressed='true'] {
   --button-surface: var(--surface-inverse);

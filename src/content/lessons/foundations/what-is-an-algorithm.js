@@ -369,6 +369,121 @@ console.log(largest)
     },
   ],
 
+  demo: {
+    visualizer: 'largest-steps',
+    input: { numbers: [4, 9, 2, 7] },
+    intro:
+      'Here is the card method being followed for real, one step at a time. Press Play, or use Forward and Back to go at your own pace. Watch what is being remembered.',
+  },
+
+  experiment: {
+    visualizer: 'largest-steps',
+    intro:
+      'Now choose the numbers yourself. The steps never change; only what they do with your numbers does. Try to say what will happen before you press Play.',
+    tasks: [
+      'Put the largest number first. How many times does the remembered number change?',
+      'Put the numbers in order from smallest to largest. How many times does it change now?',
+      'Use a list where every number is the same.',
+      'Use a single number. Which steps are skipped?',
+      'Use negative numbers only. Does the method still give the right answer?',
+    ],
+  },
+
+  quiz: [
+    {
+      id: 'what-is-an-algorithm-quiz-which',
+      type: 'choice',
+      question: 'Which of these is an algorithm?',
+      options: [
+        {
+          text: 'A recipe that lists exact steps in order and says when to stop.',
+          correct: true,
+          why: 'It has exact steps, they come in order, and it ends. That is what makes something an algorithm.',
+        },
+        {
+          text: 'The wish to have a list of names in order.',
+          why: 'That is a goal. An algorithm is the steps that reach a goal, not the goal itself.',
+        },
+        {
+          text: 'The numbers 4, 9, 2 and 7.',
+          why: 'Those are an input: what an algorithm is given to work on.',
+        },
+        {
+          text: '“Stir until it feels right.”',
+          why: 'Two people would stop at different moments. A step of an algorithm can be read in only one way.',
+        },
+      ],
+    },
+    {
+      id: 'what-is-an-algorithm-quiz-order',
+      type: 'order',
+      question: 'Put the steps for finding the largest number in a list into the right order.',
+      steps: [
+        'Remember the first number as the largest so far.',
+        'Look at the next number.',
+        'If it is bigger than the largest so far, remember it instead.',
+        'Go back and do the same for every number that is left.',
+        'The number you are remembering is the answer.',
+      ],
+      why: 'There has to be something to remember before anything can be checked against it, each number is looked at before it is judged, and the answer can only be given once no numbers are left.',
+    },
+    {
+      id: 'what-is-an-algorithm-quiz-remember',
+      type: 'choice',
+      question:
+        'The “largest so far” method is followed on the list 3, 8, 5. What is being remembered just after the 5 has been looked at?',
+      options: [
+        {
+          text: '8',
+          correct: true,
+          why: 'After 3 it remembers 3, after 8 it remembers 8, and 5 is not bigger than 8, so it keeps remembering 8.',
+        },
+        { text: '5', why: '5 was the last number looked at, but it is not bigger than 8, so it does not replace it.' },
+        { text: '3', why: '3 was remembered first, but 8 is bigger and replaced it.' },
+        { text: '16', why: 'The method never adds numbers together. It only ever remembers one number from the list.' },
+      ],
+    },
+    {
+      id: 'what-is-an-algorithm-quiz-bug',
+      type: 'bug',
+      question:
+        'These steps are meant to count how many numbers in a list are bigger than 10. One step is wrong. Which one?',
+      steps: [
+        'Remember the number 1 as the count so far.',
+        'Look at each number in the list in turn.',
+        'If the number is bigger than 10, add 1 to the count so far.',
+        'When every number has been looked at, the count so far is the answer.',
+      ],
+      line: 1,
+      why: 'Before anything has been looked at, nothing has been found, so the count must start at 0. Starting at 1 makes every answer one too big, and gives 1 for an empty list.',
+    },
+    {
+      id: 'what-is-an-algorithm-quiz-try',
+      type: 'choice',
+      question:
+        'A method for finding the largest number has only ever been tried on the list 4, 9, 2, 7. Which is the most useful thing to try next?',
+      options: [
+        {
+          text: 'An empty list, and a list with a single number.',
+          correct: true,
+          why: 'Methods break on the unusual inputs that nobody thought about. Those are the ones worth trying first.',
+        },
+        {
+          text: 'The list 4, 9, 2, 8.',
+          why: 'That is almost the list already tried. It is very unlikely to show anything new.',
+        },
+        {
+          text: 'The same list again.',
+          why: 'An algorithm gives the same output for the same input every time, so this shows nothing.',
+        },
+        {
+          text: 'A list of five ordinary numbers.',
+          why: 'It would probably work, but ordinary inputs are the least likely to reveal a fault.',
+        },
+      ],
+    },
+  ],
+
   takeaways: [
     'An algorithm is a list of exact steps that solves a problem and always finishes.',
     'It takes an input and hands back an output.',

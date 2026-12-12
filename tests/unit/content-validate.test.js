@@ -6,30 +6,39 @@ import { modules as fixtureModules } from './fixtures/curriculum'
 import { fixtureLesson } from './fixtures/lesson'
 
 const figures = ['labelled-boxes']
+const visualizers = ['sum-loop']
 
 /** A fresh copy of the complete lesson, changed by `change`, then validated. */
 function problemsAfter(change) {
   const lesson = structuredClone(fixtureLesson)
   change(lesson)
-  return validateLesson(lesson, { figures })
+  return validateLesson(lesson, { figures, visualizers })
 }
+
+// The stand-in lesson's quiz has one question of each kind, in this order.
+const [CHOICE, OUTPUT, BUG, BLANK_QUESTION, ORDER] = [0, 1, 2, 3, 4]
 
 describe('validateLesson: a complete lesson', () => {
   it('has no problems', () => {
-    expect(validateLesson(fixtureLesson, { figures })).toEqual([])
+    expect(validateLesson(fixtureLesson, { figures, visualizers })).toEqual([])
+  })
+
+  it('has a quiz with one question of each kind, so every kind is checked below', () => {
+    expect(fixtureLesson.quiz.map((question) => question.type)).toEqual(['choice', 'output', 'bug', 'blank', 'order'])
   })
 
   it('is not changed by being checked', () => {
     const before = JSON.stringify(fixtureLesson)
 
-    validateLesson(fixtureLesson, { figures })
+    validateLesson(fixtureLesson, { figures, visualizers })
 
     expect(JSON.stringify(fixtureLesson)).toBe(before)
   })
 
-  it('skips the figure check when it is not told which figures exist', () => {
+  it('skips the figure and visualizer checks when it is not told which exist', () => {
     const lesson = structuredClone(fixtureLesson)
     lesson.figures[0].figure = 'a-figure-nobody-drew'
+    lesson.demo.visualizer = 'a-visualizer-nobody-built'
 
     expect(validateLesson(lesson)).toEqual([])
   })
@@ -146,6 +155,65 @@ describe('validateLesson: each rule', () => {
     ['a paper exercise whose solution has no steps', (l) => delete l.exercises[2].solutions[0].steps, 'solutions[0].steps: is missing or is not a list'],
     ['an example without its output', (l) => delete l.exercises[0].examples[0].output, 'examples[0]: needs an input and an output'],
 
+    // --- the demonstration and the experiment
+    ['a missing demonstration', (l) => delete l.demo, 'demo: is missing'],
+    ['a demonstration with no visualizer', (l) => delete l.demo.visualizer, 'demo.visualizer: is missing'],
+    ['a demonstration of a visualizer nobody built', (l) => (l.demo.visualizer = 'bubble-sort'), 'demo.visualizer: there is no visualizer called "bubble-sort"'],
+    ['a demonstration with no input', (l) => delete l.demo.input, 'demo.input: must give the input'],
+    ['a demonstration with no introduction', (l) => delete l.demo.intro, 'demo.intro: is missing or empty'],
+    ['a missing experiment', (l) => delete l.experiment, 'experiment: is missing'],
+    ['an experiment on a visualizer nobody built', (l) => (l.experiment.visualizer = 'quick-sort'), 'experiment.visualizer: there is no visualizer called "quick-sort"'],
+    ['an experiment with no introduction', (l) => (l.experiment.intro = 'Try it.'), 'experiment.intro: is too short'],
+    ['an experiment with too few things to try', (l) => (l.experiment.tasks = l.experiment.tasks.slice(0, 2)), 'experiment.tasks: needs at least 3'],
+
+    // --- the quiz
+    ['a missing quiz', (l) => delete l.quiz, 'quiz: is missing or is not a list'],
+    ['a quiz with too few questions', (l) => (l.quiz = l.quiz.slice(0, 4)), 'quiz: needs at least 5'],
+    [
+      'a quiz with too few kinds of question',
+      (l) => (l.quiz = [0, 1, 2, 3, 4].map((n) => ({ ...l.quiz[n % 2], id: `arrays-intro-quiz-${n}` }))),
+      'quiz: needs at least 3 kinds of question, has 2',
+    ],
+    ['a quiz question whose id does not start with the lesson id', (l) => (l.quiz[CHOICE].id = 'first-index'), 'quiz[0].id: must start with "arrays-intro-"'],
+    ['a quiz question of an unknown type', (l) => (l.quiz[CHOICE].type = 'essay'), '"essay" is not a type of quiz question'],
+    ['a quiz question with no question', (l) => delete l.quiz[OUTPUT].question, 'quiz[1].question: is missing or empty'],
+    ['a quiz answer with no explanation', (l) => delete l.quiz[OUTPUT].why, 'quiz[1].why: is missing or empty'],
+
+    ['a choice with only two options', (l) => l.quiz[CHOICE].options.pop(), 'quiz[0].options: needs at least 3'],
+    ['a choice with no correct option', (l) => delete l.quiz[CHOICE].options[0].correct, 'must have exactly one correct option, has 0'],
+    ['a choice with two correct options', (l) => (l.quiz[CHOICE].options[1].correct = true), 'must have exactly one correct option, has 2'],
+    ['a wrong option that does not say why it is wrong', (l) => delete l.quiz[CHOICE].options[1].why, 'quiz[0].options[1].why: is missing or empty'],
+    ['the right option not saying why it is right', (l) => (l.quiz[CHOICE].options[0].why = 'Yes.'), 'quiz[0].options[0].why: is too short'],
+
+    ['an output question whose code does not parse', (l) => (l.quiz[OUTPUT].code.javascript = 'console.log('), 'quiz[1].code: does not parse'],
+    ['an output question with no expected output', (l) => delete l.quiz[OUTPUT].answer, 'quiz[1].answer: is missing or is not a list'],
+    ['expected output that is not lines of text', (l) => (l.quiz[OUTPUT].answer = [9, 3]), 'quiz[1].answer[0]: is not a line of text'],
+
+    ['a bug question pointing at a line that does not exist', (l) => (l.quiz[BUG].line = 9), 'quiz[2].line: must be the number of the line'],
+    ['a bug question with no line', (l) => delete l.quiz[BUG].line, 'quiz[2].line: must be the number of the line'],
+    ['a bug question with no fixed code', (l) => delete l.quiz[BUG].fixed, 'quiz[2].fixed: is missing its javascript code'],
+    ['a fix that is the same as the bug', (l) => (l.quiz[BUG].fixed = structuredClone(l.quiz[BUG].code)), 'quiz[2].fixed: must differ from the code on line 2 and nowhere else'],
+    [
+      'a fix that changes some other line as well',
+      (l) => (l.quiz[BUG].fixed.javascript = l.quiz[BUG].fixed.javascript.replace('[7, 3, 9]', '[7, 3, 8]')),
+      'quiz[2].fixed: must differ from the code on line 2 and nowhere else',
+    ],
+    ['a bug question that does not say what the fix prints', (l) => delete l.quiz[BUG].fixedPrints, 'quiz[2].fixedPrints: is missing or is not a list'],
+    [
+      'a bug in plain steps with too few steps',
+      (l) => Object.assign(l.quiz[BUG], { steps: ['Do this first.', 'Then do this.'], code: undefined, fixed: undefined }),
+      'quiz[2].steps: needs at least 3',
+    ],
+
+    ['a blank question with no blank', (l) => (l.quiz[BLANK_QUESTION].code.javascript = 'console.log(1)\n'), 'quiz[3].code: must contain ___ exactly once'],
+    ['a blank question with two blanks', (l) => (l.quiz[BLANK_QUESTION].code.javascript = 'console.log(___ + ___)\n'), 'quiz[3].code: must contain ___ exactly once'],
+    ['a blank question with no accepted answer', (l) => (l.quiz[BLANK_QUESTION].answers = []), 'quiz[3].answers: needs at least 1'],
+    ['an accepted answer that does not make working code', (l) => l.quiz[BLANK_QUESTION].answers.push(']['), 'quiz[3].answers[1]: does not make code that parses'],
+    ['a blank question that does not say what is printed', (l) => delete l.quiz[BLANK_QUESTION].prints, 'quiz[3].prints: is missing or is not a list'],
+
+    ['an order question with two steps', (l) => l.quiz[ORDER].steps.pop(), 'quiz[4].steps: needs at least 3'],
+    ['an order question with the same step twice', (l) => (l.quiz[ORDER].steps[2] = l.quiz[ORDER].steps[0]), 'has the same step twice'],
+
     // --- related
     ['a reference that names nothing', (l) => (l.related[0] = { why: 'Because it comes next in the order.' }), 'must name exactly one of `lesson` or `module`'],
     ['a reference that names two things', (l) => (l.related[0].module = 'arrays'), 'must name exactly one of `lesson` or `module`'],
@@ -161,8 +229,23 @@ describe('validateLesson: each rule', () => {
     expect(problemsAfter((l) => (l.exercises[0].solutions[0].code.javascript = 'function firstOf() { return 0 }'))).toEqual([])
   })
 
-  it('accepts the parts that arrive in a later step', () => {
-    expect(problemsAfter((l) => Object.assign(l, { demo: {}, experiment: {}, quiz: [] }))).toEqual([])
+  it('accepts a bug question about steps written in plain words, with no code at all', () => {
+    const problems = problemsAfter((l) => {
+      l.quiz[BUG] = {
+        id: 'arrays-intro-quiz-steps',
+        type: 'bug',
+        question: 'One of these steps for reading the last value is wrong. Which one?',
+        steps: ['Find the length of the array.', 'Add one to the length.', 'Read the value at that index.'],
+        line: 2,
+        why: 'The last index is one less than the length, not one more, because counting starts at 0.',
+      }
+    })
+
+    expect(problems).toEqual([])
+  })
+
+  it('accepts several answers to a blank, as long as each one makes working code', () => {
+    expect(problemsAfter((l) => l.quiz[BLANK_QUESTION].answers.push('1 - 1'))).toEqual([])
   })
 })
 
@@ -216,6 +299,7 @@ describe('validateCurriculum', () => {
     terms: [{ term: 'element', meaning: 'One of the values held in an array.' }],
     interview: fixtureLesson.interview.map((question) => ({ ...question, id: question.id.replace('arrays-intro', 'array-reading') })),
     exercises: fixtureLesson.exercises.map((exercise) => ({ ...exercise, id: exercise.id.replace('arrays-intro', 'array-reading') })),
+    quiz: fixtureLesson.quiz.map((question) => ({ ...question, id: question.id.replace('arrays-intro', 'array-reading') })),
     related: [{ lesson: 'arrays-intro', why: 'Where arrays were first introduced.' }],
     ...changes,
   })
@@ -285,6 +369,29 @@ describe('validateCurriculum', () => {
     expect(check([file(fixtureLesson), file(clash)]).join('\n')).toContain(
       'array-reading: the id "arrays-intro-index" is already used in "arrays-intro"',
     )
+  })
+
+  it('catches a quiz question id used in two lessons', () => {
+    const clash = second()
+    clash.quiz[0].id = 'arrays-intro-quiz-first'
+
+    expect(check([file(fixtureLesson), file(clash)]).join('\n')).toContain(
+      'array-reading: the id "arrays-intro-quiz-first" is already used in "arrays-intro"',
+    )
+  })
+
+  it('finds a word used too early in a quiz question, an option or a thing to try', () => {
+    for (const place of [
+      (lesson) => (lesson.quiz[0].question = 'What is the index of the first element in an array?'),
+      (lesson) => (lesson.quiz[0].options[1].why = 'Index 1 holds the second element, because counting starts at 0.'),
+      (lesson) => (lesson.experiment.tasks[0] = 'Use an array with no element at all. What happens?'),
+      (lesson) => (lesson.demo.intro = `${lesson.demo.intro} Each element is visited once.`),
+    ]) {
+      const early = structuredClone(fixtureLesson)
+      place(early)
+
+      expect(check([file(early), file(second())]).join('\n')).toContain('uses "element" before "array-reading" teaches it')
+    }
   })
 
   it('catches a reference to a lesson that does not exist', () => {

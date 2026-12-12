@@ -8,7 +8,8 @@
 // the problem is ("walkthrough.steps[2]: ..."). An empty list means the
 // content is sound. Nothing here runs lesson code; code is only checked to see
 // that it parses. Running it is the job of the content tests.
-import { countWords, inlineProblem, plainText } from '@/utils/richText'
+import { QUESTION_TYPES } from '@/quiz/check'
+import { inlineProblem, plainText } from '@/utils/richText'
 import {
   CALLOUT_KINDS,
   DEFAULT_LANGUAGE,
@@ -44,11 +45,13 @@ const KNOWN_PARTS = new Set([
   'exercises',
   'takeaways',
   'related',
-  // Added with their engines in a later step.
   'demo',
   'experiment',
   'quiz',
 ])
+
+/** The gap a "fill in the blank" question leaves in its code. */
+export const BLANK = '___'
 
 // The fewest words each reading part may have and still say something.
 const MINIMUM_WORDS = { intro: 40, why: 40, analogy: 40, beginner: 120, technical: 80 }
@@ -81,10 +84,10 @@ export function termPattern(term) {
 // ---------------------------------------------------------------------------
 
 /**
- * Checks one lesson. `figures` is the list of figure keys that exist; leave it
- * out to skip that check.
+ * Checks one lesson. `figures` and `visualizers` are the figure keys and the
+ * visualizer ids that exist; leave either out to skip that check.
  */
-export function validateLesson(lesson, { figures = null } = {}) {
+export function validateLesson(lesson, { figures = null, visualizers = null } = {}) {
   const problems = []
   const report = (where, message) => problems.push(`${where}: ${message}`)
 
@@ -182,6 +185,19 @@ export function validateLesson(lesson, { figures = null } = {}) {
     text(value.space, `${where}.space`, { min: 5 })
   }
 
+  function printed(value, where) {
+    list(value, where, {
+      each(line, path) {
+        if (typeof line !== 'string') report(path, 'is not a line of text')
+      },
+    })
+  }
+
+  function visualizer(value, where) {
+    if (!isText(value)) return report(where, 'is missing')
+    if (visualizers && !visualizers.includes(value)) report(where, `there is no visualizer called "${value}"`)
+  }
+
   // --- the parts, in the order of schema.js -------------------------------
 
   for (const key of Object.keys(lesson)) {
@@ -250,13 +266,7 @@ export function validateLesson(lesson, { figures = null } = {}) {
       }
     })
 
-    if (walkthrough.output !== undefined) {
-      list(walkthrough.output, 'walkthrough.output', {
-        each(line, where) {
-          if (typeof line !== 'string') report(where, 'is not a line of text')
-        },
-      })
-    }
+    if (walkthrough.output !== undefined) printed(walkthrough.output, 'walkthrough.output')
   }
 
   if (!isRecord(lesson.complexity)) {
@@ -400,6 +410,106 @@ export function validateLesson(lesson, { figures = null } = {}) {
     },
   })
 
+  // The demonstration and the experiment each name a visualizer.
+  if (!isRecord(lesson.demo)) {
+    report('demo', 'is missing')
+  } else {
+    visualizer(lesson.demo.visualizer, 'demo.visualizer')
+    if (!isRecord(lesson.demo.input)) report('demo.input', 'must give the input the demonstration runs on')
+    text(lesson.demo.intro, 'demo.intro', { min: 40 })
+  }
+
+  if (!isRecord(lesson.experiment)) {
+    report('experiment', 'is missing')
+  } else {
+    visualizer(lesson.experiment.visualizer, 'experiment.visualizer')
+    text(lesson.experiment.intro, 'experiment.intro', { min: 40 })
+    texts(lesson.experiment.tasks, 'experiment.tasks', { min: 3, minLength: 15 })
+  }
+
+  // The quiz: enough questions, of enough kinds, each complete for its kind.
+  const kinds = new Set()
+  list(lesson.quiz, 'quiz', {
+    min: 5,
+    each(question, where) {
+      if (!isRecord(question)) return report(where, 'is not a question')
+      ownId(question.id, `${where}.id`)
+      text(question.question, `${where}.question`, { min: 15 })
+      if (!QUESTION_TYPES.includes(question.type)) {
+        return report(`${where}.type`, `"${question.type}" is not a type of quiz question`)
+      }
+      kinds.add(question.type)
+      // Every answer is explained. A choice explains each option instead.
+      if (question.type !== 'choice') text(question.why, `${where}.why`, { min: 40 })
+
+      if (question.type === 'choice') {
+        list(question.options, `${where}.options`, {
+          min: 3,
+          each(option, path) {
+            if (!isRecord(option)) return report(path, 'is not an option')
+            text(option.text, `${path}.text`)
+            text(option.why, `${path}.why`, { min: 20 })
+          },
+        })
+        const right = Array.isArray(question.options) ? question.options.filter((option) => option?.correct === true).length : 0
+        if (right !== 1) report(`${where}.options`, `must have exactly one correct option, has ${right}`)
+        if (question.code !== undefined) code(question.code, `${where}.code`)
+      }
+
+      if (question.type === 'output') {
+        code(question.code, `${where}.code`)
+        printed(question.answer, `${where}.answer`)
+      }
+
+      if (question.type === 'bug') {
+        let lines = []
+        if (question.steps !== undefined) {
+          texts(question.steps, `${where}.steps`, { min: 3 })
+          lines = Array.isArray(question.steps) ? question.steps : []
+        } else {
+          code(question.code, `${where}.code`)
+          code(question.fixed, `${where}.fixed`)
+          printed(question.fixedPrints, `${where}.fixedPrints`)
+          lines = pickCode(question.code).replace(/\n$/, '').split('\n')
+
+          // The fix must change the line the question points at, and no other.
+          const mended = pickCode(question.fixed).replace(/\n$/, '').split('\n')
+          const changed = lines.flatMap((line, index) => (line === mended[index] ? [] : [index + 1]))
+          if (mended.length !== lines.length || changed.join() !== String(question.line)) {
+            report(`${where}.fixed`, `must differ from the code on line ${question.line} and nowhere else`)
+          }
+        }
+        if (!Number.isInteger(question.line) || question.line < 1 || question.line > lines.length || !String(lines[question.line - 1]).trim()) {
+          report(`${where}.line`, 'must be the number of the line (or step) that is wrong')
+        }
+      }
+
+      if (question.type === 'blank') {
+        const source = pickCode(question.code)
+        if (source.split(BLANK).length !== 2) report(`${where}.code`, `must contain ${BLANK} exactly once`)
+        list(question.answers, `${where}.answers`, {
+          each(accepted, path) {
+            if (!isText(accepted)) return report(path, 'is not an answer')
+            const problem = syntaxProblem(source.replace(BLANK, accepted))
+            if (problem) report(path, `does not make code that parses (${problem})`)
+          },
+        })
+        printed(question.prints, `${where}.prints`)
+      }
+
+      if (question.type === 'order') {
+        texts(question.steps, `${where}.steps`, { min: 3 })
+        if (Array.isArray(question.steps) && new Set(question.steps).size !== question.steps.length) {
+          report(`${where}.steps`, 'has the same step twice, so the order could not be told')
+        }
+        if (question.code !== undefined) code(question.code, `${where}.code`)
+      }
+    },
+  })
+  if (Array.isArray(lesson.quiz) && lesson.quiz.length > 0 && kinds.size < 3) {
+    report('quiz', `needs at least 3 kinds of question, has ${kinds.size}`)
+  }
+
   texts(lesson.takeaways, 'takeaways', { min: 3, minLength: 20 })
 
   list(lesson.related, 'related', {
@@ -457,8 +567,9 @@ export function validateCurriculum({ modules, lessons }) {
 
   // Question and exercise ids are unique across the whole curriculum.
   const owners = new Map()
+  const asList = (value) => (Array.isArray(value) ? value : [])
   for (const lesson of ordered) {
-    for (const item of [...(lesson.interview ?? []), ...(lesson.exercises ?? [])]) {
+    for (const item of [...asList(lesson.interview), ...asList(lesson.exercises), ...asList(lesson.quiz)]) {
       if (owners.has(item?.id)) report(lesson.id, `the id "${item.id}" is already used in "${owners.get(item.id)}"`)
       else owners.set(item?.id, lesson.id)
     }

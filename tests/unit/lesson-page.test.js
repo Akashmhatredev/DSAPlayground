@@ -1,7 +1,7 @@
 // The lesson page, opened through the app's own router on the real lessons.
 import { enableAutoUnmount, flushPromises } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { lessonSections } from '@/components/lesson/sections'
+import { findPhase, lessonPhases } from '@/components/lesson/sections'
 import { site } from '@/config/site'
 import { lessonCatalog, loadLesson } from '@/content/lessons'
 import { readingMinutes } from '@/content/schema'
@@ -9,6 +9,7 @@ import { storage } from '@/services/storage'
 import { PROGRESS_KEY, useProgressStore } from '@/stores/progress'
 import { plainText } from '@/utils/richText'
 import { brokenLinks, mountApp } from './helpers'
+import { buttonNamed, takeQuiz } from './quiz-helpers'
 
 enableAutoUnmount(afterEach)
 afterEach(() => {
@@ -21,6 +22,9 @@ const first = lessonCatalog[0]
 const last = lessonCatalog.at(-1)
 const middle = lessonCatalog[3]
 
+const sectionsOf = (phase) => findPhase(phase).sections
+const learnSections = sectionsOf('learn')
+
 /** Lets the lesson page, the lesson and its figures finish loading. */
 async function settle() {
   await vi.dynamicImportSettled()
@@ -29,8 +33,8 @@ async function settle() {
   await flushPromises()
 }
 
-async function openLesson(id) {
-  const { wrapper, router, pinia } = await mountApp(`/learn/${id}`)
+async function openLesson(id, phase = 'learn') {
+  const { wrapper, router, pinia } = await mountApp(phase === 'learn' ? `/learn/${id}` : `/learn/${id}/${phase}`)
   await settle()
   return { wrapper, router, progress: useProgressStore(pinia) }
 }
@@ -67,21 +71,30 @@ describe('LessonPage: a real lesson', () => {
     expect(description()).toBe(plainText(lesson.summary))
   })
 
-  it('renders every section, in order', async () => {
+  it('opens on the Learn phase, with every section of it in order', async () => {
     const { wrapper } = await openLesson('loops')
 
     expect(wrapper.findAll('main section.part').map((section) => section.attributes('id'))).toEqual(
-      lessonSections.map((section) => section.id),
+      learnSections.map((section) => section.id),
     )
   })
 
-  it('lists every section under "On this page", each linking to a section that exists', async () => {
+  it('lists every section of the phase under "On this page", each linking to a section that exists', async () => {
     const { wrapper } = await openLesson('loops')
     const nav = wrapper.find('nav[aria-label="On this page"]')
     const links = nav.findAll('a')
 
-    expect(links.map((link) => link.text())).toEqual(lessonSections.map((section) => section.title))
+    expect(links.map((link) => link.text())).toEqual(learnSections.map((section) => section.title))
     for (const link of links) expect(wrapper.find(link.attributes('href')).exists(), link.attributes('href')).toBe(true)
+  })
+
+  it('runs the animated demonstration inside the Learn phase', async () => {
+    const { wrapper } = await openLesson('loops')
+    const demo = wrapper.find('#watch-it-run')
+
+    expect(demo.find('.viz').attributes('aria-label')).toBe('A loop adding up a list')
+    expect(demo.find('.viz .code-pre').text()).toContain('const prices = [3, 5, 2]')
+    expect(demo.find('form').exists()).toBe(false)
   })
 
   it('keeps the lesson title in the tab when a link to a section is followed', async () => {
@@ -94,14 +107,250 @@ describe('LessonPage: a real lesson', () => {
     expect(document.title).toBe(`Loops: repeating work · ${site.name}`)
   })
 
-  it('shows no section, button or note for the parts that are not built: animation, experiment and quiz', async () => {
-    const { wrapper } = await openLesson('loops')
-    const headings = wrapper.findAll('main h2').map((heading) => heading.text().toLowerCase())
+  it('shows nothing as a placeholder', async () => {
+    for (const phase of ['learn', 'experiment', 'understand']) {
+      const { wrapper } = await openLesson('loops', phase)
 
-    for (const word of ['animation', 'demonstration', 'experiment', 'quiz']) {
-      expect(headings.some((heading) => heading.includes(word)), word).toBe(false)
+      expect(wrapper.find('main').text(), phase).not.toMatch(/coming soon|placeholder|not available yet/i)
+      wrapper.unmount()
     }
-    expect(wrapper.find('main').text()).not.toMatch(/coming soon|placeholder/i)
+  })
+})
+
+describe('LessonPage: the three phases', () => {
+  const phaseLinks = (wrapper) => wrapper.findAll('nav[aria-label="Parts of this lesson"] a')
+  const doneTags = (wrapper) => phaseLinks(wrapper).map((link) => link.find('.tag').exists())
+
+  it('offers Learn, Experiment and Understand, each with its own address', async () => {
+    const { wrapper } = await openLesson('loops')
+    const links = phaseLinks(wrapper)
+
+    expect(links.map((link) => link.find('.phase-title').text())).toEqual(['Learn', 'Experiment', 'Understand'])
+    expect(links.map((link) => link.attributes('href'))).toEqual(['/learn/loops', '/learn/loops/experiment', '/learn/loops/understand'])
+    expect(links.map((link) => link.find('.phase-summary').text())).toEqual(lessonPhases.map((phase) => phase.summary))
+  })
+
+  it.each([
+    ['learn', 0],
+    ['experiment', 1],
+    ['understand', 2],
+  ])('marks %s as the phase you are in, and no other', async (phase, position) => {
+    const { wrapper } = await openLesson('loops', phase)
+    const current = phaseLinks(wrapper).map((link) => link.attributes('aria-current'))
+
+    expect(current.map((value) => value === 'step')).toEqual([0, 1, 2].map((index) => index === position))
+    expect(phaseLinks(wrapper)[position].classes()).toContain('is-current')
+  })
+
+  it('opens straight on Experiment from its address: the visualizer with the input in the learner hands', async () => {
+    const { wrapper } = await openLesson('loops', 'experiment')
+
+    expect(wrapper.find('main h1').text()).toBe('Loops: repeating work')
+    expect(wrapper.findAll('main section.part').map((section) => section.attributes('id'))).toEqual(['try-it'])
+    expect(wrapper.find('main form.editor input').element.value).toBe('3, 5, 2')
+    expect(wrapper.find('main .tasks h3').text()).toBe('Things to try')
+    expect(document.title).toBe(`Loops: repeating work: Experiment · ${site.name}`)
+  })
+
+  it('needs no "On this page" list for a phase with a single section', async () => {
+    const { wrapper } = await openLesson('loops', 'experiment')
+
+    expect(wrapper.find('nav[aria-label="On this page"]').exists()).toBe(false)
+  })
+
+  it('opens straight on Understand from its address: the quiz first, then interview questions and practice', async () => {
+    const { wrapper } = await openLesson('loops', 'understand')
+
+    expect(wrapper.findAll('main section.part').map((section) => section.attributes('id'))).toEqual(
+      sectionsOf('understand').map((section) => section.id),
+    )
+    expect(wrapper.find('main .quiz-count').text()).toBe('Question 1 of 5')
+    expect(wrapper.findAll('nav[aria-label="On this page"] a').map((link) => link.text())).toEqual(
+      sectionsOf('understand').map((section) => section.title),
+    )
+    expect(document.title).toBe(`Loops: repeating work: Understand · ${site.name}`)
+  })
+
+  it('moves between phases without loading or recording the lesson again', async () => {
+    const { wrapper, router, progress } = await openLesson('loops')
+    const visitedAt = JSON.parse(localStorage.getItem('dsa:progress')).data.lessons.loops.lastVisitedAt
+
+    await phaseLinks(wrapper)[1].trigger('click')
+    await settle()
+
+    expect(router.currentRoute.value.fullPath).toBe('/learn/loops/experiment')
+    expect(wrapper.find('main form.editor').exists()).toBe(true)
+    expect(wrapper.find('main #new-words').exists()).toBe(false)
+    expect(wrapper.find('main [role="status"]').exists()).toBe(false)
+    expect(progress.recentLessons).toHaveLength(1)
+    expect(JSON.parse(localStorage.getItem('dsa:progress')).data.lessons.loops.lastVisitedAt).toBe(visitedAt)
+    expect(document.activeElement).toBe(wrapper.find('main').element)
+  })
+
+  it('keeps the title and the tab title of the lesson on every phase', async () => {
+    const { wrapper, router } = await openLesson('loops')
+
+    await router.push('/learn/loops/understand')
+    await settle()
+    expect(document.title).toBe(`Loops: repeating work: Understand · ${site.name}`)
+
+    await router.push('/learn/loops')
+    await settle()
+    expect(document.title).toBe(`Loops: repeating work · ${site.name}`)
+    expect(wrapper.find('main h1').text()).toBe('Loops: repeating work')
+  })
+
+  it('shows a page-not-found for a phase that does not exist', async () => {
+    const { wrapper } = await openLesson('loops', 'quiz')
+
+    expect(wrapper.find('main h1').text()).toBe('Page not found')
+  })
+
+  it('shows "lesson not found" for a phase of a lesson that does not exist', async () => {
+    const { wrapper } = await openLesson('how-to-fly', 'experiment')
+
+    expect(wrapper.find('main h1').text()).toBe('Lesson not found')
+    expect(wrapper.find('nav[aria-label="Parts of this lesson"]').exists()).toBe(false)
+  })
+
+  it('starts with no phase marked as done', async () => {
+    const { wrapper } = await openLesson('loops')
+
+    expect(doneTags(wrapper)).toEqual([false, false, false])
+  })
+
+  it('offers the next phase at the foot of Learn and of Experiment, and nothing further after Understand', async () => {
+    const onward = async (phase) => {
+      const { wrapper } = await openLesson('loops', phase)
+      const card = wrapper.find('main .lesson-onward')
+      const result = card.exists() ? [card.find('.card-label').text(), card.find('a').attributes('href')] : null
+      wrapper.unmount()
+      return result
+    }
+
+    expect(await onward('learn')).toEqual(['Next: Experiment', '/learn/loops/experiment'])
+    expect(await onward('experiment')).toEqual(['Next: Understand', '/learn/loops/understand'])
+    expect(await onward('understand')).toBeNull()
+  })
+
+  it('marks Learn as done when the learner reaches the end and moves on', async () => {
+    const { wrapper, router, progress } = await openLesson('loops')
+
+    await wrapper.find('main .lesson-onward a').trigger('click')
+    await settle()
+
+    expect(router.currentRoute.value.fullPath).toBe('/learn/loops/experiment')
+    expect(progress.phasesOf('loops')).toEqual({ learn: true, experiment: false, understand: false })
+    expect(doneTags(wrapper)).toEqual([true, false, false])
+    expect(phaseLinks(wrapper)[0].find('.tag').text()).toBe('Done')
+  })
+
+  it('does not mark Learn as done just for switching phase at the top', async () => {
+    const { wrapper, progress } = await openLesson('loops')
+
+    await phaseLinks(wrapper)[1].trigger('click')
+    await settle()
+
+    expect(progress.phasesOf('loops').learn).toBe(false)
+  })
+
+  it('says, on each onward card, what makes the phase count as done', async () => {
+    const learn = await openLesson('loops')
+    expect(learn.wrapper.find('.lesson-onward-rule').text()).toBe('Learn: done when you reach the end and move on.')
+    learn.wrapper.unmount()
+
+    const experiment = await openLesson('loops', 'experiment')
+    expect(experiment.wrapper.find('.lesson-onward-rule').text()).toBe('Experiment: done when you have followed a run to its last step.')
+  })
+
+  it('marks Experiment as done once a run has been followed to its last step', async () => {
+    const { wrapper, progress } = await openLesson('loops', 'experiment')
+    expect(progress.phasesOf('loops').experiment).toBe(false)
+
+    await wrapper.find('main .viz').trigger('keydown', { key: 'End' })
+
+    expect(progress.phasesOf('loops').experiment).toBe(true)
+    expect(doneTags(wrapper)).toEqual([false, true, false])
+  })
+
+  it('does not mark Experiment as done for watching the demonstration in Learn', async () => {
+    const { wrapper, progress } = await openLesson('loops')
+
+    await wrapper.find('main #watch-it-run .viz').trigger('keydown', { key: 'End' })
+
+    expect(progress.phasesOf('loops').experiment).toBe(false)
+  })
+
+  it('shows the same phases as done after leaving and coming back', async () => {
+    const earlier = await openLesson('loops', 'experiment')
+    await earlier.wrapper.find('main .viz').trigger('keydown', { key: 'End' })
+    earlier.wrapper.unmount()
+
+    const { wrapper } = await openLesson('loops')
+
+    expect(doneTags(wrapper)).toEqual([false, true, false])
+  })
+})
+
+describe('LessonPage: finishing a lesson by passing its quiz', () => {
+  it('marks the lesson as finished and Understand as done when the quiz is passed', async () => {
+    const { wrapper, progress } = await openLesson('loops', 'understand')
+    const lesson = await loadLesson('loops')
+    expect(progress.isCompleted('loops')).toBe(false)
+
+    await takeQuiz(wrapper.find('main .quiz'), lesson.quiz, lesson.quiz.map(() => true))
+
+    expect(wrapper.find('main .quiz-result-title').text()).toBe('You passed.')
+    expect(progress.isCompleted('loops')).toBe(true)
+    expect(progress.phasesOf('loops').understand).toBe(true)
+    expect(wrapper.findAll('.lesson-meta .tag').map((tag) => tag.text())).toContain('Finished')
+    expect(buttonNamed(wrapper.find('main'), 'I have finished this lesson').attributes('aria-pressed')).toBe('true')
+    expect(wrapper.findAll('nav[aria-label="Parts of this lesson"] a')[2].find('.tag').text()).toBe('Done')
+  })
+
+  it('does not finish the lesson when the quiz is not passed, but keeps the score', async () => {
+    const { wrapper, progress } = await openLesson('loops', 'understand')
+    const lesson = await loadLesson('loops')
+
+    await takeQuiz(wrapper.find('main .quiz'), lesson.quiz, lesson.quiz.map((unused, index) => index < 3))
+
+    expect(wrapper.find('main .quiz-result-title').text()).toBe('Not a pass yet.')
+    expect(progress.isCompleted('loops')).toBe(false)
+    expect(progress.phasesOf('loops').understand).toBe(false)
+    expect(progress.quizOf('loops')).toMatchObject({ attempts: 1, last: { correct: 3, total: 5, percent: 60 } })
+  })
+
+  it('still lets the learner mark the lesson as finished by hand', async () => {
+    const { wrapper, progress } = await openLesson('loops', 'understand')
+
+    await buttonNamed(wrapper.find('main'), 'I have finished this lesson').trigger('click')
+
+    expect(progress.isCompleted('loops')).toBe(true)
+    // Finishing by hand is not the same as passing the quiz.
+    expect(progress.phasesOf('loops').understand).toBe(false)
+  })
+
+  it('shows the quiz score on the dashboard', async () => {
+    const { wrapper, router } = await openLesson('loops', 'understand')
+    const lesson = await loadLesson('loops')
+    await takeQuiz(wrapper.find('main .quiz'), lesson.quiz, [true, true, true, true, false])
+
+    await router.push('/dashboard')
+    await settle()
+
+    const row = wrapper.find('main #quizzes tbody tr').findAll('td').map((cell) => clean(cell.text()))
+    expect(row).toEqual(['Loops: repeating work Programming foundations', '4 of 5 (80%)', '4 of 5 (80%)', '1'])
+    expect(clean(wrapper.find('main .tally-line').text())).toBe(`1 of ${lessonCatalog.length} lessons finished`)
+  })
+
+  it.each(lessonCatalog.map((lesson) => [lesson.id]))('"%s": its real quiz can be passed through the page', async (id) => {
+    const { wrapper, progress } = await openLesson(id, 'understand')
+    const lesson = await loadLesson(id)
+
+    await takeQuiz(wrapper.find('main .quiz'), lesson.quiz, lesson.quiz.map(() => true))
+
+    expect(clean(wrapper.find('main .quiz-score').text())).toBe(`${lesson.quiz.length} of ${lesson.quiz.length} right, which is 100%`)
+    expect(progress.isCompleted(id)).toBe(true)
   })
 })
 
@@ -183,7 +432,7 @@ describe('LessonPage: progress', () => {
     expect(warning.text()).toContain('Your progress cannot be saved on this device')
     expect(warning.text()).toContain('will be forgotten when you close this tab')
     // The lesson still works, and the visit still counts for this session.
-    expect(wrapper.findAll('main section.part')).toHaveLength(lessonSections.length)
+    expect(wrapper.findAll('main section.part')).toHaveLength(learnSections.length)
     expect(progress.lessonTotals.opened).toBe(1)
   })
 
@@ -305,13 +554,15 @@ describe('LessonPage: a lesson that does not exist', () => {
     await settle()
 
     expect(wrapper.find('main h1').text()).toBe(first.title)
-    expect(wrapper.findAll('main section.part')).toHaveLength(lessonSections.length)
+    expect(wrapper.findAll('main section.part')).toHaveLength(learnSections.length)
   })
 })
 
-describe.each(lessonCatalog.map((lesson) => [lesson.id, lesson]))('LessonPage: "%s" as a whole page', (id, entry) => {
+const everyPhase = lessonCatalog.flatMap((lesson) => lessonPhases.map((phase) => [lesson.id, phase.id, lesson]))
+
+describe.each(everyPhase)('LessonPage: "%s", %s phase, as a whole page', (id, phase, entry) => {
   it('has one top-level heading, and never skips a heading level', async () => {
-    const { wrapper } = await openLesson(id)
+    const { wrapper } = await openLesson(id, phase)
     const levels = wrapper.findAll('main h1, main h2, main h3, main h4, main h5, main h6').map((heading) => Number(heading.element.tagName[1]))
 
     expect(wrapper.find('main h1').text()).toBe(entry.title)
@@ -322,7 +573,7 @@ describe.each(lessonCatalog.map((lesson) => [lesson.id, lesson]))('LessonPage: "
   })
 
   it('links only to pages and sections that exist, and never repeats an id', async () => {
-    const { wrapper, router } = await openLesson(id)
+    const { wrapper, router } = await openLesson(id, phase)
     const ids = wrapper.findAll('main [id]').map((element) => element.attributes('id'))
     const anchors = wrapper.findAll('main a[href^="#"]').map((link) => link.attributes('href'))
 
@@ -332,7 +583,7 @@ describe.each(lessonCatalog.map((lesson) => [lesson.id, lesson]))('LessonPage: "
   })
 
   it('links to lessons that exist, wherever it names one', async () => {
-    const { wrapper, router } = await openLesson(id)
+    const { wrapper, router } = await openLesson(id, phase)
     const known = new Set(lessonCatalog.map((lesson) => lesson.id))
     const targets = wrapper
       .findAll('main a[href^="/learn/"]')
@@ -342,6 +593,26 @@ describe.each(lessonCatalog.map((lesson) => [lesson.id, lesson]))('LessonPage: "
     for (const target of targets) expect(known.has(target), target).toBe(true)
   })
 
+  it('gives every button a name and a type', async () => {
+    const { wrapper } = await openLesson(id, phase)
+
+    for (const candidate of wrapper.findAll('main button')) {
+      const name = clean(candidate.text()) || candidate.attributes('aria-label')
+      expect(name, candidate.html().slice(0, 80)).toBeTruthy()
+      expect(candidate.attributes('type')).toBe('button')
+    }
+  })
+
+  it('gives every box to type in a label', async () => {
+    const { wrapper } = await openLesson(id, phase)
+
+    for (const box of wrapper.findAll('main input:not([type="radio"]), main textarea, main select')) {
+      expect(wrapper.find(`label[for="${box.attributes('id')}"]`).exists(), box.html().slice(0, 80)).toBe(true)
+    }
+  })
+})
+
+describe.each(lessonCatalog.map((lesson) => [lesson.id]))('LessonPage: "%s" pictures', (id) => {
   it('draws its illustration, described in words', async () => {
     const { wrapper } = await openLesson(id)
     const figure = wrapper.find('#picture svg.figure')
@@ -350,12 +621,12 @@ describe.each(lessonCatalog.map((lesson) => [lesson.id, lesson]))('LessonPage: "
     expect(figure.attributes('aria-label').length).toBeGreaterThan(80)
   })
 
-  it('gives every button a name and a type', async () => {
+  it('describes the pictures of its demonstration in words too', async () => {
     const { wrapper } = await openLesson(id)
 
-    for (const candidate of wrapper.findAll('main button')) {
-      expect(clean(candidate.text()).length, candidate.html().slice(0, 80)).toBeGreaterThan(0)
-      expect(candidate.attributes('type')).toBe('button')
+    for (const picture of wrapper.findAll('#watch-it-run [role="img"]')) {
+      expect(picture.attributes('aria-label').length).toBeGreaterThan(15)
     }
+    expect(wrapper.findAll('#watch-it-run [role="img"]').length).toBeGreaterThan(0)
   })
 })

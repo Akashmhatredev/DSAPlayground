@@ -1,32 +1,128 @@
 // The lesson components, drawn from the complete stand-in lesson. Nothing here
 // depends on which real lessons exist.
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
+import { createPinia } from 'pinia'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import CodeWalkthrough from '@/components/lesson/CodeWalkthrough.vue'
 import ExerciseCard from '@/components/lesson/ExerciseCard.vue'
 import InterviewQuestion from '@/components/lesson/InterviewQuestion.vue'
-import LessonContent from '@/components/lesson/LessonContent.vue'
+import LessonExperiment from '@/components/lesson/LessonExperiment.vue'
 import LessonFigure from '@/components/lesson/LessonFigure.vue'
+import LessonLearn from '@/components/lesson/LessonLearn.vue'
+import LessonPart from '@/components/lesson/LessonPart.vue'
+import LessonUnderstand from '@/components/lesson/LessonUnderstand.vue'
 import ProseBlocks from '@/components/lesson/ProseBlocks.vue'
 import RichText from '@/components/lesson/RichText.vue'
-import { lessonSections } from '@/components/lesson/sections'
+import { DEFAULT_PHASE, PHASE_IDS, findPhase, lessonPhases, nextPhase, partsOf } from '@/components/lesson/sections'
+import { storage } from '@/services/storage'
+import { PROGRESS_KEY } from '@/stores/progress'
+import { lessonLocation } from '@/router/locations'
+import { PHASES } from '@/utils/progress'
 import { brokenLinks, routerAt } from './helpers'
 import { fixtureLesson } from './fixtures/lesson'
 
 vi.mock('@/content/curriculum', async () => ({ ...(await import('./fixtures/curriculum')) }))
 
 enableAutoUnmount(afterEach)
+afterEach(() => {
+  storage.remove(PROGRESS_KEY)
+  localStorage.clear()
+})
 
 const clean = (text) => text.replace(/\s+/g, ' ').trim()
+const sectionsOf = (phase) => findPhase(phase).sections
 
 async function mountWith(component, props) {
   const router = await routerAt('/')
-  const wrapper = mount(component, { props, attachTo: document.body, global: { plugins: [router] } })
-  // Figures are fetched on demand.
+  const wrapper = mount(component, { props, attachTo: document.body, global: { plugins: [createPinia(), router] } })
+  // Figures and visualizers are fetched on demand.
+  await vi.dynamicImportSettled()
+  await flushPromises()
   await vi.dynamicImportSettled()
   await flushPromises()
   return { wrapper, router }
 }
+
+describe('the phases of a lesson', () => {
+  it('are Learn, Experiment and Understand, in that order', () => {
+    expect(PHASE_IDS).toEqual(['learn', 'experiment', 'understand'])
+    expect(lessonPhases.map((phase) => phase.title)).toEqual(['Learn', 'Experiment', 'Understand'])
+    expect(DEFAULT_PHASE).toBe('learn')
+  })
+
+  // The phases are named in three places: the page, the saved progress and the routes. They must agree.
+  it('are the same phases that progress can be saved for', () => {
+    expect(PHASE_IDS).toEqual(PHASES)
+  })
+
+  it('each have an address that leads back to that phase', async () => {
+    const router = await routerAt('/')
+
+    for (const phase of PHASE_IDS) {
+      const resolved = router.resolve(lessonLocation('arrays-intro', phase))
+      const matched = resolved.matched.at(-1)
+
+      expect(resolved.name, phase).toBe('lesson')
+      expect(matched.props.default(resolved), phase).toEqual({ lessonId: 'arrays-intro', phase })
+    }
+  })
+
+  it('each say in a sentence what the phase is for', () => {
+    for (const phase of lessonPhases) expect(phase.summary).toMatch(/^[A-Z].{30,}\.$/)
+  })
+
+  it('between them hold all nineteen parts of a lesson, and the new-words panel', () => {
+    const ids = lessonPhases.flatMap((phase) => phase.sections.map((section) => section.id))
+
+    expect(ids).toHaveLength(20)
+    expect(new Set(ids).size).toBe(20)
+    // The three parts that step 5 could not show are here now.
+    expect(sectionsOf('learn').map((section) => section.id)).toContain('watch-it-run')
+    expect(sectionsOf('experiment').map((section) => section.id)).toEqual(['try-it'])
+    expect(sectionsOf('understand').map((section) => section.id)[0]).toBe('quiz')
+  })
+
+  it('know which phase comes next', () => {
+    expect(nextPhase('learn').id).toBe('experiment')
+    expect(nextPhase('experiment').id).toBe('understand')
+    expect(nextPhase('understand')).toBeNull()
+  })
+
+  it('number the sections of a phase from 01', () => {
+    const parts = partsOf('understand')
+
+    expect(parts.quiz).toEqual({ id: 'quiz', title: 'Quiz', number: '01' })
+    expect(parts.related.number).toBe('04')
+  })
+
+  it('cannot be changed by the code that reads them', () => {
+    expect(Object.isFrozen(lessonPhases)).toBe(true)
+    expect(Object.isFrozen(lessonPhases[0].sections)).toBe(true)
+  })
+})
+
+describe('LessonPart', () => {
+  const part = { id: 'why', title: 'Why it exists', number: '03' }
+
+  it('is a section with its id, its number and its heading', () => {
+    const wrapper = mount(LessonPart, { props: { part }, slots: { default: '<p>Body text.</p>' } })
+
+    expect(wrapper.element.tagName).toBe('SECTION')
+    expect(wrapper.attributes('id')).toBe('why')
+    expect(wrapper.find('h2').text()).toBe('Why it exists')
+    expect(wrapper.find('.part-number').text()).toBe('03')
+    expect(wrapper.find('.part-number').attributes('aria-hidden')).toBe('true')
+    expect(wrapper.text()).toContain('Body text.')
+  })
+
+  it('shows a lead under the heading when it is given one, and nothing when it is not', () => {
+    const withLead = mount(LessonPart, { props: { part, lead: 'What this section is for.' } })
+    const without = mount(LessonPart, { props: { part } })
+
+    expect(withLead.find('.part-lead').text()).toBe('What this section is for.')
+    expect(without.find('.part-lead').exists()).toBe(false)
+  })
+})
 
 describe('RichText', () => {
   // RichText renders straight into whatever holds it, so it is tested inside a paragraph.
@@ -321,48 +417,60 @@ describe('ExerciseCard', () => {
   })
 })
 
-describe('LessonContent', () => {
+/** Checks shared by all three phases: sections in order, none empty, headings in order, ids unique. */
+function describesAPhase(name, component, phase) {
   const headings = (wrapper) => wrapper.findAll('section.part > .part-head h2').map((heading) => heading.text())
 
-  it('renders every reading section, in the teaching order, each with its heading', async () => {
-    const { wrapper } = await mountWith(LessonContent, { lesson: fixtureLesson })
+  describe(`${name}: as a phase`, () => {
+    it('renders its sections in order, each with its heading and its number', async () => {
+      const { wrapper } = await mountWith(component, { lesson: fixtureLesson })
 
-    expect(wrapper.findAll('section.part').map((section) => section.attributes('id'))).toEqual(
-      lessonSections.map((section) => section.id),
-    )
-    expect(headings(wrapper)).toEqual(lessonSections.map((section) => section.title))
-  })
+      expect(wrapper.findAll('section.part').map((section) => section.attributes('id'))).toEqual(
+        sectionsOf(phase).map((section) => section.id),
+      )
+      expect(headings(wrapper)).toEqual(sectionsOf(phase).map((section) => section.title))
+      expect(wrapper.findAll('.part-number').map((number) => number.text())).toEqual(
+        sectionsOf(phase).map((section, index) => String(index + 1).padStart(2, '0')),
+      )
+    })
 
-  it('has the sixteen reading parts and the new-words panel, and nothing for what is not built', async () => {
-    const { wrapper } = await mountWith(LessonContent, { lesson: fixtureLesson })
-    const ids = lessonSections.map((section) => section.id)
+    it('never leaves a section empty, and shows nothing as a placeholder', async () => {
+      const { wrapper } = await mountWith(component, { lesson: fixtureLesson })
 
-    expect(ids).toHaveLength(17)
-    for (const missing of ['demo', 'demonstration', 'experiment', 'quiz']) expect(ids).not.toContain(missing)
-    expect(wrapper.text()).not.toMatch(/coming soon|placeholder|to be added/i)
-  })
+      for (const section of wrapper.findAll('section.part')) {
+        const body = clean(section.text()).replace(clean(section.find('.part-head').text()), '')
+        expect(body.length, section.attributes('id')).toBeGreaterThan(30)
+      }
+      expect(wrapper.text()).not.toMatch(/coming soon|placeholder|to be added/i)
+    })
 
-  it('never leaves a section empty', async () => {
-    const { wrapper } = await mountWith(LessonContent, { lesson: fixtureLesson })
+    it('never skips a heading level, and never repeats an id', async () => {
+      const { wrapper } = await mountWith(component, { lesson: fixtureLesson })
+      const levels = wrapper.findAll('h2, h3, h4, h5, h6').map((heading) => Number(heading.element.tagName[1]))
+      const ids = wrapper.findAll('[id]').map((element) => element.attributes('id'))
 
-    for (const section of wrapper.findAll('section.part')) {
-      const body = clean(section.text()).replace(clean(section.find('.part-head').text()), '')
-      expect(body.length, section.attributes('id')).toBeGreaterThan(30)
-    }
-  })
+      expect(levels[0]).toBe(2)
+      levels.forEach((level, index) => {
+        if (index > 0) expect(level - levels[index - 1], `heading ${index + 1}`).toBeLessThanOrEqual(1)
+      })
+      expect(new Set(ids).size).toBe(ids.length)
+    })
 
-  it('never skips a heading level', async () => {
-    const { wrapper } = await mountWith(LessonContent, { lesson: fixtureLesson })
-    const levels = wrapper.findAll('h2, h3, h4, h5, h6').map((heading) => Number(heading.element.tagName[1]))
+    it('links only to pages that exist', async () => {
+      const { wrapper, router } = await mountWith(component, { lesson: fixtureLesson })
 
-    expect(levels[0]).toBe(2)
-    levels.forEach((level, index) => {
-      if (index > 0) expect(level - levels[index - 1], `heading ${index + 1}`).toBeLessThanOrEqual(1)
+      expect(brokenLinks(wrapper, router)).toEqual([])
     })
   })
+}
 
+describesAPhase('LessonLearn', LessonLearn, 'learn')
+describesAPhase('LessonExperiment', LessonExperiment, 'experiment')
+describesAPhase('LessonUnderstand', LessonUnderstand, 'understand')
+
+describe('LessonLearn', () => {
   it('lists the new words with their meanings', async () => {
-    const { wrapper } = await mountWith(LessonContent, { lesson: fixtureLesson })
+    const { wrapper } = await mountWith(LessonLearn, { lesson: fixtureLesson })
     const words = wrapper.findAll('#new-words .word')
 
     expect(words.map((word) => [word.find('dt').text(), word.find('dd').text()])).toEqual(
@@ -371,7 +479,7 @@ describe('LessonContent', () => {
   })
 
   it('sets the everyday picture apart as a card', async () => {
-    const { wrapper } = await mountWith(LessonContent, { lesson: fixtureLesson })
+    const { wrapper } = await mountWith(LessonLearn, { lesson: fixtureLesson })
     const card = wrapper.find('#everyday-picture .card')
 
     expect(card.find('.card-label').text()).toBe('Think of it like this')
@@ -379,15 +487,28 @@ describe('LessonContent', () => {
   })
 
   it('draws the illustration with its description and caption', async () => {
-    const { wrapper } = await mountWith(LessonContent, { lesson: fixtureLesson })
+    const { wrapper } = await mountWith(LessonLearn, { lesson: fixtureLesson })
     const figure = wrapper.find('#picture figure')
 
     expect(figure.find('svg').attributes('role')).toBe('img')
     expect(figure.find('figcaption').text()).toBe('Each value sits in its own numbered place.')
   })
 
+  it('runs the animated demonstration on the input the lesson gives, with no way to change it', async () => {
+    const { wrapper } = await mountWith(LessonLearn, { lesson: fixtureLesson })
+    const demo = wrapper.find('#watch-it-run')
+
+    expect(demo.find('.part-lead').text()).toBe(fixtureLesson.demo.intro)
+    expect(demo.find('.viz').attributes('aria-label')).toBe('A loop adding up a list')
+    expect(demo.find('.viz .code-pre').text()).toContain('const prices = [7, 3, 9]')
+    expect(demo.findAll('.viz .cell-box').map((cell) => cell.text())).toEqual(['7', '3', '9'])
+    // The input belongs to the lesson here. Changing it is what the Experiment phase is for.
+    expect(demo.find('form').exists()).toBe(false)
+    expect(demo.findAll('input[type="text"]')).toHaveLength(0)
+  })
+
   it('explains time and space in plain words, with the three cases', async () => {
-    const { wrapper } = await mountWith(LessonContent, { lesson: fixtureLesson })
+    const { wrapper } = await mountWith(LessonLearn, { lesson: fixtureLesson })
     const rows = wrapper.findAll('#time table tr').map((row) => [row.find('th').text(), row.find('td').text()])
 
     expect(wrapper.find('#time .part-lead').text()).toContain('time complexity')
@@ -403,7 +524,7 @@ describe('LessonContent', () => {
   })
 
   it('lists good points and bad points side by side', async () => {
-    const { wrapper } = await mountWith(LessonContent, { lesson: fixtureLesson })
+    const { wrapper } = await mountWith(LessonLearn, { lesson: fixtureLesson })
     const sides = wrapper.findAll('#good-and-bad .side')
 
     expect(sides.map((side) => side.find('h3').text())).toEqual(['Good points', 'Bad points'])
@@ -412,7 +533,7 @@ describe('LessonContent', () => {
   })
 
   it('shows each mistake with what goes wrong and what works', async () => {
-    const { wrapper } = await mountWith(LessonContent, { lesson: fixtureLesson })
+    const { wrapper } = await mountWith(LessonLearn, { lesson: fixtureLesson })
     const [first, second] = wrapper.findAll('#mistakes .callout')
 
     expect(first.find('.callout-title').text()).toBe('Counting from one')
@@ -421,14 +542,82 @@ describe('LessonContent', () => {
     expect(second.find('.mistake-code').exists()).toBe(false)
   })
 
-  it('shows where the idea is used', async () => {
-    const { wrapper } = await mountWith(LessonContent, { lesson: fixtureLesson })
+  it('shows where the idea is used, and ends with the points to remember', async () => {
+    const { wrapper } = await mountWith(LessonLearn, { lesson: fixtureLesson })
 
     expect(wrapper.findAll('#uses .use h3').map((title) => title.text())).toEqual(['A playlist', 'A leaderboard'])
+    expect(wrapper.findAll('#summary li').map((point) => point.text())).toEqual(fixtureLesson.takeaways)
+    expect(wrapper.findAll('section.part').at(-1).attributes('id')).toBe('summary')
+  })
+
+  it('holds no quiz, no interview questions and no exercises: those belong to Understand', async () => {
+    const { wrapper } = await mountWith(LessonLearn, { lesson: fixtureLesson })
+
+    expect(wrapper.find('.quiz').exists()).toBe(false)
+    expect(wrapper.find('.question').exists()).toBe(false)
+    expect(wrapper.find('.exercise').exists()).toBe(false)
+  })
+})
+
+describe('LessonExperiment', () => {
+  it('puts the input in the learner hands: a box to type in, ready-made inputs and a random one', async () => {
+    const { wrapper } = await mountWith(LessonExperiment, { lesson: fixtureLesson })
+    const editor = wrapper.find('form.editor')
+
+    expect(wrapper.find('.part-lead').text()).toBe(fixtureLesson.experiment.intro)
+    expect(editor.find('label').text()).toBe('Prices')
+    expect(editor.find('input').element.value).toBe('3, 5, 2')
+    expect(editor.findAll('button').map((button) => button.text())).toEqual([
+      'The example',
+      'An empty basket',
+      'One item',
+      'Six items',
+      'Free items',
+      'Surprise me',
+    ])
+  })
+
+  it('runs the real code again when the input changes', async () => {
+    const { wrapper } = await mountWith(LessonExperiment, { lesson: fixtureLesson })
+
+    await wrapper.find('form.editor input').setValue('10, 20')
+    await flushPromises()
+
+    expect(wrapper.find('.viz .code-pre').text()).toContain('const prices = [10, 20]')
+    expect(wrapper.findAll('.viz .cell-box').map((cell) => cell.text())).toEqual(['10', '20'])
+  })
+
+  it('lists the things worth trying', async () => {
+    const { wrapper } = await mountWith(LessonExperiment, { lesson: fixtureLesson })
+    const tasks = wrapper.find('.tasks')
+
+    expect(tasks.find('h3').text()).toBe('Things to try')
+    expect(tasks.findAll('ol li').map((task) => task.text())).toEqual(fixtureLesson.experiment.tasks)
+  })
+
+  it('says when the learner has followed a run to its last step', async () => {
+    const { wrapper } = await mountWith(LessonExperiment, { lesson: fixtureLesson })
+    expect(wrapper.emitted('finished')).toBeUndefined()
+
+    wrapper.find('.viz').element.focus()
+    await wrapper.find('.viz').trigger('keydown', { key: 'End' })
+
+    expect(wrapper.emitted('finished')).toHaveLength(1)
+  })
+})
+
+describe('LessonUnderstand', () => {
+  it('starts with the quiz, and says how it is marked', async () => {
+    const { wrapper } = await mountWith(LessonUnderstand, { lesson: fixtureLesson })
+    const quiz = wrapper.find('#quiz')
+
+    expect(clean(quiz.find('.part-lead').text())).toContain('5 questions on this lesson.')
+    expect(clean(quiz.find('.part-lead').text())).toContain('Getting 70% or more is a pass, and a pass marks the lesson as finished.')
+    expect(quiz.find('.quiz-count').text()).toBe('Question 1 of 5')
   })
 
   it('explains what an interview is before the questions, and shows every question and exercise', async () => {
-    const { wrapper } = await mountWith(LessonContent, { lesson: fixtureLesson })
+    const { wrapper } = await mountWith(LessonUnderstand, { lesson: fixtureLesson })
 
     expect(wrapper.find('#interview .part-lead').text()).toContain('you answer questions while someone listens')
     expect(wrapper.findAll('#interview .question')).toHaveLength(fixtureLesson.interview.length)
@@ -436,14 +625,8 @@ describe('LessonContent', () => {
     expect(wrapper.findAll('#practice .card-label').map((label) => label.text())).toEqual(['Exercise 1', 'Exercise 2', 'Exercise 3'])
   })
 
-  it('ends with the points to remember', async () => {
-    const { wrapper } = await mountWith(LessonContent, { lesson: fixtureLesson })
-
-    expect(wrapper.findAll('#summary li').map((point) => point.text())).toEqual(fixtureLesson.takeaways)
-  })
-
   it('links a related lesson to its page, and a related topic to its place on the curriculum map', async () => {
-    const { wrapper, router } = await mountWith(LessonContent, { lesson: fixtureLesson })
+    const { wrapper } = await mountWith(LessonUnderstand, { lesson: fixtureLesson })
     const [lesson, topic] = wrapper.findAll('#related .related-item')
 
     expect(lesson.find('.label').text()).toBe('Lesson')
@@ -454,22 +637,14 @@ describe('LessonContent', () => {
     expect(topic.find('.label').text()).toBe('Topic')
     expect(topic.find('a').text()).toBe('Searching')
     expect(topic.find('a').attributes('href')).toBe('/learn#topic-searching')
-    expect(brokenLinks(wrapper, router)).toEqual([])
   })
 
   it('marks a related topic that has no lessons yet, and not one that has', async () => {
     const lesson = { ...fixtureLesson, related: [...fixtureLesson.related, { module: 'strings', why: 'Text, stored as a row of characters.' }] }
-    const { wrapper } = await mountWith(LessonContent, { lesson })
+    const { wrapper } = await mountWith(LessonUnderstand, { lesson })
     const tags = wrapper.findAll('#related .related-item').map((item) => item.find('.tag').exists())
 
     expect(tags).toEqual([false, true, false])
     expect(wrapper.findAll('#related .related-item')[1].find('.tag').text()).toBe('Not built yet')
-  })
-
-  it('never repeats an id', async () => {
-    const { wrapper } = await mountWith(LessonContent, { lesson: fixtureLesson })
-    const ids = wrapper.findAll('[id]').map((element) => element.attributes('id'))
-
-    expect(new Set(ids).size).toBe(ids.length)
   })
 })

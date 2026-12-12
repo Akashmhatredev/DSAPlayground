@@ -2,6 +2,7 @@
 // of it. They need no store and no clock: data in, answer out.
 import { describe, expect, it } from 'vitest'
 import {
+  PHASES,
   PROGRESS_VERSION,
   RECENT_LIMIT,
   WEAK_TOPIC_THRESHOLD,
@@ -37,7 +38,7 @@ const quiz = (last, best = last, attempts = 1) => ({ attempts, last, best })
 
 describe('emptyProgress', () => {
   it('has every section and nothing in any of them', () => {
-    expect(emptyProgress()).toEqual({ lessons: {}, exercises: {}, quizzes: {}, bookmarks: {}, activeDays: [] })
+    expect(emptyProgress()).toEqual({ lessons: {}, exercises: {}, quizzes: {}, bookmarks: {}, phases: {}, activeDays: [] })
     expect(isEmptyProgress(emptyProgress())).toBe(true)
   })
 
@@ -55,6 +56,7 @@ describe('isEmptyProgress', () => {
     ['an exercise', { exercises: { 'arrays-intro': { first: { attempts: 1, completedAt: null } } } }],
     ['a quiz', { quizzes: { 'arrays-intro': quiz(score(1, 2)) } }],
     ['a bookmark', { bookmarks: { 'arrays-intro': 5 } }],
+    ['a finished phase', { phases: { 'arrays-intro': { learn: 5 } } }],
     ['an active day', { activeDays: ['2026-12-11'] }],
   ])('is false as soon as there is %s', (label, parts) => {
     expect(isEmptyProgress(progressWith(parts))).toBe(false)
@@ -105,6 +107,7 @@ describe('cleanProgress', () => {
       },
       quizzes: { 'arrays-intro': { attempts: 2, last: score(3, 5, 290), best: score(4, 5, 260) } },
       bookmarks: { 'array-reading': 410 },
+      phases: { 'arrays-intro': { learn: 120, experiment: 200, understand: 290 }, 'array-reading': { learn: 420 } },
       activeDays: ['2026-12-10', '2026-12-11'],
     }
 
@@ -221,6 +224,19 @@ describe('cleanProgress', () => {
     expect(cleanProgress(raw).bookmarks).toEqual({ 'arrays-intro': 5 })
   })
 
+  it('keeps the phases that have a usable time, and drops everything else about phases', () => {
+    const raw = {
+      phases: {
+        'arrays-intro': { learn: 100, experiment: 'yes', understand: 300, revise: 400 },
+        'array-reading': { learn: -1 },
+        'strings-intro': 'done',
+        'Not An Id': { learn: 100 },
+      },
+    }
+
+    expect(cleanProgress(raw).phases).toEqual({ 'arrays-intro': { learn: 100, understand: 300 } })
+  })
+
   it('keeps each real active day once, oldest first', () => {
     const raw = { activeDays: ['2026-12-11', '2026-12-09', '2026-12-11', '2026-02-30', 'today', 5, null, '2026-12-10'] }
 
@@ -233,8 +249,25 @@ describe('cleanProgress', () => {
 })
 
 describe('migrateProgress', () => {
-  it('starts at version 1', () => {
-    expect(PROGRESS_VERSION).toBe(1)
+  it('is at version 2, which added the phases of a lesson', () => {
+    expect(PROGRESS_VERSION).toBe(2)
+    expect(PHASES).toEqual(['learn', 'experiment', 'understand'])
+  })
+
+  it('brings version 1 data up to date: phases start empty and everything else is kept', () => {
+    const old = {
+      lessons: { 'arrays-intro': { firstVisitedAt: 1, lastVisitedAt: 2, completedAt: 2 } },
+      exercises: {},
+      quizzes: { 'arrays-intro': { attempts: 1, last: { correct: 3, total: 5, at: 2 }, best: { correct: 3, total: 5, at: 2 } } },
+      bookmarks: { 'arrays-intro': 1 },
+      activeDays: ['2026-12-10'],
+    }
+    const migrated = migrateProgress(old, 1)
+
+    expect(migrated).toEqual({ ...old, phases: {} })
+    expect(cleanProgress(migrated)).toEqual({ ...old, phases: {} })
+    // The data handed in is not altered.
+    expect(old.phases).toBeUndefined()
   })
 
   it('returns data from the current version unchanged', () => {

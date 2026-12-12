@@ -33,6 +33,7 @@ const phases = [
     title: 'Experiment',
     figure: FigureExperiment,
     text: 'Then you run it. Press play, or go one step at a time, forwards or backwards. Change the numbers and the animation changes with them, because it is the real method running and not a recording.',
+    ready: true,
   },
   {
     id: 'understand',
@@ -40,6 +41,7 @@ const phases = [
     title: 'Understand',
     figure: FigureUnderstand,
     text: 'Then you check yourself. Short questions, each with an explanation whether you were right or wrong, and problems to solve on your own.',
+    ready: true,
   },
 ]
 
@@ -62,6 +64,7 @@ const differences = [
   {
     title: 'The animations are real.',
     text: 'Each animation is made by running the actual method on your numbers and recording every step it takes. Nothing is drawn by hand to look right.',
+    ready: true,
   },
   {
     title: 'No word goes unexplained.',
@@ -79,14 +82,14 @@ const firstTopic = modules.find((module) => module.lessons.length > 0)
 const built = [
   'This page',
   'The curriculum map',
-  ...(firstTopic ? [`The first ${totals.lessons} lessons: ${firstTopic.title.toLowerCase()}`] : []),
+  ...(firstTopic
+    ? [`The first ${totals.lessons} lessons: ${firstTopic.title.toLowerCase()}, each with an animation and a quiz`]
+    : []),
   'The dashboard, which keeps track of what you finish',
   'The design system',
 ]
 const notBuilt = [
   totals.lessons === 0 ? 'Lessons' : `Lessons for the other ${totals.modules - totals.builtModules} topics`,
-  'Animations',
-  'Quizzes',
   'The place to write and run code',
   'Interview practice',
 ]
@@ -139,8 +142,8 @@ const notBuilt = [
           {{ ' ' }}
           <span v-if="totals.lessons === 0">This page and the curriculum map are ready. The lessons are not, yet.</span>
           <span v-else>
-            The first {{ totals.lessons }} lessons are ready to read. The animations, the quizzes and the other
-            {{ totals.modules - totals.builtModules }} topics are not, yet.
+            The first {{ totals.lessons }} lessons are ready: read them, run their animations and take their quizzes.
+            The other {{ totals.modules - totals.builtModules }} topics are not, yet.
           </span>
         </p>
       </div>

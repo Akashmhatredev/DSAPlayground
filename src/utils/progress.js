@@ -12,11 +12,16 @@
 //   quizzes    { [lessonId]: { attempts, last: score, best: score } }
 //              where a score is { correct, total, at }
 //   bookmarks  { [lessonId]: time it was bookmarked }
+//   phases     { [lessonId]: { learn?, experiment?, understand? } }
+//              the time each phase of a lesson was first done
 //   activeDays [ 'YYYY-MM-DD', ... ]  days on which something was finished
 import { isDayKey } from './days'
 
 /** Goes up whenever the saved shape above changes. */
-export const PROGRESS_VERSION = 1
+export const PROGRESS_VERSION = 2
+
+/** The three phases of a lesson, in the order a learner takes them. */
+export const PHASES = Object.freeze(['learn', 'experiment', 'understand'])
 
 /** How many lessons the "recently opened" list holds. */
 export const RECENT_LIMIT = 8
@@ -26,12 +31,16 @@ export const WEAK_TOPIC_THRESHOLD = 70
 
 /** Progress with nothing recorded. */
 export function emptyProgress() {
-  return { lessons: {}, exercises: {}, quizzes: {}, bookmarks: {}, activeDays: [] }
+  return { lessons: {}, exercises: {}, quizzes: {}, bookmarks: {}, phases: {}, activeDays: [] }
 }
 
 // One function per old version, turning that version's data into the next
-// version's. Version 1 is the first, so there is nothing to convert yet.
-const migrations = {}
+// version's.
+const migrations = {
+  // Version 2 added the phases of a lesson. Nothing had been recorded about
+  // them before, so they start empty and everything else is kept.
+  1: (data) => ({ ...data, phases: {} }),
+}
 
 /** Brings progress saved by an older version up to date, or returns null if it cannot. */
 export function migrateProgress(data, fromVersion) {
@@ -118,6 +127,13 @@ function cleanQuiz(value) {
   }
 }
 
+function cleanPhases(value) {
+  if (!isRecord(value)) return null
+
+  const done = PHASES.filter((phase) => isTime(value[phase])).map((phase) => [phase, value[phase]])
+  return done.length > 0 ? Object.fromEntries(done) : null
+}
+
 /**
  * Turns anything at all into well-formed progress. Parts that fit the shape
  * are kept; everything else is dropped. Cleaning clean data changes nothing.
@@ -131,6 +147,7 @@ export function cleanProgress(raw) {
     exercises: cleanEntries(source.exercises, cleanExerciseSet),
     quizzes: cleanEntries(source.quizzes, cleanQuiz),
     bookmarks: cleanEntries(source.bookmarks, timeOrNull),
+    phases: cleanEntries(source.phases, cleanPhases),
     activeDays: [...new Set(days)].sort(),
   }
 }
@@ -139,7 +156,7 @@ export function cleanProgress(raw) {
 export function isEmptyProgress(progress) {
   return (
     progress.activeDays.length === 0 &&
-    [progress.lessons, progress.exercises, progress.quizzes, progress.bookmarks].every(
+    [progress.lessons, progress.exercises, progress.quizzes, progress.bookmarks, progress.phases].every(
       (section) => Object.keys(section).length === 0,
     )
   )

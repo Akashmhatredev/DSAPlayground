@@ -22,11 +22,14 @@ export const routes = [
     },
   },
   {
+    // A lesson has three phases. The first, "learn", has the plain address
+    // /learn/<lesson>; the others add their name: /learn/<lesson>/experiment.
     // The page replaces this title and description with the lesson's own once it has loaded.
-    path: '/learn/:lessonId',
+    path: '/learn/:lessonId/:phase(experiment|understand)?',
     name: 'lesson',
     component: () => import('@/pages/LessonPage.vue'),
-    props: true,
+    // Addresses are matched without regard to capitals, so the phase is put in lower case here.
+    props: (route) => ({ lessonId: route.params.lessonId, phase: (route.params.phase || 'learn').toLowerCase() }),
     meta: {
       title: 'Lesson',
       description:
