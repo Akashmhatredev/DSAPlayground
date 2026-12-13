@@ -80,7 +80,7 @@ When the validator reports that you used a word too early, do not look for a way
 
 Ordinary words that happen to be technical terms need care. "Call", "return", "state" and "type" are all easy to use without noticing. Where a common word would be awkward to ban, teach a phrase instead: this curriculum teaches "function call" and "return value", not "call" and "return".
 
-The validator only knows the words that lessons already list. It cannot stop you borrowing a word from a topic that has no lessons yet, so that is your job. Until its topic is written, do not use "array", "recursion", "sort", "binary search", "stack", "queue", "pointer", "tree" or "graph". Say "list", "a function that calls itself", "put in order", "the halving method" and "mark". The lessons on complexity do this throughout, so that the topics after them can teach those words properly.
+The validator only knows the words that lessons already list. It cannot stop you borrowing a word from a topic that has no lessons yet, so that is your job. Until its topic is written, do not use "recursion", "sort" (or "sorted"), "binary search", "linear search", "stack", "queue", "pointer", "tree", "graph", "hash" or "linked list", not even as the name of a variable in a walkthrough. Say "a function that calls itself", "put in order", "the halving method" and "mark". The lessons on complexity, arrays and strings do this throughout, so that the topics after them can teach those words properly. ("Array" is taught in `arrays-intro`; lessons before it say "list".)
 
 ### Explain the idea twice
 
@@ -233,6 +233,7 @@ Three visualizers are not recordings of a run but things to adjust. For these, `
 
 | Visualizer | What it is | Settings |
 | --- | --- | --- |
+| `array-lab` | The learner's own array and seven operations: read, change, insert, delete, add to the end, remove from the end, find. Each runs for real, is counted, and is listed beside the others. | `start` (up to 10 whole numbers), `operations` (which to offer: `get`, `set`, `insert`, `delete`, `push`, `pop`, `find`), `operation` (the one chosen first) |
 | `step-counter` | Real code that counts its own steps, for a size the learner chooses, with a chart of the counts. | `program` (`constant`, `loop`, `grid`, `pairs`, `halving`, `doubling`), `size`, `programs` (which of them to offer), `names` (`false` hides the name of the growth rate) |
 | `growth-rates` | The seven growth rates on one chart. | `size` (2 to 30), `curves` (growth ids), `scale` (`linear` or `log`) |
 | `bounds` | Does a step count stay under, over or between multiples of a simpler function? | `f`, `g`, `claim` (`upper`, `lower`, `tight`), `constant`, `lowerConstant`, `start`, `claims` (which of them to offer) |
@@ -246,7 +247,7 @@ experiment: {
 },
 ```
 
-Use the settings to keep an explorer inside what the lesson has taught. A lesson before `common-growth-rates` sets `names: false`. A lesson that has only taught Big O sets `claims: ['upper']`, so that Big Omega and Big Theta never appear. The content tests run each explorer's own check on the settings you give.
+Use the settings to keep an explorer inside what the lesson has taught. A lesson before `common-growth-rates` sets `names: false`. A lesson that has only taught Big O sets `claims: ['upper']`, so that Big Omega and Big Theta never appear. A lesson that has not yet taught inserting gives the array lab `operations: ['get', 'set']`. The content tests run each explorer's own check on the settings you give.
 
 ## The quiz
 
@@ -294,8 +295,8 @@ Its default export:
 | --- | --- |
 | `id` | The file name. |
 | `title` | What it shows, as a short heading. |
-| `views` | The pictures to draw, in order: `'array'`, `'variables'`, `'memory'`. |
-| `inputs` | One field for each value the learner can change: `{ name, label, kind, min, max, hint }`, with `kind` `'number'` or `'number-list'` (which also takes `minItems` and `maxItems`). The hint states the limits. A field of kind `'choice'` has `options: [{ value, label }]` instead of limits, for choosing between ways of doing the same job. |
+| `views` | The pictures to draw, in order: `'array'`, `'grid'`, `'string'`, `'variables'`, `'memory'`. |
+| `inputs` | One field for each value the learner can change: `{ name, label, kind, min, max, hint }`, with `kind` `'number'` or `'number-list'` (which also takes `minItems` and `maxItems`). The hint states the limits. Other kinds: `'choice'`, with `options: [{ value, label }]`, for choosing between ways of doing the same job; `'number-grid'`, with `maxRows` and `maxColumns`, typed as rows with a slash between them (`1 2 3 / 4 5 6`); `'text'`, with `minLength` and `maxLength`, letters and spaces only, so that it can be written into code as it is. |
 | `presets` | Ready-made inputs, `{ label, input }`, the lesson's worked example first, then the edge cases. |
 | `random` | A function that returns a random input that follows the rules. |
 | `complexity` | `{ time, space }`: how the work and the memory grow, in sentences. These are estimates, and the page shows them apart from the counted steps of the run. |
@@ -330,6 +331,20 @@ The rules:
 - **Add a test case** for the new visualizer to `cases` in [tests/unit/visualizer-tracers.test.js](tests/unit/visualizer-tracers.test.js): the inputs to try and the right answer worked out directly. A visualizer without one fails the suite.
 
 A new kind of picture (a tree, a linked list) is a new view in `src/visualizers/views/`, used by every visualizer that needs it. It must describe itself in words for a screen reader, and animate only through `canAnimate()` so that it stays still for learners who ask for less motion.
+
+**The array view** (`'array'`) draws a list as numbered places. Besides the states and pointers, a step can give it:
+
+- `capacity`: how many places the storage has. The places past the last item are drawn empty, so a growing array can show its spare room.
+- `moves: [{ from, to }]`: values that have just been copied from one position to another. Each is marked with an arrow and slides in from where it came from. Record **one step per shift**, so that a learner sees every element move.
+- `outside`: a position that was asked for and does not exist. It is drawn as a dashed ghost, and a pointer may point at it.
+
+A long list scrolls inside its own box, which can be scrolled with the keyboard, so keep the row in one line rather than wrapping it.
+
+**The grid view** (`'grid'`) draws `grid: { name, rows, active?, compared?, changed?, done?, pointers? }`. The states are lists of `[row, column]`, and a pointer is `{ row }`, `{ column }` or both.
+
+**The string view** (`'string'`) draws `strings: [{ name, text, status, ... }]`, one row of characters for each. A string cannot be changed, so never show one being edited: when the code makes a new string, give it `status: 'new'`, and, where it helps, show the one it replaced with `status: 'old'` under a different name (`'result, before'`). A space is drawn as a dot.
+
+**Operations on an array** are written once, in `src/visualizers/arrayOps.js`, as real code that counts every element it moves and every other element it reads or writes. The array lab and the lesson visualizers for reading, changing and inserting all use them, through `operationTrace(id, items, args)`. A new operation goes there, with its program, its counts and its tests in `tests/unit/array-ops.test.js`.
 
 **The memory view** (`'memory'`) shows the extra memory a run is using, beside another way of doing the same job. The count is not typed in: it is worked out from the variables each step holds, one cell for a single value and one for each item of a list the code has built. So pass every variable the code really has, and leave the input out of `variables`. Give the other way's run as the second argument of `finish`:
 
@@ -379,6 +394,7 @@ The rules:
 | Quiz: the right answer is accepted; `output` answers are what the code prints; every `blank` answer works; a `bug` misbehaves and its fix works | `tests/unit/content.test.js` |
 | Every visualizer gives the right answer on many inputs, the smallest and largest allowed among them, and its shown code prints what its last step says | `tests/unit/visualizer-tracers.test.js` |
 | Every piece of code in the step counter takes exactly the number of steps its formula says, at every size it allows | `tests/unit/visualizer-counting.test.js` |
+| Every array operation gives the same array as JavaScript's own methods, moves n − i items to insert and n − i − 1 to delete, and shows code that prints what it did | `tests/unit/array-ops.test.js` |
 | The bounds explorer's verdicts agree with checking every n one at a time | `tests/unit/bounds.test.js` |
 
 The checks cannot tell whether a lesson is clear, kind and correct. Read it aloud once before you call it done.

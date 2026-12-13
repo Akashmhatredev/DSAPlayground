@@ -87,6 +87,89 @@ const cases = {
     // Swapping in place rearranges the list on purpose.
     changesList: true,
   },
+  'array-access': {
+    inputs: lists(definitions['array-access'].inputs[0], 71).flatMap((numbers) => [-3, -1, 0, numbers.length - 1, numbers.length, 10].map((index) => ({ numbers, index }))),
+    answer: ({ numbers, index }) => numbers[index],
+    mostSteps: () => 4,
+  },
+  'array-update': {
+    inputs: lists(definitions['array-update'].inputs[0], 73).flatMap((numbers) => [-2, 0, numbers.length - 1, numbers.length, 9].map((index) => ({ numbers, index, value: 42 }))),
+    answer: ({ numbers, index, value }) => {
+      const copy = [...numbers]
+      if (index >= 0 && index < numbers.length) copy[index] = value
+      return copy
+    },
+    mostSteps: () => 5,
+    changesList: true,
+  },
+  'array-insert': {
+    inputs: lists(definitions['array-insert'].inputs[0], 79).flatMap((numbers) =>
+      [-1, 0, Math.floor(numbers.length / 2), numbers.length, numbers.length + 1].filter((index) => index <= 9).map((index) => ({ numbers, index, value: 42 })),
+    ),
+    answer: ({ numbers, index, value }) => {
+      const copy = [...numbers]
+      if (index >= 0 && index <= numbers.length) copy.splice(index, 0, value)
+      return copy
+    },
+    mostSteps: ({ numbers }) => 6 + numbers.length,
+    changesList: true,
+  },
+  'array-traverse': {
+    inputs: lists(definitions['array-traverse'].inputs[0], 83).flatMap((numbers) => ['sum', 'largest', 'count'].map((job) => ({ numbers, job, target: numbers[0] ?? 0 }))),
+    answer: ({ numbers, job, target }) => (job === 'sum' ? sum(numbers) : job === 'largest' ? largest(numbers) : numbers.filter((number) => number === target).length),
+    mostSteps: ({ numbers }) => 4 + numbers.length,
+  },
+  'dynamic-push': {
+    inputs: lists(definitions['dynamic-push'].inputs[0], 89).flatMap((values) => [1, 2, 3, 4].map((capacity) => ({ values, capacity }))),
+    answer: ({ values, capacity }) => {
+      // Worked out the short way: the capacity doubles whenever a push finds it full, and growing copies every value so far.
+      let places = capacity
+      let copies = 0
+      values.forEach((unused, length) => {
+        if (length === places) {
+          copies += length
+          places *= 2
+        }
+      })
+      return [values.length, places, copies]
+    },
+    mostSteps: ({ values }) => 6 + 3 * values.length + 2 * 2 * values.length + 8,
+    changesList: true,
+    codeShows: ({ values, capacity }) => [`let capacity = ${capacity}`, ...values.map((value) => `push(${value})`)],
+  },
+  'grid-walk': {
+    inputs: [
+      ...[[[0]], [[1, 2, 3], [4, 5, 6]], [[99, 99, 99, 99, 99], [0, 0, 0, 0, 0], [1, 2, 3, 4, 5], [5, 4, 3, 2, 1]], [[7], [8], [9], [1]], [[2, 4, 6, 8, 10]]],
+      // Twenty more of every shape allowed, with repeatable "random" values.
+      ...Array.from({ length: 20 }, (unused, seed) => {
+        const pick = sequence(seed + 101)
+        const rows = pick(1, 4)
+        const columns = pick(1, 5)
+        return Array.from({ length: rows }, () => Array.from({ length: columns }, () => pick(0, 99)))
+      }),
+    ].flatMap((grid) => ['rows', 'columns'].map((job) => ({ grid, job }))),
+    answer: ({ grid, job }) => (job === 'rows' ? grid.map(sum) : grid[0].map((unused, column) => sum(grid.map((row) => row[column])))),
+    mostSteps: ({ grid }) => 2 + 2 * Math.max(grid.length, grid[0].length) + grid.length * grid[0].length,
+    codeShows: ({ grid }) => grid.map((row) => `[${row.join(', ')}],`),
+  },
+  'string-edit': {
+    inputs: ['a', 'cat', 'Lockers', 'abcdefghij', 'hello world'.slice(0, 10), 'Mississipi'].flatMap((word) => [0, 1, word.length - 1, word.length, 9].filter((index) => index >= 0 && index <= 9).flatMap((index) => ['x', 'Q'].map((letter) => ({ word, index, letter })))),
+    answer: ({ word, index, letter }) => [...word].map((char, position) => (position === index ? letter : char)).join(''),
+    mostSteps: ({ word }) => 8 + word.length,
+  },
+  'string-ops': {
+    inputs: ['a', 'aa', 'ab', 'level', 'lever', 'Anna', 'noon', 'rotor', 'banana', 'stressed', 'never odd or even', 'abcdefghijkl'].map((text) => text.slice(0, 12)).flatMap((text) => ['reverse', 'palindrome', 'count'].flatMap((job) => ['a', text[0]].map((letter) => ({ text, job, letter: letter === ' ' ? 'z' : letter })))),
+    answer: ({ text, job, letter }) => (job === 'reverse' ? [...text].reverse().join('') : job === 'palindrome' ? text === [...text].reverse().join('') : [...text].filter((char) => char === letter).length),
+    mostSteps: ({ text }) => 6 + 2 * text.length,
+  },
+  'string-building': {
+    inputs: ['a', 'ab', 'xyz'].flatMap((piece) => [1, 2, 3, 5, 8].flatMap((count) => ['join-each', 'collect'].map((method) => ({ piece, count, method })))).concat(
+      ['no', 'abc'].flatMap((piece) => [4, 6, 7].flatMap((count) => ['join-each', 'collect'].map((method) => ({ piece, count, method })))),
+    ),
+    // In the simple picture of strings, joining copies every character of the new string.
+    answer: ({ piece, count, method }) => (method === 'collect' ? piece.length * count : (piece.length * count * (count + 1)) / 2),
+    mostSteps: ({ count }) => 10 + count,
+  },
   'search-cases': {
     inputs: lists(definitions['search-cases'].inputs[0], 61).flatMap((numbers) => [
       { numbers, first: numbers[0], second: 98 },
@@ -104,16 +187,26 @@ const frozen = (input) => Object.freeze(Object.fromEntries(Object.entries(input)
 describe('the visualizer registry', () => {
   it('finds every visualizer the lessons use', () => {
     expect(visualizerIds).toEqual([
+      'array-access',
+      'array-insert',
+      'array-lab',
+      'array-traverse',
+      'array-update',
       'basket-total',
       'bounds',
+      'dynamic-push',
       'function-call',
       'grade-branch',
+      'grid-walk',
       'growth-rates',
       'largest-bug',
       'largest-steps',
       'reverse-memory',
       'search-cases',
       'step-counter',
+      'string-building',
+      'string-edit',
+      'string-ops',
       'sum-loop',
     ])
   })
@@ -141,17 +234,23 @@ describe.each(tracerIds.map((id) => [id, definitions[id], cases[id]]))('visualiz
     it('says what it shows and which pictures to draw', () => {
       expect(definition.title.length).toBeGreaterThan(10)
       expect(definition.views.length).toBeGreaterThan(0)
-      for (const view of definition.views) expect(['array', 'variables', 'memory']).toContain(view)
+      for (const view of definition.views) expect(['array', 'grid', 'string', 'variables', 'memory']).toContain(view)
     })
 
     it('describes every input with a label, limits and a hint that states them', () => {
       expect(definition.inputs.length).toBeGreaterThan(0)
       for (const field of definition.inputs) {
         expect(field.label, field.name).toBeTruthy()
-        expect(['number', 'number-list', 'choice']).toContain(field.kind)
+        expect(['number', 'number-list', 'choice', 'number-grid', 'text']).toContain(field.kind)
         if (field.kind === 'choice') {
           expect(field.options.length, field.name).toBeGreaterThanOrEqual(2)
           for (const option of field.options) expect(option.label, field.name).toBeTruthy()
+          continue
+        }
+        if (field.kind === 'text') {
+          expect(field.minLength).toBeLessThanOrEqual(field.maxLength)
+          expect(field.maxLength, field.name).toBeLessThanOrEqual(12)
+          expect(field.hint, field.name).toMatch(/\d/)
           continue
         }
         expect(field.min).toBeLessThanOrEqual(field.max)
@@ -195,7 +294,9 @@ describe.each(tracerIds.map((id) => [id, definitions[id], cases[id]]))('visualiz
       for (const input of inputs) {
         const { result } = definition.trace(input)
         expect(result.text, JSON.stringify(input)).toMatch(/^[A-Za-z].{10,}\.$/)
-        expect(result.text, JSON.stringify(input)).toContain(String([result.answer].flat()[0]))
+        const first = [result.answer].flat()[0]
+        // An answer that is an empty array has no first item to look for.
+        if (!(Array.isArray(result.answer) && result.answer.length === 0)) expect(result.text, JSON.stringify(input)).toContain(String(first))
       }
     })
 
@@ -247,6 +348,8 @@ describe.each(tracerIds.map((id) => [id, definitions[id], cases[id]]))('visualiz
       for (const input of inputs) {
         for (const step of definition.trace(input).steps) {
           for (const pointer of step.array?.pointers ?? []) {
+            // A pointer may also point at a position that was asked for and does not exist, drawn as a ghost.
+            if (pointer.index === step.array.outside) continue
             expect(pointer.index).toBeGreaterThanOrEqual(0)
             expect(pointer.index).toBeLessThan(step.array.cells.length)
           }
@@ -263,7 +366,9 @@ describe.each(tracerIds.map((id) => [id, definitions[id], cases[id]]))('visualiz
     })
 
     it('changes the steps when the input changes', () => {
-      const [a, b] = [inputs[inputs.length - 1], inputs[inputs.length - 7]]
+      // The last input, and the last one before it that is not the same input.
+      const a = inputs.at(-1)
+      const b = [...inputs].reverse().find((input) => JSON.stringify(input) !== JSON.stringify(a))
 
       expect(JSON.stringify(definition.trace(a).steps)).not.toBe(JSON.stringify(definition.trace(b).steps))
     })
@@ -286,6 +391,10 @@ describe.each(tracerIds.map((id) => [id, definitions[id], cases[id]]))('visualiz
         const input = definition.presets[1].input
         const { code } = definition.trace(input)
 
+        if (check.codeShows) {
+          for (const part of check.codeShows(input)) expect(code).toContain(part)
+          return
+        }
         // A choice between ways of doing the job picks the code. It is not a value in it.
         const typed = definition.inputs.filter((field) => field.kind !== 'choice')
         for (const field of typed) {

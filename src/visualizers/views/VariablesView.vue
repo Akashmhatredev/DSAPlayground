@@ -1,7 +1,6 @@
 <script setup>
-import gsap from 'gsap'
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
-import { canAnimate } from '../motion'
+import { canAnimate, loadGsap, loadedGsap } from '../motion'
 import { formatValue } from '../trace'
 
 const props = defineProps({
@@ -32,6 +31,7 @@ watch(
   () => props.scopes,
   async () => {
     if (!canAnimate()) return
+    const gsap = await loadGsap()
     await nextTick()
     for (const element of root.value?.querySelectorAll('.box.is-new .box-value, .box.is-changed .box-value') ?? []) {
       gsap.fromTo(element, { y: -14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, ease: 'steps(4)', overwrite: true })
@@ -40,7 +40,7 @@ watch(
 )
 
 onBeforeUnmount(() => {
-  if (root.value) gsap.killTweensOf(root.value.querySelectorAll('*'))
+  if (root.value) loadedGsap()?.killTweensOf(root.value.querySelectorAll('*'))
 })
 </script>
 

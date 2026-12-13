@@ -117,7 +117,14 @@ const definitions = [
     summary: 'A list of values kept in order, each with a numbered position.',
     analogy: 'A row of numbered lockers, each holding one thing.',
     topics: ['arrays-and-strings'],
-    lessons: [],
+    lessons: [
+      { id: 'arrays-intro', title: 'Arrays: a row of numbered lockers' },
+      { id: 'array-access-and-update', title: 'Reading and changing an element' },
+      { id: 'array-insert-and-delete', title: 'Inserting and deleting' },
+      { id: 'array-traversal', title: 'Visiting every element' },
+      { id: 'dynamic-arrays', title: 'Dynamic arrays: how push keeps working' },
+      { id: 'two-dimensional-arrays', title: 'Grids: arrays of arrays' },
+    ],
   },
   {
     id: 'strings',
@@ -126,7 +133,11 @@ const definitions = [
     summary: 'Text, stored as a row of single characters.',
     analogy: 'Letter magnets lined up on a fridge door.',
     topics: ['arrays-and-strings'],
-    lessons: [],
+    lessons: [
+      { id: 'strings-intro', title: 'Strings: a row of characters' },
+      { id: 'string-operations', title: 'Turning round, checking and counting' },
+      { id: 'building-strings', title: 'Building strings: the hidden cost of joining' },
+    ],
   },
   {
     id: 'searching',

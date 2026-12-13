@@ -5,6 +5,11 @@
 //   { name, label, kind: 'number', min, max, hint? }
 //   { name, label, kind: 'number-list', min, max, minItems, maxItems, hint? }
 //   { name, label, kind: 'choice', options: [{ value, label }], hint? }
+//   { name, label, kind: 'number-grid', min, max, maxRows, maxColumns, hint? }
+//       rows of numbers, the rows separated by a slash: 1 2 3 / 4 5 6
+//   { name, label, kind: 'text', minLength, maxLength, hint? }
+//       letters and spaces only, so that the text can be written into code as
+//       it is. Spaces at either end are dropped; spaces inside are kept.
 //
 // Numbers are whole numbers. The limits keep a run short enough to follow and
 // small enough to draw, and every message says what the limit is, so that a
@@ -44,6 +49,42 @@ function parseNumberList(field, text) {
   return { value }
 }
 
+function parseNumberGrid(field, text) {
+  const rows = text
+    .split('/')
+    .map((row) => row.split(/[\s,]+/).filter(Boolean))
+    .filter((row) => row.length > 0)
+
+  if (rows.length === 0) return { error: 'Enter at least one row of numbers, such as 1 2 3 / 4 5 6.' }
+  if (rows.flat().some((part) => !WHOLE_NUMBER.test(part))) {
+    return { error: 'Use whole numbers, with a slash between the rows, such as 1 2 3 / 4 5 6.' }
+  }
+  if (rows.length > field.maxRows) return { error: `Use at most ${field.maxRows} rows, so that the grid stays easy to follow.` }
+  if (rows.some((row) => row.length > field.maxColumns)) {
+    return { error: `Use at most ${field.maxColumns} numbers in a row, so that the grid stays easy to follow.` }
+  }
+  if (rows.some((row) => row.length !== rows[0].length)) return { error: 'Every row must have the same number of numbers.' }
+
+  const value = rows.map((row) => row.map(Number))
+  if (value.flat().some((number) => number < field.min || number > field.max)) return { error: `Every number must be ${range(field)}.` }
+  return { value }
+}
+
+const LETTERS_AND_SPACES = /^[A-Za-z ]*$/
+
+function parseText(field, text) {
+  const value = text.trim()
+
+  if (!LETTERS_AND_SPACES.test(value)) return { error: 'Use letters and spaces only.' }
+  if (value.length < field.minLength) {
+    return { error: field.minLength === 1 ? 'Type at least one letter.' : `Type at least ${field.minLength} letters.` }
+  }
+  if (value.length > field.maxLength) {
+    return { error: field.maxLength === 1 ? 'Type a single letter.' : `Use at most ${field.maxLength} characters, so that every step stays easy to follow.` }
+  }
+  return { value }
+}
+
 function parseChoice(field, text) {
   const option = field.options.find((candidate) => String(candidate.value) === text)
   return option ? { value: option.value } : { error: `Choose one of: ${field.options.map((candidate) => candidate.label).join(', ')}.` }
@@ -51,13 +92,18 @@ function parseChoice(field, text) {
 
 /** Reads one field from the text typed for it. Returns { value } or { error }. */
 export function parseField(field, text) {
-  if (field.kind === 'choice') return parseChoice(field, String(text))
-  return field.kind === 'number-list' ? parseNumberList(field, String(text)) : parseNumber(field, String(text))
+  const typed = String(text)
+  if (field.kind === 'choice') return parseChoice(field, typed)
+  if (field.kind === 'number-grid') return parseNumberGrid(field, typed)
+  if (field.kind === 'text') return parseText(field, typed)
+  return field.kind === 'number-list' ? parseNumberList(field, typed) : parseNumber(field, typed)
 }
 
 /** A field's value as the text a learner would type for it. */
 export function formatField(field, value) {
-  return field.kind === 'number-list' ? value.join(', ') : String(value)
+  if (field.kind === 'number-list') return value.join(', ')
+  if (field.kind === 'number-grid') return value.map((row) => row.join(' ')).join(' / ')
+  return String(value)
 }
 
 /**

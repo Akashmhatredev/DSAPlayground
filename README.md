@@ -2,7 +2,7 @@
 
 An interactive platform for learning data structures and algorithms from zero: plain-language explanations, everyday comparisons, animations that run the real algorithm one step at a time, a coding playground and interview practice.
 
-**Status:** under construction. The project is built in 25 reviewed steps. So far there is the project foundation (step 1), the design system (step 2), the landing page, navigation and curriculum map (step 3), progress tracking with its dashboard (step 4), the lesson engine with the first six lessons, "Programming foundations" (step 5), the three-phase lesson (Learn, Experiment, Understand) with its visualizer engine and quiz engine (step 6), and the second topic, "Time and space complexity", with six lessons, a step counter, a growth chart, a bounds explorer and a memory meter (step 7). The other 30 topics have no lessons yet, and exercises cannot be run on the site yet. [IMPLEMENT.md](IMPLEMENT.md) tracks every step and its current state.
+**Status:** under construction. The project is built in 25 reviewed steps. So far there is the project foundation (step 1), the design system (step 2), the landing page, navigation and curriculum map (step 3), progress tracking with its dashboard (step 4), the lesson engine with the first six lessons, "Programming foundations" (step 5), the three-phase lesson (Learn, Experiment, Understand) with its visualizer engine and quiz engine (step 6), the second topic, "Time and space complexity", with six lessons, a step counter, a growth chart, a bounds explorer and a memory meter (step 7), and "Arrays" and "Strings", with nine lessons, the array lab, grid and string views, and a live example on the landing page (step 8). The other 28 topics have no lessons yet, and exercises cannot be run on the site yet. [IMPLEMENT.md](IMPLEMENT.md) tracks every step and its current state.
 
 ## Requirements
 
@@ -62,9 +62,10 @@ src/
     inputs.js          reads and checks what a learner types as input
     registry.js        finds a visualizer by name and fetches it when needed
     counting.js        the step counter's programs: real code that counts its own steps
+    arrayOps.js        what can be done to an array, each operation real code that counts its moves
     memory.js          counts the extra memory a run is using
     definitions/       one file per visualizer: the algorithm and its inputs
-    views/             the pictures: a list of cells, variables as boxes, a memory meter
+    views/             the pictures: an array, a grid, strings, variables as boxes, a memory meter
     explorers/         visualizers that are adjusted, not run: each a model and a component
     VisualizerShell.vue  code, pictures, explanation, controls, keyboard
     InputEditor.vue    the learner's input, ready-made inputs, a random one
@@ -85,6 +86,7 @@ src/
       lessons/         the figures lessons use, found by file name
     lesson/            the parts of a lesson page, one component per phase
     charts/            the line chart, drawn as SVG at the size of its box
+    home/              the live array example on the landing page
     quiz/              a quiz question of each kind, and the quiz itself
     dashboard/         the parts of the dashboard page
   styles/
@@ -152,7 +154,7 @@ The look is an original take on the raw, anti-polish aesthetic: cream paper with
 - **Inputs are checked before they run.** `src/visualizers/inputs.js` accepts what follows the visualizer's rules and explains what does not, including the size limit and the reason for it. While an input is invalid the last valid run stays on screen.
 - **Motion is optional.** GSAP animates a value that changes and a pointer that moves. When the device asks for reduced motion nothing animates, and every step still works.
 - **Checked against answers worked out directly.** `tests/unit/visualizer-tracers.test.js` runs each visualizer on many inputs, the smallest and largest allowed among them, and compares its result with the answer computed another way. A new visualizer without a test case fails the suite.
-- **Fetched when needed.** Each visualizer is its own file in the build, and GSAP ships with the lesson page, not with the first page load.
+- **Fetched when needed.** Each visualizer is its own file in the build. GSAP is fetched the first time a picture actually moves (`loadGsap()` in `src/visualizers/motion.js`), so no page waits for it, and a device that asks for reduced motion never downloads it.
 
 Some visualizers are **explorers**: something to adjust, such as a chart with a slider, instead of a run to play back. In a lesson's demonstration an explorer has its settings fixed and one control to move. In the experiment every control is unlocked.
 
@@ -160,6 +162,10 @@ Some visualizers are **explorers**: something to adjust, such as a chart with a 
 - **The growth chart** draws the seven common growth rates. The step counts are worked out from each formula. The times beside them are labelled as an illustration, because nothing is timed. When a curve leaves the top of the chart, it is marked and the page says so.
 - **The bounds explorer** decides whether a step count stays under, over or between multiples of a simpler function from a starting point on: Big O, Big Omega and Big Theta. The verdict is exact for every n, not only for the part of the chart on screen, and a test checks it against brute force for every setting the explorer offers.
 - **The memory meter** counts the extra memory cells a run is using from the variables it really holds, and shows another way of doing the same job beside it.
+- **The array lab** is the learner's own array and seven operations: read, change, insert, delete, add to the end, remove from the end and find. Each runs as real code, written once in `src/visualizers/arrayOps.js`, that counts every element it moves and every other element it reads or writes; a test checks the counts against the formulas (inserting at position i moves n − i items, deleting moves n − i − 1) and the results against JavaScript's own methods. Every run can be followed step by step and is listed beside the others, so that inserting at the front can be set beside adding to the end. Positions that do not exist, and deleting from an empty array, are refused with a reason, and the refused run can still be followed.
+- **The array view shows every shift.** A value that has just moved is marked with an arrow and slides in from where it came from, one step per shift. Spare room in a growing array is drawn as empty places, and a position that does not exist as a dashed ghost. A long array scrolls inside its own box, by keyboard too.
+- **Grids and strings have their own views.** A grid is drawn with its row and column numbers. A string is drawn as characters, and because a string cannot be changed, a new string is marked as new and the one it replaced as no longer used: nothing is ever shown being edited in place.
+- **The landing page runs the engine.** Its live example gives the same array one new value two ways, at the front and at the end, and counts the moves. It never starts by itself, and it is fetched on its own, so the first page load stays small.
 - **Every chart is also a table.** `LineChart` is drawn as SVG at the real size of its box, described in words for screen readers, and each explorer shows the same numbers as a table. There is no chart library.
 
 [CONTENT_GUIDE.md](CONTENT_GUIDE.md) explains how to write a visualizer or an explorer.

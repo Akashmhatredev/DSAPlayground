@@ -70,6 +70,22 @@ describe('the lessons as a whole', () => {
     ])
   })
 
+  it('teaches arrays in six lessons and strings in three, in this order', () => {
+    const order = (id) => modules.find((module) => module.id === id).lessons.map((lesson) => lesson.id)
+
+    expect(order('arrays')).toEqual(['arrays-intro', 'array-access-and-update', 'array-insert-and-delete', 'array-traversal', 'dynamic-arrays', 'two-dimensional-arrays'])
+    expect(order('strings')).toEqual(['strings-intro', 'string-operations', 'building-strings'])
+  })
+
+  it('carries the locker picture through the arrays lessons', () => {
+    // The everyday picture of the module comes back in every lesson's analogy, so the learner keeps one picture in mind.
+    for (const id of ['arrays-intro', 'array-access-and-update', 'array-insert-and-delete', 'array-traversal', 'two-dimensional-arrays']) {
+      const lesson = byId.get(id)
+      const words = JSON.stringify(lesson.analogy).toLowerCase()
+      expect(words.includes('locker') || words.includes('bench'), id).toBe(true)
+    }
+  })
+
   it('names growth rates only from the lesson that teaches Big O onwards', () => {
     const namesGrowth = (lesson) => lesson.complexity.time.growth !== undefined || lesson.complexity.space.growth !== undefined
     const notationAt = inOrder.findIndex((lesson) => lesson.id === 'big-o-notation')

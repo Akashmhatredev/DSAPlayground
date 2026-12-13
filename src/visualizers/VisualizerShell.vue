@@ -8,7 +8,9 @@ import CodeBlock from '@/components/ui/CodeBlock.vue'
 import { count } from '@/utils/words'
 import { SPEEDS, useStepPlayer } from './player'
 import ArrayView from './views/ArrayView.vue'
+import GridView from './views/GridView.vue'
 import MemoryView from './views/MemoryView.vue'
+import StringView from './views/StringView.vue'
 import VariablesView from './views/VariablesView.vue'
 
 const props = defineProps({
@@ -16,7 +18,7 @@ const props = defineProps({
   title: { type: String, required: true },
   /** A trace made by running the real algorithm. See trace.js. */
   trace: { type: Object, required: true },
-  /** Which pictures to draw, in order: 'array', 'variables', 'memory'. */
+  /** Which pictures to draw, in order: 'array', 'grid', 'string', 'variables', 'memory'. */
   views: { type: Array, required: true },
   /** How the work and the memory grow, in plain words: { time, space }. */
   complexity: { type: Object, required: true },
@@ -88,6 +90,8 @@ function onKeydown(event) {
       <div class="viz-stage">
         <template v-for="view in views" :key="view">
           <ArrayView v-if="view === 'array' && step.array" :array="step.array" />
+          <GridView v-else-if="view === 'grid' && step.grid" :grid="step.grid" />
+          <StringView v-else-if="view === 'string' && step.strings.length > 0" :strings="step.strings" />
           <VariablesView v-else-if="view === 'variables'" :scopes="step.scopes" />
           <MemoryView v-else-if="view === 'memory' && trace.memory" :steps="trace.steps" :index="index" :memory="trace.memory" />
         </template>
@@ -224,6 +228,8 @@ function onKeydown(event) {
 
 .viz-stage {
   display: grid;
+  /* One column that may be narrower than its widest picture: a long array scrolls inside its own box instead. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-5);
   padding: var(--space-4);
   border: var(--border-dashed);

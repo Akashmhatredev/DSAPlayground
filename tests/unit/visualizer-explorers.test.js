@@ -24,14 +24,15 @@ const clean = (text) => text.replace(/\s+/g, ' ').trim()
 
 // One way of breaking each explorer's settings, for the check that every explorer has.
 const broken = {
+  'array-lab': [{ start: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] }, { start: [-1] }, { start: [1.5] }, { start: 'four' }, { operations: [] }, { operations: ['sort'] }, { operations: ['get'], operation: 'insert' }, { colour: 'red' }],
   'growth-rates': [{ size: 99 }, { size: 2.5 }, { curves: [] }, { curves: ['cubic'] }, { scale: 'sideways' }, { colour: 'red' }],
   'step-counter': [{ program: 'nonsense' }, { size: 0 }, { program: 'doubling', size: 17 }, { programs: [] }, { programs: ['loop'], program: 'grid' }, { names: 'yes' }, { speed: 2 }],
   bounds: [{ f: 'n-cubed' }, { g: 'log-n' }, { claim: 'exact' }, { constant: 0 }, { constant: 11 }, { start: 21 }, { lowerConstant: 1.5 }, { claims: ['upper'], claim: 'tight' }, { extra: 1 }],
 }
 
 describe('the explorers', () => {
-  it('are the growth chart, the step counter and the bounds explorer', () => {
-    expect(explorerIds).toEqual(['bounds', 'growth-rates', 'step-counter'])
+  it('are the array lab, the growth chart, the step counter and the bounds explorer', () => {
+    expect(explorerIds).toEqual(['array-lab', 'bounds', 'growth-rates', 'step-counter'])
   })
 
   it('each have a list of broken settings in this test, so a new one cannot go unchecked', () => {

@@ -1,11 +1,14 @@
 <script setup>
-import gsap from 'gsap'
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
-import { canAnimate } from '../motion'
+import { listInWords } from '@/utils/words'
+import { canAnimate, loadGsap, loadedGsap } from '../motion'
 import { formatValue } from '../trace'
 
 const props = defineProps({
-  /** A step's array: { name, cells: [{ index, value, state }], pointers: [{ name, index }] }. */
+  /**
+   * A step's array: { name, cells: [{ index, value, state }], pointers: [{ name, index }],
+   * capacity, moves: [{ from, to }], outside }. See trace.js.
+   */
   array: { type: Object, required: true },
 })
 
@@ -14,47 +17,100 @@ const root = ref(null)
 // What each state is called when the picture is put into words.
 const words = { active: 'being looked at', compared: 'being compared', changed: 'just changed', done: 'done' }
 
-// The picture is one image to a screen reader. This says everything it shows.
-const description = computed(() => {
-  const { name, cells, pointers } = props.array
-  if (cells.length === 0) return `The list ${name} is empty.`
+const capacity = computed(() => Math.max(props.array.capacity ?? 0, props.array.cells.length))
+const moves = computed(() => props.array.moves ?? [])
+const outside = computed(() => props.array.outside ?? null)
 
-  const items = cells.map((cell) => {
-    const notes = [words[cell.state], ...pointers.filter((pointer) => pointer.index === cell.index).map((pointer) => `${pointer.name} points here`)]
-    const extra = notes.filter(Boolean).join(', ')
-    return `position ${cell.index} holds ${formatValue(cell.value)}${extra ? ` (${extra})` : ''}`
-  })
-  return `The list ${name}: ${items.join('; ')}.`
+// Every place drawn, in order: the cells that hold values, then the empty
+// places the storage still has room for.
+const places = computed(() => {
+  const filled = props.array.cells.map((cell) => ({ ...cell, empty: false }))
+  const empty = Array.from({ length: capacity.value - filled.length }, (unused, offset) => ({
+    index: filled.length + offset,
+    value: undefined,
+    state: 'idle',
+    empty: true,
+  }))
+  return [...filled, ...empty]
 })
 
+const movedFrom = (index) => moves.value.find((move) => move.to === index)?.from
 const pointersAt = (index) => props.array.pointers.filter((pointer) => pointer.index === index)
 
-// Movement between steps. It is worked out from the step alone: a cell that
-// has just changed or come into view pops, and a pointer slides from the cell
-// it was under to the cell it is under now.
+// A position that was asked for and does not exist is drawn as a dashed ghost,
+// before the first place when it is negative, after the last when it is too big.
+const ghost = computed(() => {
+  if (outside.value === null) return null
+  return { index: outside.value, before: outside.value < 0, gap: outside.value > capacity.value }
+})
+
+// The picture is one image to a screen reader. This says everything it shows.
+const description = computed(() => {
+  const { name, cells } = props.array
+  const parts = []
+
+  if (cells.length === 0) parts.push(`The list ${name} is empty.`)
+  else {
+    const items = cells.map((cell) => {
+      const from = movedFrom(cell.index)
+      const notes = [
+        words[cell.state],
+        from === undefined ? null : `just copied from position ${from}`,
+        ...pointersAt(cell.index).map((pointer) => `${pointer.name} points here`),
+      ].filter(Boolean)
+      return `position ${cell.index} holds ${formatValue(cell.value)}${notes.length ? ` (${notes.join(', ')})` : ''}`
+    })
+    parts.push(`The list ${name}: ${items.join('; ')}.`)
+  }
+
+  const empty = places.value.filter((place) => place.empty)
+  if (empty.length === 1) parts.push(`Position ${empty[0].index} is an empty place, ready for one more item.`)
+  if (empty.length > 1) parts.push(`Positions ${listInWords(empty.map((place) => String(place.index)))} are empty places, ready for more items.`)
+
+  if (ghost.value) {
+    const pointing = pointersAt(ghost.value.index).map((pointer) => pointer.name)
+    parts.push(`Position ${ghost.value.index} was asked for, and it does not exist${pointing.length ? `: ${listInWords(pointing)} points there` : ''}.`)
+  }
+  return parts.join(' ')
+})
+
+// Movement between steps. It is worked out from the step alone: a value that
+// has just been copied slides in from the place it came from, a cell that has
+// just changed pops, and a pointer slides from where it was to where it is.
 let before = new Map()
 
-function pointerPositions() {
-  const positions = new Map()
-  for (const element of root.value?.querySelectorAll('[data-pointer]') ?? []) {
-    positions.set(element.dataset.pointer, element.getBoundingClientRect().left)
-  }
-  return positions
+function positions(selector, key) {
+  const found = new Map()
+  for (const element of root.value?.querySelectorAll(selector) ?? []) found.set(element.dataset[key], element.getBoundingClientRect().left)
+  return found
 }
 
 watch(
   () => props.array,
   async () => {
     if (!canAnimate()) return
+    const gsap = await loadGsap()
     const from = before
     await nextTick()
     if (!root.value) return
 
-    for (const element of root.value.querySelectorAll('.cell.is-changed .cell-box, .cell.is-active .cell-box')) {
-      gsap.fromTo(element, { scale: 1.18 }, { scale: 1, duration: 0.32, ease: 'steps(4)', overwrite: true })
+    const boxes = positions('[data-place]', 'place')
+    for (const move of moves.value) {
+      const target = root.value.querySelector(`[data-place="${move.to}"] .cell-box`)
+      const source = boxes.get(String(move.from))
+      const destination = boxes.get(String(move.to))
+      if (target && source !== undefined && destination !== undefined) {
+        gsap.fromTo(target, { x: source - destination }, { x: 0, duration: 0.4, ease: 'steps(6)', overwrite: true })
+      }
     }
 
-    const now = pointerPositions()
+    const moved = new Set(moves.value.map((move) => String(move.to)))
+    for (const element of root.value.querySelectorAll('.cell.is-changed, .cell.is-active')) {
+      if (moved.has(element.dataset.place)) continue
+      gsap.fromTo(element.querySelector('.cell-box'), { scale: 1.18 }, { scale: 1, duration: 0.32, ease: 'steps(4)', overwrite: true })
+    }
+
+    const now = positions('[data-pointer]', 'pointer')
     for (const element of root.value.querySelectorAll('[data-pointer]')) {
       const was = from.get(element.dataset.pointer)
       const is = now.get(element.dataset.pointer)
@@ -66,7 +122,7 @@ watch(
 )
 
 onBeforeUnmount(() => {
-  if (root.value) gsap.killTweensOf(root.value.querySelectorAll('*'))
+  if (root.value) loadedGsap()?.killTweensOf(root.value.querySelectorAll('*'))
 })
 </script>
 
@@ -74,21 +130,59 @@ onBeforeUnmount(() => {
   <div ref="root" class="array">
     <p class="array-name label">{{ array.name }}</p>
 
-    <div class="array-picture" role="img" :aria-label="description">
-      <p v-if="array.cells.length === 0" class="array-empty mono">empty: no items</p>
+    <!-- A long list scrolls inside its own box, which can be scrolled with the keyboard. -->
+    <div class="array-scroll" tabindex="0" role="region" :aria-label="`The list ${array.name}`">
+      <div class="array-picture" role="img" :aria-label="description">
+        <p v-if="places.length === 0 && !ghost" class="array-empty mono">empty: no items</p>
 
-      <ol v-else class="cells">
-        <li v-for="cell in array.cells" :key="cell.index" class="cell" :class="`is-${cell.state}`">
-          <span class="cell-box">{{ formatValue(cell.value) }}</span>
-          <span class="cell-index mono">{{ cell.index }}</span>
-          <span class="cell-pointers">
-            <span v-for="pointer in pointersAt(cell.index)" :key="pointer.name" class="cell-pointer label" :data-pointer="pointer.name">
-              {{ pointer.name }}
+        <ol v-else class="cells">
+          <li v-if="ghost && ghost.before" class="cell is-outside" :data-place="ghost.index">
+            <span class="cell-box">?</span>
+            <span class="cell-index mono">{{ ghost.index }}</span>
+            <span class="cell-pointers">
+              <span v-for="pointer in pointersAt(ghost.index)" :key="pointer.name" class="cell-pointer label" :data-pointer="pointer.name">
+                {{ pointer.name }}
+              </span>
             </span>
-          </span>
-        </li>
-      </ol>
+          </li>
+
+          <li
+            v-for="place in places"
+            :key="place.index"
+            class="cell"
+            :class="[`is-${place.state}`, { 'is-empty': place.empty, 'is-moved': movedFrom(place.index) !== undefined }]"
+            :data-place="place.index"
+          >
+            <span class="cell-move mono" aria-hidden="true">
+              <template v-if="movedFrom(place.index) !== undefined">
+                {{ movedFrom(place.index) < place.index ? '→' : '←' }} from {{ movedFrom(place.index) }}
+              </template>
+            </span>
+            <span class="cell-box">{{ place.empty ? '' : formatValue(place.value) }}</span>
+            <span class="cell-index mono">{{ place.index }}</span>
+            <span class="cell-pointers">
+              <span v-for="pointer in pointersAt(place.index)" :key="pointer.name" class="cell-pointer label" :data-pointer="pointer.name">
+                {{ pointer.name }}
+              </span>
+            </span>
+          </li>
+
+          <li v-if="ghost && ghost.gap" class="cell-gap mono" aria-hidden="true">…</li>
+          <li v-if="ghost && !ghost.before" class="cell is-outside" :data-place="ghost.index">
+            <span class="cell-move mono" aria-hidden="true"></span>
+            <span class="cell-box">?</span>
+            <span class="cell-index mono">{{ ghost.index }}</span>
+            <span class="cell-pointers">
+              <span v-for="pointer in pointersAt(ghost.index)" :key="pointer.name" class="cell-pointer label" :data-pointer="pointer.name">
+                {{ pointer.name }}
+              </span>
+            </span>
+          </li>
+        </ol>
+      </div>
     </div>
+
+    <p v-if="ghost" class="array-outside mono">no position {{ ghost.index }}</p>
   </div>
 </template>
 
@@ -98,6 +192,19 @@ onBeforeUnmount(() => {
   color: var(--text-soft);
 }
 
+.array-scroll {
+  position: relative;
+  max-inline-size: 100%;
+  overflow-x: auto;
+  /* Room for the hard shadow of a cell that has just changed. */
+  padding-block-end: var(--space-1);
+}
+
+.array-scroll:focus-visible {
+  outline: var(--border-thin) solid var(--focus);
+  outline-offset: var(--space-1);
+}
+
 .array-empty {
   margin: 0;
   padding: var(--space-4);
@@ -105,10 +212,12 @@ onBeforeUnmount(() => {
   color: var(--text-soft);
 }
 
+/* One row, never wrapped: a long list scrolls instead, so positions stay in a line. */
 .cells {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: var(--space-2);
+  inline-size: max-content;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -121,6 +230,15 @@ onBeforeUnmount(() => {
   gap: var(--space-1);
   margin: 0;
   min-inline-size: var(--size-control);
+}
+
+/* Room above every cell for the note that a value has just moved in. */
+.cell-move {
+  min-block-size: var(--space-4);
+  color: var(--text-accent);
+  font-size: var(--font-size-xs);
+  font-weight: var(--weight-bold);
+  white-space: nowrap;
 }
 
 .cell-box {
@@ -159,6 +277,29 @@ onBeforeUnmount(() => {
   color: var(--viz-on-done);
 }
 
+/* A place the storage has room for, holding nothing yet. */
+.is-empty .cell-box {
+  border-style: dashed;
+  background: transparent;
+}
+
+/* A position that does not exist. */
+.is-outside .cell-box {
+  border-style: dashed;
+  border-color: var(--text-danger);
+  background: transparent;
+  color: var(--text-danger);
+}
+
+.is-outside .cell-index {
+  color: var(--text-danger);
+}
+
+.cell-gap {
+  align-self: center;
+  color: var(--text-soft);
+}
+
 .cell-index {
   color: var(--text-soft);
 }
@@ -178,5 +319,12 @@ onBeforeUnmount(() => {
   background: var(--surface-inverse);
   color: var(--text-inverse);
   white-space: nowrap;
+}
+
+.array-outside {
+  margin: var(--space-2) 0 0;
+  color: var(--text-danger);
+  font-size: var(--font-size-sm);
+  font-weight: var(--weight-bold);
 }
 </style>

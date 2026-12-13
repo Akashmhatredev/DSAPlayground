@@ -1,7 +1,7 @@
 <script setup>
+import { defineAsyncComponent } from 'vue'
 import FigureExperiment from '@/components/figures/FigureExperiment.vue'
 import FigureLearn from '@/components/figures/FigureLearn.vue'
-import FigureLockers from '@/components/figures/FigureLockers.vue'
 import FigureUnderstand from '@/components/figures/FigureUnderstand.vue'
 import AnnotationNote from '@/components/ui/AnnotationNote.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
@@ -12,6 +12,9 @@ import { site } from '@/config/site'
 import { curriculumTotals, modules, modulesByLevel } from '@/content/curriculum'
 import { lessonLocation } from '@/router/locations'
 import { listInWords } from '@/utils/words'
+
+// The live example runs the visualizer engine. It is fetched on its own, so the first page load stays small.
+const LiveArrayDemo = defineAsyncComponent(() => import('@/components/home/LiveArrayDemo.vue'))
 
 const totals = curriculumTotals()
 
@@ -135,8 +138,8 @@ const notBuilt = [
       </div>
 
       <div class="hero-art">
-        <BaseCard class="hero-figure" tone="page" shadow="accent" label="Fig. 01 · a list of five values">
-          <FigureLockers />
+        <BaseCard class="hero-figure" tone="page" shadow="accent" label="Fig. 01 · a live array">
+          <LiveArrayDemo />
         </BaseCard>
         <p class="hero-building">
           <BaseTag tone="warning">Being built</BaseTag>

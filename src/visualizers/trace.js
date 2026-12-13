@@ -24,8 +24,17 @@
 //   note       one plain sentence explaining this step
 //   scopes     [{ title, variables: [{ name, value, state }] }]
 //              state is new, changed, active or idle
-//   array      { name, cells: [{ index, value, state }], pointers: [{ name, index }] } or null
-//              state is changed, active, compared, done or idle
+//   array      { name, cells: [{ index, value, state }], pointers: [{ name, index }],
+//                capacity, moves: [{ from, to }], outside } or null
+//              state is changed, active, compared, done or idle.
+//              capacity is the number of places the storage has, at least the
+//              number of cells: the rest are drawn as empty places.
+//              moves are values that have just been copied from one place to
+//              another, so that the view can show each shift.
+//              outside is a position that does not exist, being asked for, or null.
+//   grid       { name, rows: [[{ value, state }]], pointers: [{ name, row?, column? }] } or null
+//   strings    [{ name, chars: [{ index, char, state }], status, pointers }]
+//              status is new (just made), kept, or old (no longer used)
 //   printed    every line printed so far
 //
 // A tracer is the algorithm itself, written normally, with a call to
@@ -77,13 +86,50 @@ function snapshotArray(array) {
   if (!array) return null
 
   const stateOf = (index) => ARRAY_STATES.find((state) => array[state]?.includes(index)) ?? 'idle'
+  const length = array.items.length
   return {
     name: array.name,
     cells: array.items.map((value, index) => ({ index, value: copy(value), state: stateOf(index) })),
     pointers: Object.entries(array.pointers ?? {})
       .filter(([, index]) => Number.isInteger(index))
       .map(([name, index]) => ({ name, index })),
+    capacity: Number.isInteger(array.capacity) && array.capacity > length ? array.capacity : length,
+    moves: (array.moves ?? []).map(({ from, to }) => ({ from, to })),
+    outside: Number.isInteger(array.outside) && (array.outside < 0 || array.outside >= length) ? array.outside : null,
   }
+}
+
+/** A position in a grid as [row, column], so that lists of them can be checked. */
+const at = (list, row, column) => (list ?? []).some(([r, c]) => r === row && c === column)
+
+function snapshotGrid(grid) {
+  if (!grid) return null
+
+  const stateOf = (row, column) => ARRAY_STATES.find((state) => at(grid[state], row, column)) ?? 'idle'
+  return {
+    name: grid.name,
+    rows: grid.rows.map((row, r) => row.map((value, c) => ({ value: copy(value), state: stateOf(r, c) }))),
+    pointers: Object.entries(grid.pointers ?? {})
+      .filter(([, place]) => Number.isInteger(place?.row) || Number.isInteger(place?.column))
+      .map(([name, place]) => ({ name, row: place.row ?? null, column: place.column ?? null })),
+  }
+}
+
+const STRING_STATUSES = ['new', 'kept', 'old']
+
+function snapshotStrings(strings) {
+  return (strings ?? []).map((string) => {
+    const text = String(string.text)
+    const stateOf = (index) => ARRAY_STATES.find((state) => string[state]?.includes(index)) ?? 'idle'
+    return {
+      name: string.name,
+      chars: [...text].map((char, index) => ({ index, char, state: stateOf(index) })),
+      status: STRING_STATUSES.includes(string.status) ? string.status : 'kept',
+      pointers: Object.entries(string.pointers ?? {})
+        .filter(([, index]) => Number.isInteger(index))
+        .map(([name, index]) => ({ name, index })),
+    }
+  })
 }
 
 /**
@@ -95,8 +141,12 @@ function snapshotArray(array) {
  *     scopes     [{ title, variables: { name: value } }]  use instead, when a
  *                function has variables of its own
  *     active     [name]  variables being read in this step
- *     array      { name, items, active?, compared?, changed?, done?, pointers?: { name: index } }
+ *     array      { name, items, active?, compared?, changed?, done?, pointers?: { name: index },
+ *                  capacity?, moves?: [{ from, to }], outside? }
  *                the lists of indexes say which cells are in which state
+ *     grid       { name, rows: [[value]], active?, compared?, changed?, done?: [[row, column]],
+ *                  pointers?: { name: { row?, column? } } }
+ *     strings    [{ name, text, status?, active?, compared?, changed?, done?, pointers? }]
  *     printed    every line printed so far
  *
  *   recorder.finish({ answer, text, correct? })  returns the trace
@@ -108,7 +158,7 @@ export function createRecorder({ code, language = 'javascript' }) {
   const steps = []
 
   return {
-    step({ line = null, operation, note, variables, scopes, active = [], array = null, printed = [] }) {
+    step({ line = null, operation, note, variables, scopes, active = [], array = null, grid = null, strings = null, printed = [] }) {
       if (steps.length >= MAX_STEPS) throw new TraceTooLongError()
 
       const previous = steps.at(-1)
@@ -127,6 +177,8 @@ export function createRecorder({ code, language = 'javascript' }) {
           ),
         ),
         array: snapshotArray(array),
+        grid: snapshotGrid(grid),
+        strings: snapshotStrings(strings),
         printed: [...printed],
       })
     },

@@ -30,6 +30,8 @@ describe('createRecorder', () => {
       note: 'Nothing to show.',
       scopes: [],
       array: null,
+      grid: null,
+      strings: [],
       printed: [],
     })
   })
@@ -145,7 +147,7 @@ describe('createRecorder', () => {
     const recorder = start()
     recorder.step({ operation: 'a', note: 'a', array: { name: 'prices', items: [] } })
 
-    expect(recorder.finish({}).steps[0].array).toEqual({ name: 'prices', cells: [], pointers: [] })
+    expect(recorder.finish({}).steps[0].array).toEqual({ name: 'prices', cells: [], pointers: [], capacity: 0, moves: [], outside: null })
   })
 
   it('copies what it is given, so later changes do not rewrite recorded steps', () => {
@@ -240,5 +242,118 @@ describe('formatValue', () => {
     [['a', 'b'], "['a', 'b']"],
   ])('writes %j as %s', (value, text) => {
     expect(formatValue(value)).toBe(text)
+  })
+})
+
+describe('the recorder: arrays with room to spare, shifts and missing positions', () => {
+  const start = () => createRecorder({ code: 'let x = 1' })
+  const arrayOf = (array) => {
+    const recorder = start()
+    recorder.step({ operation: 'a', note: 'a', array: { name: 'items', ...array } })
+    return recorder.finish({}).steps[0].array
+  }
+
+  it('records the capacity of the storage when it has more places than items', () => {
+    expect(arrayOf({ items: [4, 9], capacity: 4 }).capacity).toBe(4)
+  })
+
+  it('never records a capacity smaller than the number of items', () => {
+    expect(arrayOf({ items: [4, 9, 2], capacity: 1 }).capacity).toBe(3)
+    expect(arrayOf({ items: [4, 9, 2] }).capacity).toBe(3)
+    expect(arrayOf({ items: [4], capacity: 'lots' }).capacity).toBe(1)
+  })
+
+  it('records the values that have just moved, as copies of what it was given', () => {
+    const moves = [{ from: 1, to: 2, extra: 'ignored' }]
+    const recorded = arrayOf({ items: [4, 9, 9], moves })
+    moves[0].from = 7
+
+    expect(recorded.moves).toEqual([{ from: 1, to: 2 }])
+  })
+
+  it('records a position asked for that does not exist, on either side', () => {
+    expect(arrayOf({ items: [4, 9], outside: 2 }).outside).toBe(2)
+    expect(arrayOf({ items: [4, 9], outside: 7 }).outside).toBe(7)
+    expect(arrayOf({ items: [4, 9], outside: -1 }).outside).toBe(-1)
+  })
+
+  it('ignores an "outside" position that does exist, or is not a whole number', () => {
+    expect(arrayOf({ items: [4, 9], outside: 1 }).outside).toBeNull()
+    expect(arrayOf({ items: [4, 9], outside: 1.5 }).outside).toBeNull()
+    expect(arrayOf({ items: [4, 9] }).outside).toBeNull()
+  })
+})
+
+describe('the recorder: grids', () => {
+  const gridOf = (grid) => {
+    const recorder = createRecorder({ code: 'let x = 1' })
+    recorder.step({ operation: 'a', note: 'a', grid: { name: 'seats', ...grid } })
+    return recorder.finish({}).steps[0].grid
+  }
+
+  it('records every value with its state, row by row', () => {
+    expect(gridOf({ rows: [[1, 2], [3, 4]], active: [[0, 1]], done: [[0, 0]], changed: [[1, 1]] }).rows).toEqual([
+      [{ value: 1, state: 'done' }, { value: 2, state: 'active' }],
+      [{ value: 3, state: 'idle' }, { value: 4, state: 'changed' }],
+    ])
+  })
+
+  it('records pointers to a row, a column or one place', () => {
+    expect(gridOf({ rows: [[1]], pointers: { r: { row: 0 }, c: { column: 0 }, both: { row: 0, column: 0 }, none: {} } }).pointers).toEqual([
+      { name: 'r', row: 0, column: null },
+      { name: 'c', row: null, column: 0 },
+      { name: 'both', row: 0, column: 0 },
+    ])
+  })
+
+  it('copies the rows, so later changes do not rewrite recorded steps', () => {
+    const rows = [[1, 2]]
+    const recorder = createRecorder({ code: 'x' })
+    recorder.step({ operation: 'a', note: 'a', grid: { name: 'g', rows } })
+    rows[0][0] = 99
+
+    expect(recorder.finish({}).steps[0].grid.rows[0][0].value).toBe(1)
+  })
+})
+
+describe('the recorder: strings', () => {
+  const stringsOf = (strings) => {
+    const recorder = createRecorder({ code: 'let x = 1' })
+    recorder.step({ operation: 'a', note: 'a', strings })
+    return recorder.finish({}).steps[0].strings
+  }
+
+  it('records each string as its characters, with their positions and states', () => {
+    expect(stringsOf([{ name: 'word', text: 'cat', active: [1], done: [0] }])).toEqual([
+      {
+        name: 'word',
+        chars: [
+          { index: 0, char: 'c', state: 'done' },
+          { index: 1, char: 'a', state: 'active' },
+          { index: 2, char: 't', state: 'idle' },
+        ],
+        status: 'kept',
+        pointers: [],
+      },
+    ])
+  })
+
+  it('records whether a string has just been made, is kept, or is no longer used', () => {
+    expect(stringsOf([{ name: 'a', text: 'x', status: 'new' }, { name: 'b', text: 'y', status: 'old' }, { name: 'c', text: 'z', status: 'odd' }]).map((string) => string.status)).toEqual([
+      'new',
+      'old',
+      'kept',
+    ])
+  })
+
+  it('records an empty string as one with no characters', () => {
+    expect(stringsOf([{ name: 'empty', text: '' }])[0].chars).toEqual([])
+  })
+
+  it('records the pointers into a string', () => {
+    expect(stringsOf([{ name: 'w', text: 'level', pointers: { left: 0, right: 4, nowhere: null } }])[0].pointers).toEqual([
+      { name: 'left', index: 0 },
+      { name: 'right', index: 4 },
+    ])
   })
 })

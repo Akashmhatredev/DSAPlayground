@@ -10,7 +10,7 @@ import gradeBranch from '@/visualizers/definitions/grade-branch'
 import largestBug from '@/visualizers/definitions/largest-bug'
 import largestSteps from '@/visualizers/definitions/largest-steps'
 import sumLoop from '@/visualizers/definitions/sum-loop'
-import { canAnimate } from '@/visualizers/motion'
+import { canAnimate, loadGsap, loadedGsap } from '@/visualizers/motion'
 import { SPEEDS } from '@/visualizers/player'
 import ArrayView from '@/visualizers/views/ArrayView.vue'
 import VariablesView from '@/visualizers/views/VariablesView.vue'
@@ -40,6 +40,19 @@ describe('motion', () => {
     // The test browser has no matchMedia, so nothing here animates and every check below sees the final picture.
     expect(typeof window.matchMedia).not.toBe('function')
     expect(canAnimate()).toBe(false)
+  })
+
+  it('fetches the animation library only when asked, once, and keeps it', async () => {
+    // Nothing in these tests animates, so nothing has fetched it yet.
+    expect(loadedGsap()).toBeNull()
+
+    const [first, second] = await Promise.all([loadGsap(), loadGsap()])
+
+    expect(first).toBe(second)
+    expect(typeof first.fromTo).toBe('function')
+    expect(typeof first.killTweensOf).toBe('function')
+    expect(loadedGsap()).toBe(first)
+    expect(await loadGsap()).toBe(first)
   })
 
   it('is on when the learner has not asked for less, and off when they have', () => {
