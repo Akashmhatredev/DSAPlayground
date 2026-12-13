@@ -170,7 +170,7 @@ console.log(largest([12, 5]))
   complexity: {
     time: {
       summary: 'A function call costs whatever the steps inside it cost, plus a tiny fixed amount for getting in and out.',
-      best: 'A list with one number: the loop runs once and the function returns.',
+      best: 'There is no lucky list. Whatever order the numbers are in, the loop looks at each of them once.',
       average: 'One iteration for each number in the list, exactly as when the loop stood on its own.',
       worst: 'The same as the average. `largest` always looks at every number.',
       why: [

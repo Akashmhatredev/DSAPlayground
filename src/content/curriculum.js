@@ -101,7 +101,14 @@ const definitions = [
     summary: 'How to measure the work a method takes, and the memory it needs, without a stopwatch.',
     analogy: 'Finding a name in a phone book page by page, or by opening it in the middle.',
     topics: ['time-and-space-complexity', 'big-o-omega-theta'],
-    lessons: [],
+    lessons: [
+      { id: 'counting-steps', title: 'Counting steps, not seconds' },
+      { id: 'big-o-notation', title: 'Big O: saying how work grows' },
+      { id: 'common-growth-rates', title: 'The common growth rates' },
+      { id: 'best-average-worst', title: 'Best, average and worst case' },
+      { id: 'space-complexity', title: 'Space: the memory a method needs' },
+      { id: 'analyzing-code', title: 'Reading the Big O from code' },
+    ],
   },
   {
     id: 'arrays',

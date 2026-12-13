@@ -165,6 +165,14 @@ describe('validateLesson: each rule', () => {
     ['an experiment on a visualizer nobody built', (l) => (l.experiment.visualizer = 'quick-sort'), 'experiment.visualizer: there is no visualizer called "quick-sort"'],
     ['an experiment with no introduction', (l) => (l.experiment.intro = 'Try it.'), 'experiment.intro: is too short'],
     ['an experiment with too few things to try', (l) => (l.experiment.tasks = l.experiment.tasks.slice(0, 2)), 'experiment.tasks: needs at least 3'],
+    ['an experiment whose starting input is not a set of named values', (l) => (l.experiment.input = [3, 5]), 'experiment.input: must be the input the experiment starts on'],
+
+    // --- growth rates
+    ['a growth rate for time that is one name, not one for each case', (l) => (l.complexity.time.growth = 'linear'), 'complexity.time.growth: must name a growth rate for best, average and worst'],
+    ['a growth rate missing for one case', (l) => (l.complexity.time.growth = { best: 'constant', worst: 'linear' }), 'complexity.time.growth.average: must be one of the growth rates'],
+    ['a growth rate that does not exist', (l) => (l.complexity.time.growth = { best: 'constant', average: 'cubic', worst: 'linear' }), 'complexity.time.growth.average: must be one of the growth rates: constant, logarithmic'],
+    ['a growth rate for memory that does not exist', (l) => (l.complexity.space.growth = 'tiny'), 'complexity.space.growth: must be one of the growth rates'],
+    ['a growth rate written as notation', (l) => (l.complexity.space.growth = 'O(1)'), 'complexity.space.growth: must be one of the growth rates'],
 
     // --- the quiz
     ['a missing quiz', (l) => delete l.quiz, 'quiz: is missing or is not a list'],
@@ -463,6 +471,62 @@ describe('validateCurriculum', () => {
     coded.walkthrough.steps[0].text = 'Create an array of three values and give it a name.'
 
     expect(check([file(coded), file(second())])).toEqual([])
+  })
+
+  describe('growth rates and the notation they are shown in', () => {
+    const growth = { time: { best: 'constant', average: 'linear', worst: 'linear' }, space: 'constant' }
+    const naming = (lesson) => {
+      lesson.complexity.time.growth = growth.time
+      lesson.complexity.space.growth = growth.space
+      return lesson
+    }
+    const teachesNotation = (changes = {}) =>
+      second({ terms: [{ term: 'Big O', meaning: 'A way of writing how fast a step count grows.' }], intro: ['**Big O** is a way of writing how fast the work grows, and this is a sentence long enough to be an introduction.'], ...changes })
+
+    it('accepts a lesson that names growth rates and stays within the rules', () => {
+      expect(validateLesson(naming(structuredClone(fixtureLesson)), { figures, visualizers })).toEqual([])
+    })
+
+    it('lets the lesson that teaches Big O name growth rates itself', () => {
+      expect(check([file(fixtureLesson), file(naming(teachesNotation()))])).toEqual([])
+    })
+
+    it('lets every lesson after it name them too', () => {
+      const third = naming(second({ id: 'array-inserting', title: 'Adding and removing items', terms: [] }))
+      for (const part of ['interview', 'exercises', 'quiz']) third[part] = third[part].map((item) => ({ ...item, id: item.id.replace('array-reading', 'array-inserting') }))
+      const three = [{ ...modules[0], lessons: [...modules[0].lessons, { id: 'array-inserting', title: 'Adding and removing items' }] }, modules[1]]
+
+      expect(check([file(fixtureLesson), file(teachesNotation()), file(third)], three)).toEqual([])
+    })
+
+    it('catches a lesson that names a growth rate before Big O has been taught', () => {
+      expect(check([file(naming(structuredClone(fixtureLesson))), file(teachesNotation())])).toContain(
+        'arrays-intro: names a growth rate in its complexity, but no lesson up to this one teaches "Big O"',
+      )
+    })
+
+    it('catches it when only the memory, or only the time, is named', () => {
+      const memoryOnly = structuredClone(fixtureLesson)
+      memoryOnly.complexity.space.growth = 'constant'
+      const timeOnly = structuredClone(fixtureLesson)
+      timeOnly.complexity.time.growth = growth.time
+
+      for (const early of [memoryOnly, timeOnly]) {
+        expect(check([file(early), file(teachesNotation())]).join('\n')).toContain('arrays-intro: names a growth rate')
+      }
+    })
+
+    it('catches growth rates named when no lesson teaches Big O at all', () => {
+      expect(check([file(fixtureLesson), file(naming(second()))])).toContain(
+        'array-reading: names a growth rate in its complexity, but no lesson up to this one teaches "Big O"',
+      )
+    })
+
+    it('is not fooled by a term that merely contains the words', () => {
+      const near = teachesNotation({ terms: [{ term: 'Big Omega', meaning: 'A floor under a step count.' }], intro: ['**Big Omega** is a floor under the work, and this is a sentence long enough to be an introduction.'] })
+
+      expect(check([file(fixtureLesson), file(naming(near))]).join('\n')).toContain('array-reading: names a growth rate')
+    })
   })
 
   it('lets a later lesson use every word the earlier lessons taught', () => {

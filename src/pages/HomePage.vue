@@ -11,6 +11,7 @@ import BaseTag from '@/components/ui/BaseTag.vue'
 import { site } from '@/config/site'
 import { curriculumTotals, modules, modulesByLevel } from '@/content/curriculum'
 import { lessonLocation } from '@/router/locations'
+import { listInWords } from '@/utils/words'
 
 const totals = curriculumTotals()
 
@@ -77,13 +78,13 @@ const differences = [
   },
 ]
 
-// What can be used today, and what cannot. The lesson counts come from the curriculum.
-const firstTopic = modules.find((module) => module.lessons.length > 0)
+// What can be used today, and what cannot. The lesson counts and the topics come from the curriculum.
+const builtTopics = modules.filter((module) => module.lessons.length > 0).map((module) => module.title.toLowerCase())
 const built = [
   'This page',
   'The curriculum map',
-  ...(firstTopic
-    ? [`The first ${totals.lessons} lessons: ${firstTopic.title.toLowerCase()}, each with an animation and a quiz`]
+  ...(builtTopics.length > 0
+    ? [`The first ${totals.lessons} lessons, each with something to run and a quiz: ${listInWords(builtTopics)}`]
     : []),
   'The dashboard, which keeps track of what you finish',
   'The design system',

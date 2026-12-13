@@ -42,6 +42,19 @@
   --color-green-deep: #176a3a;
   --color-red-deep: #b3201a;
 
+  /*
+   * Seven steps of cobalt, light to dark, for things that come in an order.
+   * Each step is clearly darker than the one before, and even the lightest
+   * can be drawn as a thin line on paper.
+   */
+  --color-cobalt-1: #5b87fd;
+  --color-cobalt-2: #3f6af3;
+  --color-cobalt-3: #2c52d8;
+  --color-cobalt-4: #1b38be;
+  --color-cobalt-5: #0e1aa5;
+  --color-cobalt-6: #080080;
+  --color-cobalt-7: #030053;
+
   /* ------------------------------------------------------------------ *
    * Colour: roles. Components use these, not the raw palette.
    * ------------------------------------------------------------------ */
@@ -93,6 +106,28 @@
   --viz-on-done: var(--color-ink);
   --viz-on-found: var(--color-ink);
   --viz-on-discarded: var(--color-ink-soft);
+
+  /*
+   * Charts. Lines and dots for separate things use --chart-1, --chart-2 and
+   * --chart-3, always in that order, so the first series is cobalt in every
+   * chart. The growth rates come in an order, from the slowest growth to the
+   * fastest, so they share one hue that darkens as the growth gets faster.
+   * Colour is never the only way to tell two lines apart: every chart names
+   * its lines and has a table of the same numbers.
+   */
+  --chart-1: var(--color-cobalt);
+  --chart-2: var(--color-orange);
+  --chart-3: var(--color-green-deep);
+  --chart-grid: var(--color-paper-sunk);
+  --chart-axis: var(--color-ink-soft);
+
+  --growth-constant: var(--color-cobalt-1);
+  --growth-logarithmic: var(--color-cobalt-2);
+  --growth-linear: var(--color-cobalt-3);
+  --growth-linearithmic: var(--color-cobalt-4);
+  --growth-quadratic: var(--color-cobalt-5);
+  --growth-exponential: var(--color-cobalt-6);
+  --growth-factorial: var(--color-cobalt-7);
 
   /* Code blocks: cream type on ink. */
   --code-surface: var(--color-ink);

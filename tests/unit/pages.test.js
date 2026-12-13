@@ -164,7 +164,7 @@ describe('HomePage (landing)', () => {
     expect(ready.findAll('li').map((item) => item.text())).toEqual([
       'This page',
       'The curriculum map',
-      `The first ${totals.lessons} lessons: programming foundations, each with an animation and a quiz`,
+      `The first ${totals.lessons} lessons, each with something to run and a quiz: programming foundations and time and space complexity`,
       'The dashboard, which keeps track of what you finish',
       'The design system',
     ])

@@ -80,6 +80,8 @@ When the validator reports that you used a word too early, do not look for a way
 
 Ordinary words that happen to be technical terms need care. "Call", "return", "state" and "type" are all easy to use without noticing. Where a common word would be awkward to ban, teach a phrase instead: this curriculum teaches "function call" and "return value", not "call" and "return".
 
+The validator only knows the words that lessons already list. It cannot stop you borrowing a word from a topic that has no lessons yet, so that is your job. Until its topic is written, do not use "array", "recursion", "sort", "binary search", "stack", "queue", "pointer", "tree" or "graph". Say "list", "a function that calls itself", "put in order", "the halving method" and "mark". The lessons on complexity do this throughout, so that the topics after them can teach those words properly.
+
 ### Explain the idea twice
 
 `beginner` explains the idea in plain words, with small examples. `technical` states it exactly and adds the details: the edge cases, the exact rules, what the language really does. A learner who stops after `beginner` should still have understood the idea correctly.
@@ -92,7 +94,30 @@ Ordinary words that happen to be technical terms need care. "Call", "return", "s
 
 ### Talk about cost without notation until it has been taught
 
-Every lesson has a time part and a space part. Before the complexity topic, describe cost in plain words: "one look at each number", "the work doubles when the list doubles". Do not write Big O notation in a lesson that comes before the lesson that teaches it.
+Every lesson has a time part and a space part. Before the complexity topic, describe cost in plain words: "one look at each number", "the work doubles when the list doubles". Do not write Big O notation in a lesson that comes before the lesson that teaches it, which is `big-o-notation`.
+
+From that lesson on, name the growth rate as well. Add `growth` to both parts, using the ids in [src/utils/growth.js](src/utils/growth.js): `constant`, `logarithmic`, `linear`, `linearithmic`, `quadratic`, `exponential`, `factorial`.
+
+```js
+complexity: {
+  time: {
+    summary: 'Anything from one step to one step for every item.',
+    best: 'The number is the first one looked at. One step.',
+    average: 'About half of the list is looked at.',
+    worst: 'The number is last, or not there. Every item is looked at.',
+    growth: { best: 'constant', average: 'linear', worst: 'linear' },
+    why: [...],
+  },
+  space: { summary: 'Three variables, however long the list is.', growth: 'constant', why: [...] },
+},
+```
+
+The page then shows a badge with the name and the notation beside each case. The validator refuses `growth` in a lesson that comes before `big-o-notation`, and refuses an id that is not one of the seven.
+
+Two things to get right, because lesson `best-average-worst` teaches them:
+
+- **A best case is not a small input.** "An empty list" is a list of size 0. The best case is the kindest input of the same size. If the method can never stop early, say so: "There is no lucky list."
+- **Count memory at its fullest moment**, and do not count the input.
 
 ### Keep code small and honest
 
@@ -196,10 +221,32 @@ experiment: {
 
 - **`demo.input`** must follow the visualizer's own rules for its inputs. Use the same values as the worked example in the lesson's text, so that the learner sees the numbers they have just read about.
 - **`demo.intro`** says what to watch for. It is not a second explanation.
+- **`experiment.input`** is optional: what the experiment starts on. Without it the visualizer starts on its own first example.
 - **`experiment.tasks`** needs at least three. Each one asks the learner to predict something and then find out: an edge case (nothing, one item, the largest allowed), a comparison (twice as many items), or an input that breaks an assumption. "Play with the input" is not a task.
 - The demonstration and the experiment may use the same visualizer or different ones.
 
 Nothing in these two parts states what the code prints. The visualizer works that out by running it.
+
+### The explorers
+
+Three visualizers are not recordings of a run but things to adjust. For these, `input` holds settings, laid over the explorer's own defaults. In a demonstration the settings are fixed and one control is left to move. In an experiment every control is unlocked.
+
+| Visualizer | What it is | Settings |
+| --- | --- | --- |
+| `step-counter` | Real code that counts its own steps, for a size the learner chooses, with a chart of the counts. | `program` (`constant`, `loop`, `grid`, `pairs`, `halving`, `doubling`), `size`, `programs` (which of them to offer), `names` (`false` hides the name of the growth rate) |
+| `growth-rates` | The seven growth rates on one chart. | `size` (2 to 30), `curves` (growth ids), `scale` (`linear` or `log`) |
+| `bounds` | Does a step count stay under, over or between multiples of a simpler function? | `f`, `g`, `claim` (`upper`, `lower`, `tight`), `constant`, `lowerConstant`, `start`, `claims` (which of them to offer) |
+
+```js
+experiment: {
+  visualizer: 'step-counter',
+  input: { program: 'loop', size: 5, programs: ['constant', 'loop'], names: false },
+  intro: '...',
+  tasks: [...],
+},
+```
+
+Use the settings to keep an explorer inside what the lesson has taught. A lesson before `common-growth-rates` sets `names: false`. A lesson that has only taught Big O sets `claims: ['upper']`, so that Big Omega and Big Theta never appear. The content tests run each explorer's own check on the settings you give.
 
 ## The quiz
 
@@ -247,8 +294,8 @@ Its default export:
 | --- | --- |
 | `id` | The file name. |
 | `title` | What it shows, as a short heading. |
-| `views` | The pictures to draw, in order: `'array'`, `'variables'` or both. |
-| `inputs` | One field for each value the learner can change: `{ name, label, kind, min, max, hint }`, with `kind` `'number'` or `'number-list'` (which also takes `minItems` and `maxItems`). The hint states the limits. |
+| `views` | The pictures to draw, in order: `'array'`, `'variables'`, `'memory'`. |
+| `inputs` | One field for each value the learner can change: `{ name, label, kind, min, max, hint }`, with `kind` `'number'` or `'number-list'` (which also takes `minItems` and `maxItems`). The hint states the limits. A field of kind `'choice'` has `options: [{ value, label }]` instead of limits, for choosing between ways of doing the same job. |
 | `presets` | Ready-made inputs, `{ label, input }`, the lesson's worked example first, then the edge cases. |
 | `random` | A function that returns a random input that follows the rules. |
 | `complexity` | `{ time, space }`: how the work and the memory grow, in sentences. These are estimates, and the page shows them apart from the counted steps of the run. |
@@ -277,12 +324,36 @@ The rules:
 - **Run the real algorithm.** Every value in a step comes from a variable of the code that is running, never from a number typed into the visualizer. The steps must change when the input changes.
 - **Show the code that ran.** Write the learner's input into `code`, so that the code and the picture always agree. The checks run that code and compare what it prints with the last step.
 - **One step for each thing worth seeing**: a line that declares, compares, assigns, moves on or prints. The note says what just happened with the actual values, in words the lesson has already taught.
-- **Do not change the input.** Copy a list before sorting or swapping it.
+- **Do not change the input.** Copy a list before putting it in order or swapping its items. If the copy is then changed on purpose, as when a list is turned round in place, set `changesList: true` in its test case.
 - **Keep runs short.** Limit the input so that the longest run stays well under a hundred steps, and say why in the hint. A run of more than 400 steps is refused.
 - **Be honest about wrong answers.** If the visualizer shows faulty code on purpose, set `correct: true` or `false` in the result by working out the right answer separately. The page then says "Right answer" or "Wrong answer".
 - **Add a test case** for the new visualizer to `cases` in [tests/unit/visualizer-tracers.test.js](tests/unit/visualizer-tracers.test.js): the inputs to try and the right answer worked out directly. A visualizer without one fails the suite.
 
 A new kind of picture (a tree, a linked list) is a new view in `src/visualizers/views/`, used by every visualizer that needs it. It must describe itself in words for a screen reader, and animate only through `canAnimate()` so that it stays still for learners who ask for less motion.
+
+**The memory view** (`'memory'`) shows the extra memory a run is using, beside another way of doing the same job. The count is not typed in: it is worked out from the variables each step holds, one cell for a single value and one for each item of a list the code has built. So pass every variable the code really has, and leave the input out of `variables`. Give the other way's run as the second argument of `finish`:
+
+```js
+return recorder.finish(result, { memory: { label: 'Swap the items where they are', other: { label: 'Build a second list', cells: memoryOverTime(otherTrace) } } })
+```
+
+**A visualizer whose code keeps its own count**, as the step counter's does, passes that count to the shell as `counted`, so that "the code counted 5 steps" is not confused with the number of moves the run is shown in.
+
+### Writing an explorer
+
+An explorer is for something that is adjusted, not run: a chart with sliders. It has three parts.
+
+1. **A model**, `src/visualizers/explorers/<name>Model.js`: pure functions that turn settings into everything the page shows, including the chart in words and the table behind it, and a function that says why a group of settings is not valid.
+2. **A component**, `src/visualizers/explorers/<Name>.vue`. It is given `title`, `settings` and `editable`, draws what the model returns, and says `finished` the first time the learner changes something.
+3. **A definition**, `src/visualizers/definitions/<id>.js`, with `kind: 'explorer'`, `title`, `component` (a function that imports the component), `defaults` and `check`.
+
+The rules:
+
+- **Every chart has its numbers on the page too.** Use `LineChart` from `src/components/charts/`, give it a `description` that puts the picture into words, and show a table with the same values. A chart is never the only place a number can be read.
+- **Say where a number came from.** Counted by running code, worked out from a formula, or an illustration: these are different, and the page must not blur them. A time in seconds that was not measured is labelled as an illustration.
+- **Never tell two lines apart by colour alone.** Name each line, at its end or in a list with a key.
+- **A control that cannot be used is turned off**, with a sentence saying why.
+- **Add its broken settings** to `broken` in [tests/unit/visualizer-explorers.test.js](tests/unit/visualizer-explorers.test.js). An explorer without them fails the suite.
 
 ## What the checks do
 
@@ -299,13 +370,16 @@ A new kind of picture (a tree, a linked list) is a new view in `src/visualizers/
 | Interview question, exercise and quiz question ids are unique | `validateCurriculum` |
 | `related` points at lessons and modules that exist | `validateCurriculum` |
 | No word is taught twice or used before it is taught | `validateCurriculum` |
+| A growth rate is one of the seven, and is named only from the lesson that teaches Big O | `validateLesson`, `validateCurriculum` |
 | The demonstration and the experiment name visualizers that exist; the experiment has three tasks | `validateLesson` |
 | The quiz has five questions of three kinds, each complete for its kind | `validateLesson` |
 | Code samples run; the walkthrough prints what the lesson says | `tests/unit/content.test.js` |
 | Solutions pass their tests; starters fail at least one | `tests/unit/content.test.js` |
-| The demonstration's input follows its visualizer's rules | `tests/unit/content.test.js` |
+| The demonstration's input follows its visualizer's rules, and so do the settings given to an explorer | `tests/unit/content.test.js` |
 | Quiz: the right answer is accepted; `output` answers are what the code prints; every `blank` answer works; a `bug` misbehaves and its fix works | `tests/unit/content.test.js` |
 | Every visualizer gives the right answer on many inputs, the smallest and largest allowed among them, and its shown code prints what its last step says | `tests/unit/visualizer-tracers.test.js` |
+| Every piece of code in the step counter takes exactly the number of steps its formula says, at every size it allows | `tests/unit/visualizer-counting.test.js` |
+| The bounds explorer's verdicts agree with checking every n one at a time | `tests/unit/bounds.test.js` |
 
 The checks cannot tell whether a lesson is clear, kind and correct. Read it aloud once before you call it done.
 
@@ -316,6 +390,8 @@ The checks cannot tell whether a lesson is clear, kind and correct. Read it alou
 - [ ] The analogy is one picture, and the lesson comes back to it.
 - [ ] Every claim about what code prints is checked by a test.
 - [ ] The demonstration uses the lesson's worked example, and each experiment task asks for a prediction.
+- [ ] From `big-o-notation` on, both cost parts name their growth rate, and the best case is an input of the same size.
+- [ ] No word is borrowed from a topic that has not been written yet.
 - [ ] Every quiz option and answer has a reason, and no question gives its answer away.
 - [ ] Nothing describes a feature of the site that does not exist yet.
 - [ ] `npm test` passes.

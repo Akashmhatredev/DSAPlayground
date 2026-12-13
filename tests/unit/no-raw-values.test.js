@@ -7,6 +7,7 @@
 import { describe, expect, it } from 'vitest'
 import baseCss from '@/styles/base.css?raw'
 import layoutCss from '@/styles/layout.css?raw'
+import explorerCss from '@/visualizers/explorers/explorer.css?raw'
 
 const components = import.meta.glob('/src/**/*.vue', { query: '?raw', import: 'default', eager: true })
 
@@ -163,10 +164,18 @@ describe('global stylesheets', () => {
   it.each([
     ['base.css', baseCss],
     ['layout.css', layoutCss],
+    ['explorer.css', explorerCss],
   ])('%s contains no colour literal', (name, css) => {
     // The paper grain is an embedded image, not a colour, so it is set aside first.
     const withoutEmbeddedImages = css.replace(/url\("data:[^"]*"\)/g, '')
 
     expect(withoutEmbeddedImages).not.toMatch(COLOUR_LITERAL)
+  })
+})
+
+describe('stylesheets shared by several components', () => {
+  it('explorer.css takes its colours, sizes, spacing, borders and shadows from tokens', () => {
+    // Checked exactly as the style block of a component is.
+    expect(violations(`<style>${explorerCss}</style>`)).toEqual([])
   })
 })

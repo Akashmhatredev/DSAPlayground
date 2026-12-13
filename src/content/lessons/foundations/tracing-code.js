@@ -164,7 +164,7 @@ console.log(count)
   complexity: {
     time: {
       summary: 'A trace has one row for every line the computer runs, so the length of the trace is the amount of work.',
-      best: 'An empty list: the loop body never runs, so the trace is only a few rows long.',
+      best: 'No number is even, so the line that adds 1 never runs. Each item adds only two rows: the loop line and the check.',
       average: 'Each item adds two or three rows: the loop line, the check, and sometimes the line that adds 1.',
       worst: 'Every number is even, so every iteration runs all three lines. The trace is as long as it can be.',
       why: [

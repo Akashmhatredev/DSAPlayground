@@ -9,6 +9,7 @@
 // content is sound. Nothing here runs lesson code; code is only checked to see
 // that it parses. Running it is the job of the content tests.
 import { QUESTION_TYPES } from '@/quiz/check'
+import { GROWTH_IDS } from '@/utils/growth'
 import { inlineProblem, plainText } from '@/utils/richText'
 import {
   CALLOUT_KINDS,
@@ -75,6 +76,9 @@ export function syntaxProblem(code) {
  * A pattern that finds a term in running text: as a whole word, in any case,
  * with the common endings (loop, loops, looped, looping).
  */
+/** The term whose lesson makes it allowed to name growth rates in their notation. */
+const NOTATION_TERM = /^big o$/i
+
 export function termPattern(term) {
   return new RegExp(`(?<![\\w-])${escapeRegExp(term)}(?:s|es|d|ed|ing)?(?![\\w-])`, 'i')
 }
@@ -198,6 +202,10 @@ export function validateLesson(lesson, { figures = null, visualizers = null } = 
     if (visualizers && !visualizers.includes(value)) report(where, `there is no visualizer called "${value}"`)
   }
 
+  function growthRate(value, where) {
+    if (!GROWTH_IDS.includes(value)) report(where, `must be one of the growth rates: ${GROWTH_IDS.join(', ')}`)
+  }
+
   // --- the parts, in the order of schema.js -------------------------------
 
   for (const key of Object.keys(lesson)) {
@@ -280,12 +288,17 @@ export function validateLesson(lesson, { figures = null, visualizers = null } = 
         text(time[key], `complexity.time.${key}`, { min: 15, sentence: true })
       }
       blocks(time.why, 'complexity.time.why', 20)
+      if (time.growth !== undefined) {
+        if (!isRecord(time.growth)) report('complexity.time.growth', 'must name a growth rate for best, average and worst')
+        else for (const key of ['best', 'average', 'worst']) growthRate(time.growth[key], `complexity.time.growth.${key}`)
+      }
     }
     if (!isRecord(space)) {
       report('complexity.space', 'is missing')
     } else {
       text(space.summary, 'complexity.space.summary', { min: 15, sentence: true })
       blocks(space.why, 'complexity.space.why', 15)
+      if (space.growth !== undefined) growthRate(space.growth, 'complexity.space.growth')
     }
   }
 
@@ -423,6 +436,9 @@ export function validateLesson(lesson, { figures = null, visualizers = null } = 
     report('experiment', 'is missing')
   } else {
     visualizer(lesson.experiment.visualizer, 'experiment.visualizer')
+    if (lesson.experiment.input !== undefined && !isRecord(lesson.experiment.input)) {
+      report('experiment.input', 'must be the input the experiment starts on, as { name: value }')
+    }
     text(lesson.experiment.intro, 'experiment.intro', { min: 40 })
     texts(lesson.experiment.tasks, 'experiment.tasks', { min: 3, minLength: 15 })
   }
@@ -586,6 +602,16 @@ export function validateCurriculum({ modules, lessons }) {
       if (entry?.module !== undefined && !moduleIds.has(entry.module)) report(where, `there is no module called "${entry.module}"`)
     }
   }
+
+  // A growth rate is named with its notation, so a lesson may name one only
+  // once the notation has been taught.
+  const namesGrowth = (lesson) => lesson.complexity?.time?.growth !== undefined || lesson.complexity?.space?.growth !== undefined
+  const notationAt = ordered.findIndex((lesson) => (lesson.terms ?? []).some((entry) => NOTATION_TERM.test(String(entry?.term ?? ''))))
+  ordered.forEach((lesson, position) => {
+    if (namesGrowth(lesson) && (notationAt === -1 || position < notationAt)) {
+      report(lesson.id, 'names a growth rate in its complexity, but no lesson up to this one teaches "Big O"')
+    }
+  })
 
   // A word is taught once, and never used before the lesson that teaches it.
   const taughtIn = new Map()

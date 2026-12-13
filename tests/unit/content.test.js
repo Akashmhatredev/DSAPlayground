@@ -9,8 +9,9 @@ import { lessonCatalog } from '@/content/lessons'
 import { pickCode, readingMinutes, wordCount } from '@/content/schema'
 import { BLANK, validateCurriculum, validateLesson } from '@/content/validate'
 import { checkAnswer, startingOrder } from '@/quiz/check'
+import { countingProgram } from '@/visualizers/counting'
 import { inputProblem } from '@/visualizers/inputs'
-import { loadVisualizer, visualizerIds } from '@/visualizers/registry'
+import { isExplorer, loadVisualizer, visualizerIds } from '@/visualizers/registry'
 import { runFunctionTests, runProgram, runProgramTests } from './content/runner'
 
 const files = import.meta.glob('/src/content/lessons/*/*.js', { eager: true, import: 'default' })
@@ -57,6 +58,29 @@ describe('the lessons as a whole', () => {
       'tracing-code',
     ])
   })
+
+  it('teaches time and space complexity in six lessons, in this order', () => {
+    expect(modules.find((module) => module.id === 'complexity').lessons.map((lesson) => lesson.id)).toEqual([
+      'counting-steps',
+      'big-o-notation',
+      'common-growth-rates',
+      'best-average-worst',
+      'space-complexity',
+      'analyzing-code',
+    ])
+  })
+
+  it('names growth rates only from the lesson that teaches Big O onwards', () => {
+    const namesGrowth = (lesson) => lesson.complexity.time.growth !== undefined || lesson.complexity.space.growth !== undefined
+    const notationAt = inOrder.findIndex((lesson) => lesson.id === 'big-o-notation')
+
+    expect(inOrder.slice(0, notationAt).filter(namesGrowth).map((lesson) => lesson.id)).toEqual([])
+    // From there on, every lesson names the growth rate of each case, and of its memory.
+    for (const lesson of inOrder.slice(notationAt)) {
+      expect(Object.keys(lesson.complexity.time.growth ?? {}), lesson.id).toEqual(['best', 'average', 'worst'])
+      expect(lesson.complexity.space.growth, lesson.id).toBeTruthy()
+    }
+  })
 })
 
 describe.each(inOrder.map((lesson) => [lesson.id, lesson]))('lesson "%s"', (id, lesson) => {
@@ -67,15 +91,35 @@ describe.each(inOrder.map((lesson) => [lesson.id, lesson]))('lesson "%s"', (id, 
   it('has a demonstration that runs: its input follows the rules of its visualizer', async () => {
     const definition = await loadVisualizer(lesson.demo.visualizer)
 
+    if (isExplorer(definition)) {
+      // An explorer is given settings. Its own check says whether they are valid.
+      expect(definition.check(lesson.demo.input)).toBeNull()
+      return
+    }
     expect(inputProblem(definition.inputs, lesson.demo.input)).toBeNull()
     expect(definition.trace(lesson.demo.input).steps.length).toBeGreaterThan(3)
   })
 
   it('has an experiment on a visualizer whose input the learner can change', async () => {
     const definition = await loadVisualizer(lesson.experiment.visualizer)
+    const { input } = lesson.experiment
 
+    if (isExplorer(definition)) {
+      expect(definition.check(input ?? {})).toBeNull()
+      expect(Object.keys(definition.defaults).length).toBeGreaterThan(1)
+      return
+    }
     expect(definition.inputs.length).toBeGreaterThan(0)
     expect(definition.presets.length).toBeGreaterThanOrEqual(3)
+    if (input) expect(inputProblem(definition.inputs, input)).toBeNull()
+  })
+
+  it('walks through its demonstration step by step when it uses the step counter', async () => {
+    if (lesson.demo.visualizer !== 'step-counter') return
+    const { program, size } = lesson.demo.input
+
+    // A demonstration is followed one step at a time, so it must be small enough to trace.
+    expect(size).toBeLessThanOrEqual(countingProgram(program).sizes.traceMax)
   })
 
   describe('its quiz', () => {

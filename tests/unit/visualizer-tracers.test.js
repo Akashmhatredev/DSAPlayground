@@ -1,15 +1,22 @@
+// Every visualizer that records a run, checked against the truth. (The
+// adjustable explorers are checked in visualizer-explorers.test.js.)
+//
 // Every tracer, checked against the truth. For many inputs, the answer a
 // trace reports must equal the answer worked out directly, and for tracers
 // that show JavaScript, the code in the panel is really run and must print
 // what the trace says it prints.
 import { describe, expect, it } from 'vitest'
 import { inputProblem } from '@/visualizers/inputs'
-import { loadVisualizer, visualizerIds } from '@/visualizers/registry'
+import { extraCells, memoryOverTime } from '@/visualizers/memory'
+import { isExplorer, loadVisualizer, visualizerIds } from '@/visualizers/registry'
 import { MAX_STEPS } from '@/visualizers/trace'
 import { runProgram } from './content/runner'
 
 const files = import.meta.glob('/src/visualizers/definitions/*.js', { eager: true, import: 'default' })
 const definitions = Object.fromEntries(Object.entries(files).map(([path, definition]) => [path.match(/([^/]+)\.js$/)[1], definition]))
+
+// The visualizers that record a run and play it back.
+const tracerIds = visualizerIds.filter((id) => !isExplorer(definitions[id]))
 
 // A small generator of repeatable "random" numbers, so every run tests the same inputs.
 function sequence(seed) {
@@ -73,18 +80,46 @@ const cases = {
     answer: ({ numbers }) => Math.max(0, ...numbers),
     mostSteps: ({ numbers }) => 3 + 2 * numbers.length,
   },
+  'reverse-memory': {
+    inputs: lists(definitions['reverse-memory'].inputs[0], 53).flatMap((numbers) => ['in-place', 'copy'].map((method) => ({ numbers, method }))),
+    answer: ({ numbers }) => [...numbers].reverse(),
+    mostSteps: ({ numbers, method }) => (method === 'copy' ? 4 + 2 * numbers.length : 5 + 5 * Math.floor(numbers.length / 2)),
+    // Swapping in place rearranges the list on purpose.
+    changesList: true,
+  },
+  'search-cases': {
+    inputs: lists(definitions['search-cases'].inputs[0], 61).flatMap((numbers) => [
+      { numbers, first: numbers[0], second: 98 },
+      { numbers, first: numbers.at(-1), second: numbers[Math.floor(numbers.length / 2)] },
+    ]),
+    // One step for each number looked at: up to and including the one that matches, or all of them.
+    answer: ({ numbers, first, second }) => [first, second].map((target) => (numbers.includes(target) ? numbers.indexOf(target) + 1 : numbers.length)),
+    mostSteps: ({ numbers }) => 7 + 4 * numbers.length,
+  },
 }
 
 /** Freezes an input all the way down, so a tracer that changed it would throw. */
 const frozen = (input) => Object.freeze(Object.fromEntries(Object.entries(input).map(([name, value]) => [name, Array.isArray(value) ? Object.freeze([...value]) : value])))
 
 describe('the visualizer registry', () => {
-  it('finds the six visualizers the foundation lessons use', () => {
-    expect(visualizerIds).toEqual(['basket-total', 'function-call', 'grade-branch', 'largest-bug', 'largest-steps', 'sum-loop'])
+  it('finds every visualizer the lessons use', () => {
+    expect(visualizerIds).toEqual([
+      'basket-total',
+      'bounds',
+      'function-call',
+      'grade-branch',
+      'growth-rates',
+      'largest-bug',
+      'largest-steps',
+      'reverse-memory',
+      'search-cases',
+      'step-counter',
+      'sum-loop',
+    ])
   })
 
-  it('has a test case for every visualizer, so a new one cannot go unchecked', () => {
-    expect(Object.keys(cases).sort()).toEqual([...visualizerIds])
+  it('has a test case for every visualizer that records a run, so a new one cannot go unchecked', () => {
+    expect(Object.keys(cases).sort()).toEqual([...tracerIds])
   })
 
   it.each(visualizerIds.map((id) => [id]))('loads "%s" on demand', async (id) => {
@@ -99,21 +134,26 @@ describe('the visualizer registry', () => {
   })
 })
 
-describe.each(visualizerIds.map((id) => [id, definitions[id], cases[id]]))('visualizer "%s"', (id, definition, check) => {
+describe.each(tracerIds.map((id) => [id, definitions[id], cases[id]]))('visualizer "%s"', (id, definition, check) => {
   const inputs = check.inputs
 
   describe('its definition', () => {
     it('says what it shows and which pictures to draw', () => {
       expect(definition.title.length).toBeGreaterThan(10)
       expect(definition.views.length).toBeGreaterThan(0)
-      for (const view of definition.views) expect(['array', 'variables']).toContain(view)
+      for (const view of definition.views) expect(['array', 'variables', 'memory']).toContain(view)
     })
 
     it('describes every input with a label, limits and a hint that states them', () => {
       expect(definition.inputs.length).toBeGreaterThan(0)
       for (const field of definition.inputs) {
         expect(field.label, field.name).toBeTruthy()
-        expect(['number', 'number-list']).toContain(field.kind)
+        expect(['number', 'number-list', 'choice']).toContain(field.kind)
+        if (field.kind === 'choice') {
+          expect(field.options.length, field.name).toBeGreaterThanOrEqual(2)
+          for (const option of field.options) expect(option.label, field.name).toBeTruthy()
+          continue
+        }
         expect(field.min).toBeLessThanOrEqual(field.max)
         expect(field.hint, field.name).toMatch(/\d/)
         if (field.kind === 'number-list') expect(field.maxItems).toBeLessThanOrEqual(8)
@@ -194,7 +234,7 @@ describe.each(visualizerIds.map((id) => [id, definitions[id], cases[id]]))('visu
 
     it('draws the list exactly as it was given, in every step', () => {
       const [field] = definition.inputs.filter((candidate) => candidate.kind === 'number-list')
-      if (!field) return
+      if (!field || check.changesList) return
 
       for (const input of inputs) {
         for (const step of definition.trace(input).steps) {
@@ -246,7 +286,10 @@ describe.each(visualizerIds.map((id) => [id, definitions[id], cases[id]]))('visu
         const input = definition.presets[1].input
         const { code } = definition.trace(input)
 
-        for (const value of Object.values(input)) {
+        // A choice between ways of doing the job picks the code. It is not a value in it.
+        const typed = definition.inputs.filter((field) => field.kind !== 'choice')
+        for (const field of typed) {
+          const value = input[field.name]
           expect(code).toContain(Array.isArray(value) ? `[${value.join(', ')}]` : String(value))
         }
       })
@@ -398,5 +441,103 @@ describe('largest-bug', () => {
   it('does not pretend an empty list has a largest number', () => {
     expect(run([])).toMatchObject({ answer: 0, correct: false })
     expect(run([]).text).toContain('there is no largest number at all')
+  })
+})
+
+describe('reverse-memory: the memory meter', () => {
+  const definition = definitions['reverse-memory']
+  const run = (numbers, method) => definition.trace({ numbers, method })
+
+  it('counts the extra cells from the variables a step really holds', () => {
+    const steps = run([1, 2, 3, 4], 'copy').steps
+
+    // The second list after two items have been copied, and the counter: three cells.
+    const twoCopied = steps.find((step) => step.scopes[0].variables.find((variable) => variable.name === 'reversed')?.value.length === 2)
+    expect(twoCopied.scopes[0].variables.map((variable) => [variable.name, variable.value])).toEqual([
+      ['reversed', [4, 3]],
+      ['i', 2],
+    ])
+    expect(extraCells(twoCopied)).toBe(3)
+  })
+
+  it('does not count the input itself as extra memory', () => {
+    expect(extraCells(run([1, 2, 3, 4, 5, 6], 'in-place').steps[0])).toBe(0)
+    expect(extraCells(run([1, 2, 3, 4, 5, 6], 'copy').steps[0])).toBe(0)
+  })
+
+  it('needs at most three extra cells to swap in place, whatever the size of the list', () => {
+    for (let size = 2; size <= 8; size += 1) {
+      const numbers = Array.from({ length: size }, (unused, index) => index + 1)
+      expect(Math.max(...memoryOverTime(run(numbers, 'in-place'))), `${size} items`).toBe(3)
+    }
+  })
+
+  it('needs one extra cell for every item, and one for the counter, to build a second list', () => {
+    for (let size = 1; size <= 8; size += 1) {
+      const numbers = Array.from({ length: size }, (unused, index) => index + 1)
+      expect(Math.max(...memoryOverTime(run(numbers, 'copy'))), `${size} items`).toBe(size + 1)
+    }
+  })
+
+  it('gives back the cell it borrowed for a swap once the swap is done', () => {
+    const cells = memoryOverTime(run([1, 2, 3, 4], 'in-place'))
+
+    expect(cells).toContain(3)
+    expect(cells.at(-1)).toBe(2)
+  })
+
+  it.each([
+    ['in-place', 'copy'],
+    ['copy', 'in-place'],
+  ])('shows the other way beside "%s": the cells "%s" really used on the same list', (method, other) => {
+    const numbers = [5, 1, 4, 2, 3]
+    const trace = run(numbers, method)
+
+    expect(trace.memory.other.cells).toEqual(memoryOverTime(run(numbers, other)))
+    expect(trace.memory.label).not.toBe(trace.memory.other.label)
+    expect(trace.memory.label).toBe(definition.inputs[1].options.find((option) => option.value === method).label)
+  })
+
+  it('really turns the list round in place: the picture ends as the reverse of how it began', () => {
+    const steps = run([1, 2, 3, 4, 5], 'in-place').steps
+
+    expect(steps[0].array.cells.map((cell) => cell.value)).toEqual([1, 2, 3, 4, 5])
+    expect(steps.at(-1).array.cells.map((cell) => cell.value)).toEqual([5, 4, 3, 2, 1])
+  })
+
+  it('leaves the list alone when it builds a second one', () => {
+    for (const step of run([1, 2, 3], 'copy').steps) expect(step.array.cells.map((cell) => cell.value)).toEqual([1, 2, 3])
+  })
+})
+
+describe('search-cases: one step or one for every item', () => {
+  const definition = definitions['search-cases']
+
+  it('takes one step when the number is first, and one for every item when it is not there', () => {
+    const { result } = definition.trace({ numbers: [4, 9, 2, 7, 5], first: 4, second: 8 })
+
+    expect(result.answer).toEqual([1, 5])
+    expect(result.text).toBe('Finding 4 took 1 step. Looking for 8 took 5 steps, and it is not in the list.')
+  })
+
+  it('stops looking as soon as it finds the number', () => {
+    const { steps } = definition.trace({ numbers: [4, 9, 2, 7, 5], first: 9, second: 9 })
+    const looked = steps.filter((step) => step.operation === 'count')
+
+    // Two looks for each of the two searches, and never a look at position 2 or beyond.
+    expect(looked).toHaveLength(4)
+    expect(looked.every((step) => step.array.pointers[0].index <= 1)).toBe(true)
+  })
+
+  it('takes the same number of steps for the last item as for a number that is missing', () => {
+    const { result } = definition.trace({ numbers: [4, 9, 2, 7, 5], first: 5, second: 8 })
+
+    expect(result.answer).toEqual([5, 5])
+  })
+
+  it('prints the two counts, one after the other', () => {
+    const { steps } = definition.trace({ numbers: [3, 6], first: 6, second: 3 })
+
+    expect(steps.at(-1).printed).toEqual(['2', '1'])
   })
 })

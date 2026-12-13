@@ -2,7 +2,7 @@
 
 An interactive platform for learning data structures and algorithms from zero: plain-language explanations, everyday comparisons, animations that run the real algorithm one step at a time, a coding playground and interview practice.
 
-**Status:** under construction. The project is built in 25 reviewed steps. So far there is the project foundation (step 1), the design system (step 2), the landing page, navigation and curriculum map (step 3), progress tracking with its dashboard (step 4), the lesson engine with the first six lessons, "Programming foundations" (step 5), and the three-phase lesson (Learn, Experiment, Understand) with its visualizer engine and quiz engine (step 6). The other 31 topics have no lessons yet, and exercises cannot be run on the site yet. [IMPLEMENT.md](IMPLEMENT.md) tracks every step and its current state.
+**Status:** under construction. The project is built in 25 reviewed steps. So far there is the project foundation (step 1), the design system (step 2), the landing page, navigation and curriculum map (step 3), progress tracking with its dashboard (step 4), the lesson engine with the first six lessons, "Programming foundations" (step 5), the three-phase lesson (Learn, Experiment, Understand) with its visualizer engine and quiz engine (step 6), and the second topic, "Time and space complexity", with six lessons, a step counter, a growth chart, a bounds explorer and a memory meter (step 7). The other 30 topics have no lessons yet, and exercises cannot be run on the site yet. [IMPLEMENT.md](IMPLEMENT.md) tracks every step and its current state.
 
 ## Requirements
 
@@ -61,8 +61,11 @@ src/
     player.js          plays a recording: play, pause, step, back, speed
     inputs.js          reads and checks what a learner types as input
     registry.js        finds a visualizer by name and fetches it when needed
+    counting.js        the step counter's programs: real code that counts its own steps
+    memory.js          counts the extra memory a run is using
     definitions/       one file per visualizer: the algorithm and its inputs
-    views/             the pictures: a list of cells, variables as boxes
+    views/             the pictures: a list of cells, variables as boxes, a memory meter
+    explorers/         visualizers that are adjusted, not run: each a model and a component
     VisualizerShell.vue  code, pictures, explanation, controls, keyboard
     InputEditor.vue    the learner's input, ready-made inputs, a random one
     LessonVisualizer.vue  puts those together for a lesson
@@ -81,6 +84,7 @@ src/
     figures/           illustrations, each an SVG with a full text description
       lessons/         the figures lessons use, found by file name
     lesson/            the parts of a lesson page, one component per phase
+    charts/            the line chart, drawn as SVG at the size of its box
     quiz/              a quiz question of each kind, and the quiz itself
     dashboard/         the parts of the dashboard page
   styles/
@@ -91,10 +95,13 @@ src/
     contrast-pairs.js  the colour combinations that are allowed
     index.js           loads fonts and stylesheets in order
   utils/               pure helpers (tokens, contrast, code tokenizer, days,
-                       streaks, progress figures, lesson text markings)
+                       streaks, progress figures, lesson text markings,
+                       growth rates, chart scales, bounds)
 tests/unit/            Vitest suites
   content.test.js      runs every lesson's code and checks every lesson's rules
   visualizer-tracers.test.js  checks every visualizer against answers worked out directly
+  visualizer-counting.test.js  checks every step count against its formula
+  bounds.test.js       checks every Big O, Omega and Theta verdict against brute force
   content/             the helper that runs lesson code for those tests
   fixtures/            a stand-in curriculum and a stand-in lesson for tests
 CONTENT_GUIDE.md       how to write a lesson
@@ -114,6 +121,7 @@ The look is an original take on the raw, anti-polish aesthetic: cream paper with
 - **Components.** `src/components/ui/` holds `BaseButton`, `BaseCard`, `BaseTag`, `BaseCallout`, `CodeBlock`, `BaseTabs`, `ProgressBar`, `BaseDialog`, `BaseField`, `EmptyState`, `RevealBox`, `BaseIcon` and `AnnotationNote`. Each has a live example and usage note on the styleguide page.
 - **Layout helpers.** `src/styles/layout.css` provides `container`, `stack`, `cluster`, `grid-auto` and `split`, plus `tilt-left`, `tilt-right`, `shift-right` and `overlap-up` for breaking the grid on purpose.
 - **Motion.** Durations and easings are tokens. When a learner's device asks for reduced motion, nothing animates.
+- **Chart colours.** Lines for separate things use `--chart-1` to `--chart-3`, always in that order. The seven growth rates come in an order, so they share one hue, a ramp of cobalt that darkens as the growth gets faster. The first set was checked to stay distinct for colour-blind readers. The ramp relies on lightness alone, each step clearly darker than the one before. Both have enough contrast against paper. Colour is still never the only signal: every line is named, and every chart has a table.
 
 ## Curriculum and navigation
 
@@ -125,6 +133,7 @@ The look is an original take on the raw, anti-polish aesthetic: cream paper with
 ## Lessons
 
 - **A lesson is one data file.** `src/content/lessons/<topic>/<lesson>.js` exports a plain object and imports nothing. To add a lesson, write that file and list it in the curriculum. No component changes. [CONTENT_GUIDE.md](CONTENT_GUIDE.md) explains how to write one.
+- **Costs are named once they have been taught.** Every lesson has a time part and a space part. Lessons before Big O is taught describe cost in plain words. From that lesson on, each case carries a badge with the name and the notation of its growth rate, and the validator refuses one any earlier.
 - **Every lesson has the same parts, in three phases.** Learn: new words, introduction, why it exists, an everyday picture, a plain explanation, a precise explanation, an illustration, an animated demonstration, code explained line by line, time, space, good and bad points, common mistakes, uses and a summary. Experiment: the visualizer with the input in the learner's hands, and things worth trying. Understand: a quiz, interview questions with model answers, practice exercises and where to go next.
 - **The phase is in the address.** `/learn/loops` is Learn, `/learn/loops/experiment` and `/learn/loops/understand` are the other two, so a phase can be linked to, reloaded and reached with the browser's Back button. Which part belongs to which phase is one list, `src/components/lesson/sections.js`.
 - **A phase is done for a real reason.** Learn when the learner reaches its end and moves on, Experiment when they have followed a run to its last step, Understand when they pass the quiz.
@@ -145,7 +154,15 @@ The look is an original take on the raw, anti-polish aesthetic: cream paper with
 - **Checked against answers worked out directly.** `tests/unit/visualizer-tracers.test.js` runs each visualizer on many inputs, the smallest and largest allowed among them, and compares its result with the answer computed another way. A new visualizer without a test case fails the suite.
 - **Fetched when needed.** Each visualizer is its own file in the build, and GSAP ships with the lesson page, not with the first page load.
 
-[CONTENT_GUIDE.md](CONTENT_GUIDE.md) explains how to write one.
+Some visualizers are **explorers**: something to adjust, such as a chart with a slider, instead of a run to play back. In a lesson's demonstration an explorer has its settings fixed and one control to move. In the experiment every control is unlocked.
+
+- **The step counter** runs real code that counts its own steps, for a size the learner chooses. The count comes from running the code, never from a formula, and a test checks every count against its formula at every size. Small runs can be followed step by step. A chart sets the counted steps beside the formula.
+- **The growth chart** draws the seven common growth rates. The step counts are worked out from each formula. The times beside them are labelled as an illustration, because nothing is timed. When a curve leaves the top of the chart, it is marked and the page says so.
+- **The bounds explorer** decides whether a step count stays under, over or between multiples of a simpler function from a starting point on: Big O, Big Omega and Big Theta. The verdict is exact for every n, not only for the part of the chart on screen, and a test checks it against brute force for every setting the explorer offers.
+- **The memory meter** counts the extra memory cells a run is using from the variables it really holds, and shows another way of doing the same job beside it.
+- **Every chart is also a table.** `LineChart` is drawn as SVG at the real size of its box, described in words for screen readers, and each explorer shows the same numbers as a table. There is no chart library.
+
+[CONTENT_GUIDE.md](CONTENT_GUIDE.md) explains how to write a visualizer or an explorer.
 
 ## Quizzes
 

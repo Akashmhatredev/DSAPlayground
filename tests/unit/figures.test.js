@@ -92,25 +92,37 @@ describe('FigureUnderstand', () => {
 })
 
 describe('lesson figures', () => {
-  it('has one for each of the six foundation lessons', () => {
+  it('has one for each of the twelve lessons', () => {
     expect(lessonFigureKeys).toEqual([
+      'ceiling-line',
       'decision-fork',
       'function-machine',
+      'growth-ladder',
       'input-steps-output',
       'labelled-boxes',
       'loop-laps',
+      'loop-shapes',
+      'stopwatch-tally',
+      'three-cases',
       'trace-table',
+      'two-shelves',
     ])
   })
 
   it('names each figure after its file', () => {
     expect(Object.keys(lessonFigures).sort()).toEqual([
+      'FigureCeilingLine',
       'FigureDecisionFork',
       'FigureFunctionMachine',
+      'FigureGrowthLadder',
       'FigureInputStepsOutput',
       'FigureLabelledBoxes',
       'FigureLoopLaps',
+      'FigureLoopShapes',
+      'FigureStopwatchTally',
+      'FigureThreeCases',
       'FigureTraceTable',
+      'FigureTwoShelves',
     ])
   })
 
