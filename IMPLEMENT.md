@@ -3,9 +3,9 @@
 This file is the single source of truth for what gets built, in what order, and where each step stands. It is updated at the start and at the end of every step, so work can resume from it at any time.
 
 - **Last updated:** 2026-12-13
-- **Current step:** 7, Big O visualizer
+- **Current step:** 8, Array and string visualizers
 - **Current status:** `WAITING FOR MANUAL MERGE`
-- **Next action (owner):** review `feat/007-big-o-visualizer`, commit and push it, merge it into `main` by hand, then send `next`. The descriptions for issues #1–#9 in section 6 still need pasting into GitHub; the one for #7 was revised in this step.
+- **Next action (owner):** review `feat/008-array-string-visualizer`, commit and push it, merge it into `main` by hand, then send `next`. The descriptions for issues #1–#9 in section 6 still need pasting into GitHub; the one for #8 was revised in this step.
 
 ---
 
@@ -74,8 +74,8 @@ The **Description** column tracks the issue text on GitHub separately: `PENDING`
 | 4 | #4 | Learning dashboard and progress | `feat/004-learning-dashboard` | exists, closed | `PENDING` | `COMPLETED` |
 | 5 | #5 | Curriculum and lesson engine | `feat/005-curriculum-engine` | exists, closed | `PENDING` | `COMPLETED` |
 | 6 | #6 | Learn → Experiment → Understand | `feat/006-learning-workflow` | exists, closed | `PENDING` | `COMPLETED` |
-| 7 | #7 | Big O visualizer | `feat/007-big-o-visualizer` | exists | `PENDING` | `WAITING FOR MANUAL MERGE` |
-| 8 | #8 | Array and string visualizers | `feat/008-array-string-visualizer` | exists | `PENDING` | `BRANCH READY` |
+| 7 | #7 | Big O visualizer | `feat/007-big-o-visualizer` | exists, closed | `PENDING` | `COMPLETED` |
+| 8 | #8 | Array and string visualizers | `feat/008-array-string-visualizer` | exists | `PENDING` | `WAITING FOR MANUAL MERGE` |
 | 9 | #9 | Searching and sorting animations | `feat/009-search-sort-visualizer` | exists | `PENDING` | `BRANCH READY` |
 | 10 | to be created | Recursion and Backtracking Visualizer | `feat/010-recursion-visualizer` | not created | n/a | `NOT STARTED` |
 | 11 | to be created | JavaScript coding playground | `feat/011-coding-playground` | not created | n/a | `NOT STARTED` |
@@ -101,15 +101,15 @@ Where the roadmap comes from:
 - **Issue numbers from step 10 on:** not known until each issue is created. Pull request #10 took the number 10 (see "Issue numbers and step numbers" in section 3), so this file records the real number when an issue is made.
 - **Steps 11–25:** titles, branch names and order are **proposed** in this file to cover the rest of the master brief. No roadmap for them was found in the repository or in the issues. Rename or reorder them here before their step starts and the workflow follows the file.
 
-### GitHub state (checked 2026-12-12)
+### GitHub state (checked 2026-12-13)
 
 - GitHub CLI is installed but **not logged in**. By instruction it is never logged in from this workflow.
 - The repository is public, so issues can be **read** through GitHub's public API without a login. They cannot be edited that way.
-- Issues #1–#9 exist. #1 to #6 are closed; #7–#9 are open. All nine still have **empty descriptions**.
-- Pull request #10 merged step 1, #11 step 2, #12 step 3, #13 step 4, #14 step 5 and #15 step 6. `main` is at `2944beb`.
-- `feat/007-big-o-visualizer` was already at `2944beb`, level with `main` and with its remote, when step 7 started: the owner had checked it out and brought it up to date. Nothing had to be fast-forwarded. The step 7 work is in its working tree, uncommitted (2026-12-13).
-- This file on `main` is current: the step 6 commit (`5383179`) included it.
-- Remote branches `feat/008-…` and `feat/009-…` hold no work of their own yet.
+- Issues #1–#9 exist. #1 to #7 are closed; #8 and #9 are open. All nine still have **empty descriptions**.
+- Pull request #10 merged step 1, #11 step 2, #12 step 3, #13 step 4, #14 step 5, #15 step 6 and #16 step 7. `main` is at `7e7d544`.
+- `feat/008-array-string-visualizer` was already at `7e7d544`, level with `main` and with its remote, when step 8 started: the owner had checked it out and brought it up to date. Nothing had to be fast-forwarded. The step 8 work is in its working tree, uncommitted (2026-12-13).
+- This file on `main` is current: the step 7 commit (`0098c08`) included it.
+- Remote branch `feat/009-…` holds no work of its own yet.
 
 **Manual action for the owner:** paste the descriptions from section 6 into issues #1–#9. See "Updating issue descriptions by hand" below.
 
@@ -298,6 +298,20 @@ Since step 7:
 - **Words kept for later topics.** The complexity lessons never say "array", "recursion", "sort", "binary search", "stack", "queue", "pointer", "tree" or "graph", so that steps 8 to 17 can teach them as new words. They say "list", "a function that calls itself", "put in order" and "the halving method". `CONTENT_GUIDE.md` lists the rule. **Step 10 must not be surprised**: lesson `analyzing-code` shows a function that calls itself twice, without the word.
 - **A best case is an input of the same size**, never a smaller one. Four foundation lessons said otherwise and were corrected.
 - **Vue drops the line break between two elements written one after the other**, so text read by a screen reader can run together ("LinearO(n)"). Put `{{ ' ' }}` between them. This has now been found in steps 4, 6 and 7.
+
+Since step 8:
+
+- **Array operations are written once**, in `src/visualizers/arrayOps.js`: read, change, insert, delete, add to the end, remove from the end, find. Each is real code on a copy of the array that counts `moved` (a value copied from one position to another) and `visited` (any other element read or written); their sum is the step count shown. Each has its own program, which the tests run. `operationTrace(id, items, args)` gives a trace for the shell. The array lab and the visualizers `array-update` and `array-insert` are built on it; step 9's searching and sorting can add operations here.
+- **The array snapshot grew**: `capacity` (empty places drawn after the items), `moves: [{ from, to }]` (each shift marked and animated; record one step per shift) and `outside` (a position that does not exist, drawn as a ghost; pointers may point at it).
+- **New snapshots**: `grid` (rows of values, states as `[row, column]` lists, pointers to a row, a column or a place) and `strings` (one row of characters per string, each with a `status` of `new`, `kept` or `old`). New views `GridView` and `StringView`. A string is never shown being edited: a new string is marked new.
+- **Every scrolling box is a positioned element** (`position: relative`), including `.scroll-x`. Without it, text hidden for screen readers inside a scrolled box (`.sr-only` is absolutely positioned) escaped the box and widened the page. Keep this on any new scrolling box.
+- **Views keep long rows on one line** and scroll them inside a keyboard-reachable region; the shell's stage has a column that may shrink (`minmax(0, 1fr)`). Do not go back to wrapping cells: positions must stay in a line.
+- **The animation library is fetched on demand.** `loadGsap()` in `src/visualizers/motion.js` fetches GSAP the first time a picture moves; views call it inside their animation watcher and use `loadedGsap()` when cleaning up. No view may import `gsap` directly. A device that asks for reduced motion never downloads it.
+- **New input kinds**: `number-grid` (rows separated by a slash) and `text` (letters and spaces only, so it can be written into code without escaping).
+- **The array lab** (`array-lab`, an explorer) takes `start`, `operations` and `operation`. Its array may not grow past 10 items; that is the lab's own limit, said as such, and checked before anything runs.
+- **The landing page runs the engine**: `src/components/home/LiveArrayDemo.vue`, fetched on its own with `defineAsyncComponent`. It never starts by itself. `FigureLockers` was removed with it.
+- **Buttons inside forms** may be `type="submit"`; every other button stays `type="button"`. The whole-page test checks this.
+- **The no-word-early rule now has teeth for arrays and strings**: 22 more words are taught. Later topics must still avoid "sort" (and "sorted"), "linear search", "binary search", "stack", "queue", "pointer", "tree", "graph", "hash" and "linked list" until their lessons exist, variable names in walkthroughs included. `CONTENT_GUIDE.md` keeps the list.
 
 **The playground is a sandbox.** Learner code runs in a Web Worker with no DOM access and with network APIs removed. A run that exceeds its time limit is stopped by terminating the worker. Console output and errors are captured and shown. Measured runtime is displayed apart from the educational complexity estimate. The runner sits behind a small language interface so a Python runner can be added later.
 
@@ -1700,7 +1714,7 @@ How the merge was to be verified on `next`: after `git fetch`, `origin/main` mus
 ### Step 7 · Issue #7 · Big O visualizer
 
 - **Branch:** `feat/007-big-o-visualizer` (at `2944beb`, level with `main`, when the step started)
-- **Status:** `WAITING FOR MANUAL MERGE` (implemented and validated 2026-12-13; not committed, not pushed, not merged)
+- **Status:** `COMPLETED` (merged into `main` through pull request #16, verified 2026-12-13)
 - **Depends on:** step 6
 
 <!-- issue-7:start -->
@@ -1952,14 +1966,16 @@ Known limitations and open points:
 - **Dev-dependency advisories** are unchanged: 5 moderate, all under `@vue/test-utils`, none shipped to the browser.
 - **Issue descriptions** for #1–#9 are still empty on GitHub. The description for #7 above was revised in this step.
 
-How the merge is to be verified on `next`: after `git fetch`, `origin/main` must contain this step's files (for example `src/content/lessons/complexity/big-o-notation.js`, `src/visualizers/explorers/GrowthExplorer.vue` and `src/utils/bounds.js`), and `IMPLEMENT.md` on `main` should show step 7 as `WAITING FOR MANUAL MERGE`.
+How the merge was to be verified on `next`: after `git fetch`, `origin/main` must contain this step's files (for example `src/content/lessons/complexity/big-o-notation.js`, `src/visualizers/explorers/GrowthExplorer.vue` and `src/utils/bounds.js`), and `IMPLEMENT.md` on `main` should show step 7 as `WAITING FOR MANUAL MERGE`.
+
+**2026-12-13: merge verified.** The owner committed the work as `0098c08`, this tracker included, and merged it through pull request #16. After `git fetch`, `origin/main` is at `7e7d544`, `0098c08` is an ancestor of it, and the step's files are present there.
 
 ---
 
 ### Step 8 · Issue #8 · Array and string visualizers
 
-- **Branch:** `feat/008-array-string-visualizer` (exists on the remote; fast-forward to the latest `main` before use)
-- **Status:** `BRANCH READY`
+- **Branch:** `feat/008-array-string-visualizer` (at `7e7d544`, level with `main`, when the step started)
+- **Status:** `WAITING FOR MANUAL MERGE` (implemented and validated 2026-12-13; not committed, not pushed, not merged)
 - **Depends on:** step 6 (and step 7 for the complexity components)
 
 <!-- issue-8:start -->
@@ -1994,11 +2010,13 @@ Out of scope:
   7. `strings-intro`: a string as a row of characters; why strings cannot be changed in place
   8. `string-operations`: reversing, checking a palindrome, counting characters
   9. `building-strings`: the hidden cost of repeated joining
-- [ ] `ArrayView` version 2: insertion with visible shifting, deletion with closing the gap, capacity and resizing, pointer labels, out-of-bounds feedback.
+- [ ] `ArrayView` version 2: insertion with visible shifting, deletion with closing the gap, capacity and resizing, pointer labels, out-of-bounds feedback. Long arrays stay on one line and scroll inside their own box.
 - [ ] `GridView` for two-dimensional arrays and `StringView` for characters with indexes, showing that a changed string is a new string.
-- [ ] Tracers: access, update, insert at index, delete at index, push with resize, pop, traverse, find the largest, reverse in place, palindrome check, character count.
-- [ ] Array lab: the learner builds an array and applies operations (get, set, insert, delete, push, pop, find). Each operation runs as a real trace, reports how many elementary steps it took and states its complexity, so the cost of inserting at the front can be compared with pushing at the end.
-- [ ] Landing page: replace one static illustration with a small live array demo built on the engine.
+- [ ] The array operations (read, change, insert, delete, push, pop, find) written once as real code that counts the elements it moves and visits, used by the lab and by the lesson visualizers.
+- [ ] Visualizers, one per lesson: reading a position (including one that does not exist), changing a position, inserting, visiting every element (add up, find the largest, count one value), pushing with resize, walking a grid by rows or by columns, changing one letter of a string, working through a string (turn it round, check it reads the same both ways, count a letter), and building a string two ways. Pop and delete are in the lab.
+- [ ] Array lab: the learner builds an array and applies operations (get, set, insert, delete, push, pop, find). Each operation runs as a real trace, reports how many elementary steps it took and states its complexity, so the cost of inserting at the front can be compared with pushing at the end. A lesson can limit which operations are offered.
+- [ ] Landing page: replace one static illustration with a small live array demo built on the engine. It does not start by itself, and it is fetched on its own so that the first page load stays small.
+- [ ] Two new kinds of visualizer input: a grid of numbers and a short text.
 
 #### Acceptance criteria
 
@@ -2008,6 +2026,7 @@ Out of scope:
 - [ ] Strings are shown as immutable: an "edit" visibly creates a new string.
 - [ ] All nine lessons pass content validation; the locker analogy is carried through consistently.
 - [ ] Views are usable at 320 px (long arrays scroll inside their container) and by keyboard.
+- [ ] No word is used before the lesson that teaches it, and no word is borrowed from a later topic.
 - [ ] `npm test` and `npm run build` pass.
 
 #### Testing requirements
@@ -2024,6 +2043,174 @@ Out of scope:
 - Step 6 (#6): engine and `ArrayView` version 1.
 - Step 7 (#7): complexity components.
 <!-- issue-8:end -->
+
+#### Work log
+
+**2026-12-13: implemented on `feat/008-array-string-visualizer`.** On `next`, step 7 was verified as merged (pull request #16, `main` at `7e7d544`). The working tree was clean and the branch was already level with `main`. All step 8 work is uncommitted in the working tree. Nothing was pushed or merged.
+
+Changes to the issue text made during the step (all are in the description above):
+
+- **The tracers are listed as built**, one visualizer per lesson. Pop and delete live in the lab, where they can be compared with the rest; "reverse in place" became turning a string round, since a string cannot be changed in place, and swapping in place had already been shown in step 7.
+- **The array operations are written once** and shared by the lab and the lesson visualizers, so a count shown anywhere comes from the same code.
+- **The live demo does not start by itself** and is fetched on its own.
+- **Two input kinds were added**, a grid and a text, which the grid and string visualizers need.
+- **A criterion was added**: no word used early, and none borrowed from a later topic.
+
+What was built:
+
+- **Nine lessons**, "Arrays" (six) and "Strings" (three): arrays as lockers, reading and changing, inserting and deleting, visiting every element, dynamic arrays and amortized cost, grids, strings as characters, turning round / checking / counting, and the hidden cost of joining. Between 2,300 and 3,150 words each, every part present, nine illustrations, 22 new words, 42 things to try, 45 quiz questions, 27 interview questions, 18 exercises.
+- **The array operations** (`src/visualizers/arrayOps.js`): seven operations as real code that counts moves and visits, each with its program and a trace.
+- **`ArrayView` version 2**: each shift marked with an arrow and animated, spare capacity as empty places, a missing position as a dashed ghost, a long array scrolling inside its own box.
+- **`GridView`** and **`StringView`**, with new `grid` and `strings` snapshots in the recorder.
+- **Nine visualizers**: `array-access`, `array-update`, `array-insert`, `array-traverse`, `dynamic-push`, `grid-walk`, `string-edit`, `string-ops`, `string-building`.
+- **The array lab** (`array-lab`): the learner's own array, seven operations, a trace for each run, the steps counted and explained, the worst-case growth, a record of every run, refusals with reasons, a starting array of their own.
+- **The live demo** on the landing page, in place of the static lockers picture.
+- **Input kinds** `number-grid` and `text`.
+- **GSAP fetched on demand** for every view.
+
+Defects found and fixed along the way:
+
+- **Caught by the tests written for this step:**
+  - The grid walk lost what it had printed each time it started the next row.
+  - A preset was longer than its own limit (`never odd or even`, 17 characters against 12).
+  - The grid view joined a pointer's name to its number with no space ("row1"), and put a column's number before its name.
+  - Result sentences that began with a number or a quote mark, which the harness requires to be sentences.
+  - A quiz question about grids stated the wrong output for its faulty code (7 instead of 12), and a choice question in the strings lessons had two right answers ("no on" reads the same both ways). Both were caught while checking the questions.
+- **Found only in Chrome:**
+  - **The page grew 161 px wider in the array lab at 320 px.** The screen-reader text of a growth badge is absolutely positioned; inside a scrolled table that was not a positioned element, it escaped the scroll box. Every scrolling box is now positioned. This could have happened in step 7's cost tables too.
+  - At 360 px the array and the empty variables box stuck out of the visualizer's stage: the stage's column grew to fit the widest row. It may now shrink, and the row scrolls.
+  - Three illustrations had drawing faults: a label under a box, a label on top of the grid, and a last line cut off at the bottom.
+  - The lab's record table squeezed its badges and scrolled at full width.
+- **Found by looking at the bundle:** the live demo made the landing page download GSAP, about 70 kB, on every visit. GSAP is now fetched the first time a picture moves, on every page, and never with reduced motion.
+
+Files added:
+
+```
+src/content/lessons/arrays/arrays-intro.js
+src/content/lessons/arrays/array-access-and-update.js
+src/content/lessons/arrays/array-insert-and-delete.js
+src/content/lessons/arrays/array-traversal.js
+src/content/lessons/arrays/dynamic-arrays.js
+src/content/lessons/arrays/two-dimensional-arrays.js
+src/content/lessons/strings/strings-intro.js
+src/content/lessons/strings/string-operations.js
+src/content/lessons/strings/building-strings.js
+src/components/figures/lessons/FigureArrayIndex.vue
+src/components/figures/lessons/FigureArrayUpdate.vue
+src/components/figures/lessons/FigureArrayShift.vue
+src/components/figures/lessons/FigureArrayWalk.vue
+src/components/figures/lessons/FigureArrayGrowth.vue
+src/components/figures/lessons/FigureGridIndex.vue
+src/components/figures/lessons/FigureStringChars.vue
+src/components/figures/lessons/FigurePalindromeCheck.vue
+src/components/figures/lessons/FigureStringCopies.vue
+src/components/home/LiveArrayDemo.vue
+src/visualizers/arrayOps.js
+src/visualizers/views/GridView.vue
+src/visualizers/views/StringView.vue
+src/visualizers/explorers/labModel.js
+src/visualizers/explorers/ArrayLab.vue
+src/visualizers/definitions/array-access.js
+src/visualizers/definitions/array-update.js
+src/visualizers/definitions/array-insert.js
+src/visualizers/definitions/array-traverse.js
+src/visualizers/definitions/dynamic-push.js
+src/visualizers/definitions/grid-walk.js
+src/visualizers/definitions/string-edit.js
+src/visualizers/definitions/string-ops.js
+src/visualizers/definitions/string-building.js
+src/visualizers/definitions/array-lab.js
+tests/unit/array-ops.test.js
+tests/unit/array-views.test.js
+tests/unit/array-lab.test.js
+```
+
+Files changed:
+
+```
+IMPLEMENT.md                                 step 7 completed, step 8 work log, architecture notes
+README.md                                    arrays and strings, the lab, the new views, the live demo, GSAP on demand
+CONTENT_GUIDE.md                             new views and input kinds, the array lab, words kept for later topics
+src/content/curriculum.js                    the nine lessons
+src/pages/HomePage.vue                       the live demo in the hero
+src/visualizers/trace.js                     capacity, moves, outside; grid and strings snapshots
+src/visualizers/views/ArrayView.vue          version 2
+src/visualizers/views/VariablesView.vue      GSAP on demand
+src/visualizers/VisualizerShell.vue          grid and string views; a stage column that may shrink
+src/visualizers/inputs.js                    number-grid and text
+src/visualizers/motion.js                    loadGsap and loadedGsap
+src/styles/layout.css                        .scroll-x is positioned
+src/components/ui/CodeBlock.vue              the code panel is positioned
+tests/unit/content.test.js                   the new modules and their picture
+tests/unit/lesson-page.test.js               the lab and the new views in lesson pages; submit buttons
+tests/unit/visualizer-tracers.test.js        nine new test cases; ghosts, grids and text
+tests/unit/visualizer-trace.test.js          the new snapshots
+tests/unit/visualizer-explorers.test.js      the array lab
+tests/unit/visualizer-ui.test.js             GSAP on demand
+tests/unit/figures.test.js                   nine new illustrations; the lockers picture removed
+tests/unit/pages.test.js                     the landing page's new claim
+```
+
+File removed:
+
+```
+src/components/figures/FigureLockers.vue     replaced on the landing page by the live demo, and used nowhere else
+```
+
+No dependency was added or changed.
+
+Validation results:
+
+| Check | Result |
+| --- | --- |
+| `npm test` | Passed: 3545 tests in 51 files (2827 in 48 before this step). No Vue warnings in the output. |
+| `npm run build` | Passed with no errors or warnings. Main bundle 114.6 kB. The lesson page fell from 148.0 kB to 83.7 kB (25.8 kB gzipped) because GSAP, 70.0 kB, is now its own chunk, fetched only when a picture moves. The live demo is 2.4 kB, the lab 6.1 kB, the array view and its helpers 9.1 kB; each new lesson is 19 to 22.6 kB. |
+| Clean copy: `npm ci`, `npm test`, `npm run build` on only the files that would be committed | Passed. |
+| `npm run dev` on port 5190 | The landing page and all 27 new lesson pages used in Chrome: every lab operation, every preset, an invalid input, every quiz opened. No message in the console, so no Vue warning. |
+| Browser check of the production build in Chrome | Passed: 154 of 154 checks. |
+| Accessibility scan (axe, WCAG 2.1 A and AA) in Chrome | No violations in any of 36 states. |
+| The twelve earlier lessons, every phase, at 1280 and 360 px | No sideways scrolling, nothing sticking out, no axe violation, no console message on any of 72 pages. |
+| TypeScript files or `lang="ts"` | None. |
+
+The browser check and the scans were run with throwaway scripts that borrow Playwright and axe from another project on the same machine; they are not part of this repository. The check covered:
+
+- **Every new lesson, every phase:** opens from its address, no sideways scrolling, axe clean.
+- **The live demo:** fetched on its own, with no lesson code and no GSAP on load; never starts by itself; Play from the keyboard; stepped to the end with every element moved; its cost stated; adding to the end moving nothing; leads to the lab.
+- **The array lab:** Enter in a box runs it; the result read out and focused; 4 moves and 1 other step for an insert at the front, with the formula; one trace step per shift, each marked; the record setting the insert beside a push; a missing position refused with the array unchanged and the ghost drawn; limits explained beside the box; deleting and removing from an empty array refused; finding a missing value looking at all 10; the lab's own size limit; a long array scrolling by keyboard at 320 px without stepping the run; nothing sticking out; Start again; Experiment marked done and kept after a reload; the earlier lesson offering only reading and changing.
+- **The other visualizers:** undefined and the ghost for one too far; the largest of the example; 8 pushes giving 8 places and 7 copies, with empty places and the bigger block shown; column totals; the old string kept beside the new one, and each join a new string; Anna and race car not reading the same both ways; 108 characters copied against 24.
+- **Motion:** shifted values slide; with reduced motion nothing moves, the arrow and the words stay, and GSAP is never fetched.
+- **Quizzes, dashboard, map:** every right answer accepted in all nine quizzes; nine of twenty-one lessons counted; every new lesson linked.
+- **Illustrations:** each drawn, with none of its lettering cut off.
+- **Phones and widths:** every new lesson's Learn and Experiment at 360 px, the landing page by touch, and three experiments at 320, 414 and 768 px, with no sideways scrolling and nothing sticking out.
+
+Acceptance criteria:
+
+| Criterion | Result |
+| --- | --- |
+| Every operation in the array lab changes the array exactly as the real operation would, including the error cases | Met. Each operation is checked against JavaScript's own methods (`splice`, `push`, `pop`, `indexOf`) on more than 500 cases, and the error cases are refused with the array unchanged. |
+| The step count shown equals the number of elements actually moved or visited | Met. The count comes from counters in the code itself; the tests check moves of n − i for an insert and n − i − 1 for a delete at every position, and one trace step per move. |
+| Insertion and deletion animations show each individual shift, tied to the highlighted code line | Met. One step per shift, on the line that copies; the moved value is marked, and animated when motion is allowed. |
+| Strings are shown as immutable: an "edit" visibly creates a new string | Met. The string view marks every new string as new and the one it replaced as no longer used; the original never changes at any step, which a test checks. |
+| All nine lessons pass content validation; the locker analogy is carried through consistently | Met. The lockers come back in the analogy of every arrays lesson except dynamic arrays, which uses a photo album for the growing block; a test checks it. |
+| Views are usable at 320 px and by keyboard | Met. |
+| No word is used before the lesson that teaches it, and no word is borrowed from a later topic | The first is checked by the validator. The second is by care: the validator does not know words that no lesson lists. |
+| `npm test` and `npm run build` pass | Met. |
+
+Known limitations and open points:
+
+- **The nine lessons, 45 quiz questions and 42 experiment tasks have been read by nobody but their author.** The checks prove the code, the answers and the word order; they cannot judge whether amortized cost or immutability will land with a beginner. This needs the owner's eyes most.
+- **Not tried with a real screen reader.**
+- **The cost of joining strings is a model.** The lesson says so: JavaScript engines may delay the copies, so the real cost can be lower than the count. Nothing in this step is timed.
+- **Assigning to a character of a string** is shown doing nothing, which is what JavaScript does outside strict mode. The lessons say that strict mode stops the program instead.
+- **The lab's array holds at most 10 items**, to keep every step easy to follow. The lab says that this is its own limit.
+- **The lab models an array that always has room.** Capacity and resizing are taught with their own visualizer, in the dynamic arrays lesson, not in the lab.
+- **The live demo sits in the tilted hero card**, as the static picture did. It reads well, but a tilted control panel is a design choice to confirm.
+- **The landing page now runs code from the engine**, 2.4 kB plus 9.1 kB of shared view code, fetched after the page is shown. GSAP comes only if a learner presses Play or Step.
+- **Exercises still cannot be run on the page.** That is step 11.
+- **Dev-dependency advisories** are unchanged: 5 moderate, all under `@vue/test-utils`, none shipped to the browser.
+- **Issue descriptions** for #1–#9 are still empty on GitHub. The description for #8 above was revised in this step.
+
+How the merge is to be verified on `next`: after `git fetch`, `origin/main` must contain this step's files (for example `src/visualizers/arrayOps.js`, `src/content/lessons/arrays/arrays-intro.js` and `src/components/home/LiveArrayDemo.vue`), `src/components/figures/FigureLockers.vue` must be gone, and `IMPLEMENT.md` on `main` should show step 8 as `WAITING FOR MANUAL MERGE`.
 
 ---
 

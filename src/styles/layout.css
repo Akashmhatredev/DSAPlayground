@@ -78,6 +78,8 @@
  * role="region" and an aria-label so keyboard users can scroll it too.
  */
 .scroll-x {
+  /* Positioned, so that text hidden for screen readers inside it scrolls with it instead of widening the page. */
+  position: relative;
   overflow-x: auto;
 }
 

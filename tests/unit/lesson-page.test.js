@@ -656,6 +656,63 @@ describe('LessonPage: lessons whose experiment is something to adjust', () => {
   })
 })
 
+describe('LessonPage: the arrays and strings lessons', () => {
+  const doneTags = (wrapper) => wrapper.findAll('nav[aria-label="Parts of this lesson"] a').map((link) => link.find('.tag').exists())
+
+  it('offers the array lab in the experiment, with only the operations taught so far', async () => {
+    const { wrapper } = await openLesson('array-access-and-update', 'experiment')
+    const menu = wrapper.findAll('main .lab-run label').find((label) => label.text() === 'Operation')
+
+    expect(wrapper.find('main .explorer').attributes('aria-label')).toBe('The array lab')
+    expect(wrapper.find(`#${menu.attributes('for')}`).findAll('option').map((option) => option.text())).toEqual(['Read a position', 'Change a position'])
+  })
+
+  it('marks Experiment as done once an operation has been run in the lab', async () => {
+    const { wrapper, progress } = await openLesson('array-insert-and-delete', 'experiment')
+    expect(progress.phasesOf('array-insert-and-delete').experiment).toBe(false)
+
+    await wrapper.find('main form.lab-run').trigger('submit')
+    await flushPromises()
+
+    expect(progress.phasesOf('array-insert-and-delete').experiment).toBe(true)
+    expect(doneTags(wrapper)).toEqual([false, true, false])
+    expect(wrapper.find('main .lab-items').text()).toBe('[4, 5, 9, 2, 7]')
+  })
+
+  it('shows each shift of an insertion in the demonstration', async () => {
+    const { wrapper } = await openLesson('array-insert-and-delete')
+    const demo = wrapper.find('main #watch-it-run .viz')
+
+    for (let i = 0; i < 3; i += 1) await demo.trigger('keydown', { key: 'ArrowRight' })
+
+    expect(clean(demo.find('.cell.is-moved .cell-move').text())).toBe('→ from 3')
+  })
+
+  it('shows a grid in the lesson on two-dimensional arrays', async () => {
+    const { wrapper } = await openLesson('two-dimensional-arrays')
+
+    expect(wrapper.find('main #watch-it-run .grid').exists()).toBe(true)
+  })
+
+  it('shows a new string being made, and the old one kept, in the first strings lesson', async () => {
+    const { wrapper } = await openLesson('strings-intro')
+    const demo = wrapper.find('main #watch-it-run .viz')
+
+    await demo.trigger('keydown', { key: 'End' })
+
+    expect(demo.findAll('.string-picture').map((picture) => picture.attributes('aria-label'))).toEqual([
+      "The string word: 'cat', 3 characters.",
+      "The string changed: 'bat', 3 characters.",
+    ])
+  })
+
+  it('names the growth rate of every case in the arrays lessons', async () => {
+    const { wrapper } = await openLesson('array-insert-and-delete')
+
+    expect(wrapper.findAll('main #time .growth-notation').map((badge) => badge.text())).toEqual(['O(1)', 'O(n)', 'O(n)'])
+  })
+})
+
 const everyPhase = lessonCatalog.flatMap((lesson) => lessonPhases.map((phase) => [lesson.id, phase.id, lesson]))
 
 describe.each(everyPhase)('LessonPage: "%s", %s phase, as a whole page', (id, phase, entry) => {
@@ -697,7 +754,10 @@ describe.each(everyPhase)('LessonPage: "%s", %s phase, as a whole page', (id, ph
     for (const candidate of wrapper.findAll('main button')) {
       const name = clean(candidate.text()) || candidate.attributes('aria-label')
       expect(name, candidate.html().slice(0, 80)).toBeTruthy()
-      expect(candidate.attributes('type')).toBe('button')
+      // A button sends its form only when it says so, and only from inside a form.
+      const type = candidate.attributes('type')
+      expect(['button', 'submit'], candidate.html().slice(0, 80)).toContain(type)
+      if (type === 'submit') expect(candidate.element.closest('form'), candidate.html().slice(0, 80)).not.toBeNull()
     }
   })
 

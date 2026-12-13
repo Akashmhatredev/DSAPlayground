@@ -63,6 +63,7 @@ const regionName = computed(() => (props.label ? `Code: ${props.label}` : 'Code 
 .code-scroll {
   --focus: var(--focus-on-dark);
 
+  position: relative;
   overflow-x: auto;
 }
 
