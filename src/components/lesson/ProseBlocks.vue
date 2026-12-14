@@ -1,7 +1,9 @@
 <script setup>
+import { RouterLink } from 'vue-router'
 import BaseCallout from '@/components/ui/BaseCallout.vue'
 import CodeBlock from '@/components/ui/CodeBlock.vue'
 import { pickCode } from '@/content/schema'
+import { lessonLocation } from '@/router/locations'
 import { plainText } from '@/utils/richText'
 import LessonFigure from './LessonFigure.vue'
 import RichText from './RichText.vue'
@@ -48,7 +50,12 @@ defineProps({
           </thead>
           <tbody>
             <tr v-for="(row, position) in block.rows" :key="position">
-              <td v-for="(cell, column) in row" :key="column"><RichText :text="cell" /></td>
+              <td v-for="(cell, column) in row" :key="column">
+                <RouterLink v-if="column === 0 && block.links?.[position]" class="block-link" :to="lessonLocation(block.links[position])">
+                  <RichText :text="cell" />
+                </RouterLink>
+                <RichText v-else :text="cell" />
+              </td>
             </tr>
           </tbody>
         </table>

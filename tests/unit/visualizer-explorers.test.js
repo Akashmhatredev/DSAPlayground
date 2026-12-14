@@ -28,11 +28,24 @@ const broken = {
   'growth-rates': [{ size: 99 }, { size: 2.5 }, { curves: [] }, { curves: ['cubic'] }, { scale: 'sideways' }, { colour: 'red' }],
   'step-counter': [{ program: 'nonsense' }, { size: 0 }, { program: 'doubling', size: 17 }, { programs: [] }, { programs: ['loop'], program: 'grid' }, { names: 'yes' }, { speed: 2 }],
   bounds: [{ f: 'n-cubed' }, { g: 'log-n' }, { claim: 'exact' }, { constant: 0 }, { constant: 11 }, { start: 21 }, { lowerConstant: 1.5 }, { claims: ['upper'], claim: 'tight' }, { extra: 1 }],
+  'sort-compare': [
+    { left: 'bogo' },
+    { left: 'merge', right: 'merge' },
+    { sorts: ['merge'] },
+    { sorts: ['merge', 'heap'] },
+    { sorts: ['merge', 'quick'], left: 'bubble', right: 'quick' },
+    { arrangement: 'sideways' },
+    { start: [1] },
+    { start: [0, 5] },
+    { start: Array(17).fill(3) },
+    { start: [2.5, 3] },
+    { speed: 'fast' },
+  ],
 }
 
 describe('the explorers', () => {
-  it('are the array lab, the growth chart, the step counter and the bounds explorer', () => {
-    expect(explorerIds).toEqual(['array-lab', 'bounds', 'growth-rates', 'step-counter'])
+  it('are the array lab, the growth chart, the step counter, the bounds explorer and the comparison of sorts', () => {
+    expect(explorerIds).toEqual(['array-lab', 'bounds', 'growth-rates', 'sort-compare', 'step-counter'])
   })
 
   it('each have a list of broken settings in this test, so a new one cannot go unchecked', () => {

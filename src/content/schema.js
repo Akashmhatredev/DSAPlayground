@@ -14,7 +14,8 @@
 //   { type: 'list', items: [TEXT], ordered?: true }
 //   { type: 'code', code: CODE, caption?: TEXT, run?: false }
 //   { type: 'callout', kind: 'note' | 'analogy' | 'warning' | 'mistake', title?: string, text: TEXT }
-//   { type: 'table', head: [string], rows: [[TEXT]], caption?: string }
+//   { type: 'table', head: [string], rows: [[TEXT]], caption?: string, links?: [lesson id | null] }
+//       with `links`, one for each row, the first cell of a row leads to that lesson
 //   { type: 'figure', figure: figure key, caption: TEXT }
 //
 // CODE is code keyed by language: { javascript: '...' }. Every sample must
@@ -164,6 +165,8 @@ const NOT_PROSE = new Set([
   'prints',
   'fixedPrints',
   'growth',
+  // Lesson ids a table links to.
+  'links',
 ])
 
 /**

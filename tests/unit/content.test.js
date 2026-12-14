@@ -12,6 +12,8 @@ import { checkAnswer, startingOrder } from '@/quiz/check'
 import { countingProgram } from '@/visualizers/counting'
 import { inputProblem } from '@/visualizers/inputs'
 import { isExplorer, loadVisualizer, visualizerIds } from '@/visualizers/registry'
+import { SORTS } from '@/visualizers/sorts'
+import { growthById } from '@/utils/growth'
 import { runFunctionTests, runProgram, runProgramTests } from './content/runner'
 
 const files = import.meta.glob('/src/content/lessons/*/*.js', { eager: true, import: 'default' })
@@ -75,6 +77,33 @@ describe('the lessons as a whole', () => {
 
     expect(order('arrays')).toEqual(['arrays-intro', 'array-access-and-update', 'array-insert-and-delete', 'array-traversal', 'dynamic-arrays', 'two-dimensional-arrays'])
     expect(order('strings')).toEqual(['strings-intro', 'string-operations', 'building-strings'])
+  })
+
+  it('teaches searching in two lessons and sorting in seven, in this order', () => {
+    const order = (id) => modules.find((module) => module.id === id).lessons.map((lesson) => lesson.id)
+
+    expect(order('searching')).toEqual(['linear-search', 'binary-search'])
+    expect(order('sorting')).toEqual(['bubble-sort', 'selection-sort', 'insertion-sort', 'merge-sort', 'quick-sort', 'counting-sort', 'choosing-a-sort'])
+  })
+
+  it('sums up the sorts in a table that agrees with each sort’s own lesson and with the code', () => {
+    // The table in "choosing-a-sort" links every row to a lesson. Its growth
+    // rates must be the ones that lesson gives, and its "Stable" column must be
+    // what sorts.js says, which the sort tests check by running each sort.
+    const [table] = blocksOf(byId.get('choosing-a-sort'), 'table').filter((block) => block.links)
+    const notation = (growth, lessonId) => (lessonId === 'counting-sort' ? 'O(n + k)' : growthById(growth).notation)
+
+    expect(table.links).toEqual(SORTS.map((sort) => sort.lesson))
+    table.rows.forEach(([name, best, average, worst, memory, stable], row) => {
+      const lessonId = table.links[row]
+      const { time, space } = byId.get(lessonId).complexity
+      const sort = SORTS.find((candidate) => candidate.lesson === lessonId)
+
+      expect(name).toBe(sort.label)
+      expect([best, average, worst], lessonId).toEqual([time.growth.best, time.growth.average, time.growth.worst].map((growth) => notation(growth, lessonId)))
+      expect(memory, lessonId).toBe(notation(space.growth, lessonId))
+      expect(stable, lessonId).toBe(sort.stable ? 'yes' : 'no')
+    })
   })
 
   it('carries the locker picture through the arrays lessons', () => {

@@ -15,7 +15,7 @@ const props = defineProps({
 const root = ref(null)
 
 // What each state is called when the picture is put into words.
-const words = { active: 'being looked at', compared: 'being compared', changed: 'just changed', done: 'done' }
+const words = { active: 'being looked at', compared: 'being compared', changed: 'just changed', done: 'done', discarded: 'ruled out' }
 
 const capacity = computed(() => Math.max(props.array.capacity ?? 0, props.array.cells.length))
 const moves = computed(() => props.array.moves ?? [])
@@ -275,6 +275,27 @@ onBeforeUnmount(() => {
 .is-done .cell-box {
   background: var(--viz-done);
   color: var(--viz-on-done);
+}
+
+/* A position that has been ruled out, such as the half a search no longer needs: crossed through. */
+.is-discarded .cell-box {
+  position: relative;
+  border-style: dashed;
+  background: var(--viz-discarded);
+  color: var(--viz-on-discarded);
+}
+
+.is-discarded .cell-box::after {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline: 0;
+  border-block-start: var(--border);
+  rotate: -40deg;
+  content: '';
+}
+
+.is-discarded .cell-index {
+  color: var(--text-soft);
 }
 
 /* A place the storage has room for, holding nothing yet. */

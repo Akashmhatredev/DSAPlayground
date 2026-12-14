@@ -2,7 +2,7 @@
 
 An interactive platform for learning data structures and algorithms from zero: plain-language explanations, everyday comparisons, animations that run the real algorithm one step at a time, a coding playground and interview practice.
 
-**Status:** under construction. The project is built in 25 reviewed steps. So far there is the project foundation (step 1), the design system (step 2), the landing page, navigation and curriculum map (step 3), progress tracking with its dashboard (step 4), the lesson engine with the first six lessons, "Programming foundations" (step 5), the three-phase lesson (Learn, Experiment, Understand) with its visualizer engine and quiz engine (step 6), the second topic, "Time and space complexity", with six lessons, a step counter, a growth chart, a bounds explorer and a memory meter (step 7), and "Arrays" and "Strings", with nine lessons, the array lab, grid and string views, and a live example on the landing page (step 8). The other 28 topics have no lessons yet, and exercises cannot be run on the site yet. [IMPLEMENT.md](IMPLEMENT.md) tracks every step and its current state.
+**Status:** under construction. The project is built in 25 reviewed steps. So far there is the project foundation (step 1), the design system (step 2), the landing page, navigation and curriculum map (step 3), progress tracking with its dashboard (step 4), the lesson engine with the first six lessons, "Programming foundations" (step 5), the three-phase lesson (Learn, Experiment, Understand) with its visualizer engine and quiz engine (step 6), the second topic, "Time and space complexity", with six lessons, a step counter, a growth chart, a bounds explorer and a memory meter (step 7), "Arrays" and "Strings", with nine lessons, the array lab, grid and string views, and a live example on the landing page (step 8), and "Searching" and "Sorting", with nine lessons, six sorts drawn as bars and counted as they run, and a side-by-side comparison of two sorts (step 9). The other 26 topics have no lessons yet, and exercises cannot be run on the site yet. [IMPLEMENT.md](IMPLEMENT.md) tracks every step and its current state.
 
 ## Requirements
 
@@ -63,9 +63,12 @@ src/
     registry.js        finds a visualizer by name and fetches it when needed
     counting.js        the step counter's programs: real code that counts its own steps
     arrayOps.js        what can be done to an array, each operation real code that counts its moves
+    sorts.js           six sorts, each real code that counts its comparisons, swaps and writes
+    sortDefinition.js  the shared shape of a sorting visualizer
+    arrangements.js    arrays of a chosen size: random, sorted, reversed, nearly sorted, many duplicates
     memory.js          counts the extra memory a run is using
     definitions/       one file per visualizer: the algorithm and its inputs
-    views/             the pictures: an array, a grid, strings, variables as boxes, a memory meter
+    views/             the pictures: an array, bars, a grid, strings, variables as boxes, a memory meter
     explorers/         visualizers that are adjusted, not run: each a model and a component
     VisualizerShell.vue  code, pictures, explanation, controls, keyboard
     InputEditor.vue    the learner's input, ready-made inputs, a random one
@@ -165,6 +168,10 @@ Some visualizers are **explorers**: something to adjust, such as a chart with a 
 - **The array lab** is the learner's own array and seven operations: read, change, insert, delete, add to the end, remove from the end and find. Each runs as real code, written once in `src/visualizers/arrayOps.js`, that counts every element it moves and every other element it reads or writes; a test checks the counts against the formulas (inserting at position i moves n − i items, deleting moves n − i − 1) and the results against JavaScript's own methods. Every run can be followed step by step and is listed beside the others, so that inserting at the front can be set beside adding to the end. Positions that do not exist, and deleting from an empty array, are refused with a reason, and the refused run can still be followed.
 - **The array view shows every shift.** A value that has just moved is marked with an arrow and slides in from where it came from, one step per shift. Spare room in a growing array is drawn as empty places, and a position that does not exist as a dashed ghost. A long array scrolls inside its own box, by keyboard too.
 - **Grids and strings have their own views.** A grid is drawn with its row and column numbers. A string is drawn as characters, and because a string cannot be changed, a new string is marked as new and the one it replaced as no longer used: nothing is ever shown being edited in place.
+- **Sorts are drawn as bars and counted as they run.** Six sorts (bubble, selection, insertion, merge, quick and counting) are written once in `src/visualizers/sorts.js`, each counting every comparison, swap and write at the moment it happens; the tests check each against JavaScript's own sort and its counts against the formulas. Equal values are labelled a, b, c, so a learner can see which sorts keep them in order. Merge sort's merged items and counting sort's result appear in a second row under the bars; quick sort's pivot and boundary and insertion sort's card in hand are drawn too. Bars share the width of their box and scroll when there are too many.
+- **The editor can make an array of a chosen arrangement**, and explains an array that breaks a rule, such as an unsorted one for binary search, offering to put it in order only when the learner presses the button.
+- **Two sorts can be compared on the same array.** One tick of the shared controls is one operation by each sort, so the one that needs less work finishes first; the counts are operations, not times. A table counts the same two sorts on arrays of up to 1,024 items, run for real without drawing. On small arrays insertion sort often wins, and the table shows where merge sort takes over.
+- **The built-in sort is watched through its comparator.** Its steps cannot be recorded, but every question it asks can: the visualizer records the pairs your browser's own sort really compares, and shows why, with no comparator, 10 comes before 9.
 - **The landing page runs the engine.** Its live example gives the same array one new value two ways, at the front and at the end, and counts the moves. It never starts by itself, and it is fetched on its own, so the first page load stays small.
 - **Every chart is also a table.** `LineChart` is drawn as SVG at the real size of its box, described in words for screen readers, and each explorer shows the same numbers as a table. There is no chart library.
 

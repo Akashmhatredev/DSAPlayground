@@ -3,7 +3,11 @@
 // A visualizer describes each thing it needs as a FIELD:
 //
 //   { name, label, kind: 'number', min, max, hint? }
-//   { name, label, kind: 'number-list', min, max, minItems, maxItems, hint? }
+//   { name, label, kind: 'number-list', min, max, minItems, maxItems, increasing?, hint? }
+//       with `increasing: '<why>'`, the numbers must be in order, smallest
+//       first, each once. A list that is not is explained with that reason,
+//       and a fix is offered: the same numbers put in order. Nothing is put
+//       in order without the learner choosing the fix.
 //   { name, label, kind: 'choice', options: [{ value, label }], hint? }
 //   { name, label, kind: 'number-grid', min, max, maxRows, maxColumns, hint? }
 //       rows of numbers, the rows separated by a slash: 1 2 3 / 4 5 6
@@ -46,7 +50,22 @@ function parseNumberList(field, text) {
   if (value.some((number) => number < field.min || number > field.max)) {
     return { error: `Every number must be ${range(field)}.` }
   }
+  if (field.increasing) return checkIncreasing(field, value)
   return { value }
+}
+
+/** A list that must be in order, smallest first, each number once: explained, with a fix, when it is not. */
+function checkIncreasing(field, value) {
+  const wrong = value.findIndex((number, index) => index > 0 && value[index - 1] > number)
+  const repeated = value.find((number, index) => value.indexOf(number) !== index)
+  if (wrong === -1 && repeated === undefined) return { value }
+
+  const fixed = [...new Set(value)].sort((a, b) => a - b)
+  const problem = wrong !== -1 ? `here ${value[wrong - 1]} comes before ${value[wrong]}` : `here ${repeated} appears more than once`
+  return {
+    error: `${field.increasing} The numbers must be in order, smallest first, each once, and ${problem}.`,
+    fix: { label: repeated === undefined ? 'Put them in order' : 'Put them in order, each once', value: fixed },
+  }
 }
 
 function parseNumberGrid(field, text) {
@@ -90,7 +109,7 @@ function parseChoice(field, text) {
   return option ? { value: option.value } : { error: `Choose one of: ${field.options.map((candidate) => candidate.label).join(', ')}.` }
 }
 
-/** Reads one field from the text typed for it. Returns { value } or { error }. */
+/** Reads one field from the text typed for it. Returns { value }, or { error } with a `fix` when one can be offered. */
 export function parseField(field, text) {
   const typed = String(text)
   if (field.kind === 'choice') return parseChoice(field, typed)
@@ -108,19 +127,21 @@ export function formatField(field, value) {
 
 /**
  * Reads every field. `texts` is { name: text typed }. Returns
- * { valid, values: { name: value }, errors: { name: message } }.
+ * { valid, values: { name: value }, errors: { name: message }, fixes: { name: { label, value } } }.
  */
 export function parseInput(fields, texts) {
   const values = {}
   const errors = {}
+  const fixes = {}
 
   for (const field of fields) {
     const result = parseField(field, texts[field.name] ?? '')
     if (result.error) errors[field.name] = result.error
     else values[field.name] = result.value
+    if (result.fix) fixes[field.name] = result.fix
   }
 
-  return { valid: Object.keys(errors).length === 0, values, errors }
+  return { valid: Object.keys(errors).length === 0, values, errors, fixes }
 }
 
 /** Why a ready-made input (a preset, or a lesson's demo) breaks the rules, or null when it is fine. */

@@ -41,6 +41,28 @@ function lists({ min, max, minItems, maxItems }, seed) {
   return made.filter((list) => list.every((number) => number >= min && number <= max))
 }
 
+/** Sorted lists of different numbers, of every length from 1 to `most`, for binary search. */
+function sortedLists(most, seed) {
+  const pick = sequence(seed)
+  const made = []
+  for (let length = 1; length <= most; length += 1) {
+    for (let round = 0; round < 3; round += 1) {
+      const chosen = new Set()
+      while (chosen.size < length) chosen.add(pick(0, 99))
+      made.push([...chosen].sort((a, b) => a - b))
+    }
+    made.push(Array.from({ length }, (unused, index) => index * 6 + 1))
+  }
+  return made
+}
+
+const ascending = (numbers) => [...numbers].sort((a, b) => a - b)
+const sortCase = (id, seed, mostSteps) => ({
+  inputs: lists(definitions[id].inputs[0], seed).map((numbers) => ({ numbers })),
+  answer: ({ numbers }) => ascending(numbers),
+  mostSteps,
+})
+
 const largest = (numbers) => Math.max(...numbers)
 const sum = (numbers) => numbers.reduce((total, number) => total + number, 0)
 const grade = (score) => (score >= 90 ? 'A' : score >= 70 ? 'B' : 'C')
@@ -170,6 +192,36 @@ const cases = {
     answer: ({ piece, count, method }) => (method === 'collect' ? piece.length * count : (piece.length * count * (count + 1)) / 2),
     mostSteps: ({ count }) => 10 + count,
   },
+  'linear-search': {
+    inputs: lists(definitions['linear-search'].inputs[0], 103).flatMap((numbers) =>
+      [numbers[0], numbers.at(-1), numbers[Math.floor(numbers.length / 2)], 98].map((target) => ({ numbers, target })),
+    ),
+    answer: ({ numbers, target }) => numbers.indexOf(target),
+    mostSteps: ({ numbers }) => 6 + numbers.length,
+  },
+  'binary-search': {
+    inputs: sortedLists(15, 107).flatMap((numbers) =>
+      [numbers[0], numbers.at(-1), numbers[Math.floor(numbers.length / 2)], numbers[0] - 1, numbers.at(-1) + 1, numbers[0] + 1]
+        .filter((target) => target >= 0 && target <= 99)
+        .map((target) => ({ numbers, target })),
+    ),
+    answer: ({ numbers, target }) => numbers.indexOf(target),
+    // Two steps for each look, at most ⌊log₂ n⌋ + 1 looks, and a few steps around them.
+    mostSteps: ({ numbers }) => 6 + 2 * (Math.floor(Math.log2(numbers.length)) + 1),
+  },
+  'bubble-sort': sortCase('bubble-sort', 109, ({ numbers }) => 2 + numbers.length * numbers.length),
+  'selection-sort': sortCase('selection-sort', 113, ({ numbers }) => 2 + numbers.length * numbers.length),
+  'insertion-sort': sortCase('insertion-sort', 127, ({ numbers }) => 2 + 3 * numbers.length + numbers.length * numbers.length),
+  'merge-sort': sortCase('merge-sort', 131, ({ numbers }) => 3 + 4 * numbers.length + numbers.length * Math.ceil(Math.log2(numbers.length + 1))),
+  'quick-sort': sortCase('quick-sort', 137, ({ numbers }) => 3 + 2 * numbers.length + numbers.length * numbers.length),
+  'counting-sort': sortCase('counting-sort', 139, ({ numbers }) => 16 + 2 * numbers.length),
+  'builtin-sort': {
+    inputs: lists(definitions['builtin-sort'].inputs[0], 149).flatMap((numbers) => ['none', 'ascending', 'descending'].map((comparator) => ({ numbers, comparator }))),
+    answer: ({ numbers, comparator }) =>
+      comparator === 'none' ? [...numbers].sort() : comparator === 'ascending' ? ascending(numbers) : [...numbers].sort((a, b) => b - a),
+    // One step for each question the engine asks. An engine may ask about the same pair twice, but never many more times than n².
+    mostSteps: ({ numbers }) => 2 + numbers.length * numbers.length,
+  },
   'search-cases': {
     inputs: lists(definitions['search-cases'].inputs[0], 61).flatMap((numbers) => [
       { numbers, first: numbers[0], second: 98 },
@@ -193,16 +245,26 @@ describe('the visualizer registry', () => {
       'array-traverse',
       'array-update',
       'basket-total',
+      'binary-search',
       'bounds',
+      'bubble-sort',
+      'builtin-sort',
+      'counting-sort',
       'dynamic-push',
       'function-call',
       'grade-branch',
       'grid-walk',
       'growth-rates',
+      'insertion-sort',
       'largest-bug',
       'largest-steps',
+      'linear-search',
+      'merge-sort',
+      'quick-sort',
       'reverse-memory',
       'search-cases',
+      'selection-sort',
+      'sort-compare',
       'step-counter',
       'string-building',
       'string-edit',
@@ -234,7 +296,7 @@ describe.each(tracerIds.map((id) => [id, definitions[id], cases[id]]))('visualiz
     it('says what it shows and which pictures to draw', () => {
       expect(definition.title.length).toBeGreaterThan(10)
       expect(definition.views.length).toBeGreaterThan(0)
-      for (const view of definition.views) expect(['array', 'grid', 'string', 'variables', 'memory']).toContain(view)
+      for (const view of definition.views) expect(['array', 'bars', 'grid', 'string', 'variables', 'memory']).toContain(view)
     })
 
     it('describes every input with a label, limits and a hint that states them', () => {
@@ -255,7 +317,8 @@ describe.each(tracerIds.map((id) => [id, definitions[id], cases[id]]))('visualiz
         }
         expect(field.min).toBeLessThanOrEqual(field.max)
         expect(field.hint, field.name).toMatch(/\d/)
-        if (field.kind === 'number-list') expect(field.maxItems).toBeLessThanOrEqual(8)
+        // Long lists are for searches, where length is the point; anything stepped through item by item stays at 8.
+        if (field.kind === 'number-list') expect(field.maxItems).toBeLessThanOrEqual(field.increasing ? 15 : 8)
       }
     })
 

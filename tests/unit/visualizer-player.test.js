@@ -35,9 +35,10 @@ describe('useStepPlayer: where it starts', () => {
   })
 
   it('offers three speeds, the slowest first', () => {
-    expect(SPEEDS.map((speed) => speed.id)).toEqual(['slow', 'normal', 'fast'])
+    expect(SPEEDS.map((speed) => speed.id)).toEqual(['slow', 'normal', 'fast', 'faster'])
     expect(interval('slow')).toBeGreaterThan(interval('normal'))
     expect(interval('normal')).toBeGreaterThan(interval('fast'))
+    expect(interval('fast')).toBeGreaterThan(interval('faster'))
   })
 
   it('copes with no steps at all', () => {

@@ -266,7 +266,7 @@ describe('a choice between ways of doing a job, as a visualizer input', () => {
   })
 
   it('is checked with the other fields of an input', () => {
-    expect(parseInput(reverseMemory.inputs, { numbers: '1, 2', method: 'copy' })).toEqual({ valid: true, values: { numbers: [1, 2], method: 'copy' }, errors: {} })
+    expect(parseInput(reverseMemory.inputs, { numbers: '1, 2', method: 'copy' })).toEqual({ valid: true, values: { numbers: [1, 2], method: 'copy' }, errors: {}, fixes: {} })
     expect(inputProblem(reverseMemory.inputs, { numbers: [1, 2], method: 'sideways' })).toContain('"method"')
     expect(inputProblem(reverseMemory.inputs, { numbers: [1, 2] })).toBe('"method" is missing')
   })

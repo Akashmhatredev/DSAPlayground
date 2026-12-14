@@ -104,6 +104,7 @@ describe('parseInput', () => {
       valid: true,
       values: { score: 72, numbers: [4, 9] },
       errors: {},
+      fixes: {},
     })
   })
 

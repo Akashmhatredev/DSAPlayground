@@ -10,6 +10,7 @@ export const SPEEDS = Object.freeze([
   { id: 'slow', label: 'Slow', interval: 2600 },
   { id: 'normal', label: 'Normal', interval: 1500 },
   { id: 'fast', label: 'Fast', interval: 650 },
+  { id: 'faster', label: 'Very fast', interval: 250 },
 ])
 
 export const DEFAULT_SPEED = 'normal'
@@ -17,12 +18,13 @@ export const DEFAULT_SPEED = 'normal'
 /**
  * `source` is the list of steps: an array, a ref to one, or a function
  * returning one. When it is replaced (a new input was run), the player goes
- * back to the first step and stops.
+ * back to the first step and stops. `speeds` replaces the usual choice of
+ * speeds, for a player whose steps are much shorter than usual.
  */
-export function useStepPlayer(source) {
+export function useStepPlayer(source, { speeds = SPEEDS, initial = DEFAULT_SPEED } = {}) {
   const index = ref(0)
   const playing = ref(false)
-  const speed = ref(DEFAULT_SPEED)
+  const speed = ref(initial)
 
   const total = computed(() => toValue(source)?.length ?? 0)
   const last = computed(() => Math.max(total.value - 1, 0))
@@ -39,7 +41,7 @@ export function useStepPlayer(source) {
 
   function schedule() {
     clearTimer()
-    const { interval } = SPEEDS.find((candidate) => candidate.id === speed.value)
+    const { interval } = speeds.find((candidate) => candidate.id === speed.value)
     timer = setTimeout(advance, interval)
   }
 
@@ -94,7 +96,7 @@ export function useStepPlayer(source) {
 
   /** Changes the speed. While playing, the new speed applies from the current step. */
   function setSpeed(id) {
-    if (!SPEEDS.some((candidate) => candidate.id === id)) return
+    if (!speeds.some((candidate) => candidate.id === id)) return
     speed.value = id
     if (playing.value) schedule()
   }
