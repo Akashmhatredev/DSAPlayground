@@ -146,7 +146,10 @@ const definitions = [
     summary: 'Finding one item among many, slowly or cleverly.',
     analogy: 'Looking up a word in a dictionary.',
     topics: ['searching-and-sorting'],
-    lessons: [],
+    lessons: [
+      { id: 'linear-search', title: 'Linear search: checking every locker' },
+      { id: 'binary-search', title: 'Binary search: halving the search' },
+    ],
   },
   {
     id: 'sorting',
@@ -155,7 +158,15 @@ const definitions = [
     summary: 'Putting items in order, and why some ways are far quicker than others.',
     analogy: 'Arranging a hand of playing cards.',
     topics: ['searching-and-sorting'],
-    lessons: [],
+    lessons: [
+      { id: 'bubble-sort', title: 'Bubble sort: neighbours swapping' },
+      { id: 'selection-sort', title: 'Selection sort: picking the smallest' },
+      { id: 'insertion-sort', title: 'Insertion sort: a hand of cards' },
+      { id: 'merge-sort', title: 'Merge sort: split, sort, merge' },
+      { id: 'quick-sort', title: 'Quick sort: pivot and partition' },
+      { id: 'counting-sort', title: 'Counting sort: sorting without comparing' },
+      { id: 'choosing-a-sort', title: 'Choosing a sort' },
+    ],
   },
   {
     id: 'recursion',

@@ -80,7 +80,7 @@ When the validator reports that you used a word too early, do not look for a way
 
 Ordinary words that happen to be technical terms need care. "Call", "return", "state" and "type" are all easy to use without noticing. Where a common word would be awkward to ban, teach a phrase instead: this curriculum teaches "function call" and "return value", not "call" and "return".
 
-The validator only knows the words that lessons already list. It cannot stop you borrowing a word from a topic that has no lessons yet, so that is your job. Until its topic is written, do not use "recursion", "sort" (or "sorted"), "binary search", "linear search", "stack", "queue", "pointer", "tree", "graph", "hash" or "linked list", not even as the name of a variable in a walkthrough. Say "a function that calls itself", "put in order", "the halving method" and "mark". The lessons on complexity, arrays and strings do this throughout, so that the topics after them can teach those words properly. ("Array" is taught in `arrays-intro`; lessons before it say "list".)
+The validator only knows the words that lessons already list. It cannot stop you borrowing a word from a topic that has no lessons yet, so that is your job. Until its topic is written, do not use "recursion" (or "recursive"), "stack", "queue", "pointer", "tree", "graph", "hash", "heap", "linked list", "two pointers", "sliding window" or "prefix sum", not even as the name of a variable in a walkthrough. Say "a function that calls itself", "mark" and "running total". Merge sort and quick sort call themselves without the word, and counting sort adds up its counts without it, so that the topics after them can teach those words properly. ("Array" is taught in `arrays-intro`, "sorted" in `linear-search`, the names of the sorts in their own lessons; lessons before them say "list", "in order" and "the halving method".)
 
 ### Explain the idea twice
 
@@ -142,8 +142,11 @@ Most parts are a list of blocks. A block is a string (one paragraph) or one of t
 { type: 'code', code: { javascript: `let total = 0\n` }, caption: 'Prints nothing.' }
 { type: 'callout', kind: 'warning', title: 'Never forget the change', text: '...' }
 { type: 'table', caption: 'What the table shows', head: ['Sign', 'Meaning'], rows: [['`>`', 'Bigger than']] }
+{ type: 'table', caption: '...', head: ['Sort', 'Worst'], rows: [['Merge sort', 'O(n log n)']], links: ['merge-sort'] }
 { type: 'figure', figure: 'labelled-boxes', caption: '...' }
 ```
+
+A table may give `links`, one lesson id (or `null`) for each row: the first cell of that row then leads to the lesson. The validator checks that every link is a lesson that exists and is not the lesson itself. The summary of the sorts in `choosing-a-sort` uses it; a test also checks that its growth rates are the ones each sort's own lesson gives.
 
 Callout kinds are `note`, `analogy`, `warning` and `mistake`.
 
@@ -233,6 +236,7 @@ Three visualizers are not recordings of a run but things to adjust. For these, `
 
 | Visualizer | What it is | Settings |
 | --- | --- | --- |
+| `sort-compare` | Two sorts on the same array, side by side, under one set of controls. One tick is one operation by each (a comparison, a swap or a write), so the one that needs less work finishes first. A table counts the same two on arrays of 16 to 1,024 items. | `left` and `right` (two different sorts), `sorts` (which to offer: `bubble`, `selection`, `insertion`, `merge`, `quick`, `counting`), `arrangement` (`random`, `sorted`, `reversed`, `nearly`, `duplicates`), `start` (2 to 16 whole numbers from 1 to 20) |
 | `array-lab` | The learner's own array and seven operations: read, change, insert, delete, add to the end, remove from the end, find. Each runs for real, is counted, and is listed beside the others. | `start` (up to 10 whole numbers), `operations` (which to offer: `get`, `set`, `insert`, `delete`, `push`, `pop`, `find`), `operation` (the one chosen first) |
 | `step-counter` | Real code that counts its own steps, for a size the learner chooses, with a chart of the counts. | `program` (`constant`, `loop`, `grid`, `pairs`, `halving`, `doubling`), `size`, `programs` (which of them to offer), `names` (`false` hides the name of the growth rate) |
 | `growth-rates` | The seven growth rates on one chart. | `size` (2 to 30), `curves` (growth ids), `scale` (`linear` or `log`) |
@@ -295,8 +299,9 @@ Its default export:
 | --- | --- |
 | `id` | The file name. |
 | `title` | What it shows, as a short heading. |
-| `views` | The pictures to draw, in order: `'array'`, `'grid'`, `'string'`, `'variables'`, `'memory'`. |
-| `inputs` | One field for each value the learner can change: `{ name, label, kind, min, max, hint }`, with `kind` `'number'` or `'number-list'` (which also takes `minItems` and `maxItems`). The hint states the limits. Other kinds: `'choice'`, with `options: [{ value, label }]`, for choosing between ways of doing the same job; `'number-grid'`, with `maxRows` and `maxColumns`, typed as rows with a slash between them (`1 2 3 / 4 5 6`); `'text'`, with `minLength` and `maxLength`, letters and spaces only, so that it can be written into code as it is. |
+| `views` | The pictures to draw, in order: `'array'`, `'bars'`, `'grid'`, `'string'`, `'variables'`, `'memory'`. |
+| `inputs` | One field for each value the learner can change: `{ name, label, kind, min, max, hint }`, with `kind` `'number'` or `'number-list'` (which also takes `minItems` and `maxItems`). The hint states the limits. Other kinds: `'choice'`, with `options: [{ value, label }]`, for choosing between ways of doing the same job; `'number-grid'`, with `maxRows` and `maxColumns`, typed as rows with a slash between them (`1 2 3 / 4 5 6`); `'text'`, with `minLength` and `maxLength`, letters and spaces only, so that it can be written into code as it is. A number list may say `increasing: 'why'`: the numbers must then be in order, smallest first, each once. A list that is not is explained with that reason, and a button offers to put it in order; nothing is put in order unless the learner presses it. Lists stepped through item by item hold at most 8 numbers; a list that must be in order, for searching, may hold 15. |
+| `arrange` | Optional: `{ field, minSize, maxSize }`. The editor then offers to make an array of a chosen size and arrangement (random, already sorted, reversed, nearly sorted, many duplicates) for that number-list field. Every sort has it. |
 | `presets` | Ready-made inputs, `{ label, input }`, the lesson's worked example first, then the edge cases. |
 | `random` | A function that returns a random input that follows the rules. |
 | `complexity` | `{ time, space }`: how the work and the memory grow, in sentences. These are estimates, and the page shows them apart from the counted steps of the run. |
@@ -345,6 +350,12 @@ A long list scrolls inside its own box, which can be scrolled with the keyboard,
 **The string view** (`'string'`) draws `strings: [{ name, text, status, ... }]`, one row of characters for each. A string cannot be changed, so never show one being edited: when the code makes a new string, give it `status: 'new'`, and, where it helps, show the one it replaced with `status: 'old'` under a different name (`'result, before'`). A space is drawn as a dot.
 
 **Operations on an array** are written once, in `src/visualizers/arrayOps.js`, as real code that counts every element it moves and every other element it reads or writes. The array lab and the lesson visualizers for reading, changing and inserting all use them, through `operationTrace(id, items, args)`. A new operation goes there, with its program, its counts and its tests in `tests/unit/array-ops.test.js`.
+
+**The bars view** (`'bars'`) draws `bars: { name, items, compared?, moved?, active?, done?, pivot?, range?, boundary?, held?, helper?, pointers? }` as bars as tall as their values, for watching an array being put in order. Items are numbers, or `{ value, tag }` when equal values must be told apart: the sorts tag every repeated value a, b, c in the order it starts in, so that a learner can see whether they keep that order. `range` mutes the bars outside the part being worked on, `boundary` draws a dividing line before a position, `held` is a value taken out of the array (insertion sort's card), and `helper` is a second row drawn under positions `offset` onwards (merge sort's merged items, counting sort's result). Give `counts: { comparisons, swaps, writes }` with every step, as totals so far; the view shows them and the comparison of sorts keeps two runs in step by them. A trace may carry `counted`, the sentence the shell shows under "Counted in this run".
+
+**Sorts are written once**, in `src/visualizers/sorts.js`, as real code that counts every comparison of two items, every swap and every other write to an array, counters included. Each sort's visualizer is a few lines that call `sortDefinition` with its worked example; the comparison of sorts runs the same code without recording, to count much bigger arrays. A new sort goes there, with its program and its tests in `tests/unit/sorts.test.js`, which check it against JavaScript's own sort, its stability, and its counts against the formulas.
+
+**A cell that has been ruled out**, such as the half a search no longer needs, is given in `discarded` and drawn crossed through.
 
 **The memory view** (`'memory'`) shows the extra memory a run is using, beside another way of doing the same job. The count is not typed in: it is worked out from the variables each step holds, one cell for a single value and one for each item of a list the code has built. So pass every variable the code really has, and leave the input out of `variables`. Give the other way's run as the second argument of `finish`:
 
@@ -395,6 +406,8 @@ The rules:
 | Every visualizer gives the right answer on many inputs, the smallest and largest allowed among them, and its shown code prints what its last step says | `tests/unit/visualizer-tracers.test.js` |
 | Every piece of code in the step counter takes exactly the number of steps its formula says, at every size it allows | `tests/unit/visualizer-counting.test.js` |
 | Every array operation gives the same array as JavaScript's own methods, moves n − i items to insert and n − i − 1 to delete, and shows code that prints what it did | `tests/unit/array-ops.test.js` |
+| Every sort gives the same order as JavaScript's own sort on hundreds of arrays; the stable ones always keep equal values in order; the counts match n(n − 1)/2 and the other formulas; binary search answers as `indexOf` does and never looks outside its range; the comparison keeps both runs in step by work | `tests/unit/sorts.test.js` |
+| The summary table of the sorts agrees with each sort's own lesson and with `sorts.js` | `tests/unit/content.test.js` |
 | The bounds explorer's verdicts agree with checking every n one at a time | `tests/unit/bounds.test.js` |
 
 The checks cannot tell whether a lesson is clear, kind and correct. Read it aloud once before you call it done.

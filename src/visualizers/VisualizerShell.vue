@@ -8,6 +8,7 @@ import CodeBlock from '@/components/ui/CodeBlock.vue'
 import { count } from '@/utils/words'
 import { SPEEDS, useStepPlayer } from './player'
 import ArrayView from './views/ArrayView.vue'
+import BarsView from './views/BarsView.vue'
 import GridView from './views/GridView.vue'
 import MemoryView from './views/MemoryView.vue'
 import StringView from './views/StringView.vue'
@@ -18,14 +19,15 @@ const props = defineProps({
   title: { type: String, required: true },
   /** A trace made by running the real algorithm. See trace.js. */
   trace: { type: Object, required: true },
-  /** Which pictures to draw, in order: 'array', 'grid', 'string', 'variables', 'memory'. */
+  /** Which pictures to draw, in order: 'array', 'bars', 'grid', 'string', 'variables', 'memory'. */
   views: { type: Array, required: true },
   /** How the work and the memory grow, in plain words: { time, space }. */
   complexity: { type: Object, required: true },
   /**
    * What was counted in this run, as a sentence. Without it the shell says
    * how many steps the run was shown in. A visualizer whose code keeps its
-   * own count gives that count here, so that the two are not confused.
+   * own count gives that count here, so that the two are not confused. A
+   * trace may also carry its own, as `trace.counted`.
    */
   counted: { type: String, default: '' },
 })
@@ -90,6 +92,7 @@ function onKeydown(event) {
       <div class="viz-stage">
         <template v-for="view in views" :key="view">
           <ArrayView v-if="view === 'array' && step.array" :array="step.array" />
+          <BarsView v-else-if="view === 'bars' && step.bars" :bars="step.bars" :counts="step.counts" />
           <GridView v-else-if="view === 'grid' && step.grid" :grid="step.grid" />
           <StringView v-else-if="view === 'string' && step.strings.length > 0" :strings="step.strings" />
           <VariablesView v-else-if="view === 'variables'" :scopes="step.scopes" />
@@ -167,7 +170,7 @@ function onKeydown(event) {
     <dl class="viz-facts">
       <div class="viz-fact">
         <dt class="label">Counted in this run</dt>
-        <dd>{{ counted || `${count(total, 'step')} from start to finish.` }}</dd>
+        <dd>{{ counted || trace.counted || `${count(total, 'step')} from start to finish.` }}</dd>
       </div>
       <div class="viz-fact">
         <dt class="label">How the work grows</dt>

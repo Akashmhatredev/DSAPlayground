@@ -151,6 +151,10 @@ export function validateLesson(lesson, { figures = null, visualizers = null } = 
             row.forEach((cell, index) => text(cell, `${path}[${index}]`))
           },
         })
+        if (value.links !== undefined) {
+          if (!Array.isArray(value.links) || value.links.length !== value.rows?.length) report(`${where}.links`, 'must give one lesson id (or null) for each row')
+          else value.links.forEach((link, index) => link !== null && !(typeof link === 'string' && ID.test(link)) && report(`${where}.links[${index}]`, 'is not a lesson id'))
+        }
         break
       case 'figure':
         figure(value, where)
@@ -588,6 +592,19 @@ export function validateCurriculum({ modules, lessons }) {
     for (const item of [...asList(lesson.interview), ...asList(lesson.exercises), ...asList(lesson.quiz)]) {
       if (owners.has(item?.id)) report(lesson.id, `the id "${item.id}" is already used in "${owners.get(item.id)}"`)
       else owners.set(item?.id, lesson.id)
+    }
+  }
+
+  // Links in tables lead to lessons that exist.
+  const tablesOf = (value) =>
+    Array.isArray(value) ? value.flatMap(tablesOf) : isRecord(value) ? (value.type === 'table' ? [value] : Object.values(value).flatMap(tablesOf)) : []
+  for (const lesson of ordered) {
+    for (const table of tablesOf(lesson)) {
+      for (const link of Array.isArray(table.links) ? table.links : []) {
+        if (link === null) continue
+        if (link === lesson.id) report(lesson.id, `a table links to the lesson itself ("${link}")`)
+        else if (!listedIds.has(link)) report(lesson.id, `a table links to "${link}", which is not a lesson`)
+      }
     }
   }
 

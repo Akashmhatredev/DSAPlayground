@@ -196,7 +196,7 @@ describe('VisualizerShell: the controls', () => {
     expect(wrapper.find('.viz-buttons').attributes('aria-label')).toBe('Playback')
     expect(wrapper.findAll('.viz-buttons button').map((candidate) => clean(candidate.text()))).toEqual(['Start again', 'Back', 'Play', 'Forward'])
     expect(wrapper.find('.viz-speed label').text()).toBe('Speed')
-    expect(wrapper.findAll('.viz-speed option').map((option) => option.text())).toEqual(['Slow', 'Normal', 'Fast'])
+    expect(wrapper.findAll('.viz-speed option').map((option) => option.text())).toEqual(['Slow', 'Normal', 'Fast', 'Very fast'])
     expect(wrapper.find('.viz-seek label').text()).toBe('Go to step')
     expect(wrapper.find('.viz-seek input').attributes('max')).toBe(String(trace.steps.length))
   })

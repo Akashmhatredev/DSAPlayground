@@ -2,10 +2,10 @@
 
 This file is the single source of truth for what gets built, in what order, and where each step stands. It is updated at the start and at the end of every step, so work can resume from it at any time.
 
-- **Last updated:** 2026-12-13
-- **Current step:** 8, Array and string visualizers
+- **Last updated:** 2026-12-14
+- **Current step:** 9, Searching and sorting animations
 - **Current status:** `WAITING FOR MANUAL MERGE`
-- **Next action (owner):** review `feat/008-array-string-visualizer`, commit and push it, merge it into `main` by hand, then send `next`. The descriptions for issues #1–#9 in section 6 still need pasting into GitHub; the one for #8 was revised in this step.
+- **Next action (owner):** review `feat/009-search-sort-visualizer`, commit and push it, merge it into `main` by hand, then send `next`. The descriptions for issues #1–#9 in section 6 still need pasting into GitHub; the one for #9 was revised in this step. Step 10 has no issue or branch yet: they are created when it starts.
 
 ---
 
@@ -75,8 +75,8 @@ The **Description** column tracks the issue text on GitHub separately: `PENDING`
 | 5 | #5 | Curriculum and lesson engine | `feat/005-curriculum-engine` | exists, closed | `PENDING` | `COMPLETED` |
 | 6 | #6 | Learn → Experiment → Understand | `feat/006-learning-workflow` | exists, closed | `PENDING` | `COMPLETED` |
 | 7 | #7 | Big O visualizer | `feat/007-big-o-visualizer` | exists, closed | `PENDING` | `COMPLETED` |
-| 8 | #8 | Array and string visualizers | `feat/008-array-string-visualizer` | exists | `PENDING` | `WAITING FOR MANUAL MERGE` |
-| 9 | #9 | Searching and sorting animations | `feat/009-search-sort-visualizer` | exists | `PENDING` | `BRANCH READY` |
+| 8 | #8 | Array and string visualizers | `feat/008-array-string-visualizer` | exists, closed | `PENDING` | `COMPLETED` |
+| 9 | #9 | Searching and sorting animations | `feat/009-search-sort-visualizer` | exists | `PENDING` | `WAITING FOR MANUAL MERGE` |
 | 10 | to be created | Recursion and Backtracking Visualizer | `feat/010-recursion-visualizer` | not created | n/a | `NOT STARTED` |
 | 11 | to be created | JavaScript coding playground | `feat/011-coding-playground` | not created | n/a | `NOT STARTED` |
 | 12 | to be created | Linked list, stack and queue visualizers | `feat/012-linked-list-stack-queue` | not created | n/a | `NOT STARTED` |
@@ -105,11 +105,11 @@ Where the roadmap comes from:
 
 - GitHub CLI is installed but **not logged in**. By instruction it is never logged in from this workflow.
 - The repository is public, so issues can be **read** through GitHub's public API without a login. They cannot be edited that way.
-- Issues #1–#9 exist. #1 to #7 are closed; #8 and #9 are open. All nine still have **empty descriptions**.
-- Pull request #10 merged step 1, #11 step 2, #12 step 3, #13 step 4, #14 step 5, #15 step 6 and #16 step 7. `main` is at `7e7d544`.
-- `feat/008-array-string-visualizer` was already at `7e7d544`, level with `main` and with its remote, when step 8 started: the owner had checked it out and brought it up to date. Nothing had to be fast-forwarded. The step 8 work is in its working tree, uncommitted (2026-12-13).
-- This file on `main` is current: the step 7 commit (`0098c08`) included it.
-- Remote branch `feat/009-…` holds no work of its own yet.
+- Issues #1–#9 exist. #1 to #8 are closed; #9 is open. All nine still have **empty descriptions**.
+- Pull request #10 merged step 1, #11 step 2, #12 step 3, #13 step 4, #14 step 5, #15 step 6, #16 step 7 and #17 step 8. `main` is at `79d7633`.
+- `feat/009-search-sort-visualizer` was already at `79d7633`, level with `main` and with its remote, when step 9 started: the owner had checked it out and brought it up to date. Nothing had to be fast-forwarded. The step 9 work is in its working tree, uncommitted (2026-12-14).
+- This file on `main` is current: the step 8 commit (`7860a38`) included it.
+- There are no further pre-created branches. Step 10 onwards needs its issue and branch created when it starts.
 
 **Manual action for the owner:** paste the descriptions from section 6 into issues #1–#9. See "Updating issue descriptions by hand" below.
 
@@ -312,6 +312,20 @@ Since step 8:
 - **The landing page runs the engine**: `src/components/home/LiveArrayDemo.vue`, fetched on its own with `defineAsyncComponent`. It never starts by itself. `FigureLockers` was removed with it.
 - **Buttons inside forms** may be `type="submit"`; every other button stays `type="button"`. The whole-page test checks this.
 - **The no-word-early rule now has teeth for arrays and strings**: 22 more words are taught. Later topics must still avoid "sort" (and "sorted"), "linear search", "binary search", "stack", "queue", "pointer", "tree", "graph", "hash" and "linked list" until their lessons exist, variable names in walkthroughs included. `CONTENT_GUIDE.md` keeps the list.
+
+Since step 9:
+
+- **Sorts are written once**, in `src/visualizers/sorts.js`: bubble, selection, insertion, merge, quick (last item as the pivot) and counting sort. Each is real code on tagged copies of the items that counts `comparisons` (two items compared), `swaps` and `writes` (any other value put into an array, counting sort's counter updates included) at the moment it does them. `runSort(id, numbers, { record })` runs one, counting only when no `record` is given; `sortTrace(id, numbers)` gives the trace. The six sort visualizers are `sortDefinition(...)` with a worked example. Step 16's heap sort should be added here.
+- **Equal values are tagged** a, b, c in the order they start in (`tagged`, `equalOrder`). The code compares values only; the tags follow the items, so the picture can show whether a sort is stable. `SORTS[].stable` is checked by the tests, never trusted.
+- **New snapshot `bars`** and `counts` on every step (see `trace.js`), drawn by `BarsView`: bars as tall as their values, states `compared`, `moved`, `active`, `pivot`, `done`, `muted` (outside `range`), a `boundary` line, a `held` value and a `helper` row lined up under positions `offset` onwards. Bars share the width of their box between 1.5 rem and full size (a container query on `.bars`), and scroll beyond that.
+- **The array view has a `discarded` state**, crossed through, for positions a search has ruled out.
+- **A trace may carry `counted`**, the sentence shown under "Counted in this run".
+- **Input fields**: a number list may say `increasing: 'why'`. `parseField` then returns `{ error, fix }` for a list out of order, and `InputEditor` shows the fix as a button; nothing is put in order without it. A definition may give `arrange: { field, minSize, maxSize }`, and the editor offers to make an array of a chosen size and arrangement (`src/visualizers/arrangements.js`). Number lists stay at 8 items, except lists that must be in order (searching), which may hold 15.
+- **The player takes its own speeds**: `useStepPlayer(source, { speeds })`. Every visualizer gained a fourth speed, Very fast (250 ms).
+- **The comparison of sorts** (`sort-compare`, an explorer) keeps two traces in step by work: tick t shows each side's last step with no more than t operations (`framesOf`, `sideAt`), so a step that did several operations is shown for as many ticks. Its table of bigger arrays (16 to 1,024 items) runs the same sorts without recording, on arrays from a repeatable generator (`seeded`, which uses the high bits: the low bits of that generator repeat).
+- **Lesson tables may link rows to lessons** (`links`, one lesson id or `null` per row). The validator checks the ids; a content test checks that the summary of sorts agrees with each sort lesson's own growth rates and with `sorts.js`.
+- **The built-in sort is watched through its comparator** (`builtin-sort`). Chrome's sort works on its own copy, so the array does not change until the end; the visualizer records the pairs the engine really asks about, which can differ between browsers. With no comparator it passes a comparator that does the default text comparison, which gives the same order.
+- **Words now taught**: 23 more, including "sorted", "linear search", "binary search", "stable", "pivot", "partition", "merge", "comparator" and the name of every sort. Later topics must still avoid "recursion", "stack", "queue", "pointer", "tree", "graph", "hash", "heap", "linked list", "two pointers", "sliding window" and "prefix sum". **Step 10 must not be surprised**: merge sort and quick sort call themselves and say "a function that calls itself"; their lessons point to the recursion module.
 
 **The playground is a sandbox.** Learner code runs in a Web Worker with no DOM access and with network APIs removed. A run that exceeds its time limit is stopped by terminating the worker. Console output and errors are captured and shown. Measured runtime is displayed apart from the educational complexity estimate. The runner sits behind a small language interface so a Python runner can be added later.
 
@@ -1975,7 +1989,7 @@ How the merge was to be verified on `next`: after `git fetch`, `origin/main` mus
 ### Step 8 · Issue #8 · Array and string visualizers
 
 - **Branch:** `feat/008-array-string-visualizer` (at `7e7d544`, level with `main`, when the step started)
-- **Status:** `WAITING FOR MANUAL MERGE` (implemented and validated 2026-12-13; not committed, not pushed, not merged)
+- **Status:** `COMPLETED` (merged into `main` through pull request #17, verified 2026-12-13)
 - **Depends on:** step 6 (and step 7 for the complexity components)
 
 <!-- issue-8:start -->
@@ -2210,14 +2224,16 @@ Known limitations and open points:
 - **Dev-dependency advisories** are unchanged: 5 moderate, all under `@vue/test-utils`, none shipped to the browser.
 - **Issue descriptions** for #1–#9 are still empty on GitHub. The description for #8 above was revised in this step.
 
-How the merge is to be verified on `next`: after `git fetch`, `origin/main` must contain this step's files (for example `src/visualizers/arrayOps.js`, `src/content/lessons/arrays/arrays-intro.js` and `src/components/home/LiveArrayDemo.vue`), `src/components/figures/FigureLockers.vue` must be gone, and `IMPLEMENT.md` on `main` should show step 8 as `WAITING FOR MANUAL MERGE`.
+How the merge was to be verified on `next`: after `git fetch`, `origin/main` must contain this step's files (for example `src/visualizers/arrayOps.js`, `src/content/lessons/arrays/arrays-intro.js` and `src/components/home/LiveArrayDemo.vue`), `src/components/figures/FigureLockers.vue` must be gone, and `IMPLEMENT.md` on `main` should show step 8 as `WAITING FOR MANUAL MERGE`.
+
+**2026-12-13: merge verified.** The owner committed the work as `7860a38`, this tracker included, and merged it through pull request #17. After `git fetch`, `origin/main` is at `79d7633`, `7860a38` is an ancestor of it, the step's files are present there, and `FigureLockers.vue` is gone.
 
 ---
 
 ### Step 9 · Issue #9 · Searching and sorting animations
 
-- **Branch:** `feat/009-search-sort-visualizer` (exists on the remote; fast-forward to the latest `main` before use)
-- **Status:** `BRANCH READY`
+- **Branch:** `feat/009-search-sort-visualizer` (at `79d7633`, level with `main`, when the step started)
+- **Status:** `WAITING FOR MANUAL MERGE` (implemented and validated 2026-12-14; not committed, not pushed, not merged)
 - **Depends on:** step 8
 
 <!-- issue-9:start -->
@@ -2251,12 +2267,12 @@ Out of scope:
   7. `quick-sort`: pick a pivot, partition, repeat
   8. `counting-sort`: sorting by counting, without comparing
   9. `choosing-a-sort`: stability, extra memory, nearly sorted data, and how JavaScript's built-in `sort` behaves (including the comparator pitfall with numbers)
-- [ ] `BarsView`: values as bars, with highlight states for compared, swapped, sorted region, pivot and partition boundary, and a secondary row for merge sort's helper array.
+- [ ] `BarsView`: values as bars, with highlight states for compared, swapped, sorted region, pivot and partition boundary, and a secondary row for merge sort's helper array (also used for counting sort's result). Insertion sort's card is drawn held to one side. Equal values are labelled a, b, c.
 - [ ] Binary search view on `ArrayView`: low, middle and high pointers, with the discarded half visibly crossed out.
-- [ ] Tracers for all nine algorithms, each counting comparisons, swaps and writes as they happen.
-- [ ] Input controls: custom values, size, and presets (random, already sorted, reversed, nearly sorted, many duplicates). For binary search, unsorted input is explained and sorted first with the learner's consent.
-- [ ] Compare mode: two algorithms run on the same input side by side, driven by one set of controls, with their running counts. Counts are labelled as operation counts, not time.
-- [ ] Summary table of all sorts: best, average and worst time, space, stable or not, each linking to its lesson.
+- [ ] Tracers for all nine algorithms, each counting comparisons, swaps and writes as they happen: linear search, binary search, the six sorts of the lessons, and JavaScript's built-in sort, watched through its comparator, for `choosing-a-sort`. The sorts are written once and shared by their visualizers and the comparison.
+- [ ] Input controls: custom values, size, and presets (random, already sorted, reversed, nearly sorted, many duplicates). For binary search, unsorted input is explained and sorted first with the learner's consent. Binary search takes up to 15 numbers, each once, so that its answer is always the one `indexOf` gives.
+- [ ] Compare mode: two algorithms run on the same input side by side, driven by one set of controls, with their running counts. Counts are labelled as operation counts, not time. One tick is one operation by each, so the one with less work finishes first; a table counts the same two on arrays of up to 1,024 items.
+- [ ] Summary table of all sorts: best, average and worst time, space, stable or not, each linking to its lesson. Lesson tables gain links for this.
 
 #### Acceptance criteria
 
@@ -2283,6 +2299,169 @@ Out of scope:
 - Step 8 (#8): `ArrayView` version 2 and the arrays lessons.
 - Step 7 (#7): complexity components.
 <!-- issue-9:end -->
+
+#### Work log
+
+**2026-12-13 to 2026-12-14: implemented on `feat/009-search-sort-visualizer`.** On `next`, step 8 was verified as merged (pull request #17, `main` at `79d7633`). The working tree was clean and the branch was already level with `main`. All step 9 work is uncommitted in the working tree. Nothing was pushed or merged.
+
+Changes to the issue text made during the step (all are in the description above):
+
+- **The nine tracers are named.** The issue counted nine algorithms with seven sorts, but its lesson list has six sorts. The seventh is JavaScript's built-in sort, which `choosing-a-sort` is about: its steps are hidden inside the engine, but every comparison it makes can be watched through the comparator, so that is what its visualizer records.
+- **Binary search takes up to 15 numbers, each once.** Fifteen shows the halving better than eight, and with no repeats there is one right answer, the one `indexOf` gives. Finding the first of several copies is left to step 14, as the issue says.
+- **Compare mode is kept in step by work**: one tick is one operation by each sort. Stepping both by their own steps would have compared pictures, not work. The table of bigger arrays was added because on 16 items the simple sorts often win, which is true and worth seeing, but only bigger arrays show why the faster sorts matter.
+- **Counting sort's counter updates count as writes**, so that the comparison does not make it look nearly free.
+
+What was built:
+
+- **Nine lessons**, "Searching" (two) and "Sorting" (seven): linear search, binary search, bubble, selection, insertion, merge, quick and counting sort, and choosing a sort. Between 2,970 and 3,530 words each, every part present, nine illustrations, 23 new words, 45 things to try, 54 quiz questions, 27 interview questions, 18 exercises.
+- **The sorts** (`src/visualizers/sorts.js`): six sorts as real code that counts comparisons, swaps and writes, tags equal values, and records its steps; `sortDefinition.js` for their visualizers.
+- **`BarsView`**, with a running tally, a key, the helper row, the held card, the pivot and the boundary, motion that slides swapped and shifted bars, and widths that fit the box.
+- **Ten visualizers**: `linear-search`, `binary-search`, `bubble-sort`, `selection-sort`, `insertion-sort`, `merge-sort`, `quick-sort`, `counting-sort`, `builtin-sort`, and the explorer `sort-compare`.
+- **Input controls**: the fix offered for an unsorted list, and making an array of a chosen size and arrangement (`arrangements.js`).
+- **Ruled-out cells** in the array view, crossed through.
+- **Tables that link to lessons**, and the summary table of the sorts.
+- **A fourth speed**, Very fast, for long sorting runs.
+
+Defects found and fixed along the way:
+
+- **Caught by the tests written for this step:**
+  - Search results that began with a number, which the harness requires to be sentences: "The value 2 is at position 2".
+  - The built-in sort's steps were identical for "smallest first" and "largest first" on equal values, so a change of comparator changed nothing on screen. Each step now names the comparator it used.
+  - The comparison reported "operations so far" as the tick, not as the operations the shown step had done, which a step doing two operations at once made disagree with its own tally.
+  - The repeatable generator for the table of bigger arrays used the low bits of its state, which repeat after a few draws: the "random" arrays were barely random. It now uses the high bits.
+  - Two quiz questions stated outputs their code did not print (a merge that stops when one half runs out, and a partition with the pivot left out); both were caught by running them, before they shipped.
+  - Counting sort's explanation of a missing counter said the rebuild never reaches it. JavaScript grows the array instead; the count is `NaN` and the loop runs no times. The text now says so.
+- **Found only in Chrome or by looking at the pages:**
+  - Bars had a fixed width, so eight bars stuck out of the stage beside the code and sixteen did not fit the comparison. They now share the box's width.
+  - Linear search's last step forgot the positions it had crossed out.
+  - The choosing-a-sort illustration's last box was cut off at the bottom.
+  - The label "i + 1" under bubble sort's bars crowded narrow bars; the compared pair is highlighted anyway, so it was dropped.
+
+Files added:
+
+```
+src/content/lessons/searching/linear-search.js
+src/content/lessons/searching/binary-search.js
+src/content/lessons/sorting/bubble-sort.js
+src/content/lessons/sorting/selection-sort.js
+src/content/lessons/sorting/insertion-sort.js
+src/content/lessons/sorting/merge-sort.js
+src/content/lessons/sorting/quick-sort.js
+src/content/lessons/sorting/counting-sort.js
+src/content/lessons/sorting/choosing-a-sort.js
+src/components/figures/lessons/FigureLinearScan.vue
+src/components/figures/lessons/FigureBinaryHalving.vue
+src/components/figures/lessons/FigureBubblePass.vue
+src/components/figures/lessons/FigureSelectionRounds.vue
+src/components/figures/lessons/FigureInsertionHand.vue
+src/components/figures/lessons/FigureMergeSplit.vue
+src/components/figures/lessons/FigureQuickPartition.vue
+src/components/figures/lessons/FigureCountingTally.vue
+src/components/figures/lessons/FigureSortChooser.vue
+src/visualizers/sorts.js
+src/visualizers/sortDefinition.js
+src/visualizers/arrangements.js
+src/visualizers/views/BarsView.vue
+src/visualizers/explorers/compareModel.js
+src/visualizers/explorers/SortCompare.vue
+src/visualizers/definitions/linear-search.js
+src/visualizers/definitions/binary-search.js
+src/visualizers/definitions/bubble-sort.js
+src/visualizers/definitions/selection-sort.js
+src/visualizers/definitions/insertion-sort.js
+src/visualizers/definitions/merge-sort.js
+src/visualizers/definitions/quick-sort.js
+src/visualizers/definitions/counting-sort.js
+src/visualizers/definitions/builtin-sort.js
+src/visualizers/definitions/sort-compare.js
+tests/unit/sorts.test.js
+tests/unit/sort-views.test.js
+```
+
+Files changed:
+
+```
+IMPLEMENT.md                                 step 8 completed, step 9 work log, architecture notes
+README.md                                    searching and sorting, bars, the comparison, the built-in sort
+CONTENT_GUIDE.md                             bars, sorts, arrangements, ordered lists, table links, words still reserved
+src/content/curriculum.js                    the nine lessons
+src/content/schema.js                        table links; links are not prose
+src/content/validate.js                      table links checked
+src/components/lesson/ProseBlocks.vue        linked table rows
+src/visualizers/trace.js                     bars and counts snapshots; the discarded state
+src/visualizers/views/ArrayView.vue          ruled-out cells, crossed through
+src/visualizers/VisualizerShell.vue          the bars view; a trace's own "counted" sentence
+src/visualizers/LessonVisualizer.vue         passes a definition's arrangements to the editor
+src/visualizers/InputEditor.vue              the fix button; making an array
+src/visualizers/inputs.js                    increasing lists, with a fix
+src/visualizers/player.js                    a fourth speed; speeds per player
+tests/unit/content.test.js                   module order; the summary table against the lessons and the code
+tests/unit/figures.test.js                   nine new illustrations
+tests/unit/visualizer-tracers.test.js        nine new test cases; the bars view; lists of 15 for searching
+tests/unit/visualizer-explorers.test.js      the comparison of sorts
+tests/unit/visualizer-trace.test.js          the new snapshot fields
+tests/unit/visualizer-inputs.test.js         fixes in parseInput
+tests/unit/visualizer-player.test.js         the fourth speed
+tests/unit/visualizer-ui.test.js             the fourth speed
+tests/unit/complexity-components.test.js     fixes in parseInput
+tests/unit/pages.test.js                     the landing page's list of topics
+```
+
+No file was removed. No dependency was added or changed.
+
+Validation results:
+
+| Check | Result |
+| --- | --- |
+| `npm test` | Passed: 4,234 tests in 53 files (3,545 in 51 before this step). No Vue warnings in the output. |
+| `npm run build` | Passed with no errors or warnings. Main bundle 114.6 kB, unchanged. The lesson page grew from 83.7 kB to 96.9 kB (29.6 kB gzipped), mostly the bars view, which the shell imports. The sorts are 20.2 kB and the comparison 8.0 kB, each fetched only by a lesson that uses them; each new lesson is 19 to 25 kB. |
+| Clean copy: `npm ci`, `npm test`, `npm run build` on only the files that would be committed | Passed. |
+| `npm run dev` on port 5190 | Every new lesson's three phases used in Chrome: every demo stepped to the end, every preset, an array made, an unsorted list fixed, the comparison played, changed and counted on bigger arrays, every quiz opened. No message in the console, so no Vue warning. |
+| Browser check of the production build in Chrome | Passed: 109 of 109 checks. |
+| Accessibility scan (axe, WCAG 2.1 A and AA) in Chrome | No violations in any of 30 states. |
+| The twenty-one earlier lessons, every phase, at 1280 and 360 px | No sideways scrolling, nothing sticking out, no axe violation, no console message on any of 126 pages. |
+| The step 8 browser check, run again | 153 of 154: the one difference is the dashboard's total, now 30 lessons. |
+| TypeScript files or `lang="ts"` | None. |
+
+The browser check and the scans were run with throwaway scripts that borrow Playwright and axe from another project on the same machine; they are not part of this repository. The check covered:
+
+- **Every new lesson, every phase:** opens from its address, no sideways scrolling, axe clean.
+- **The searches:** linear search crosses out what it has looked at; binary search draws low, middle and high and finds 33 in 2 looks against linear search's 6; an unsorted array is explained and left alone until "Put them in order" is pressed, then searched.
+- **The sorts:** every demo ends sorted with every bar done and its tally shown; selection sort ends with 5b before 5a; counting sort fills its result row with no comparisons; merge sort's merged row, quick sort's pivot and boundary, insertion sort's card; an array of 6 made in reversed order is sorted with 15 comparisons.
+- **The built-in sort:** every question explained as text, ending with [1, 10, 100, 25, 9]; the summary table links to all six sorts and the links work.
+- **The comparison:** one set of controls plays both, never more operations than ticks; the end says which finished first; the table of four sizes; changing the sorts and arrangement starts again; the experiment is marked done.
+- **Motion:** a swap slides the bars; with reduced motion bars change at once and GSAP is never fetched.
+- **Quizzes and map:** every right answer accepted in all nine quizzes; every new lesson linked from the map.
+- **Widths:** every new lesson's Learn and Experiment at 320 and 360 px, and the comparison with its table at 768 px, with no sideways scrolling and nothing sticking out.
+- **Illustrations:** each drawn with nothing cut off.
+
+Acceptance criteria:
+
+| Criterion | Result |
+| --- | --- |
+| Every sorting trace ends with the input correctly sorted, for any valid input | Met. Each sort is checked against JavaScript's own sort on more than 150 arrays per sort, the edge cases included, and the harness runs every preset and hundreds of inputs through each visualizer. |
+| Binary search returns the right index or "not found", and never reads outside the array | Met. Checked against `indexOf` for every value present and values absent at both ends and between, on arrays of every length from 0 to 15; every middle it looks at is inside the search range and the array. |
+| The comparison and swap counts shown are the counts of operations actually performed | Met. They come from counters in the code; the tests check them against n(n − 1)/2 and the other formulas, and check that the running counts only grow and end at the run's totals. |
+| Stable sorts keep equal items in their original order, and the visualizer can show this with labelled duplicates | Met. Bubble, insertion, merge and counting sort keep the order on every array tried; selection and quick sort are shown breaking it. Duplicates are labelled a, b, c. |
+| Compare mode keeps both algorithms in step and makes the difference in work visible | Met, in step by operations; checked tick by tick, including after the shorter run has finished. |
+| All nine lessons pass content validation | Met. |
+| Views work at 320 px and by keyboard; under reduced motion bars change without animation | Met. |
+| `npm test` and `npm run build` pass | Met. |
+
+Known limitations and open points:
+
+- **The nine lessons, 54 quiz questions and 45 experiment tasks have been read by nobody but their author.** The checks prove the code, the answers and the word order; they cannot judge whether a beginner follows partitioning or merging. This needs the owner's eyes most.
+- **Not tried with a real screen reader.**
+- **The built-in sort's trace depends on the browser.** Chrome's engine is what the tests and checks ran; another browser may ask different questions, which the visualizer says. The claims in `choosing-a-sort` about Chrome's sort (merging, insertion sort for short runs, adaptive, stable) are about Chrome; stability is required of every browser since 2019.
+- **The counts are operations, not times,** and they weigh a comparison, a swap and a write the same. Merge sort's writes make it lose to insertion sort on 16 random items; the lessons and the table say why, but a learner may be surprised.
+- **Quick sort uses the last item as its pivot,** as taught, so the comparison's sorted and nearly sorted arrangements show its worst case. Better pivots are explained, not built.
+- **Binary search lists hold at most 15 numbers, each once.** Repeated values are left to step 14.
+- **The lesson page is 13 kB larger**, because the shell imports the bars view for every visualizer. Fetching views on demand, as GSAP now is, would win it back; not done in this step.
+- **Exercises still cannot be run on the page.** That is step 11.
+- **Dev-dependency advisories** are unchanged: 5 moderate, all under `@vue/test-utils`, none shipped to the browser.
+- **Issue descriptions** for #1–#9 are still empty on GitHub. The description for #9 above was revised in this step.
+
+How the merge is to be verified on `next`: after `git fetch`, `origin/main` must contain this step's files (for example `src/visualizers/sorts.js`, `src/content/lessons/sorting/merge-sort.js` and `src/visualizers/explorers/SortCompare.vue`), and `IMPLEMENT.md` on `main` should show step 9 as `WAITING FOR MANUAL MERGE`. Step 10 then needs its issue and branch created; only issue descriptions can be written here if GitHub access is not available.
 
 ---
 

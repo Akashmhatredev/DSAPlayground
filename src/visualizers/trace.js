@@ -26,7 +26,9 @@
 //              state is new, changed, active or idle
 //   array      { name, cells: [{ index, value, state }], pointers: [{ name, index }],
 //                capacity, moves: [{ from, to }], outside } or null
-//              state is changed, active, compared, done or idle.
+//              state is changed, active, compared, done, discarded or idle.
+//              discarded is a cell that has been ruled out, such as the half
+//              a search no longer needs to look at.
 //              capacity is the number of places the storage has, at least the
 //              number of cells: the rest are drawn as empty places.
 //              moves are values that have just been copied from one place to
@@ -35,6 +37,19 @@
 //   grid       { name, rows: [[{ value, state }]], pointers: [{ name, row?, column? }] } or null
 //   strings    [{ name, chars: [{ index, char, state }], status, pointers }]
 //              status is new (just made), kept, or old (no longer used)
+//   bars       { name, bars: [{ index, value, tag, state }], pointers: [{ name, index }],
+//                range, boundary, held, helper, largest } or null
+//              values drawn as bars, for putting things in order. state is
+//              moved, compared, pivot, active, done, muted or idle. tag tells
+//              equal values apart ('a', 'b'), so that a learner can see
+//              whether they kept their order. range is [first, last] of the
+//              part being worked on (the rest is muted), boundary a position
+//              a dividing line is drawn before, held a value taken out of the
+//              array { name, value, tag }, and helper a second row
+//              { name, offset, cells: [{ index, value, tag, state, empty }] }
+//              drawn under positions offset onwards. largest scales the bars.
+//   counts     { comparisons, swaps, writes } so far, or null: the operations
+//              the code has really performed up to and including this step
 //   printed    every line printed so far
 //
 // A tracer is the algorithm itself, written normally, with a call to
@@ -50,7 +65,8 @@ export class TraceTooLongError extends Error {
   }
 }
 
-const ARRAY_STATES = ['changed', 'active', 'compared', 'done']
+const ARRAY_STATES = ['changed', 'active', 'compared', 'done', 'discarded']
+const BAR_STATES = ['moved', 'compared', 'pivot', 'active', 'done']
 
 /**
  * A separate copy of plain data: numbers, text, lists and objects, however
@@ -132,6 +148,47 @@ function snapshotStrings(strings) {
   })
 }
 
+/** A value drawn as a bar: a plain number, or { value, tag } when equal values are told apart. */
+const barOf = (item) => (typeof item === 'object' && item !== null ? { value: item.value, tag: item.tag ?? '' } : { value: item, tag: '' })
+
+function snapshotBars(bars) {
+  if (!bars) return null
+
+  const length = bars.items.length
+  const range = Array.isArray(bars.range) ? [bars.range[0], bars.range[1]] : null
+  const listed = (state, index) => (state === 'pivot' ? [bars.pivot].flat() : bars[state] ?? []).includes(index)
+  const stateOf = (index) => {
+    const state = BAR_STATES.find((candidate) => listed(candidate, index))
+    if (state) return state
+    return range && (index < range[0] || index > range[1]) ? 'muted' : 'idle'
+  }
+  const values = [...bars.items, ...(bars.helper?.items ?? []), bars.held?.value].map((item) => barOf(item).value).filter(Number.isFinite)
+
+  return {
+    name: bars.name,
+    bars: bars.items.map((item, index) => ({ index, ...barOf(copy(item)), state: stateOf(index) })),
+    pointers: Object.entries(bars.pointers ?? {})
+      .filter(([, index]) => Number.isInteger(index) && index >= 0 && index <= length)
+      .map(([name, index]) => ({ name, index })),
+    range,
+    boundary: Number.isInteger(bars.boundary) ? bars.boundary : null,
+    held: bars.held ? { name: bars.held.name, ...barOf(bars.held.value) } : null,
+    helper: bars.helper
+      ? {
+          name: bars.helper.name,
+          offset: bars.helper.offset ?? 0,
+          cells: Array.from({ length: Math.max(bars.helper.length ?? 0, bars.helper.items.length) }, (unused, index) => {
+            const item = bars.helper.items[index]
+            const empty = item === undefined
+            const state = (bars.helper.moved ?? []).includes(index) ? 'moved' : (bars.helper.compared ?? []).includes(index) ? 'compared' : 'idle'
+            return { index, ...(empty ? { value: null, tag: '' } : barOf(copy(item))), state: empty ? 'idle' : state, empty }
+          }),
+        }
+      : null,
+    largest: Math.max(bars.largest ?? 0, ...values, 1),
+  }
+}
+
 /**
  * Starts a recording. `code` is what the code panel shows.
  *
@@ -147,6 +204,10 @@ function snapshotStrings(strings) {
  *     grid       { name, rows: [[value]], active?, compared?, changed?, done?: [[row, column]],
  *                  pointers?: { name: { row?, column? } } }
  *     strings    [{ name, text, status?, active?, compared?, changed?, done?, pointers? }]
+ *     bars       { name, items: [value | { value, tag }], moved?, compared?, active?, done?: [index],
+ *                  pivot?: index, range?: [first, last], boundary?, held?: { name, value },
+ *                  helper?: { name, items, length?, offset?, moved?, compared? }, largest?, pointers? }
+ *     counts     { comparisons, swaps, writes } so far
  *     printed    every line printed so far
  *
  *   recorder.finish({ answer, text, correct? })  returns the trace
@@ -158,7 +219,7 @@ export function createRecorder({ code, language = 'javascript' }) {
   const steps = []
 
   return {
-    step({ line = null, operation, note, variables, scopes, active = [], array = null, grid = null, strings = null, printed = [] }) {
+    step({ line = null, operation, note, variables, scopes, active = [], array = null, grid = null, strings = null, bars = null, counts = null, printed = [] }) {
       if (steps.length >= MAX_STEPS) throw new TraceTooLongError()
 
       const previous = steps.at(-1)
@@ -179,6 +240,8 @@ export function createRecorder({ code, language = 'javascript' }) {
         array: snapshotArray(array),
         grid: snapshotGrid(grid),
         strings: snapshotStrings(strings),
+        bars: snapshotBars(bars),
+        counts: counts ? { comparisons: counts.comparisons, swaps: counts.swaps, writes: counts.writes } : null,
         printed: [...printed],
       })
     },

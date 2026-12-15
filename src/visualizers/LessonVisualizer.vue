@@ -78,6 +78,7 @@ const trace = computed(() => (definition.value && current.value && !explorer.val
         :fields="definition.inputs"
         :presets="definition.presets"
         :random="definition.random"
+        :arrange="definition.arrange ?? null"
       />
       <VisualizerShell
         :title="definition.title"
