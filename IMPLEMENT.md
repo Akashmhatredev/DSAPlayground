@@ -2,10 +2,10 @@
 
 This file is the single source of truth for what gets built, in what order, and where each step stands. It is updated at the start and at the end of every step, so work can resume from it at any time.
 
-- **Last updated:** 2026-12-16
-- **Current step:** 10, Coding playground, recursion and backtracking (issue #19)
+- **Last updated:** 2026-12-17
+- **Current step:** 11, Linked lists, stacks, queues, hash tables and array patterns (issue #21)
 - **Current status:** `WAITING FOR MANUAL MERGE`
-- **Next action (owner):** review `feat/010-recursion-playground`, commit and push it, merge it into `main` by hand, then send `next`. Step 11 has no issue or branch yet: its issue description is ready in section 6, between the `issue-11` markers. The descriptions for issues #1–#9 still need pasting into GitHub.
+- **Next action (owner):** review `feat/011-lists-hashing-patterns`, commit and push it, merge it into `main` by hand, then send `next`. Step 12 has no issue or branch yet: its issue description is ready in section 6, between the `issue-12` markers. The descriptions for issues #1–#9 still need pasting into GitHub.
 - **Plan change (2026-12-15):** at the owner's request, the sixteen steps that were still planned (the old steps 10–25) were combined into six, so the plan now has 15 steps. Each new step takes whole old steps, in their old order; section 6 says which.
 
 ---
@@ -78,8 +78,8 @@ The **Description** column tracks the issue text on GitHub separately: `PENDING`
 | 7 | #7 | Big O visualizer | `feat/007-big-o-visualizer` | exists, closed | `PENDING` | `COMPLETED` |
 | 8 | #8 | Array and string visualizers | `feat/008-array-string-visualizer` | exists, closed | `PENDING` | `COMPLETED` |
 | 9 | #9 | Searching and sorting animations | `feat/009-search-sort-visualizer` | exists, closed | `PENDING` | `COMPLETED` |
-| 10 | #19 | Coding playground, recursion and backtracking | `feat/010-recursion-playground` | exists, open | `UPDATED` | `WAITING FOR MANUAL MERGE` |
-| 11 | to be created | Linked lists, stacks, queues, hash tables and array patterns | `feat/011-lists-hashing-patterns` | not created | n/a | `NOT STARTED` |
+| 10 | #19 | Coding playground, recursion and backtracking | `feat/010-recursion-playground` | exists, open | `UPDATED` | `COMPLETED` |
+| 11 | #21 | Linked lists, stacks, queues, hash tables and array patterns | `feat/011-lists-hashing-patterns` | exists, open | `UPDATED` | `WAITING FOR MANUAL MERGE` |
 | 12 | to be created | Trees, binary search trees, heaps and tries | `feat/012-trees-heaps-tries` | not created | n/a | `NOT STARTED` |
 | 13 | to be created | Graph traversal, shortest paths, spanning trees and union-find | `feat/013-graph-algorithms` | not created | n/a | `NOT STARTED` |
 | 14 | to be created | Greedy, dynamic programming, bit manipulation and advanced algorithms | `feat/014-greedy-dp-advanced` | not created | n/a | `NOT STARTED` |
@@ -102,16 +102,17 @@ Where the roadmap comes from:
 - **Issue numbers from step 10 on** are not the step numbers. Pull request #10 took the number 10 (see "Issue numbers and step numbers" in section 3), so this file records the real number when an issue is made: step 10 is issue #19.
 - At the end of every step, the report gives the next step's issue title, branch name and description, ready to paste into GitHub.
 
-### GitHub state (checked 2026-12-15)
+### GitHub state (checked 2026-12-17)
 
 - GitHub CLI is installed but **not logged in**. By instruction it is never logged in from this workflow.
 - The repository is public, so issues can be **read** through GitHub's public API without a login. They cannot be edited that way.
 - Issues #1–#9 exist and are closed. All nine still have **empty descriptions**.
-- Issue #19, "Coding playground, recursion and backtracking", is step 10. The owner created it on 2026-12-15 with the description in section 6, except its Dependencies section; the text on GitHub begins with a line reading "Description:".
-- Pull request #10 merged step 1, #11 step 2, #12 step 3, #13 step 4, #14 step 5, #15 step 6, #16 step 7, #17 step 8 and #18 step 9. `main` is at `7908526`.
-- The step 9 commit included this file, so the copy on `main` was current when step 10 began.
+- Issue #19, "Coding playground, recursion and backtracking", is step 10. The owner created it on 2026-12-15 with the description in section 6, except its Dependencies section; the text on GitHub begins with a line reading "Description:". It is still open although step 10 is merged.
+- Issue #21, "Linked lists, stacks, queues, hash tables and array patterns", is step 11. The owner created it with the description in section 6, except its Dependencies section.
+- Pull request #10 merged step 1, #11 step 2, #12 step 3, #13 step 4, #14 step 5, #15 step 6, #16 step 7, #17 step 8, #18 step 9 and #20 step 10. `main` is at `b97617e`.
+- The step 10 commit included this file, so the copy on `main` was current when step 11 began.
 - The remote has a branch named `-feat/010-recursion-playground` (with a leading hyphen) at `7908526`, holding no commits of its own. It is not used: Git does not accept a local branch name that begins with a hyphen. Step 10 works on `feat/010-recursion-playground`, created from `main`. The owner may delete the hyphenated branch on GitHub; this workflow never deletes branches.
-- Steps 11 onwards need their issue and branch created when they start.
+- Steps 12 onwards need their issue and branch created when they start.
 
 **Manual action for the owner:** paste the descriptions from section 6 into issues #1–#9. See "Updating issue descriptions by hand" below.
 
@@ -344,6 +345,15 @@ Since step 10:
 - **New snapshots**: `calls`, `tree` (nodes with `parent`, `choice`, `state`, `result`, `repeated`) and `board` (`marks`, `checkered`, and the states `current`, `path`, `attacked`, `dead`). **New views**: `CallStackView` (`'calls'`), `RecursionTreeView` (`'tree'`) and `BacktrackingTreeView` (`'choices'`), both drawn by `TreeDiagram` with the layout in `src/visualizers/treeLayout.js`, worked out from the whole run so nothing moves, and `BoardView` (`'board'`). The shell fetches these four on demand.
 - **The tracer harness** gained `exhaustive: true` (a visualizer with only a few inputs is tested on all of them) and `stopsEarly(input)` (code shown failing on purpose must really fail with a RangeError, and the trace must show how its output begins). `tests/unit/recursion.test.js` checks every recursive visualizer: calls start and finish one at a time, the running call is the tree's active node, depths and numbers of calls are the real ones.
 - **Words now taught**: 22 more, including "recursion", "base case", "stack", "call stack", "stack frame", "stack overflow", "tree", "iterative", "backtracking", "dead end", "subset", "permutation", "constraint" and "pruning". "Stack" and "tree" are taught here because recursion needs them, so **step 11's stacks lesson and step 12's trees lesson must not list them again**; they teach the operations of a stack and the parts of a tree. Later topics must still avoid "queue", "pointer", "graph", "hash", "heap", "linked list", "two pointers", "sliding window", "prefix sum", "memoization" and "dynamic programming". Two earlier lessons were reworded to make room: counting sort no longer says the trays are "stacked", and conditions no longer compares a branch to a tree's.
+
+Since step 11:
+
+- **Linked lists and hash tables are written once**, like arrays and sorts: `src/visualizers/listOps.js` (eight operations on real nodes, counting nodes visited, pointers changed and nodes made, each with the program it runs) and `src/visualizers/hashOps.js` (chaining and linear probing with deletion markers, four hash functions, counting keys hashed and places looked at). `ListPicture` keeps an id for every real node and turns the nodes into the `list` snapshot. Long programs find their lines by text (`lineFinder` in `src/visualizers/codeLines.js`), which throws when the text is missing.
+- **New snapshots and views**: `list` (`LinkedListView`, SVG: nodes in drawing order, arrows that may turn back, lifted nodes, named pointers, changed arrows in the accent colour), `stack` (`StackView`), `queue` (`QueueView`, a line or a ring of fixed places), `tables` (`HashTableView`, buckets with chains or single places, deletion markers, the hash worked out in words, two tables side by side while one grows) and `maps` (`MapView`, JavaScript Maps and Sets). Arrays and strings gained `window` (a bracket over a stretch); arrays gained `totals` (running totals drawn on the boundaries between cells). All five views are fetched on demand. `formatValue` now writes `null`.
+- **New input kinds**: `commands` (`push 4, pop`, `set cat 3`: a list of `{ command, args }` with numbers or lower-case words), text fields limited to given `characters` (brackets), and sorted number lists that allow `repeats`.
+- **Labs for structures**: `StructureLab.vue` draws any model in `src/visualizers/explorers/structureLabs.js` (linked list, stack, queue, hash table). Each operation runs for real as a trace, and is counted beside an array doing the same job, which is also counted by running real code (`arrayOps.js`, or an array of key-value pairs). A lab holds at most 8 items (`LAB_LIMIT`).
+- **Words now taught**: 50 more, from "linked list", "node", "object", "pointer", "head node" and "null" to "rotated sorted array", "search on the answer" and "monotonic". **"Node" is taught here**, so step 12's trees lessons must not list it again; they teach root, child, leaf and the rest. Still to come, and so still banned: "graph", "heap", "priority queue", "trie", "memoization", "dynamic programming". Everyday words already used in earlier lessons ("head", "push", "pop", "top", "front", "back", "key", "undo", "window", "pair", "chain") cannot be terms; the lessons teach phrases such as "head node" and "key-value pair" instead. `the-call-stack` no longer says "Node" (the program that runs JavaScript outside a browser).
+- **The tracer tests** gained answers worked out with plain arrays, Maps and Sets for every new visualizer; `tests/unit/structures.test.js` runs the list and table operations against arrays and Maps over long random runs and checks the views and the labs.
 
 **The playground is a sandbox.** Learner code runs in a Web Worker with no DOM access and with network APIs removed. A run that exceeds its time limit is stopped by terminating the worker. Console output and errors are captured and shown. Measured runtime is displayed apart from the educational complexity estimate. The runner sits behind a small language interface so a Python runner can be added later.
 
@@ -2476,7 +2486,7 @@ How the merge was to be verified on `next`: after `git fetch`, `origin/main` mus
 ### Step 10 · Issue #19 · Coding playground, recursion and backtracking
 
 - **Branch:** `feat/010-recursion-playground` (created from `main` at `7908526` on 2026-12-15)
-- **Status:** `WAITING FOR MANUAL MERGE` (implemented and validated 2026-12-16; not committed, not pushed, not merged)
+- **Status:** `COMPLETED` (merged into `main` through pull request #20, verified 2026-12-17)
 - **Depends on:** steps 5 and 6
 - **Combines:** the old step 10 (Recursion and Backtracking Visualizer) and the old step 11 (JavaScript coding playground)
 
@@ -2641,16 +2651,24 @@ Known limitations and open points:
 
 How the merge is to be verified on `next`: after `git fetch`, `origin/main` must contain this step's files (for example `src/playground/javascript/core.js`, `src/content/lessons/recursion/the-call-stack.js` and `src/visualizers/views/TreeDiagram.vue`), and `IMPLEMENT.md` on `main` should show step 10 as `WAITING FOR MANUAL MERGE`. Step 11 then needs its issue (the description is in its section below) and its branch, `feat/011-lists-hashing-patterns`.
 
+**2026-12-17: merge verified.** The owner committed the step as `b5feeea` and merged it through pull request #20 (`b97617e`). `origin/main` contains `b5feeea`, and the branch and `main` have no differences.
+
 ---
 
-### Step 11 · Issue not created yet · Linked lists, stacks, queues, hash tables and array patterns
+### Step 11 · Issue #21 · Linked lists, stacks, queues, hash tables and array patterns
 
-- **Branch:** `feat/011-lists-hashing-patterns` (to be created from the latest `main`)
-- **Status:** `NOT STARTED`
+- **Branch:** `feat/011-lists-hashing-patterns` (created by the owner; level with `main` at `b97617e` when the step began)
+- **Status:** `WAITING FOR MANUAL MERGE` (implemented and validated 2026-12-17; not committed, not pushed, not merged)
 - **Depends on:** steps 8, 9 and 10
 - **Combines:** the old steps 12 (Linked list, stack and queue visualizers), 13 (Hash table visualizer) and 14 (Two pointers, sliding window and prefix sums)
 
 The issue description, ready to paste into GitHub, is between the markers.
+
+**Lesson list changes (2026-12-17, before the lessons were written):**
+
+- `binary-search-patterns` became two lessons, `binary-search-variations` (first and last occurrence, insertion point, rotated sorted arrays) and `searching-on-the-answer` (binary search over possible answers, with no array), so that searching on the answer has its own visualizer, demonstration and experiment. Step 11 therefore has 23 lessons, not 22.
+- Two lesson ids were changed because a lesson may not share its id with a topic (`tests/unit/curriculum.test.js`): `prefix-sums` is `prefix-sums-intro`, and the first binary search lesson is `binary-search-variations`, not `binary-search-patterns`.
+- The issue text below is unchanged.
 
 <!-- issue-11:start -->
 #### Objective
@@ -2727,6 +2745,93 @@ Array patterns:
 - Step 10 (#19): the playground, the call stack lesson that teaches "stack", and the call tracker.
 <!-- issue-11:end -->
 
+#### Work log
+
+**2026-12-17: started.** On `next`, step 10 was verified as merged: `origin/main` (`b97617e`, pull request #20) contains the step's commit `b5feeea`. The owner had already created issue #21 with the description above (without its Dependencies section) and the branch `feat/011-lists-hashing-patterns`, level with `main`. The working tree was clean.
+
+**2026-12-17: implemented on `feat/011-lists-hashing-patterns`.** All step 11 work is uncommitted in the working tree. Nothing was pushed or merged.
+
+What was built:
+
+- **Seven topics, 23 lessons**, each with all 19 parts, a new illustration, a demonstration, an experiment, 6 quiz questions, 3 interview questions and 2 runnable exercises: Linked lists (`linked-lists-intro`, `singly-linked-list-operations`, `doubly-linked-lists`, `reversing-a-linked-list`, `fast-and-slow-pointers`), Stacks and queues (`stacks`, `stack-applications`, `queues`, `circular-queues-and-deques`), Hash maps and hash sets (`hashing-intro`, `hash-functions`, `collisions-chaining`, `collisions-open-addressing`, `load-factor-and-resizing`, `maps-and-sets-in-javascript`, `hashing-patterns`), Two pointers (`two-pointers-opposite-ends`, `two-pointers-same-direction`), Sliding window (`sliding-window-fixed`, `sliding-window-variable`), Prefix sums (`prefix-sums-intro`), Binary search patterns (`binary-search-variations`, `searching-on-the-answer`). In all: 61 new terms, 138 quiz questions, 69 interview questions, 46 exercises with 85 solutions, 92 experiment tasks, about 86,000 words.
+- **23 visualizers**: walking a list, the operations of a singly and of a doubly linked list, reversing, the middle node, finding a loop; push, pop and peek, bracket matching, a queue, a circular queue, a deque; a hash table (chaining or linear probing, four hash functions, 1 to 11 buckets), a table that grows, counting with a Map and a Set, two-sum; a pair with a target sum, removing repeats, the largest sum of k in a row, the longest stretch with no repeat, prefix sums, three binary search variants, a rotated sorted array, and searching on the answer. Each pattern visualizer offers the brute-force way as a choice where a run of it stays short, and always reports the other way's count on the same input, worked out by running it.
+- **Four labs** (linked list, stack, queue, hash table), sharing one component: every operation runs for real as a trace and is counted beside an array doing the same job, counted by running real code too.
+- **The engine pieces** listed in section 4 under "Since step 11": six views, three new input kinds, `listOps.js`, `hashOps.js`, `codeLines.js`.
+
+Changes to the issue text, and choices made where it left room:
+
+- **23 lessons, not 22, and two ids changed** (recorded above, before the lessons were written): searching on the answer has its own lesson, and `prefix-sums` and the first binary search lesson were renamed because a lesson may not share its topic's id.
+- **"The cost of every operation beside the array equivalent"** is counted, not stated: the linked list lab runs the matching array operation from `arrayOps.js`; the stack lab compares a stack whose top is the end of an array with one whose top is the front; the queue lab compares a front position with `shift`; the hash lab compares an array of key-value pairs searched from the start.
+- **"Average and worst hashing costs reproduced in the visualizer"**: the learner chooses the hash function (adding up letter codes, mixing them in order, the first letter only, the length only) and the number of buckets (down to 1), so a crowded table and a well-spread one can be set side by side; each run reports the entries or places looked at per command.
+- **The running totals are drawn on the boundaries between cells**, one more than the cells, so that `prefix[i]` sits just before position `i`, like the readings of the distance counter in the lesson's picture.
+- **The pattern visualizers keep runs under 100 steps**, so brute force is a choice only where its run stays short; where it would not (the longest stretch with no repeat), its count is still reported beside the window's.
+- **The lessons were written in parallel**, by six writers working from one brief that fixed every lesson's terms, visualizers and rules, then checked as a whole: the validator across all lessons, the content tests, a read of the outside claims, and the browser check.
+- **Words**: "node", "object", "pointer" and "null" are taught in `linked-lists-intro`. Words already used in their everyday sense ("head", "push", "key", "window" and others) are taught as phrases ("head node", "key-value pair", "fixed-size window"). `the-call-stack` was reworded to drop "Node" (the program), so that "node" could be taught.
+
+Defects found and fixed during the step:
+
+- A stack's or queue's `removed` value was read as a list of states, which threw; only lists now count as states.
+- Since step 8, the first character of every string sat 4 px higher than the rest: the site's `li + li` margin. Every view drawing rows or piles of list items now resets it.
+- A window's name widened the column of its first box, and boxes outside a window sat lower than those inside.
+- A table holding keys alone showed "cat: null"; a table of one bucket said "1 buckets".
+- The hash table controls said "collisions", "chaining" and "linear probing" in lessons before those words are taught; they now say "When two keys share a bucket", "Keep a list in each bucket" and "Try the next place along". Two notes said "two pointers" before its lesson; they now say "a slow pointer and a fast pointer".
+- The doubly linked list's call step pointed at the function's first line instead of the call.
+- The tracer checks caught: result sentences starting with a digit or not naming the answer, notes too short to read ("Print 2."), and pointer labels on positions past the end.
+- Two page tests listed the ready topics by hand and expected "1 lessons"; the figure tests listed the 39 figures by hand. All now cover step 11.
+
+Files added:
+
+- Engine: `src/visualizers/listOps.js`, `hashOps.js`, `codeLines.js`; views `LinkedListView.vue`, `StackView.vue`, `QueueView.vue`, `HashTableView.vue`, `MapView.vue`; labs `explorers/structureLabs.js`, `StructureLab.vue`, `LinkedListLab.vue`, `StackLab.vue`, `QueueLab.vue`, `HashLab.vue`; 27 definitions (the 23 visualizers and the 4 labs).
+- Content: 23 lessons in `src/content/lessons/{linked-lists,stacks-and-queues,hashing,two-pointers,sliding-window,prefix-sums,binary-search-patterns}/`, and 23 figures (`FigureTreasureHunt`, `FigureInsertNode`, `FigureTwoWayNodes`, `FigureReversePointers`, `FigureCycleChase`, `FigurePlateStack`, `FigureBracketStack`, `FigureQueueFront`, `FigureRingQueue`, `FigureHashBuckets`, `FigureHashSpread`, `FigureBucketChains`, `FigureProbeWrap`, `FigureLoadFactorGrow`, `FigureMapSetBanana`, `FigureTwoSumLookup`, `FigurePairPointers`, `FigureReadWrite`, `FigureWindowSlide`, `FigureWindowGrowShrink`, `FigureRunningTotals`, `FigureFirstLastInsert`, `FigureYesNoLine`).
+- Tests: `tests/unit/structures.test.js`.
+
+Files changed: `trace.js` (five snapshots, windows, totals), `inputs.js` (commands, characters, repeats), `VisualizerShell.vue`, `ArrayView.vue`, `StringView.vue`, `curriculum.js`, `the-call-stack.js`, the tests `visualizer-tracers`, `visualizer-explorers`, `visualizer-trace`, `content`, `figures` and `pages`, `README.md`, `CONTENT_GUIDE.md` and this file.
+
+Validation:
+
+| Check | Result |
+| --- | --- |
+| `npm test` | 6,920 tests in 60 files pass, with no Vue warnings. |
+| `npm run build` | Passes with no warnings. Each view, lab and engine module is its own chunk, fetched when a lesson needs it; the lesson page grew from 85.3 kB to 93.0 kB (the recorder, the input parser and the array and string views), and the first page load is unchanged at 116.2 kB. |
+| Clean copy (`npm ci`, tests and build on only the 440 files that would be committed) | Passes. |
+| `npm audit` | Unchanged: 5 moderate advisories under `@vue/test-utils`; `npm audit --omit=dev`: 0. |
+| Browser check of the production build in Chrome | 262 of 262. |
+| Accessibility scan (axe, WCAG 2.1 A and AA) | No violations in 73 states: the 23 lessons in all three phases, and 4 labs after a run. |
+| Figure lettering | No text cut off at the edge of any new figure at 1280 or 360 px. |
+| Development server | The new pages, labs and the playground run with no console message. |
+| TypeScript files | None. |
+
+The browser check used throwaway scripts that borrow Playwright and axe from another project on this machine. It covered: every new lesson in every phase at 1280 and 360 px, with no sideways scrolling and nothing sticking out; every right quiz answer accepted in all 23 quizzes; the list walk printing 4 9 2 and reaching null; an insertion changing two arrows, one step each; a reversal turning arrows while the nodes stay in place; the middle node; a stack drawn top first; a circular queue of 4 places with the way round drawn; a hash worked out above the buckets; a deletion marker under linear probing; the old and new tables side by side while keys move; a window bracket; running totals on the boundaries; the four labs counting both ways, and two of them at 320 px; 114 exercises listed in the playground; five new exercises failing on their starters and solved in the browser sandbox, then counted on the dashboard; no animation library fetched under reduced motion; the 39 earlier lessons in every phase without sideways scrolling; no console error, warning or failed request anywhere. The new views were also screenshotted at 1280 and 360 px and looked at.
+
+Acceptance criteria:
+
+| Criterion | Result |
+| --- | --- |
+| Pointer changes are shown one at a time, in the order the code makes them | Met. Each pointer write is its own step; `structures.test.js` checks the order for an insertion and a reversal. |
+| Operations on empty structures are handled and explained | Met. Every list, stack, queue and table operation has an empty case, in the code and in the notes, and the tests cover it. |
+| Stacks and queues behave strictly last in, first out and first in, first out | Met. Tested over 200 random fillings and emptyings, and against plain arrays over random command lists. |
+| The bucket shown for a key is the one the displayed hash function really gives | Met. Tested for all four hash functions on many keys, including by running the code shown. |
+| Collisions, chains, probe sequences and deletion markers are shown correctly, and resizing rehashes every key visibly | Met. Both methods agree with a `Map` over 400 random commands for every hash function; a resize moves each key in its own step, beside the old table. |
+| Average and worst hashing costs are both explained and can be reproduced in the visualizer | Met, through the choice of hash function and number of buckets (see above). |
+| Pattern and brute force give the same answer on every input, and the difference in work is visible | Met. Every pattern visualizer is checked against a brute-force answer over its test inputs; both counts are shown. |
+| Window edges and pointer moves match the highlighted code line at every step | Met. Each window or pointer move is recorded on the line that makes it; the code shown is run by the tests. |
+| Binary search variants stop and return the right index on all inputs, duplicates and empty arrays included | Met. Tested against `indexOf`, `lastIndexOf` and `findIndex` on sorted lists of 0 to 15 numbers with repeats. |
+| All lessons pass content validation, and every exercise runs in the playground with its solutions passing | Met: 46 exercises, 85 solutions, through the runner core; five solved in the browser sandbox. |
+| Views work at 320 px and by keyboard | Met. |
+| `npm test` and `npm run build` pass | Met. |
+
+Known limitations and open points:
+
+- **The 23 lessons have not been read by a beginner.** The checks prove the code, the answers, the word order and the outside claims I checked, not that a fifteen-year-old can follow a hash table's probe sequence. Several lessons are longer than planned (up to 4,524 words).
+- **Words in the visualizers and labs are not checked by the validator**, only lesson text. They were checked by hand for this step's words.
+- **Limits**: the labs hold at most 8 items; hash keys are 1 to 6 lower-case letters; a probing table that is full refuses new keys in the hash table visualizer, and only the growing-table visualizer grows.
+- **Step 12 must mind its words**: "root", "child", "level", "height", "depth", "tries" and "tried" are already used in their everyday sense, so the trees and tries lessons must teach phrases (see the step 12 issue).
+- **Not tried with a real screen reader**, nor in Safari or Firefox.
+- **Dev-dependency advisories** are unchanged.
+- **Issue descriptions** for #1–#9 are still empty on GitHub; #19 and #21 have their step's text without the Dependencies section.
+
+How the merge is to be verified on `next`: after `git fetch`, `origin/main` must contain this step's files (for example `src/visualizers/listOps.js`, `src/content/lessons/hashing/hashing-intro.js` and `src/visualizers/views/LinkedListView.vue`), and `IMPLEMENT.md` on `main` should show step 11 as `WAITING FOR MANUAL MERGE`. Step 12 then needs its issue (the description is in its section below) and its branch, `feat/012-trees-heaps-tries`.
+
 ---
 
 ### Step 12 · Issue not created yet · Trees, binary search trees, heaps and tries
@@ -2736,40 +2841,70 @@ Array patterns:
 - **Depends on:** steps 10 and 11
 - **Combines:** the old steps 15 (Binary tree and BST visualizers) and 16 (Heap and trie visualizers)
 
+The issue description, ready to paste into GitHub, is between the markers.
+
+<!-- issue-12:start -->
 #### Objective
 
-Teach trees: how hierarchical data is stored, how to walk a tree in each order, and how a binary search tree keeps data searchable. Then teach two specialised trees: the heap, which always knows the most urgent item, and the trie, which stores words by their shared beginnings.
+Teach trees: how information that branches is stored, how to walk a tree in each order, and how a binary search tree keeps its items searchable by following a single path down. Then teach two specialised trees: the heap, which can always hand over the most urgent item next, and the trie, which stores words by their shared beginnings.
 
-#### Implementation instructions
+#### Scope
 
-Part 1 · Binary trees and binary search trees (was step 15):
+In scope:
 
-- Lessons: `trees-intro` (a family tree; folders inside folders), `binary-trees`, `tree-traversals-depth-first` (pre-order, in-order, post-order), `tree-traversal-level-order`, `tree-height-and-depth`, `binary-search-trees`, `bst-insert-and-search`, `bst-delete` (the three cases), `balanced-trees` (why balance matters; rotations in outline), `lowest-common-ancestor`.
-- View: `TreeView` with automatic layout, node and edge highlights, a ribbon showing the visit order, and the call stack beside it for recursive traversals.
-- Tracers: the four traversals, height, search, insert, delete, validate a BST, lowest common ancestor.
-- Tree builder: the learner inserts and deletes values, or loads presets including a degenerate (list-like) tree.
-- The word "tree" is taught in step 10 (`recursion-trees`), for the drawing of a function's calls, so `trees-intro` builds on it and teaches the parts of a tree instead.
+- The topics "Trees and binary trees", "Binary search trees", "Heaps and priority queues" and "Tries", with their lessons.
+- The views and tracers they need, a tree builder, and heap sort added to the sorts.
+- Runnable exercises for every lesson, in the playground.
 
-Part 2 · Heaps and tries (was step 16):
+Out of scope:
 
-- Lessons: `heaps-intro` (a hospital waiting room where the most urgent patient goes first), `heap-as-an-array`, `heap-insert-and-extract`, `building-a-heap`, `heap-sort`, `priority-queues` (top-k problems, merging sorted lists), `tries-intro` (autocomplete), `trie-operations`.
-- Views: `HeapView` showing the tree and the array together, kept in step; `TrieView` with shared prefixes and end-of-word markers.
-- Tracers: sift up, sift down, insert, extract, heapify, heap sort (added to `src/visualizers/sorts.js`), top-k; trie insert, search, prefix search, delete.
+- Graphs and their searches (step 13), although breadth-first order on a tree is taught here as level order.
+- Self-balancing trees in full: rotations are shown in outline only.
+- Segment trees and Fenwick trees (step 14).
+
+#### Implementation tasks
+
+Binary trees and binary search trees:
+
+- [ ] Lessons, each with all 19 parts: `trees-intro` (a family tree; folders inside folders), `binary-trees`, `tree-traversals-depth-first` (pre-order, in-order, post-order), `tree-traversal-level-order` (with a queue), `tree-height-and-depth`, `binary-search-trees`, `bst-insert-and-search`, `bst-delete` (the three cases), `balanced-trees` (why balance matters; rotations in outline), `lowest-common-ancestor`.
+- [ ] View: `TreeView` with automatic layout (reusing `treeLayout.js` where it fits), node and edge highlights, a ribbon showing the visit order, and the call stack beside it for recursive traversals.
+- [ ] Tracers: the four traversals, height, search, insert, delete, checking that a tree is a binary search tree, lowest common ancestor.
+- [ ] A tree builder (an explorer): the learner inserts and deletes values, or loads presets including a degenerate, list-like tree.
+
+Heaps and tries:
+
+- [ ] Lessons, each with all 19 parts: `heaps-intro` (a hospital waiting room where the most urgent patient is seen first), `heap-as-an-array`, `heap-insert-and-extract`, `building-a-heap`, `heap-sort`, `priority-queues` (top-k problems, merging sorted lists), `tries-intro` (autocomplete), `trie-operations`.
+- [ ] Views: `HeapView` showing the tree and the array together, kept in step; `TrieView` with shared beginnings and end-of-word markers.
+- [ ] Tracers: sift up, sift down, insert, extract, building a heap, heap sort (added to `src/visualizers/sorts.js`, with its tests in `tests/unit/sorts.test.js`), top-k; trie insert, search, prefix search, delete.
+
+Words, which the validator will hold this step to:
+
+- [ ] "Tree" (step 10) and "node" (step 11, `linked-lists-intro`) are already taught: `trees-intro` builds on them and does not list them again.
+- [ ] Several words this step needs are already used in their everyday sense by earlier lessons, so they cannot be listed as bare terms: "root" (a square root), "child", "level", "height", "depth" and "tries" or "tried" (which the validator reads as forms of "trie"). Teach phrases instead ("root node", "child node", "tree height", "node depth", "level order", "trie node" or "prefix tree"), or reword the earlier lessons first and say so in the work log.
 
 #### Acceptance criteria
 
 - [ ] Traversal orders are correct for any tree the learner builds.
-- [ ] BST insert, search and delete keep the ordering rule, and delete shows which of the three cases applies.
+- [ ] Binary search tree insert, search and delete keep the ordering rule, and delete shows which of the three cases applies.
 - [ ] The degenerate tree makes the worst case visible.
-- [ ] The tree and array pictures of the heap always agree, and the heap rule holds after every operation.
-- [ ] Trie search distinguishes a full word from a prefix.
-- [ ] All lessons pass content validation and their exercises run. `npm test` and `npm run build` pass.
+- [ ] The tree and array pictures of a heap always agree, and the heap rule holds after every operation.
+- [ ] Trie search tells a whole word from a word's beginning.
+- [ ] All lessons pass content validation, and every exercise runs in the playground with its solutions passing.
+- [ ] Views work at 320 px and by keyboard.
+- [ ] `npm test` and `npm run build` pass.
 
 #### Testing requirements
 
-- Traversals against reference implementations; BST operations checked by validating the tree after every random operation and comparing its in-order walk with a sorted set.
-- Heap property checked after random operation sequences; extraction order against a sorted reference; heap sort against the built-in sort.
-- Trie against a `Set` of words for search and against filtering for prefix search.
+- Traversals against reference implementations; binary search tree operations checked by validating the tree after every random operation and comparing its in-order walk with a sorted array.
+- Heap rule checked after random sequences of operations; extraction order against a sorted reference; heap sort against the built-in sort, and its counts in `sorts.test.js`.
+- Trie against a `Set` of words for search, and against filtering for prefix search.
+- Content suite for the new lessons, exercises run through the playground's runner core.
+
+#### Dependencies
+
+- Step 10 (#19): recursion, the call tracker and the tree of calls.
+- Step 11 (#21): nodes and pointers, queues (level order), hashing (tries are often compared with hash maps).
+<!-- issue-12:end -->
 
 ---
 

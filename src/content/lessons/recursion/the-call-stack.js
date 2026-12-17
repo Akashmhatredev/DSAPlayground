@@ -85,7 +85,7 @@ console.log(factorial(3))
   technical: [
     'Every call adds a frame, not just recursive ones. When the program starts, its own code is at the bottom. Calling a function adds a frame on top; returning removes it and hands the returned value to the frame underneath, at the place where it was waiting. A recursive function simply adds many frames for the same function.',
     'The number of frames at the busiest moment is the depth of the recursion. For `factorial(n)` it is n frames; for adding up an array of n items by calling on the rest, n + 1. That is why a recursive function needs O(depth) memory even when it creates no arrays: each frame takes some room.',
-    'The call stack is small compared with the computer’s memory. When there are too many frames, JavaScript stops the program: this is a **stack overflow**. Chrome and Node report it as `RangeError: Maximum call stack size exceeded`; other browsers word it differently. How many frames fit depends on the browser and on how much each frame holds, but it is usually some thousands, which is far fewer than the number of items in a large array.',
+    'The call stack is small compared with the computer’s memory. When there are too many frames, JavaScript stops the program: this is a **stack overflow**. Chrome reports it as `RangeError: Maximum call stack size exceeded`; other browsers word it differently. How many frames fit depends on the browser and on how much each frame holds, but it is usually some thousands, which is far fewer than the number of items in a large array.',
     {
       type: 'code',
       code: {

@@ -164,7 +164,7 @@ describe('HomePage (landing)', () => {
     expect(ready.findAll('li').map((item) => item.text())).toEqual([
       'This page',
       'The curriculum map',
-      `The first ${totals.lessons} lessons, each with something to run and a quiz: programming foundations, time and space complexity, arrays, strings, searching, sorting, recursion and backtracking`,
+      `The first ${totals.lessons} lessons, each with something to run and a quiz: programming foundations, time and space complexity, arrays, strings, searching, sorting, recursion, linked lists, stacks and queues, hash maps and hash sets, two pointers, sliding window, prefix sums, binary search patterns and backtracking`,
       'The playground, where you write JavaScript, run it and check it against tests',
       'The dashboard, which keeps track of what you finish',
       'The design system',
@@ -309,7 +309,7 @@ describe('CurriculumPage', () => {
       const links = card.findAll('.module-lessons a')
 
       expect(card.classes(), module.id).not.toContain('is-planned')
-      expect(card.find('.tag').text(), module.id).toBe(`${module.lessons.length} lessons`)
+      expect(card.find('.tag').text(), module.id).toBe(`${module.lessons.length} ${module.lessons.length === 1 ? 'lesson' : 'lessons'}`)
       expect(links.map((link) => link.text())).toEqual(module.lessons.map((lesson) => lesson.title))
       expect(links.map((link) => link.attributes('href'))).toEqual(module.lessons.map((lesson) => `/learn/${lesson.id}`))
       for (const link of links) expect(router.resolve(link.attributes('href')).name).toBe('lesson')

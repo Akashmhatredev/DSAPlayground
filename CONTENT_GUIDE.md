@@ -80,9 +80,11 @@ When the validator reports that you used a word too early, do not look for a way
 
 Ordinary words that happen to be technical terms need care. "Call", "return", "state" and "type" are all easy to use without noticing. Where a common word would be awkward to ban, teach a phrase instead: this curriculum teaches "function call" and "return value", not "call" and "return".
 
-The validator only knows the words that lessons already list. It cannot stop you borrowing a word from a topic that has no lessons yet, so that is your job. Until its topic is written, do not use "queue", "pointer", "graph", "hash", "heap", "linked list", "two pointers", "sliding window", "prefix sum", "memoization" or "dynamic programming", not even as the name of a variable in a walkthrough. Say "mark" and "running total". ("Array" is taught in `arrays-intro`, "sorted" in `linear-search`, the names of the sorts in their own lessons; "recursion" in `recursion-intro`; "stack" and "call stack" in `the-call-stack`; "tree" in `recursion-trees`; "backtracking" and "dead end" in `backtracking-intro`; "constraint" and "pruning" in `n-queens`. Lessons before them say "list", "in order", "a function that calls itself" and "the halving method".)
+The validator only knows the words that lessons already list. It cannot stop you borrowing a word from a topic that has no lessons yet, so that is your job. Until its topic is written, do not use "graph", "heap", "priority queue", "trie", "memoization" or "dynamic programming", not even as the name of a variable in a walkthrough. ("Array" is taught in `arrays-intro`, "sorted" in `linear-search`, the names of the sorts in their own lessons; "recursion" in `recursion-intro`; "stack" and "call stack" in `the-call-stack`; "tree" in `recursion-trees`; "node", "pointer", "object" and "null" in `linked-lists-intro`; "queue" in `queues`; "hash table" and "hash function" in `hashing-intro`; "brute force" in `hashing-patterns`; "two pointers" in `two-pointers-opposite-ends`; "sliding window" in `sliding-window-fixed`; "prefix sum" in `prefix-sums`; "backtracking" and "dead end" in `backtracking-intro`; "constraint" and "pruning" in `n-queens`. Lessons before them say "list", "in order", "a function that calls itself", "the halving method", "the slow way" and "running total".)
 
-Two of those words were taught in a topic earlier than their own, because recursion needs them: "stack" (the call stack) and "tree" (a tree of calls). The stacks and trees lessons build on them and teach their other words (the parts of a tree, the operations of a stack) instead. A word that is taught counts in every form, so "stacks", "stacked" and "trees" are taught words too.
+Some everyday words are already used in their everyday sense by earlier lessons, so they cannot be listed as terms: "head", "push", "pop", "top", "front", "back", "key", "undo", "bracket", "window", "pair" and "chain". Teach a phrase instead, as the linked list and hashing lessons do with "head node" and "key-value pair", and use the everyday word freely.
+
+Some words were taught in a topic earlier than their own: "stack" (the call stack) and "tree" (a tree of calls), because recursion needs them, and "node", taught with linked lists. The stacks lessons build on "stack" and teach its operations instead; the trees lessons must build on "tree" and "node" and teach the parts of a tree (root, child, leaf). A word that is taught counts in every form, so "stacks", "stacked", "trees" and "nodes" are taught words too.
 
 ### Explain the idea twice
 
@@ -202,6 +204,8 @@ Results are compared the way a person reads them: lists item by item, objects ke
 
 Give each exercise more than one solution where there is more than one good way (a loop and recursion, slow and fast): the playground shows each as a separate approach behind its own reveal.
 
+Test arguments are plain values (numbers, text, arrays, objects), so an exercise on linked lists gives the learner helpers in the starter: `makeList(values)` and `toArray(head)`, and a wrapper such as `reverseValues(values)` that turns an array into a list, calls the learner's function and turns the answer back into an array. `functionName` is the wrapper's, the tests give arrays, and the prompt says that only the first function needs writing. Every solution carries the same helpers.
+
 For `program` and `function` exercises the tests enforce two things:
 
 - **Every solution passes every test.**
@@ -240,12 +244,16 @@ Nothing in these two parts states what the code prints. The visualizer works tha
 
 ### The explorers
 
-Three visualizers are not recordings of a run but things to adjust. For these, `input` holds settings, laid over the explorer's own defaults. In a demonstration the settings are fixed and one control is left to move. In an experiment every control is unlocked.
+Some visualizers are not recordings of a run but things to adjust. For these, `input` holds settings, laid over the explorer's own defaults. In a demonstration the settings are fixed and one control is left to move. In an experiment every control is unlocked.
 
 | Visualizer | What it is | Settings |
 | --- | --- | --- |
 | `sort-compare` | Two sorts on the same array, side by side, under one set of controls. One tick is one operation by each (a comparison, a swap or a write), so the one that needs less work finishes first. A table counts the same two on arrays of 16 to 1,024 items. | `left` and `right` (two different sorts), `sorts` (which to offer: `bubble`, `selection`, `insertion`, `merge`, `quick`, `counting`), `arrangement` (`random`, `sorted`, `reversed`, `nearly`, `duplicates`), `start` (2 to 16 whole numbers from 1 to 20) |
 | `array-lab` | The learner's own array and seven operations: read, change, insert, delete, add to the end, remove from the end, find. Each runs for real, is counted, and is listed beside the others. | `start` (up to 10 whole numbers), `operations` (which to offer: `get`, `set`, `insert`, `delete`, `push`, `pop`, `find`), `operation` (the one chosen first) |
+| `linked-list-lab` | The learner's own linked list and eight operations, each run for real and counted beside an array doing the same job (counted by running the array operations too). | `start` (up to 8 whole numbers), `operations` (`insert-head`, `insert-tail`, `insert-at`, `delete-head`, `delete-tail`, `delete-at`, `find`, `get`), `operation` |
+| `stack-lab` | A stack whose top is the end of an array, beside the same stack with its top at the front. | `start`, `operations` (`push`, `pop`, `peek`), `operation` |
+| `queue-lab` | A queue kept as an array and a front position, beside an array whose first value is taken with a shift. | `start`, `operations` (`enqueue`, `dequeue`, `peek`), `operation` |
+| `hash-lab` | The learner's own hash table, beside an array of key-value pairs searched from the start. The learner can change the method, the hash function and the number of buckets. | `start` (up to 8 keys), `method` (`chaining`, `probing`), `hashing` (`letters`, `weighted`, `first`, `length`), `size` (1 to 11), `operations` (`set`, `get`, `remove`), `operation` |
 | `step-counter` | Real code that counts its own steps, for a size the learner chooses, with a chart of the counts. | `program` (`constant`, `loop`, `grid`, `pairs`, `halving`, `doubling`), `size`, `programs` (which of them to offer), `names` (`false` hides the name of the growth rate) |
 | `growth-rates` | The seven growth rates on one chart. | `size` (2 to 30), `curves` (growth ids), `scale` (`linear` or `log`) |
 | `bounds` | Does a step count stay under, over or between multiples of a simpler function? | `f`, `g`, `claim` (`upper`, `lower`, `tight`), `constant`, `lowerConstant`, `start`, `claims` (which of them to offer) |
@@ -307,8 +315,8 @@ Its default export:
 | --- | --- |
 | `id` | The file name. |
 | `title` | What it shows, as a short heading. |
-| `views` | The pictures to draw, in order: `'array'`, `'bars'`, `'grid'`, `'string'`, `'variables'`, `'memory'`, `'calls'`, `'tree'`, `'choices'`, `'board'`. |
-| `inputs` | One field for each value the learner can change: `{ name, label, kind, min, max, hint }`, with `kind` `'number'` or `'number-list'` (which also takes `minItems` and `maxItems`). The hint states the limits. Other kinds: `'choice'`, with `options: [{ value, label }]`, for choosing between ways of doing the same job; `'number-grid'`, with `maxRows` and `maxColumns`, typed as rows with a slash between them (`1 2 3 / 4 5 6`); `'text'`, with `minLength` and `maxLength`, letters and spaces only, so that it can be written into code as it is. A number list may say `increasing: 'why'`: the numbers must then be in order, smallest first, each once. A list that is not is explained with that reason, and a button offers to put it in order; nothing is put in order unless the learner presses it. Lists stepped through item by item hold at most 8 numbers; a list that must be in order, for searching, may hold 15. |
+| `views` | The pictures to draw, in order: `'array'`, `'bars'`, `'grid'`, `'string'`, `'variables'`, `'memory'`, `'calls'`, `'tree'`, `'choices'`, `'board'`, `'list'`, `'stack'`, `'queue'`, `'table'`, `'map'`. |
+| `inputs` | One field for each value the learner can change: `{ name, label, kind, min, max, hint }`, with `kind` `'number'` or `'number-list'` (which also takes `minItems` and `maxItems`). The hint states the limits. Other kinds: `'choice'`, with `options: [{ value, label }]`, for choosing between ways of doing the same job; `'number-grid'`, with `maxRows` and `maxColumns`, typed as rows with a slash between them (`1 2 3 / 4 5 6`); `'text'`, with `minLength` and `maxLength`, letters and spaces only, so that it can be written into code as it is. A number list may say `increasing: 'why'`: the numbers must then be in order, smallest first, each once (with `repeats: true`, equal numbers side by side are allowed). A list that is not is explained with that reason, and a button offers to put it in order; nothing is put in order unless the learner presses it. Lists stepped through item by item hold at most 8 numbers; a list that must be in order, for searching, may hold 15. A `'text'` field may give `characters: '()[]{}'` to allow only those characters. `'commands'`, with `commands: [{ name, takes?: ['number' \| 'word'] }]`, `min`, `max`, `wordLength` and `maxItems` (at most 10), is a list of commands typed as `push 4, pop, set cat 3`; its value is `[{ command, args }]`. |
 | `arrange` | Optional: `{ field, minSize, maxSize }`. The editor then offers to make an array of a chosen size and arrangement (random, already sorted, reversed, nearly sorted, many duplicates) for that number-list field. Every sort has it. |
 | `presets` | Ready-made inputs, `{ label, input }`, the lesson's worked example first, then the edge cases. |
 | `random` | A function that returns a random input that follows the rules. |
@@ -370,6 +378,16 @@ A long list scrolls inside its own box, which can be scrolled with the keyboard,
 
 Give each call its own step when it starts and when it finishes, so that calls start and finish one at a time; `tests/unit/recursion.test.js` checks this for every recursive visualizer, and that the call running is always the tree’s active node.
 
+**A linked list** (`'list'`) draws `list: { name, doubly?, nodes: [{ id, value, next, prev? }], pointers?: { name: id | null }, lifted?, rewired?: [{ from, side }], ...states }` as boxes and arrows. `nodes` are in the order they are drawn, left to right, which need not be the order of the arrows: a list being turned round keeps its nodes where they are. `lifted` nodes are drawn below the line (a new node not linked in yet, a node just taken out), `rewired` arrows are drawn thick in the accent colour, and a pointer holding null points at a "null" box. Do not build these by hand: `ListPicture` in `src/visualizers/listOps.js` keeps an id for every real node and makes the snapshot. Change **one pointer per step**, in the order the code does.
+
+**A stack** (`'stack'`) draws `stack: { name, items, removed?: { value, name }, ...states }` as a pile, top first; **a queue** (`'queue'`) draws `queue: { name, items }` as a line, front first, or `{ name, ring: true, slots }` as a fixed row of places that wraps round, with `pointers` such as front and back. `removed` is a value just taken out, drawn beside it.
+
+**A hash table** (`'table'`) draws `table` (or `tables`, for a table that is growing beside its old one): `{ name, method: 'chaining' | 'probing', buckets: [[{ key, value, state?, tombstone? }]], active?, compared?, found?, working?: { key, text, index } }`. `working` is the hash of the key in hand, worked out in words, so that the bucket can be checked by hand. **A Map or a Set** (`'map'`) draws `maps: [{ name, kind, entries: [{ key, value?, state? }] }]`.
+
+**Windows and running totals**: an array (and a string) may have `window: [from, to]`, drawn as a bracket over those cells. An array may have `totals: { name, items }` with one more item than the array, drawn on the boundaries between the cells: `totals[i]` sits just before cell `i`.
+
+**Operations on linked lists and hash tables are written once**, like those on arrays: `src/visualizers/listOps.js` (each operation real code on real nodes, counting nodes visited, pointers changed and nodes made) and `src/visualizers/hashOps.js` (chaining and linear probing, four hash functions, counting keys hashed and places looked at). Long programs find their lines by text with `lineFinder(code)` from `src/visualizers/codeLines.js`, which throws if the text is not there, so a tracer cannot point at a line that does not exist.
+
 **A board** (`'board'`) draws `board: { name, marks: [[mark]], checkered?, current?, path?, attacked?, dead?: [[row, column]] }`: a maze (marks `wall`, `start`, `exit`) or a chessboard (`checkered: true`, marks `queen`). Squares that are ruled out or attacked are crossed, not only shaded.
 
 **A cell that has been ruled out**, such as the half a search no longer needs, is given in `discarded` and drawn crossed through.
@@ -387,7 +405,7 @@ return recorder.finish(result, { memory: { label: 'Swap the items where they are
 An explorer is for something that is adjusted, not run: a chart with sliders. It has three parts.
 
 1. **A model**, `src/visualizers/explorers/<name>Model.js`: pure functions that turn settings into everything the page shows, including the chart in words and the table behind it, and a function that says why a group of settings is not valid.
-2. **A component**, `src/visualizers/explorers/<Name>.vue`. It is given `title`, `settings` and `editable`, draws what the model returns, and says `finished` the first time the learner changes something.
+2. **A component**, `src/visualizers/explorers/<Name>.vue`. It is given `title`, `settings` and `editable`, draws what the model returns, and says `finished` the first time the learner changes something. The labs for linked lists, stacks, queues and hash tables share one component, `StructureLab.vue`, given a model from `structureLabs.js`; a new lab of that kind is a model and a three-line wrapper.
 3. **A definition**, `src/visualizers/definitions/<id>.js`, with `kind: 'explorer'`, `title`, `component` (a function that imports the component), `defaults` and `check`.
 
 The rules:
@@ -427,6 +445,7 @@ The rules:
 | The summary table of the sorts agrees with each sort's own lesson and with `sorts.js` | `tests/unit/content.test.js` |
 | The bounds explorer's verdicts agree with checking every n one at a time | `tests/unit/bounds.test.js` |
 | Every recursive visualizer starts and finishes calls one at a time, at the real depth, makes the number of calls its rule says, and keeps the call running as the tree's active node | `tests/unit/recursion.test.js` |
+| The linked list operations agree with an array, and the hash tables (both methods, every hash function) with a Map, over long random runs; stacks and queues are last in first out and first in first out; pointer changes come one at a time; the bucket shown is the one the hash function gives; the labs count both ways by running code | `tests/unit/structures.test.js` |
 
 The checks cannot tell whether a lesson is clear, kind and correct. Read it aloud once before you call it done.
 

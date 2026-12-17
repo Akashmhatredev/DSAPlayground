@@ -37,6 +37,11 @@ describe('createRecorder', () => {
       calls: null,
       tree: null,
       board: null,
+      list: null,
+      stack: null,
+      queue: null,
+      tables: [],
+      maps: [],
       printed: [],
     })
   })
@@ -152,7 +157,7 @@ describe('createRecorder', () => {
     const recorder = start()
     recorder.step({ operation: 'a', note: 'a', array: { name: 'prices', items: [] } })
 
-    expect(recorder.finish({}).steps[0].array).toEqual({ name: 'prices', cells: [], pointers: [], capacity: 0, moves: [], outside: null })
+    expect(recorder.finish({}).steps[0].array).toEqual({ name: 'prices', cells: [], pointers: [], capacity: 0, moves: [], outside: null, window: null, totals: null })
   })
 
   it('copies what it is given, so later changes do not rewrite recorded steps', () => {
@@ -339,6 +344,7 @@ describe('the recorder: strings', () => {
         ],
         status: 'kept',
         pointers: [],
+        window: null,
       },
     ])
   })

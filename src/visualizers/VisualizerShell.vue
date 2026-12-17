@@ -20,13 +20,22 @@ const CallStackView = defineAsyncComponent(() => import('./views/CallStackView.v
 const RecursionTreeView = defineAsyncComponent(() => import('./views/RecursionTreeView.vue'))
 const BacktrackingTreeView = defineAsyncComponent(() => import('./views/BacktrackingTreeView.vue'))
 const BoardView = defineAsyncComponent(() => import('./views/BoardView.vue'))
+// So are the views of linked lists, stacks, queues, hash tables and Maps.
+const LinkedListView = defineAsyncComponent(() => import('./views/LinkedListView.vue'))
+const StackView = defineAsyncComponent(() => import('./views/StackView.vue'))
+const QueueView = defineAsyncComponent(() => import('./views/QueueView.vue'))
+const HashTableView = defineAsyncComponent(() => import('./views/HashTableView.vue'))
+const MapView = defineAsyncComponent(() => import('./views/MapView.vue'))
 
 const props = defineProps({
   /** What this visualizer shows, in a few words. It names the whole box for screen readers. */
   title: { type: String, required: true },
   /** A trace made by running the real algorithm. See trace.js. */
   trace: { type: Object, required: true },
-  /** Which pictures to draw, in order: 'array', 'bars', 'grid', 'string', 'variables', 'memory', 'calls', 'tree', 'choices', 'board'. */
+  /**
+   * Which pictures to draw, in order: 'array', 'bars', 'grid', 'string', 'variables', 'memory', 'calls',
+   * 'tree', 'choices', 'board', 'list', 'stack', 'queue', 'table', 'map'.
+   */
   views: { type: Array, required: true },
   /** How the work and the memory grow, in plain words: { time, space }. */
   complexity: { type: Object, required: true },
@@ -110,6 +119,11 @@ function onKeydown(event) {
           <CallStackView v-else-if="view === 'calls' && step.calls" :calls="step.calls" />
           <RecursionTreeView v-else-if="view === 'tree' && step.tree" :tree="step.tree" :whole="lastTree" />
           <BacktrackingTreeView v-else-if="view === 'choices' && step.tree" :tree="step.tree" :whole="lastTree" />
+          <LinkedListView v-else-if="view === 'list' && step.list" :list="step.list" />
+          <StackView v-else-if="view === 'stack' && step.stack" :stack="step.stack" />
+          <QueueView v-else-if="view === 'queue' && step.queue" :queue="step.queue" />
+          <HashTableView v-else-if="view === 'table' && step.tables.length > 0" :tables="step.tables" />
+          <MapView v-else-if="view === 'map' && step.maps.length > 0" :maps="step.maps" />
         </template>
 
         <div v-if="prints" class="viz-printed">

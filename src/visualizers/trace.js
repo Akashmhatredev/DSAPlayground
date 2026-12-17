@@ -34,9 +34,16 @@
 //              moves are values that have just been copied from one place to
 //              another, so that the view can show each shift.
 //              outside is a position that does not exist, being asked for, or null.
+//              window is { from, to, label } or null: a stretch of positions
+//              marked with a bracket, such as a sliding window. to may be one
+//              less than from for a window that holds nothing yet.
+//              totals is { name, cells: [{ index, value, state }] } or null: a
+//              row of running totals, one more than the cells, drawn on the
+//              boundaries between them: totals[i] sits just before cell i.
 //   grid       { name, rows: [[{ value, state }]], pointers: [{ name, row?, column? }] } or null
-//   strings    [{ name, chars: [{ index, char, state }], status, pointers }]
-//              status is new (just made), kept, or old (no longer used)
+//   strings    [{ name, chars: [{ index, char, state }], status, pointers, window }]
+//              status is new (just made), kept, or old (no longer used);
+//              window as for the array
 //   bars       { name, bars: [{ index, value, tag, state }], pointers: [{ name, index }],
 //                range, boundary, held, helper, largest } or null
 //              values drawn as bars, for putting things in order. state is
@@ -67,6 +74,31 @@
 //              squares, for mazes and queens; checkered draws it as a
 //              chessboard. mark is '', wall, start, exit or queen; state is
 //              path, current, attacked, dead or idle.
+//   list       { name, doubly, nodes: [{ id, value, next, prev, state, lifted }],
+//                pointers: [{ name, node }], rewired: [{ from, side }] } or null:
+//              a linked list. nodes are in the order they are drawn, left to
+//              right, which is not always the order of the arrows (a list being
+//              turned round keeps its nodes in place while the arrows flip).
+//              next and prev are node ids or null. state is removed, found,
+//              changed, active, done or idle; lifted nodes are drawn below the
+//              line, not linked in yet or just taken out. pointers are named
+//              variables holding a node, or null. rewired lists the arrows
+//              (a node's next or prev) changed by this step.
+//   stack      { name, cells: [{ index, value, state }], removed } or null: a
+//              stack, cells[0] at the bottom. removed is { value, name } for
+//              a value just taken off the top, or null.
+//   queue      { name, ring, capacity, slots: [{ index, value, filled, state }],
+//                pointers: [{ name, index }], removed } or null: a queue. In a
+//              line (ring false) the slots are the items, front first. In a
+//              ring the slots are the places of a fixed array, drawn in a circle,
+//              filled or not, with pointers to the front and the back.
+//   tables     [{ name, method, size, buckets: [{ index, state, entries: [{ key, value,
+//                state, tombstone }] }], working, count }]: hash tables.
+//              method is chaining or probing; working is { key, text, index }
+//              or null, the hash of the key being worked out; count is the
+//              number of keys stored.
+//   maps       [{ name, kind, entries: [{ key, value, state }] }]: JavaScript
+//              Maps (kind 'map') and Sets (kind 'set'), as rows.
 //   printed    every line printed so far
 //
 // A tracer is the algorithm itself, written normally, with a call to
@@ -89,6 +121,10 @@ export const TREE_STATES = Object.freeze(['active', 'waiting', 'done', 'dead', '
 export const BOARD_MARKS = Object.freeze(['', 'wall', 'start', 'exit', 'queen'])
 // In order of priority: a square that is both on the path and current is current.
 export const BOARD_STATES = Object.freeze(['current', 'attacked', 'dead', 'path'])
+// In order of priority, for the nodes of a linked list, the cells of a stack or
+// a queue, and the entries of a hash table or a Map.
+export const ITEM_STATES = Object.freeze(['removed', 'found', 'changed', 'active', 'compared', 'done'])
+export const BUCKET_STATES = Object.freeze(['active', 'compared', 'found'])
 
 /**
  * A separate copy of plain data: numbers, text, lists and objects, however
@@ -120,6 +156,21 @@ function snapshotScope(title, variables, previous, active) {
   }
 }
 
+/** A bracketed stretch of positions, [from, to] or { from, to, label }, or null. */
+function snapshotWindow(window) {
+  if (!window) return null
+  const [from, to, label] = Array.isArray(window) ? window : [window.from, window.to, window.label]
+  if (!Number.isInteger(from) || !Number.isInteger(to) || to < from - 1) return null
+  return { from, to, label: label ?? 'window' }
+}
+
+/** Running totals drawn on the boundaries between cells: { name, items, active?, changed?, done? }. */
+function snapshotTotals(totals) {
+  if (!totals) return null
+  const stateOf = (index) => ARRAY_STATES.find((state) => totals[state]?.includes(index)) ?? 'idle'
+  return { name: totals.name, cells: totals.items.map((value, index) => ({ index, value: copy(value), state: stateOf(index) })) }
+}
+
 function snapshotArray(array) {
   if (!array) return null
 
@@ -134,6 +185,8 @@ function snapshotArray(array) {
     capacity: Number.isInteger(array.capacity) && array.capacity > length ? array.capacity : length,
     moves: (array.moves ?? []).map(({ from, to }) => ({ from, to })),
     outside: Number.isInteger(array.outside) && (array.outside < 0 || array.outside >= length) ? array.outside : null,
+    window: snapshotWindow(array.window),
+    totals: snapshotTotals(array.totals),
   }
 }
 
@@ -166,6 +219,7 @@ function snapshotStrings(strings) {
       pointers: Object.entries(string.pointers ?? {})
         .filter(([, index]) => Number.isInteger(index))
         .map(([name, index]) => ({ name, index })),
+      window: snapshotWindow(string.window),
     }
   })
 }
@@ -247,6 +301,105 @@ function snapshotBoard(board) {
   }
 }
 
+/** The state of an item from lists of ids or positions, by priority. */
+// For a stack or a queue, `removed` is the value just taken out, not a list of positions, so only lists count.
+const itemState = (holder, key) => ITEM_STATES.find((state) => Array.isArray(holder[state]) && holder[state].includes(key)) ?? 'idle'
+const named = (pointers, valid) =>
+  Object.entries(pointers ?? {})
+    .filter(([, place]) => valid(place))
+    .map(([name, place]) => ({ name, place }))
+
+function snapshotList(list) {
+  if (!list) return null
+  const ids = new Set(list.nodes.map((node) => node.id))
+  const link = (target) => (target !== null && target !== undefined && ids.has(target) ? target : null)
+  return {
+    name: list.name,
+    doubly: Boolean(list.doubly),
+    nodes: list.nodes.map((node) => ({
+      id: node.id,
+      value: copy(node.value),
+      next: link(node.next),
+      prev: list.doubly ? link(node.prev) : null,
+      state: itemState(list, node.id),
+      lifted: (list.lifted ?? []).includes(node.id),
+    })),
+    pointers: named(list.pointers, (node) => node === null || ids.has(node)).map(({ name, place }) => ({ name, node: place })),
+    rewired: (list.rewired ?? []).filter(({ from }) => ids.has(from)).map(({ from, side = 'next' }) => ({ from, side })),
+  }
+}
+
+/** A value just taken out of a stack or a queue, drawn beside it: { value, name? } or null. */
+const snapshotRemoved = (removed) => (removed ? { value: copy(removed.value), name: removed.name ?? 'removed' } : null)
+
+function snapshotStack(stack) {
+  if (!stack) return null
+  return {
+    name: stack.name,
+    cells: stack.items.map((value, index) => ({ index, value: copy(value), state: itemState(stack, index) })),
+    removed: snapshotRemoved(stack.removed),
+  }
+}
+
+/**
+ * A queue: { name, items, ...states } for a line of items, front first, or
+ * { name, ring: true, slots: [value | undefined], ...states } for the places
+ * of a fixed array drawn in a circle. pointers are { name: index }.
+ */
+function snapshotQueue(queue) {
+  if (!queue) return null
+  const places = queue.ring ? queue.slots : queue.items
+  return {
+    name: queue.name,
+    ring: Boolean(queue.ring),
+    capacity: places.length,
+    slots: places.map((value, index) => ({ index, value: value === undefined ? null : copy(value), filled: value !== undefined, state: itemState(queue, index) })),
+    pointers: named(queue.pointers, (index) => Number.isInteger(index) && index >= 0 && index < Math.max(places.length, 1)).map(({ name, place }) => ({ name, index: place })),
+    removed: snapshotRemoved(queue.removed),
+  }
+}
+
+/**
+ * A hash table: { name, method, buckets: [[entry]], ...bucket states, working?, count? }.
+ * Each bucket is a list of entries { key, value, state?, tombstone? }; with
+ * probing a bucket holds at most one. Bucket states are lists of indexes:
+ * active (looked at now), compared (looked at already in this search), found.
+ */
+function snapshotTable(table) {
+  const bucketState = (index) => BUCKET_STATES.find((state) => (table[state] ?? []).includes(index)) ?? 'idle'
+  const buckets = table.buckets.map((entries, index) => ({
+    index,
+    state: bucketState(index),
+    entries: entries.map((entry) => ({
+      key: copy(entry.key),
+      value: entry.tombstone ? null : copy(entry.value ?? null),
+      state: ITEM_STATES.includes(entry.state) ? entry.state : 'idle',
+      tombstone: Boolean(entry.tombstone),
+    })),
+  }))
+  return {
+    name: table.name,
+    method: table.method === 'probing' ? 'probing' : 'chaining',
+    size: buckets.length,
+    buckets,
+    working: table.working ? { key: copy(table.working.key), text: table.working.text, index: table.working.index } : null,
+    count: Number.isInteger(table.count) ? table.count : buckets.reduce((total, bucket) => total + bucket.entries.filter((entry) => !entry.tombstone).length, 0),
+  }
+}
+
+/** A JavaScript Map or Set: { name, kind: 'map' | 'set', entries: [{ key, value?, state? }] }. */
+function snapshotMap(map) {
+  return {
+    name: map.name,
+    kind: map.kind === 'set' ? 'set' : 'map',
+    entries: map.entries.map((entry) => ({
+      key: copy(entry.key),
+      value: map.kind === 'set' ? null : copy(entry.value),
+      state: ITEM_STATES.includes(entry.state) ? entry.state : 'idle',
+    })),
+  }
+}
+
 /**
  * Starts a recording. `code` is what the code panel shows.
  *
@@ -269,6 +422,14 @@ function snapshotBoard(board) {
  *     calls      [{ id, label, args: { name: value }, state, note }]  the calls in progress, first made first
  *     tree       { nodes: [{ id, parent, label, choice?, state, result?, repeated? }] }  every call so far
  *     board      { name, marks: [[mark]], checkered?, current?, path?, attacked?, dead?: [[row, column]] }
+ *     list       { name, doubly?, nodes: [{ id, value, next, prev? }], lifted?, rewired?: [{ from, side }],
+ *                  removed?, found?, changed?, active?, compared?, done?: [id], pointers?: { name: id | null } }
+ *     stack      { name, items, removed?: { value, name? }, ...states: [index] }
+ *     queue      { name, items } or { name, ring: true, slots }, with pointers?: { name: index },
+ *                  removed?: { value, name? }, ...states: [index]
+ *     table      { name, method, buckets: [[{ key, value, state?, tombstone? }]], active?, compared?,
+ *                  found?: [index], working?: { key, text, index }, count? }, or tables: [table]
+ *     maps       [{ name, kind: 'map' | 'set', entries: [{ key, value?, state? }] }]
  *     printed    every line printed so far
  *
  *   recorder.finish({ answer, text, correct? })  returns the trace
@@ -280,7 +441,29 @@ export function createRecorder({ code, language = 'javascript' }) {
   const steps = []
 
   return {
-    step({ line = null, operation, note, variables, scopes, active = [], array = null, grid = null, strings = null, bars = null, counts = null, calls = null, tree = null, board = null, printed = [] }) {
+    step({
+      line = null,
+      operation,
+      note,
+      variables,
+      scopes,
+      active = [],
+      array = null,
+      grid = null,
+      strings = null,
+      bars = null,
+      counts = null,
+      calls = null,
+      tree = null,
+      board = null,
+      list = null,
+      stack = null,
+      queue = null,
+      table = null,
+      tables = null,
+      maps = null,
+      printed = [],
+    }) {
       if (steps.length >= MAX_STEPS) throw new TraceTooLongError()
 
       const previous = steps.at(-1)
@@ -306,6 +489,11 @@ export function createRecorder({ code, language = 'javascript' }) {
         calls: snapshotCalls(calls),
         tree: snapshotTree(tree),
         board: snapshotBoard(board),
+        list: snapshotList(list),
+        stack: snapshotStack(stack),
+        queue: snapshotQueue(queue),
+        tables: (tables ?? (table ? [table] : [])).map(snapshotTable),
+        maps: (maps ?? []).map(snapshotMap),
         printed: [...printed],
       })
     },
@@ -320,6 +508,7 @@ export function createRecorder({ code, language = 'javascript' }) {
 /** How a value is written on screen: text in quotation marks, lists in square brackets. */
 export function formatValue(value) {
   if (value === undefined) return 'undefined'
+  if (value === null) return 'null'
   if (typeof value === 'string') return `'${value}'`
   if (Array.isArray(value)) return `[${value.map(formatValue).join(', ')}]`
   return String(value)
