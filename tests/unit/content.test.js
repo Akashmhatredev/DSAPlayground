@@ -14,7 +14,7 @@ import { inputProblem } from '@/visualizers/inputs'
 import { isExplorer, loadVisualizer, visualizerIds } from '@/visualizers/registry'
 import { SORTS } from '@/visualizers/sorts'
 import { growthById } from '@/utils/growth'
-import { runFunctionTests, runProgram, runProgramTests } from './content/runner'
+import { runExerciseTests, runProgram } from './content/runner'
 
 const files = import.meta.glob('/src/content/lessons/*/*.js', { eager: true, import: 'default' })
 const sources = import.meta.glob('/src/content/lessons/*/*.js', { eager: true, query: '?raw', import: 'default' })
@@ -84,6 +84,13 @@ describe('the lessons as a whole', () => {
 
     expect(order('searching')).toEqual(['linear-search', 'binary-search'])
     expect(order('sorting')).toEqual(['bubble-sort', 'selection-sort', 'insertion-sort', 'merge-sort', 'quick-sort', 'counting-sort', 'choosing-a-sort'])
+  })
+
+  it('teaches recursion in five lessons and backtracking in four, in this order', () => {
+    const order = (id) => modules.find((module) => module.id === id).lessons.map((lesson) => lesson.id)
+
+    expect(order('recursion')).toEqual(['recursion-intro', 'base-case-and-recursive-case', 'the-call-stack', 'recursion-trees', 'recursion-vs-loops'])
+    expect(order('backtracking')).toEqual(['backtracking-intro', 'subsets', 'permutations', 'n-queens'])
   })
 
   it('sums up the sorts in a table that agrees with each sort’s own lesson and with the code', () => {
@@ -281,34 +288,29 @@ describe.each(inOrder.map((lesson) => [lesson.id, lesson]))('lesson "%s"', (id, 
 
   const runnable = lesson.exercises.filter((exercise) => exercise.kind !== 'steps')
 
+  // Exercises are checked by the playground's own runner core, the code that
+  // runs a learner's answer: what passes here passes in the browser.
   it.each(runnable.map((exercise) => [exercise.id, exercise]))('exercise "%s": every solution passes every test', (exerciseId, exercise) => {
     for (const solution of exercise.solutions) {
-      const code = pickCode(solution.code)
+      const reply = runExerciseTests(pickCode(solution.code), exercise)
 
-      if (exercise.kind === 'function') {
-        for (const result of runFunctionTests(code, exercise)) {
-          expect(result.got, `${solution.title}: ${exercise.functionName}(${JSON.stringify(result.args).slice(1, -1)})`).toEqual(result.returns)
-        }
-      } else {
-        for (const result of runProgramTests(code, exercise)) {
-          expect(result.error, `${solution.title} with ${JSON.stringify(result.given)}`).toBeNull()
-          expect(result.got, `${solution.title} with ${JSON.stringify(result.given)}`).toEqual(result.prints)
-        }
+      expect(reply.error, solution.title).toBeNull()
+      for (const result of reply.results) {
+        const why = result.difference || result.error?.message || ''
+        expect(result.status, `${solution.title}: ${result.call} ${why}`).toBe('passed')
       }
     }
   })
 
   it.each(runnable.map((exercise) => [exercise.id, exercise]))('exercise "%s": the starter runs, and fails at least one test', (exerciseId, exercise) => {
-    const code = pickCode(exercise.starter)
-    const failures =
-      exercise.kind === 'function'
-        ? runFunctionTests(code, exercise).filter((result) => !Object.is(result.got, result.returns))
-        : runProgramTests(code, exercise).filter((result) => result.error || result.got.join('\n') !== result.prints.join('\n'))
+    const reply = runExerciseTests(pickCode(exercise.starter), exercise)
 
-    expect(failures.length).toBeGreaterThan(0)
+    // A starter may be unfinished, but it must be readable code.
+    expect(reply.error).toBeNull()
+    expect(reply.results.filter((result) => result.status !== 'passed').length).toBeGreaterThan(0)
     if (exercise.kind === 'program') {
-      // A starter may be unfinished, but it must not crash.
-      for (const result of runProgramTests(code, exercise)) expect(result.error).toBeNull()
+      // ...and a program's starter must not crash either.
+      for (const result of reply.results) expect(result.error, result.call).toBeNull()
     }
   })
 

@@ -141,6 +141,10 @@
   --code-punctuation: #d8ceb7;
   --code-marker: var(--color-orange);
 
+  /* The code editor: selected text, and the line an error was reported on. Code colours stay readable on both. */
+  --editor-selection: #2a3160;
+  --editor-error: #3d1a10;
+
   /* ------------------------------------------------------------------ *
    * Typography
    * ------------------------------------------------------------------ */

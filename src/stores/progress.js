@@ -283,6 +283,13 @@ export const useProgressStore = defineStore('progress', () => {
   /** The quiz result for one lesson ({ attempts, last, best }, each with its percentage), or null. */
   const quizOf = (lessonId) => quizResults.value.find((result) => result.lesson.id === lessonId) ?? null
 
+  /** What is recorded for one exercise, { attempts, completedAt }, or null when nothing is. */
+  function exerciseOf(lessonId, exerciseId) {
+    if (!known.has(lessonId)) return null
+    const record = recordOf(recordOf(data.value.exercises, lessonId) ?? {}, exerciseId)
+    return record ? { attempts: record.attempts, completedAt: record.completedAt } : null
+  }
+
   const isCompleted = (lessonId) => known.has(lessonId) && Boolean(recordOf(data.value.lessons, lessonId)?.completedAt)
   const isBookmarked = (lessonId) => known.has(lessonId) && recordOf(data.value.bookmarks, lessonId) !== undefined
 
@@ -319,5 +326,6 @@ export const useProgressStore = defineStore('progress', () => {
     isBookmarked,
     phasesOf,
     quizOf,
+    exerciseOf,
   }
 })

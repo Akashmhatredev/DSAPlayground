@@ -1,20 +1,37 @@
 <script setup>
+import { computed, defineAsyncComponent, ref } from 'vue'
+import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseCard from '@/components/ui/BaseCard.vue'
+import BaseIcon from '@/components/ui/BaseIcon.vue'
 import BaseTag from '@/components/ui/BaseTag.vue'
 import CodeBlock from '@/components/ui/CodeBlock.vue'
 import RevealBox from '@/components/ui/RevealBox.vue'
 import { pickCode } from '@/content/schema'
-import ProseBlocks from './ProseBlocks.vue'
+import { RUNNABLE_KINDS } from '@/playground/kinds'
+import { useProgressStore } from '@/stores/progress'
+import ExerciseSolution from './ExerciseSolution.vue'
+import ExerciseStatement from './ExerciseStatement.vue'
 import RichText from './RichText.vue'
 
-defineProps({
+// The editor and the runner are large, so they are fetched only when the
+// learner opens the editor.
+const ExerciseWorkspace = defineAsyncComponent(() => import('@/components/playground/ExerciseWorkspace.vue'))
+
+const props = defineProps({
   /** An exercise in the lesson format. See schema.js. */
   exercise: { type: Object, required: true },
   /** Its number within the lesson, starting at 1. */
   number: { type: Number, required: true },
+  /** The lesson it belongs to, under which solving it is recorded. */
+  lessonId: { type: String, default: '' },
 })
 
 const kinds = { steps: 'On paper', program: 'Write a program', function: 'Write a function' }
+
+const progress = useProgressStore()
+const runnable = computed(() => RUNNABLE_KINDS.includes(props.exercise.kind))
+const solved = computed(() => Boolean(props.lessonId && progress.exerciseOf(props.lessonId, props.exercise.id)?.completedAt))
+const open = ref(false)
 </script>
 
 <template>
@@ -24,54 +41,29 @@ const kinds = { steps: 'On paper', program: 'Write a program', function: 'Write 
       <p class="cluster exercise-tags">
         <BaseTag tone="ink">{{ kinds[exercise.kind] }}</BaseTag>
         <BaseTag>{{ exercise.level }}</BaseTag>
+        <BaseTag v-if="solved" tone="success">Solved</BaseTag>
       </p>
     </header>
 
-    <ProseBlocks :blocks="exercise.prompt" />
+    <ExerciseStatement :exercise="exercise" />
 
-    <div v-if="exercise.examples.length > 0" class="scroll-x" tabindex="0" role="region" :aria-label="`Examples for ${exercise.title}`">
-      <table class="exercise-examples">
-        <caption class="sr-only">
-          Examples
-        </caption>
-        <thead>
-          <tr>
-            <th scope="col">Given</th>
-            <th scope="col">Expected</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="(example, index) in exercise.examples" :key="index">
-            <td>
-              <code>{{ example.input }}</code>
-            </td>
-            <td>
-              <code>{{ example.output }}</code>
-              {{ ' ' }}
-              <span v-if="example.note" class="exercise-note"><RichText :text="example.note" /></span>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
-    <div v-if="exercise.constraints.length > 0">
-      <h4 class="exercise-sub label">Rules</h4>
-      <ul class="exercise-list">
-        <li v-for="(constraint, index) in exercise.constraints" :key="index"><RichText :text="constraint" /></li>
-      </ul>
-    </div>
-
-    <CodeBlock v-if="exercise.starter" :code="pickCode(exercise.starter)" label="Start from this" />
-
-    <!-- Honest about what this page cannot do yet. -->
-    <p v-if="exercise.kind !== 'steps'" class="exercise-building">
-      <BaseTag tone="warning">Being built</BaseTag>
-      {{ ' ' }}
-      <span>
-        You cannot run code on this page yet. Work it out on paper, then compare your answer with the solution below.
-      </span>
-    </p>
+    <template v-if="runnable">
+      <div v-if="!open" class="exercise-open">
+        <CodeBlock :code="pickCode(exercise.starter)" label="Start from this" />
+        <p class="cluster exercise-actions">
+          <BaseButton variant="primary" @click="open = true">
+            <BaseIcon name="code" size="sm" />
+            Write and run your code here
+          </BaseButton>
+          <BaseButton variant="ghost" :to="{ name: 'problem', params: { exerciseId: exercise.id } }">
+            Open it in the playground
+            <BaseIcon name="arrow-right" size="sm" />
+          </BaseButton>
+        </p>
+      </div>
+      <ExerciseWorkspace v-else :exercise="exercise" :lesson-id="lessonId" :title="exercise.title" />
+    </template>
+    <CodeBlock v-else-if="exercise.starter" :code="pickCode(exercise.starter)" label="Start from this" />
 
     <RevealBox summary="Show hints">
       <ol class="exercise-list">
@@ -80,27 +72,7 @@ const kinds = { steps: 'On paper', program: 'Write a program', function: 'Write 
     </RevealBox>
 
     <RevealBox :summary="exercise.solutions.length === 1 ? 'Show the solution' : `Show the ${exercise.solutions.length} solutions`">
-      <div v-for="(solution, index) in exercise.solutions" :key="index" class="solution">
-        <h4 class="solution-title">{{ solution.title }}</h4>
-
-        <ol v-if="solution.steps" class="exercise-list">
-          <li v-for="(step, position) in solution.steps" :key="position"><RichText :text="step" /></li>
-        </ol>
-        <CodeBlock v-if="solution.code" :code="pickCode(solution.code)" label="Solution" />
-
-        <p class="solution-why"><RichText :text="solution.explanation" /></p>
-
-        <dl class="solution-cost">
-          <div>
-            <dt class="label">Time</dt>
-            <dd><RichText :text="solution.complexity.time" /></dd>
-          </div>
-          <div>
-            <dt class="label">Space</dt>
-            <dd><RichText :text="solution.complexity.space" /></dd>
-          </div>
-        </dl>
-      </div>
+      <ExerciseSolution v-for="(solution, index) in exercise.solutions" :key="index" :solution="solution" />
     </RevealBox>
   </BaseCard>
 </template>
@@ -130,19 +102,14 @@ const kinds = { steps: 'On paper', program: 'Write a program', function: 'Write 
   margin: 0;
 }
 
-.exercise-examples {
-  min-inline-size: 24rem;
+.exercise-open {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
 }
 
-.exercise-note {
-  display: block;
-  margin-block-start: var(--space-1);
-  color: var(--text-soft);
-}
-
-.exercise-sub {
-  margin: 0 0 var(--space-2);
-  font-family: var(--font-mono);
+.exercise-actions {
+  margin: 0;
 }
 
 .exercise-list {
@@ -153,37 +120,10 @@ const kinds = { steps: 'On paper', program: 'Write a program', function: 'Write 
   margin-block-start: var(--space-2);
 }
 
-.exercise-building {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2) var(--space-3);
-  margin: 0;
-  font-size: var(--font-size-sm);
-}
-
-.solution + .solution {
+/* Two or more solutions are kept apart by a dashed line. */
+.exercise :deep(.solution + .solution) {
   margin-block-start: var(--space-6);
   padding-block-start: var(--space-5);
   border-block-start: var(--border-dashed);
-}
-
-.solution-title {
-  margin-block-end: var(--space-3);
-  font-size: var(--font-size-md);
-}
-
-.solution-why {
-  margin-block: var(--space-4);
-}
-
-.solution-cost {
-  display: grid;
-  gap: var(--space-2);
-  margin: 0;
-}
-
-.solution-cost dd {
-  margin: 0;
 }
 </style>

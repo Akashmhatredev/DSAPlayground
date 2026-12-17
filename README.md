@@ -2,7 +2,7 @@
 
 An interactive platform for learning data structures and algorithms from zero: plain-language explanations, everyday comparisons, animations that run the real algorithm one step at a time, a coding playground and interview practice.
 
-**Status:** under construction. The project is built in 25 reviewed steps. So far there is the project foundation (step 1), the design system (step 2), the landing page, navigation and curriculum map (step 3), progress tracking with its dashboard (step 4), the lesson engine with the first six lessons, "Programming foundations" (step 5), the three-phase lesson (Learn, Experiment, Understand) with its visualizer engine and quiz engine (step 6), the second topic, "Time and space complexity", with six lessons, a step counter, a growth chart, a bounds explorer and a memory meter (step 7), "Arrays" and "Strings", with nine lessons, the array lab, grid and string views, and a live example on the landing page (step 8), and "Searching" and "Sorting", with nine lessons, six sorts drawn as bars and counted as they run, and a side-by-side comparison of two sorts (step 9). The other 26 topics have no lessons yet, and exercises cannot be run on the site yet. [IMPLEMENT.md](IMPLEMENT.md) tracks every step and its current state.
+**Status:** under construction. The project is built in 15 reviewed steps (25 until the remaining ones were combined). So far there is the project foundation (step 1), the design system (step 2), the landing page, navigation and curriculum map (step 3), progress tracking with its dashboard (step 4), the lesson engine with the first six lessons, "Programming foundations" (step 5), the three-phase lesson (Learn, Experiment, Understand) with its visualizer engine and quiz engine (step 6), the second topic, "Time and space complexity", with six lessons, a step counter, a growth chart, a bounds explorer and a memory meter (step 7), "Arrays" and "Strings", with nine lessons, the array lab, grid and string views, and a live example on the landing page (step 8),, "Searching" and "Sorting", with nine lessons, six sorts drawn as bars and counted as they run, and a side-by-side comparison of two sorts (step 9), and the coding playground, where every coding exercise runs against its tests, with "Recursion" and "Backtracking", nine lessons drawn as calls in progress, trees of calls and boards (step 10). The other 24 topics have no lessons yet. [IMPLEMENT.md](IMPLEMENT.md) tracks every step and its current state.
 
 ## Requirements
 
@@ -32,7 +32,7 @@ Both ports are fixed. If one is taken, the command fails instead of picking anot
 
 ## Stack
 
-Vue 3 (`<script setup>`, JavaScript only), Vite, Vue Router, Pinia, plain CSS with CSS variables, GSAP for the motion inside visualizers, Vitest and Vue Test Utils. There is no TypeScript and no UI framework. Fonts are bundled from `@fontsource` packages and served from the app itself.
+Vue 3 (`<script setup>`, JavaScript only), Vite, Vue Router, Pinia, plain CSS with CSS variables, GSAP for the motion inside visualizers, CodeMirror 6 for the code editor (with the Lezer JavaScript grammar, which the runner also reads code with), Vitest and Vue Test Utils. There is no TypeScript and no UI framework. Fonts are bundled from `@fontsource` packages and served from the app itself.
 
 GSAP is free to use under its own licence, the [GSAP standard licence](https://gsap.com/standard-license), which is not an open-source licence like the MIT licence of the other dependencies. Read it before reusing this project commercially.
 
@@ -41,6 +41,8 @@ GSAP is free to use under its own licence, the [GSAP standard licence](https://g
 ```
 index.html             page shell
 public/                files served as they are (favicon)
+plugins/
+  exercise-index.js    lists every exercise for the playground, read from the lesson files at build time
 src/
   main.js              creates the app with Pinia and the router
   App.vue              app shell: skip link, header, main landmark, footer
@@ -67,16 +69,27 @@ src/
     sortDefinition.js  the shared shape of a sorting visualizer
     arrangements.js    arrays of a chosen size: random, sorted, reversed, nearly sorted, many duplicates
     memory.js          counts the extra memory a run is using
+    recursion.js       keeps the calls in progress and the tree of calls in step
+    treeLayout.js      where each call of a tree of calls is drawn
     definitions/       one file per visualizer: the algorithm and its inputs
-    views/             the pictures: an array, bars, a grid, strings, variables as boxes, a memory meter
+    views/             the pictures: an array, bars, a grid, strings, variables as boxes, a memory meter,
+                       the calls in progress, a tree of calls or choices, a board
     explorers/         visualizers that are adjusted, not run: each a model and a component
     VisualizerShell.vue  code, pictures, explanation, controls, keyboard
     InputEditor.vue    the learner's input, ready-made inputs, a random one
     LessonVisualizer.vue  puts those together for a lesson
   quiz/
     check.js           marks an answer and scores a quiz: pure functions
+  playground/
+    javascript/        the runner core, the sandbox worker and its guard, the editor’s grammar
+    runner.js          runs a job in a fresh worker, with a time limit
+    tests.js           the tests of an exercise and the learner’s own
+    format.js, equality.js, literal.js  writing values, comparing them, reading typed ones
+    languages.js       the languages the playground runs: JavaScript
+    problems.js        every runnable exercise, in teaching order
   stores/
     progress.js        what the learner did: the only place activity is recorded
+    playground.js      the learner’s code and own tests, kept on the device
   services/
     storage.js         the one place the app touches the browser's storage
   pages/               one component per route
@@ -88,6 +101,7 @@ src/
     figures/           illustrations, each an SVG with a full text description
       lessons/         the figures lessons use, found by file name
     lesson/            the parts of a lesson page, one component per phase
+    playground/        the editor, the workspace, test results, the learner’s own tests
     charts/            the line chart, drawn as SVG at the size of its box
     home/              the live array example on the landing page
     quiz/              a quiz question of each kind, and the quiz itself
@@ -107,13 +121,14 @@ tests/unit/            Vitest suites
   visualizer-tracers.test.js  checks every visualizer against answers worked out directly
   visualizer-counting.test.js  checks every step count against its formula
   bounds.test.js       checks every Big O, Omega and Theta verdict against brute force
-  content/             the helper that runs lesson code for those tests
+  content/             runs lesson code for those tests, through the playground’s runner core
+  playground-*.test.js the runner core, the sandbox guard, the time limit, the workspace and its pages
+  recursion.test.js    calls start and finish in order, at the real depth, in every recursive visualizer
   fixtures/            a stand-in curriculum and a stand-in lesson for tests
 CONTENT_GUIDE.md       how to write a lesson
-IMPLEMENT.md           roadmap, issue descriptions and status for all 25 steps
+IMPLEMENT.md           roadmap, issue descriptions and status for all 15 steps
 ```
 
-The folder for the playground is added by the step that first needs it. The planned layout is in section 4 of [IMPLEMENT.md](IMPLEMENT.md).
 
 ## Design system
 
@@ -142,7 +157,7 @@ The look is an original take on the raw, anti-polish aesthetic: cream paper with
 - **Every lesson has the same parts, in three phases.** Learn: new words, introduction, why it exists, an everyday picture, a plain explanation, a precise explanation, an illustration, an animated demonstration, code explained line by line, time, space, good and bad points, common mistakes, uses and a summary. Experiment: the visualizer with the input in the learner's hands, and things worth trying. Understand: a quiz, interview questions with model answers, practice exercises and where to go next.
 - **The phase is in the address.** `/learn/loops` is Learn, `/learn/loops/experiment` and `/learn/loops/understand` are the other two, so a phase can be linked to, reloaded and reached with the browser's Back button. Which part belongs to which phase is one list, `src/components/lesson/sections.js`.
 - **A phase is done for a real reason.** Learn when the learner reaches its end and moves on, Experiment when they have followed a run to its last step, Understand when they pass the quiz.
-- **Lessons are checked, not trusted.** `src/content/validate.js` holds the format rules. `tests/unit/content.test.js` runs every code sample, compares what a walkthrough prints with what the lesson says it prints, runs every exercise solution against its tests, and requires every starter to fail at least one. It also runs the quiz: an "output" answer must be what the code really prints, every accepted answer to a blank must make the code work, and code with a bug must really misbehave while its fix works.
+- **Lessons are checked, not trusted.** `src/content/validate.js` holds the format rules. `tests/unit/content.test.js` runs every code sample through the playground’s own runner core, compares what a walkthrough prints with what the lesson says it prints, runs every exercise solution against its tests, and requires every starter to fail at least one. It also runs the quiz: an "output" answer must be what the code really prints, every accepted answer to a blank must make the code work, and code with a bug must really misbehave while its fix works.
 - **No word before it is taught.** Each lesson lists the words it teaches. The validator fails if a lesson uses a word that a later lesson teaches, anywhere in its text.
 - **Lessons are fetched when opened.** Each lesson and each illustration is its own file in the build, so the first page load carries none of them.
 - **Reading time is counted, not typed.** It is worked out from the lesson's own words.
@@ -175,7 +190,22 @@ Some visualizers are **explorers**: something to adjust, such as a chart with a 
 - **The landing page runs the engine.** Its live example gives the same array one new value two ways, at the front and at the end, and counts the moves. It never starts by itself, and it is fetched on its own, so the first page load stays small.
 - **Every chart is also a table.** `LineChart` is drawn as SVG at the real size of its box, described in words for screen readers, and each explorer shows the same numbers as a table. There is no chart library.
 
+- **Functions that call themselves are drawn as calls.** The calls in progress are drawn as a pile, the newest on top, each saying what it waits for or hands back. A tree of every call made so far grows as the calls are made, with calls that repeat an earlier one marked "again"; for backtracking, the tree is of choices, with dead ends crossed out and answers marked. Mazes and queens are drawn on a board. A call has the same id in the pile and in the tree, so the call running now is always the active node, and `tests/unit/recursion.test.js` checks that calls start and finish one at a time, in order, at the real depth.
+
 [CONTENT_GUIDE.md](CONTENT_GUIDE.md) explains how to write a visualizer or an explorer.
+
+## The playground
+
+- **Code really runs.** `/playground` has a scratchpad and every coding exercise from the lessons; each exercise also opens in place on its lesson page and at `/playground/<exercise id>`. Output, errors and test results all come from running the learner’s code.
+- **In a sandbox.** Each run gets a fresh Web Worker, which has no page, no cookies and no `localStorage`. Before the code runs, a guard removes the network (`fetch`, `XMLHttpRequest`, `WebSocket` and the rest), the site’s other storage, messaging, and every way of building code from text (`eval`, the `Function` constructors, `setTimeout` with a string); `import` is refused when the code is read. On Vercel the worker file is also served with a strict content security policy.
+- **A loop that never ends cannot freeze the page.** The code has 3 seconds; then the worker is ended. Output is capped at 1,000 lines.
+- **Errors are explained.** The error’s name, its message, the line (found from the stack, or by reading the code for a syntax error, which JavaScript does not locate), and a plain-words hint for the common ones. The line is marked in the editor.
+- **Tests.** An exercise’s own tests, and tests the learner adds, each showing what was expected, what came back and how they differ. Only the exercise’s own tests decide whether it is solved, and solving it is recorded as progress.
+- **Measured time is labelled as measured**, on this device, varying between runs, and never as the time complexity.
+- **One runner core.** `src/playground/javascript/core.js` runs a job and returns plain data. The worker runs it in the browser; the content tests run every lesson’s code and every exercise through the same function.
+- **The work is kept.** Code, input and the learner’s own tests are saved on the device as they are typed (`dsa:playground`), apart from progress.
+- **The editor** is CodeMirror 6, loaded only when an editor opens. Tab indents; pressing Esc and then Tab moves the keyboard on, which the editor says under itself.
+- **Room for another language.** A language is a worker that answers the same jobs, listed in `src/playground/languages.js`. Only JavaScript exists.
 
 ## Quizzes
 
@@ -188,7 +218,7 @@ Some visualizers are **explorers**: something to adjust, such as a chart with a 
 
 Progress is kept in the browser, on the learner's own device. There is no account and nothing is sent anywhere.
 
-- **One store records activity.** `src/stores/progress.js` has an action for each thing a learner can do: open a lesson, finish it, try or solve an exercise, take a quiz, bookmark a lesson, erase everything. Nothing else writes progress, and there is no sample data. An action is refused when its lesson is not in the curriculum. Lesson pages record the visit, the bookmark, the phases done and "finished"; quizzes record their scores; runnable exercises will record theirs when they are built.
+- **One store records activity.** `src/stores/progress.js` has an action for each thing a learner can do: open a lesson, finish it, try or solve an exercise, take a quiz, bookmark a lesson, erase everything. Nothing else writes progress, and there is no sample data. An action is refused when its lesson is not in the curriculum. Lesson pages record the visit, the bookmark, the phases done and "finished"; quizzes record their scores; the playground records an exercise as tried when its tests run, and as solved when all of them pass.
 - **Every figure is worked out, never stored.** The functions in `src/utils/progress.js` and `src/utils/streak.js` turn the saved data and the curriculum into what the dashboard shows: lessons finished, progress per topic, the streak, recent lessons, bookmarks, quiz scores, weak topics and the lesson to continue with. They are pure, so each is tested with plain data.
 - **Only lessons that exist are counted.** Progress is measured against the lessons in the curriculum, never against topics that are still planned.
 - **Storage goes through one service.** `src/services/storage.js` prefixes every key with `dsa:`, saves data with a version number, and never throws. Progress saved by an older version of the site is upgraded when it is read, not thrown away. Damaged data is reported and can be erased from the dashboard. When the browser refuses to store anything, the app keeps working for the session and the dashboard says that nothing is being saved.
@@ -200,7 +230,7 @@ Progress is kept in the browser, on the learner's own device. There is no accoun
 
 - **Routing.** `src/router/routes.js` is the route table; pages are loaded on demand. `createAppRouter()` in `src/router/index.js` takes the history as a parameter, so the app runs on the browser's address bar and the tests run on an in-memory history. The router sets the tab title and the page description after each navigation.
 - **App shell.** `src/App.vue` provides the skip link, the header, the `<main>` landmark and the footer. After an in-app navigation it moves keyboard focus to `<main>`, so keyboard and screen-reader users start at the top of the new page.
-- **State.** Pinia holds the progress store. Further stores arrive with the features that need them.
+- **State.** Pinia holds the progress store and the playground store. Further stores arrive with the features that need them.
 - **Imports.** `@` is an alias for `src`.
 
 The rules that later steps follow (curriculum content as pure data, visualizers as players of recorded algorithm steps, sandboxed code execution, progress built only from real activity) are set out in [IMPLEMENT.md](IMPLEMENT.md).
@@ -211,4 +241,4 @@ One GitHub issue, one feature branch, one implementation, one review. Every bran
 
 ## Deployment
 
-The app is a static single-page application. `vercel.json` rewrites every path to `index.html` so deep links work with history-mode routing.
+The app is a static single-page application. `vercel.json` rewrites every path to `index.html` so deep links work with history-mode routing, and gives the playground’s sandbox worker a content security policy that allows no network at all.

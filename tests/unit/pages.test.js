@@ -164,13 +164,13 @@ describe('HomePage (landing)', () => {
     expect(ready.findAll('li').map((item) => item.text())).toEqual([
       'This page',
       'The curriculum map',
-      `The first ${totals.lessons} lessons, each with something to run and a quiz: programming foundations, time and space complexity, arrays, strings, searching and sorting`,
+      `The first ${totals.lessons} lessons, each with something to run and a quiz: programming foundations, time and space complexity, arrays, strings, searching, sorting, recursion and backtracking`,
+      'The playground, where you write JavaScript, run it and check it against tests',
       'The dashboard, which keeps track of what you finish',
       'The design system',
     ])
     expect(notBuilt.findAll('li').map((item) => item.text())).toEqual([
       `Lessons for the other ${totals.modules - totals.builtModules} topics`,
-      'The place to write and run code',
       'Interview practice',
     ])
   })
@@ -180,7 +180,7 @@ describe('HomePage (landing)', () => {
     const [picture] = wrapper.findAll('#path .picture')
 
     expect(accessibleText(wrapper.find('.hero-building').element)).toBe(
-      `Being built The first ${totals.lessons} lessons are ready: read them, run their animations and take their quizzes. The other ${totals.modules - totals.builtModules} topics are not, yet.`,
+      `Being built The first ${totals.lessons} lessons are ready: read them, run their animations, take their quizzes and solve their exercises. The other ${totals.modules - totals.builtModules} topics are not, yet.`,
     )
     expect(accessibleText(picture.element)).toBe(
       `${picture.find('.picture-analogy').text()} ${picture.find('.picture-name').text()}`,

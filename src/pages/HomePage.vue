@@ -89,12 +89,12 @@ const built = [
   ...(builtTopics.length > 0
     ? [`The first ${totals.lessons} lessons, each with something to run and a quiz: ${listInWords(builtTopics)}`]
     : []),
+  'The playground, where you write JavaScript, run it and check it against tests',
   'The dashboard, which keeps track of what you finish',
   'The design system',
 ]
 const notBuilt = [
   totals.lessons === 0 ? 'Lessons' : `Lessons for the other ${totals.modules - totals.builtModules} topics`,
-  'The place to write and run code',
   'Interview practice',
 ]
 </script>
@@ -146,7 +146,7 @@ const notBuilt = [
           {{ ' ' }}
           <span v-if="totals.lessons === 0">This page and the curriculum map are ready. The lessons are not, yet.</span>
           <span v-else>
-            The first {{ totals.lessons }} lessons are ready: read them, run their animations and take their quizzes.
+            The first {{ totals.lessons }} lessons are ready: read them, run their animations, take their quizzes and solve their exercises.
             The other {{ totals.modules - totals.builtModules }} topics are not, yet.
           </span>
         </p>

@@ -37,6 +37,28 @@ export const routes = [
     },
   },
   {
+    path: '/playground',
+    name: 'playground',
+    component: () => import('@/pages/PlaygroundPage.vue'),
+    meta: {
+      title: 'Playground',
+      description:
+        'Write JavaScript and run it for real in your browser: a scratchpad, and every coding exercise from the lessons with its tests.',
+    },
+  },
+  {
+    // One exercise, with its statement, hints and approaches. The page replaces
+    // this title with the exercise's own once it has loaded.
+    path: '/playground/:exerciseId',
+    name: 'problem',
+    component: () => import('@/pages/ProblemPage.vue'),
+    props: true,
+    meta: {
+      title: 'Problem',
+      description: 'A coding exercise from DSA Playground: write the code, run its tests and compare approaches.',
+    },
+  },
+  {
     path: '/dashboard',
     name: 'dashboard',
     component: () => import('@/pages/DashboardPage.vue'),

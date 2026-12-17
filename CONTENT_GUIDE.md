@@ -80,7 +80,9 @@ When the validator reports that you used a word too early, do not look for a way
 
 Ordinary words that happen to be technical terms need care. "Call", "return", "state" and "type" are all easy to use without noticing. Where a common word would be awkward to ban, teach a phrase instead: this curriculum teaches "function call" and "return value", not "call" and "return".
 
-The validator only knows the words that lessons already list. It cannot stop you borrowing a word from a topic that has no lessons yet, so that is your job. Until its topic is written, do not use "recursion" (or "recursive"), "stack", "queue", "pointer", "tree", "graph", "hash", "heap", "linked list", "two pointers", "sliding window" or "prefix sum", not even as the name of a variable in a walkthrough. Say "a function that calls itself", "mark" and "running total". Merge sort and quick sort call themselves without the word, and counting sort adds up its counts without it, so that the topics after them can teach those words properly. ("Array" is taught in `arrays-intro`, "sorted" in `linear-search`, the names of the sorts in their own lessons; lessons before them say "list", "in order" and "the halving method".)
+The validator only knows the words that lessons already list. It cannot stop you borrowing a word from a topic that has no lessons yet, so that is your job. Until its topic is written, do not use "queue", "pointer", "graph", "hash", "heap", "linked list", "two pointers", "sliding window", "prefix sum", "memoization" or "dynamic programming", not even as the name of a variable in a walkthrough. Say "mark" and "running total". ("Array" is taught in `arrays-intro`, "sorted" in `linear-search`, the names of the sorts in their own lessons; "recursion" in `recursion-intro`; "stack" and "call stack" in `the-call-stack`; "tree" in `recursion-trees`; "backtracking" and "dead end" in `backtracking-intro`; "constraint" and "pruning" in `n-queens`. Lessons before them say "list", "in order", "a function that calls itself" and "the halving method".)
+
+Two of those words were taught in a topic earlier than their own, because recursion needs them: "stack" (the call stack) and "tree" (a tree of calls). The stacks and trees lessons build on them and teach their other words (the parts of a tree, the operations of a stack) instead. A word that is taught counts in every form, so "stacks", "stacked" and "trees" are taught words too.
 
 ### Explain the idea twice
 
@@ -194,6 +196,12 @@ Each exercise has an `id` starting with the lesson id, a `title`, a `level`, a `
 
 Use `program` before functions have been taught. The values named in `given` are already set when the learner's code runs, so the starter must not declare them.
 
+Exercises of these two kinds run in the playground: on the lesson page, in place, and at `/playground/<exercise id>`. The learner runs the exercise’s own tests, and passing all of them records the exercise as solved. So write tests that a learner can read: each one is shown as a call (`area(3, 4)`) or as the values a program starts with, beside what it should return or print.
+
+Results are compared the way a person reads them: lists item by item, objects key by key in any order, NaN equal to NaN; a program’s printed lines are compared with spaces at the ends of lines forgiven. Each test gets its own copy of the arguments and fresh code, so one test cannot change the next. Code may not use `import`, the network or `eval`, and a run stops after 3 seconds.
+
+Give each exercise more than one solution where there is more than one good way (a loop and recursion, slow and fast): the playground shows each as a separate approach behind its own reveal.
+
 For `program` and `function` exercises the tests enforce two things:
 
 - **Every solution passes every test.**
@@ -299,7 +307,7 @@ Its default export:
 | --- | --- |
 | `id` | The file name. |
 | `title` | What it shows, as a short heading. |
-| `views` | The pictures to draw, in order: `'array'`, `'bars'`, `'grid'`, `'string'`, `'variables'`, `'memory'`. |
+| `views` | The pictures to draw, in order: `'array'`, `'bars'`, `'grid'`, `'string'`, `'variables'`, `'memory'`, `'calls'`, `'tree'`, `'choices'`, `'board'`. |
 | `inputs` | One field for each value the learner can change: `{ name, label, kind, min, max, hint }`, with `kind` `'number'` or `'number-list'` (which also takes `minItems` and `maxItems`). The hint states the limits. Other kinds: `'choice'`, with `options: [{ value, label }]`, for choosing between ways of doing the same job; `'number-grid'`, with `maxRows` and `maxColumns`, typed as rows with a slash between them (`1 2 3 / 4 5 6`); `'text'`, with `minLength` and `maxLength`, letters and spaces only, so that it can be written into code as it is. A number list may say `increasing: 'why'`: the numbers must then be in order, smallest first, each once. A list that is not is explained with that reason, and a button offers to put it in order; nothing is put in order unless the learner presses it. Lists stepped through item by item hold at most 8 numbers; a list that must be in order, for searching, may hold 15. |
 | `arrange` | Optional: `{ field, minSize, maxSize }`. The editor then offers to make an array of a chosen size and arrangement (random, already sorted, reversed, nearly sorted, many duplicates) for that number-list field. Every sort has it. |
 | `presets` | Ready-made inputs, `{ label, input }`, the lesson's worked example first, then the edge cases. |
@@ -331,9 +339,9 @@ The rules:
 - **Show the code that ran.** Write the learner's input into `code`, so that the code and the picture always agree. The checks run that code and compare what it prints with the last step.
 - **One step for each thing worth seeing**: a line that declares, compares, assigns, moves on or prints. The note says what just happened with the actual values, in words the lesson has already taught.
 - **Do not change the input.** Copy a list before putting it in order or swapping its items. If the copy is then changed on purpose, as when a list is turned round in place, set `changesList: true` in its test case.
-- **Keep runs short.** Limit the input so that the longest run stays well under a hundred steps, and say why in the hint. A run of more than 400 steps is refused.
+- **Keep runs short.** Limit the input so that the longest run stays under a hundred steps (the tests check it), and say why in the hint. A run of more than 400 steps is refused.
 - **Be honest about wrong answers.** If the visualizer shows faulty code on purpose, set `correct: true` or `false` in the result by working out the right answer separately. The page then says "Right answer" or "Wrong answer".
-- **Add a test case** for the new visualizer to `cases` in [tests/unit/visualizer-tracers.test.js](tests/unit/visualizer-tracers.test.js): the inputs to try and the right answer worked out directly. A visualizer without one fails the suite.
+- **Add a test case** for the new visualizer to `cases` in [tests/unit/visualizer-tracers.test.js](tests/unit/visualizer-tracers.test.js): the inputs to try and the right answer worked out directly. A visualizer without one fails the suite. A visualizer that allows fewer than about forty inputs sets `exhaustive: true` and is tested on every one of them. Code shown failing on purpose, such as a function with no base case, sets `stopsEarly(input)`: the test then checks that the code really fails with a RangeError and that the trace shows how its output begins.
 
 A new kind of picture (a tree, a linked list) is a new view in `src/visualizers/views/`, used by every visualizer that needs it. It must describe itself in words for a screen reader, and animate only through `canAnimate()` so that it stays still for learners who ask for less motion.
 
@@ -354,6 +362,15 @@ A long list scrolls inside its own box, which can be scrolled with the keyboard,
 **The bars view** (`'bars'`) draws `bars: { name, items, compared?, moved?, active?, done?, pivot?, range?, boundary?, held?, helper?, pointers? }` as bars as tall as their values, for watching an array being put in order. Items are numbers, or `{ value, tag }` when equal values must be told apart: the sorts tag every repeated value a, b, c in the order it starts in, so that a learner can see whether they keep that order. `range` mutes the bars outside the part being worked on, `boundary` draws a dividing line before a position, `held` is a value taken out of the array (insertion sort's card), and `helper` is a second row drawn under positions `offset` onwards (merge sort's merged items, counting sort's result). Give `counts: { comparisons, swaps, writes }` with every step, as totals so far; the view shows them and the comparison of sorts keeps two runs in step by them. A trace may carry `counted`, the sentence the shell shows under "Counted in this run".
 
 **Sorts are written once**, in `src/visualizers/sorts.js`, as real code that counts every comparison of two items, every swap and every other write to an array, counters included. Each sort's visualizer is a few lines that call `sortDefinition` with its worked example; the comparison of sorts runs the same code without recording, to count much bigger arrays. A new sort goes there, with its program and its tests in `tests/unit/sorts.test.js`, which check it against JavaScript's own sort, its stability, and its counts against the formulas.
+
+**Functions that call themselves** are recorded with the call tracker in `src/visualizers/recursion.js`. Call `calls.call(name, args, { label?, choice? })` when a call starts, `calls.returning(id, value)` for the step where it hands its value back, and `calls.leave(id, value, { state? })` when it has finished, then pass `...calls.snapshot()` to every step. The tracker keeps two pictures in step, and refuses to let a call finish while a later one is still running:
+
+- **`calls`**, drawn by the view `'calls'`: the calls in progress, newest on top, each saying what it waits for or hands back. Its words avoid "stack" until the lesson that teaches it.
+- **`tree`**, drawn by `'tree'` (every call so far, with calls that repeat an earlier one marked "again") or by `'choices'` (every choice so far, each labelled with the `choice` that led to it, with dead ends crossed out: finish a call with `{ state: 'dead' }` or `{ state: 'solution' }`). The tree is laid out from the whole run, so nothing moves as it grows.
+
+Give each call its own step when it starts and when it finishes, so that calls start and finish one at a time; `tests/unit/recursion.test.js` checks this for every recursive visualizer, and that the call running is always the tree’s active node.
+
+**A board** (`'board'`) draws `board: { name, marks: [[mark]], checkered?, current?, path?, attacked?, dead?: [[row, column]] }`: a maze (marks `wall`, `start`, `exit`) or a chessboard (`checkered: true`, marks `queen`). Squares that are ruled out or attacked are crossed, not only shaded.
 
 **A cell that has been ruled out**, such as the half a search no longer needs, is given in `discarded` and drawn crossed through.
 
@@ -400,7 +417,7 @@ The rules:
 | The demonstration and the experiment name visualizers that exist; the experiment has three tasks | `validateLesson` |
 | The quiz has five questions of three kinds, each complete for its kind | `validateLesson` |
 | Code samples run; the walkthrough prints what the lesson says | `tests/unit/content.test.js` |
-| Solutions pass their tests; starters fail at least one | `tests/unit/content.test.js` |
+| Solutions pass their tests and starters fail at least one, run through the playground’s own runner core | `tests/unit/content.test.js` |
 | The demonstration's input follows its visualizer's rules, and so do the settings given to an explorer | `tests/unit/content.test.js` |
 | Quiz: the right answer is accepted; `output` answers are what the code prints; every `blank` answer works; a `bug` misbehaves and its fix works | `tests/unit/content.test.js` |
 | Every visualizer gives the right answer on many inputs, the smallest and largest allowed among them, and its shown code prints what its last step says | `tests/unit/visualizer-tracers.test.js` |
@@ -409,6 +426,7 @@ The rules:
 | Every sort gives the same order as JavaScript's own sort on hundreds of arrays; the stable ones always keep equal values in order; the counts match n(n − 1)/2 and the other formulas; binary search answers as `indexOf` does and never looks outside its range; the comparison keeps both runs in step by work | `tests/unit/sorts.test.js` |
 | The summary table of the sorts agrees with each sort's own lesson and with `sorts.js` | `tests/unit/content.test.js` |
 | The bounds explorer's verdicts agree with checking every n one at a time | `tests/unit/bounds.test.js` |
+| Every recursive visualizer starts and finishes calls one at a time, at the real depth, makes the number of calls its rule says, and keeps the call running as the tree's active node | `tests/unit/recursion.test.js` |
 
 The checks cannot tell whether a lesson is clear, kind and correct. Read it aloud once before you call it done.
 

@@ -1,5 +1,5 @@
 <script setup>
-import { computed, watch } from 'vue'
+import { computed, defineAsyncComponent, watch } from 'vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseField from '@/components/ui/BaseField.vue'
 import BaseIcon from '@/components/ui/BaseIcon.vue'
@@ -14,12 +14,19 @@ import MemoryView from './views/MemoryView.vue'
 import StringView from './views/StringView.vue'
 import VariablesView from './views/VariablesView.vue'
 
+// The views for calls, trees of calls and boards are used by a few lessons
+// only, so they are fetched when one of those visualizers first draws.
+const CallStackView = defineAsyncComponent(() => import('./views/CallStackView.vue'))
+const RecursionTreeView = defineAsyncComponent(() => import('./views/RecursionTreeView.vue'))
+const BacktrackingTreeView = defineAsyncComponent(() => import('./views/BacktrackingTreeView.vue'))
+const BoardView = defineAsyncComponent(() => import('./views/BoardView.vue'))
+
 const props = defineProps({
   /** What this visualizer shows, in a few words. It names the whole box for screen readers. */
   title: { type: String, required: true },
   /** A trace made by running the real algorithm. See trace.js. */
   trace: { type: Object, required: true },
-  /** Which pictures to draw, in order: 'array', 'bars', 'grid', 'string', 'variables', 'memory'. */
+  /** Which pictures to draw, in order: 'array', 'bars', 'grid', 'string', 'variables', 'memory', 'calls', 'tree', 'choices', 'board'. */
   views: { type: Array, required: true },
   /** How the work and the memory grow, in plain words: { time, space }. */
   complexity: { type: Object, required: true },
@@ -48,6 +55,8 @@ const speeds = SPEEDS.map(({ id, label }) => ({ value: id, label }))
 const isSteps = computed(() => props.trace.language === 'text')
 const prints = computed(() => props.trace.steps.some((entry) => entry.printed.length > 0))
 const marked = computed(() => (step.value?.line ? [step.value.line] : []))
+// A tree is laid out from the whole run, so that nothing in it moves as it grows.
+const lastTree = computed(() => props.trace.steps.at(-1)?.tree ?? { nodes: [] })
 
 // Shortcuts work only while the keyboard is inside this box, and never take a
 // key away from a control that needs it.
@@ -97,6 +106,10 @@ function onKeydown(event) {
           <StringView v-else-if="view === 'string' && step.strings.length > 0" :strings="step.strings" />
           <VariablesView v-else-if="view === 'variables'" :scopes="step.scopes" />
           <MemoryView v-else-if="view === 'memory' && trace.memory" :steps="trace.steps" :index="index" :memory="trace.memory" />
+          <BoardView v-else-if="view === 'board' && step.board" :board="step.board" />
+          <CallStackView v-else-if="view === 'calls' && step.calls" :calls="step.calls" />
+          <RecursionTreeView v-else-if="view === 'tree' && step.tree" :tree="step.tree" :whole="lastTree" />
+          <BacktrackingTreeView v-else-if="view === 'choices' && step.tree" :tree="step.tree" :whole="lastTree" />
         </template>
 
         <div v-if="prints" class="viz-printed">

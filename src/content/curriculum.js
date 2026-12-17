@@ -175,7 +175,13 @@ const definitions = [
     summary: 'Solving a problem by solving a smaller copy of the same problem.',
     analogy: 'Nesting dolls: open one and there is a smaller one inside.',
     topics: ['recursion'],
-    lessons: [],
+    lessons: [
+      { id: 'recursion-intro', title: 'Recursion: a function that calls itself' },
+      { id: 'base-case-and-recursive-case', title: 'The base case and the recursive case' },
+      { id: 'the-call-stack', title: 'The call stack: calls waiting for calls' },
+      { id: 'recursion-trees', title: 'Recursion trees: when one call makes two' },
+      { id: 'recursion-vs-loops', title: 'Recursion or a loop?' },
+    ],
   },
   {
     id: 'linked-lists',
@@ -249,7 +255,12 @@ const definitions = [
     summary: 'Trying choices one at a time and undoing a choice as soon as it cannot work.',
     analogy: 'Finding a way through a maze: at a dead end, step back and take the next path.',
     topics: ['backtracking'],
-    lessons: [],
+    lessons: [
+      { id: 'backtracking-intro', title: 'Backtracking: finding a way through a maze' },
+      { id: 'subsets', title: 'Subsets: take it or leave it' },
+      { id: 'permutations', title: 'Permutations: every possible order' },
+      { id: 'n-queens', title: 'N-Queens: pieces that must not clash' },
+    ],
   },
   {
     id: 'trees',

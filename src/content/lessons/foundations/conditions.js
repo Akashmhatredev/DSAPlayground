@@ -46,7 +46,7 @@ export default {
         'A little further on, the paths join up again and everyone carries on together.',
       ],
     },
-    'Each of the two paths is a **branch**, like a branch of a tree.',
+    'Each of the two paths is a **branch**, like each road leaving a fork.',
   ],
 
   beginner: [

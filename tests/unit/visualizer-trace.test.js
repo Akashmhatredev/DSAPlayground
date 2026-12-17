@@ -34,6 +34,9 @@ describe('createRecorder', () => {
       strings: [],
       bars: null,
       counts: null,
+      calls: null,
+      tree: null,
+      board: null,
       printed: [],
     })
   })

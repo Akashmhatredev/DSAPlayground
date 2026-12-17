@@ -15,13 +15,18 @@ import ProseBlocks from '@/components/lesson/ProseBlocks.vue'
 import RichText from '@/components/lesson/RichText.vue'
 import { DEFAULT_PHASE, PHASE_IDS, findPhase, lessonPhases, nextPhase, partsOf } from '@/components/lesson/sections'
 import { storage } from '@/services/storage'
-import { PROGRESS_KEY } from '@/stores/progress'
+import { PROGRESS_KEY, useProgressStore } from '@/stores/progress'
 import { lessonLocation } from '@/router/locations'
 import { PHASES } from '@/utils/progress'
 import { brokenLinks, routerAt } from './helpers'
 import { fixtureLesson } from './fixtures/lesson'
 
 vi.mock('@/content/curriculum', async () => ({ ...(await import('./fixtures/curriculum')) }))
+// The workspace (editor and runner) has tests of its own; here it only has to be opened.
+vi.mock('@/components/playground/ExerciseWorkspace.vue', () => ({
+  __esModule: true,
+  default: { name: 'ExerciseWorkspace', props: ['exercise', 'lessonId', 'title'], template: '<div class="workspace-stub"></div>' },
+}))
 
 enableAutoUnmount(afterEach)
 afterEach(() => {
@@ -344,8 +349,14 @@ describe('InterviewQuestion', () => {
 describe('ExerciseCard', () => {
   const [functionExercise, programExercise, paperExercise] = fixtureLesson.exercises
 
-  it('shows the title, the kind, the task, the examples and the rules', () => {
-    const wrapper = mount(ExerciseCard, { props: { exercise: functionExercise, number: 1 } })
+  /** An exercise card, with the store and the router it needs. */
+  async function mountCard(props) {
+    const router = await routerAt('/')
+    return mount(ExerciseCard, { props, global: { plugins: [createPinia(), router] } })
+  }
+
+  it('shows the title, the kind, the task, the examples and the rules', async () => {
+    const wrapper = await mountCard({ exercise: functionExercise, number: 1 })
 
     expect(wrapper.find('.card-label').text()).toBe('Exercise 1')
     expect(wrapper.find('h3').text()).toBe('The first value')
@@ -358,41 +369,66 @@ describe('ExerciseCard', () => {
     expect(wrapper.find('.exercise-list').text()).toContain('The array has at least one value.')
   })
 
-  it('shows the code to start from', () => {
-    const wrapper = mount(ExerciseCard, { props: { exercise: functionExercise, number: 1 } })
+  it('shows the code to start from', async () => {
+    const wrapper = await mountCard({ exercise: functionExercise, number: 1 })
 
-    expect(wrapper.find('.exercise > .code-block .code-caption').text()).toBe('Start from this')
-    expect(wrapper.find('.exercise > .code-block .code-pre').text()).toContain('return values[1]')
+    expect(wrapper.find('.exercise-open .code-block .code-caption').text()).toBe('Start from this')
+    expect(wrapper.find('.exercise-open .code-block .code-pre').text()).toContain('return values[1]')
   })
 
-  it('says plainly that code cannot be run on the page yet, and offers no Run button', () => {
-    const wrapper = mount(ExerciseCard, { props: { exercise: programExercise, number: 2 } })
+  it('offers to write and run the code on the page, or in the playground', async () => {
+    for (const exercise of [functionExercise, programExercise]) {
+      const wrapper = await mountCard({ exercise, number: 1, lessonId: fixtureLesson.id })
+      const link = wrapper.find('.exercise-actions a')
 
-    expect(clean(wrapper.find('.exercise-building').text())).toBe(
-      'Being built You cannot run code on this page yet. Work it out on paper, then compare your answer with the solution below.',
-    )
-    expect(wrapper.findAll('button')).toHaveLength(0)
+      expect(wrapper.find('.exercise-actions button').text()).toBe('Write and run your code here')
+      expect(link.text()).toBe('Open it in the playground')
+      expect(link.attributes('href')).toBe(`/playground/${exercise.id}`)
+      expect(wrapper.text()).not.toContain('Being built')
+    }
   })
 
-  it('does not mention running code for an exercise done on paper', () => {
-    const wrapper = mount(ExerciseCard, { props: { exercise: paperExercise, number: 3 } })
+  it('opens the editor in place when asked, for the lesson it belongs to', async () => {
+    const wrapper = await mountCard({ exercise: programExercise, number: 2, lessonId: fixtureLesson.id })
 
-    expect(wrapper.find('.exercise-building').exists()).toBe(false)
+    await wrapper.find('.exercise-actions button').trigger('click')
+    await vi.dynamicImportSettled()
+    await flushPromises()
+
+    const workspace = wrapper.findComponent({ name: 'ExerciseWorkspace' })
+    expect(workspace.exists()).toBe(true)
+    expect(workspace.props()).toMatchObject({ exercise: programExercise, lessonId: fixtureLesson.id, title: programExercise.title })
+    expect(wrapper.find('.exercise-actions').exists()).toBe(false)
+  })
+
+  it('marks an exercise the learner has solved', async () => {
+    const wrapper = await mountCard({ exercise: functionExercise, number: 1, lessonId: fixtureLesson.id })
+    expect(wrapper.text()).not.toContain('Solved')
+
+    expect(useProgressStore().completeExercise(fixtureLesson.id, functionExercise.id)).toBe(true)
+    await flushPromises()
+    expect(wrapper.findAll('.exercise-tags .tag').map((tag) => tag.text())).toContain('Solved')
+  })
+
+  it('does not offer to run an exercise done on paper', async () => {
+    const wrapper = await mountCard({ exercise: paperExercise, number: 3, lessonId: fixtureLesson.id })
+
+    expect(wrapper.find('.exercise-actions').exists()).toBe(false)
     expect(wrapper.find('.exercise > .code-block').exists()).toBe(false)
     expect(wrapper.find('.exercise-tags .tag').text()).toBe('On paper')
   })
 
-  it('keeps the hints and the solution closed until they are asked for', () => {
-    const wrapper = mount(ExerciseCard, { props: { exercise: functionExercise, number: 1 } })
+  it('keeps the hints and the solution closed until they are asked for', async () => {
+    const wrapper = await mountCard({ exercise: functionExercise, number: 1 })
     const boxes = wrapper.findAll('details')
 
     expect(boxes.map((box) => box.find('summary').text())).toEqual(['Show hints', 'Show the solution'])
     for (const box of boxes) expect(box.element.open).toBe(false)
   })
 
-  it('gives each solution with its code or steps, its explanation and its cost', () => {
-    const coded = mount(ExerciseCard, { props: { exercise: functionExercise, number: 1 } })
-    const paper = mount(ExerciseCard, { props: { exercise: paperExercise, number: 3 } })
+  it('gives each solution with its code or steps, its explanation and its cost', async () => {
+    const coded = await mountCard({ exercise: functionExercise, number: 1 })
+    const paper = await mountCard({ exercise: paperExercise, number: 3 })
 
     expect(coded.find('.solution .code-pre').text()).toContain('return values[0]')
     expect(coded.find('.solution-why').text()).toBe(functionExercise.solutions[0].explanation)
@@ -402,16 +438,16 @@ describe('ExerciseCard', () => {
     expect(paper.find('.solution .code-block').exists()).toBe(false)
   })
 
-  it('says how many solutions there are when there is more than one', () => {
+  it('says how many solutions there are when there is more than one', async () => {
     const exercise = { ...functionExercise, solutions: [...functionExercise.solutions, ...functionExercise.solutions] }
-    const wrapper = mount(ExerciseCard, { props: { exercise, number: 1 } })
+    const wrapper = await mountCard({ exercise, number: 1 })
 
     expect(wrapper.findAll('summary')[1].text()).toBe('Show the 2 solutions')
     expect(wrapper.findAll('.solution')).toHaveLength(2)
   })
 
-  it('leaves out the examples table when there are no examples', () => {
-    const wrapper = mount(ExerciseCard, { props: { exercise: paperExercise, number: 3 } })
+  it('leaves out the examples table when there are no examples', async () => {
+    const wrapper = await mountCard({ exercise: paperExercise, number: 3 })
 
     expect(wrapper.find('.exercise-examples').exists()).toBe(false)
   })

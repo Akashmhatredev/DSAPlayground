@@ -8,6 +8,7 @@ export const icons = Object.freeze({
   // Player controls
   play: { d: 'M7 4 20 12 7 20Z', filled: true },
   pause: { d: 'M6 4h4v16H6zM14 4h4v16h-4z', filled: true },
+  stop: { d: 'M6 6h12v12H6z', filled: true },
   'step-forward': { d: 'M5 4 15 12 5 20ZM17 4h3v16h-3z', filled: true },
   'step-back': { d: 'M19 4 9 12 19 20ZM4 4h3v16H4z', filled: true },
   reset: { d: 'M6.34 6.34A8 8 0 1 1 4 12M6.3 2.3v4.2h4.2' },
