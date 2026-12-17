@@ -39,7 +39,7 @@ export const contrastPairs = [
   { foreground: '--viz-on-found', background: '--viz-found', min: TEXT, use: 'Visualizer: found' },
   { foreground: '--viz-on-discarded', background: '--viz-discarded', min: TEXT, use: 'Visualizer: discarded' },
 
-  ...['--code-surface', '--code-line'].flatMap((background) =>
+  ...['--code-surface', '--code-line', '--editor-selection', '--editor-error'].flatMap((background) =>
     [
       ['--code-text', 'Code: plain text'],
       ['--code-keyword', 'Code: keywords'],
@@ -73,4 +73,6 @@ export const contrastPairs = [
   { foreground: '--line', background: '--accent', min: UI, use: 'Borders and focus ring on orange' },
   { foreground: '--code-marker', background: '--code-surface', min: UI, use: 'Code: highlighted-line marker' },
   { foreground: '--code-marker', background: '--code-line', min: UI, use: 'Code: highlighted-line marker' },
+  { foreground: '--code-marker', background: '--editor-selection', min: UI, use: 'Editor: cursor on selected text' },
+  { foreground: '--code-marker', background: '--editor-error', min: UI, use: 'Editor: error-line marker' },
 ]

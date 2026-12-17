@@ -50,6 +50,23 @@
 //              drawn under positions offset onwards. largest scales the bars.
 //   counts     { comparisons, swaps, writes } so far, or null: the operations
 //              the code has really performed up to and including this step
+//   calls      [{ id, label, args: [{ name, value }], state, note }] or null:
+//              the function calls that have started and not yet finished,
+//              the first one made first. state is active (running now),
+//              waiting (for a call it made) or returning (handing back its
+//              value). note says what it is waiting for or returning.
+//   tree       { nodes: [{ id, parent, label, choice, state, result, repeated }] } or null:
+//              every call made so far, each under the call that made it.
+//              A call's id is the same in calls and in tree, so the call
+//              running now is the node marked active. state is active,
+//              waiting, done (returned), dead (a dead end) or solution (a
+//              complete answer). result is the returned value as text, choice
+//              the choice that led to this call (backtracking), and repeated
+//              marks a call with the same arguments as an earlier one.
+//   board      { name, checkered, cells: [[{ mark, state }]] } or null: a board of
+//              squares, for mazes and queens; checkered draws it as a
+//              chessboard. mark is '', wall, start, exit or queen; state is
+//              path, current, attacked, dead or idle.
 //   printed    every line printed so far
 //
 // A tracer is the algorithm itself, written normally, with a call to
@@ -67,6 +84,11 @@ export class TraceTooLongError extends Error {
 
 const ARRAY_STATES = ['changed', 'active', 'compared', 'done', 'discarded']
 const BAR_STATES = ['moved', 'compared', 'pivot', 'active', 'done']
+export const CALL_STATES = Object.freeze(['active', 'waiting', 'returning'])
+export const TREE_STATES = Object.freeze(['active', 'waiting', 'done', 'dead', 'solution'])
+export const BOARD_MARKS = Object.freeze(['', 'wall', 'start', 'exit', 'queen'])
+// In order of priority: a square that is both on the path and current is current.
+export const BOARD_STATES = Object.freeze(['current', 'attacked', 'dead', 'path'])
 
 /**
  * A separate copy of plain data: numbers, text, lists and objects, however
@@ -189,6 +211,42 @@ function snapshotBars(bars) {
   }
 }
 
+function snapshotCalls(calls) {
+  if (!calls) return null
+  return calls.map((frame) => ({
+    id: frame.id,
+    label: frame.label,
+    args: Object.entries(frame.args ?? {}).map(([name, value]) => ({ name, value: copy(value) })),
+    state: CALL_STATES.includes(frame.state) ? frame.state : 'waiting',
+    note: frame.note ?? '',
+  }))
+}
+
+function snapshotTree(tree) {
+  if (!tree) return null
+  return {
+    nodes: tree.nodes.map((node) => ({
+      id: node.id,
+      parent: node.parent ?? null,
+      label: node.label,
+      choice: node.choice ?? '',
+      state: TREE_STATES.includes(node.state) ? node.state : 'done',
+      result: node.result ?? null,
+      repeated: Boolean(node.repeated),
+    })),
+  }
+}
+
+function snapshotBoard(board) {
+  if (!board) return null
+  const stateOf = (row, column) => BOARD_STATES.find((state) => at(board[state], row, column)) ?? 'idle'
+  return {
+    name: board.name,
+    checkered: Boolean(board.checkered),
+    cells: board.marks.map((row, r) => row.map((mark, c) => ({ mark: BOARD_MARKS.includes(mark) ? mark : '', state: stateOf(r, c) }))),
+  }
+}
+
 /**
  * Starts a recording. `code` is what the code panel shows.
  *
@@ -208,6 +266,9 @@ function snapshotBars(bars) {
  *                  pivot?: index, range?: [first, last], boundary?, held?: { name, value },
  *                  helper?: { name, items, length?, offset?, moved?, compared? }, largest?, pointers? }
  *     counts     { comparisons, swaps, writes } so far
+ *     calls      [{ id, label, args: { name: value }, state, note }]  the calls in progress, first made first
+ *     tree       { nodes: [{ id, parent, label, choice?, state, result?, repeated? }] }  every call so far
+ *     board      { name, marks: [[mark]], checkered?, current?, path?, attacked?, dead?: [[row, column]] }
  *     printed    every line printed so far
  *
  *   recorder.finish({ answer, text, correct? })  returns the trace
@@ -219,7 +280,7 @@ export function createRecorder({ code, language = 'javascript' }) {
   const steps = []
 
   return {
-    step({ line = null, operation, note, variables, scopes, active = [], array = null, grid = null, strings = null, bars = null, counts = null, printed = [] }) {
+    step({ line = null, operation, note, variables, scopes, active = [], array = null, grid = null, strings = null, bars = null, counts = null, calls = null, tree = null, board = null, printed = [] }) {
       if (steps.length >= MAX_STEPS) throw new TraceTooLongError()
 
       const previous = steps.at(-1)
@@ -242,6 +303,9 @@ export function createRecorder({ code, language = 'javascript' }) {
         strings: snapshotStrings(strings),
         bars: snapshotBars(bars),
         counts: counts ? { comparisons: counts.comparisons, swaps: counts.swaps, writes: counts.writes } : null,
+        calls: snapshotCalls(calls),
+        tree: snapshotTree(tree),
+        board: snapshotBoard(board),
         printed: [...printed],
       })
     },

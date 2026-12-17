@@ -57,6 +57,111 @@ function sortedLists(most, seed) {
 }
 
 const ascending = (numbers) => [...numbers].sort((a, b) => a - b)
+
+// ---------------------------------------------------------- recursion helpers
+// Each answer below is worked out a different way from the tracer's own code.
+
+/** Every input a visualizer allows, for those few with a small number of them. */
+function everyInput(definition) {
+  return definition.inputs.reduce(
+    (inputs, field) => {
+      const values =
+        field.kind === 'choice' ? field.options.map((option) => option.value) : Array.from({ length: field.max - field.min + 1 }, (unused, index) => field.min + index)
+      return inputs.flatMap((input) => values.map((value) => ({ ...input, [field.name]: value })))
+    },
+    [{}],
+  )
+}
+
+/** How many inputs a visualizer allows, counted from its fields. */
+const inputCount = (definition) =>
+  definition.inputs.reduce((total, field) => total * (field.kind === 'choice' ? field.options.length : field.max - field.min + 1), 1)
+
+/** How many calls fib(n) makes, by its rule. */
+const fibCalls = (n) => (n <= 1 ? 1 : 1 + fibCalls(n - 1) + fibCalls(n - 2))
+
+const bracketed = (list) => `[${list.join(', ')}]`
+
+/** Every subset in the order "take it, then leave it" finds them: counting down in binary. */
+function subsetsInOrder(items) {
+  const total = 2 ** items.length
+  return Array.from({ length: total }, (unused, count) => {
+    const pattern = total - 1 - count
+    return items.filter((item, index) => (pattern >> (items.length - 1 - index)) & 1)
+  })
+}
+
+/** Every order of the positions 0 to n − 1, smallest first, by repeatedly finding the next one. */
+function indexOrders(n) {
+  const order = Array.from({ length: n }, (unused, index) => index)
+  const found = [[...order]]
+  for (;;) {
+    let pivot = n - 2
+    while (pivot >= 0 && order[pivot] > order[pivot + 1]) pivot -= 1
+    if (pivot < 0) return found
+    let swap = n - 1
+    while (order[swap] < order[pivot]) swap -= 1
+    ;[order[pivot], order[swap]] = [order[swap], order[pivot]]
+    order.splice(pivot + 1, n, ...order.slice(pivot + 1).reverse())
+    found.push([...order])
+  }
+}
+
+/** Every way of placing n queens, found by trying all n to the power n boards, in order. */
+function queenSolutions(n) {
+  const solutions = []
+  for (let board = 0; board < n ** n; board += 1) {
+    const columns = Array.from({ length: n }, (unused, row) => Math.floor(board / n ** (n - 1 - row)) % n)
+    const safe = columns.every((column, row) => columns.every((other, otherRow) => otherRow === row || (other !== column && Math.abs(other - column) !== Math.abs(otherRow - row))))
+    if (safe) solutions.push(columns)
+  }
+  return solutions
+}
+
+/** Mazes of every size the field allows, with walls placed by a repeatable generator. */
+function mazes(seed) {
+  const pick = sequence(seed)
+  const made = [[[0]], [[1]], [[0, 1], [1, 0]]]
+  for (let rows = 1; rows <= 5; rows += 1) {
+    for (let columns = 1; columns <= 5; columns += 1) {
+      for (let round = 0; round < 3; round += 1) made.push(Array.from({ length: rows }, () => Array.from({ length: columns }, () => (pick(1, 10) <= 3 ? 1 : 0))))
+    }
+  }
+  return made
+}
+
+/**
+ * The way through a maze that a search trying moves in the given order finds,
+ * worked out with a list of squares to come back to instead of calls.
+ */
+function solveMaze(maze, order) {
+  const rows = maze.length
+  const columns = maze[0].length
+  const moves = order === 'down' ? [[1, 0], [0, 1], [-1, 0], [0, -1]] : [[0, 1], [1, 0], [0, -1], [-1, 0]]
+  if (maze[0][0] === 1) return ['No way out']
+  const visited = new Set(['0,0'])
+  const path = [{ row: 0, column: 0, next: 0 }]
+  while (path.length > 0) {
+    const here = path.at(-1)
+    if (here.row === rows - 1 && here.column === columns - 1) {
+      return [`Way out: ${path.length} squares`, path.map(({ row, column }) => `${row},${column}`).join(' -> ')]
+    }
+    if (here.next === moves.length) {
+      path.pop()
+      continue
+    }
+    const [down, across] = moves[here.next]
+    here.next += 1
+    const row = here.row + down
+    const column = here.column + across
+    if (row >= 0 && row < rows && column >= 0 && column < columns && maze[row][column] === 0 && !visited.has(`${row},${column}`)) {
+      visited.add(`${row},${column}`)
+      path.push({ row, column, next: 0 })
+    }
+  }
+  return ['No way out']
+}
+
 const sortCase = (id, seed, mostSteps) => ({
   inputs: lists(definitions[id].inputs[0], seed).map((numbers) => ({ numbers })),
   answer: ({ numbers }) => ascending(numbers),
@@ -231,10 +336,86 @@ const cases = {
     answer: ({ numbers, first, second }) => [first, second].map((target) => (numbers.includes(target) ? numbers.indexOf(target) + 1 : numbers.length)),
     mostSteps: ({ numbers }) => 7 + 4 * numbers.length,
   },
+  'open-dolls': {
+    inputs: everyInput(definitions['open-dolls']),
+    exhaustive: true,
+    answer: ({ size }) => [
+      ...Array.from({ length: size - 1 }, (unused, index) => `Opening doll ${size - index}`),
+      'Doll 1 is solid. Nothing inside.',
+      ...Array.from({ length: size - 1 }, (unused, index) => `Closing doll ${index + 2}`),
+    ],
+    mostSteps: ({ size }) => 6 * size,
+  },
+  'sum-list': {
+    inputs: lists(definitions['sum-list'].inputs[0], 157).map((numbers) => ({ numbers })),
+    answer: ({ numbers }) => sum(numbers),
+    mostSteps: ({ numbers }) => 3 * (numbers.length + 1) + 1,
+  },
+  'missing-base-case': {
+    inputs: everyInput(definitions['missing-base-case']),
+    exhaustive: true,
+    answer: ({ start, version }) =>
+      version === 'with'
+        ? [...Array.from({ length: start }, (unused, index) => String(start - index)), 'Done!']
+        : Array.from({ length: 10 }, (unused, index) => String(start - index)),
+    mostSteps: ({ start, version }) => (version === 'with' ? 4 * (start + 1) + 1 : 21),
+    // Without a base case the code really fails: the trace shows how its output starts.
+    stopsEarly: ({ version }) => version === 'without',
+  },
+  factorial: {
+    inputs: everyInput(definitions.factorial),
+    exhaustive: true,
+    answer: ({ n }) => Array.from({ length: n }, (unused, index) => index + 1).reduce((total, factor) => total * factor, 1),
+    mostSteps: ({ n }) => 5 * Math.max(n, 1) + 3,
+  },
+  fibonacci: {
+    inputs: everyInput(definitions.fibonacci),
+    exhaustive: true,
+    answer: ({ n }) => {
+      let [a, b] = [0, 1]
+      for (let step = 0; step < n; step += 1) [a, b] = [b, a + b]
+      return a
+    },
+    mostSteps: ({ n }) => 2 * fibCalls(n) + 1,
+  },
+  power: {
+    inputs: everyInput(definitions.power),
+    exhaustive: true,
+    answer: ({ base, exponent }) => base ** exponent,
+    mostSteps: ({ exponent }) => 2 * exponent + 5,
+  },
+  maze: {
+    // The example comes last: its two orders give different runs, which one test needs.
+    inputs: [...mazes(163), definitions.maze.presets[0].input.maze].flatMap((maze) => ['right', 'down'].map((order) => ({ maze, order }))),
+    answer: ({ maze, order }) => solveMaze(maze, order),
+    mostSteps: ({ maze }) => 3 * maze.length * maze[0].length + 3,
+    codeShows: ({ maze }) => maze.map((row) => `[${row.join(', ')}]`),
+  },
+  subsets: {
+    inputs: [...lists(definitions.subsets.inputs[0], 167), ...lists(definitions.subsets.inputs[0], 181)].map((items) => ({ items })),
+    answer: ({ items }) => subsetsInOrder(items).map(bracketed),
+    mostSteps: ({ items }) => 3 * 2 ** (items.length + 1),
+  },
+  permutations: {
+    inputs: [...lists(definitions.permutations.inputs[0], 173), ...lists(definitions.permutations.inputs[0], 179)].map((items) => ({ items })),
+    answer: ({ items }) => indexOrders(items.length).map((order) => bracketed(order.map((index) => items[index]))),
+    mostSteps: ({ items }) => 3 * [1, 2, 5, 16][items.length],
+  },
+  'n-queens': {
+    inputs: everyInput(definitions['n-queens']),
+    exhaustive: true,
+    answer: ({ n, mode }) => {
+      const solutions = queenSolutions(n)
+      if (mode === 'first') return [solutions.length > 0 ? `Queens in columns ${solutions[0].join(' ')}` : 'No way to place them']
+      return [...solutions.map((columns) => `Queens in columns ${columns.join(' ')}`), `${solutions.length} ${solutions.length === 1 ? 'way' : 'ways'}`]
+    },
+    mostSteps: () => 60,
+  },
 }
 
 /** Freezes an input all the way down, so a tracer that changed it would throw. */
-const frozen = (input) => Object.freeze(Object.fromEntries(Object.entries(input).map(([name, value]) => [name, Array.isArray(value) ? Object.freeze([...value]) : value])))
+const deepFreeze = (value) => (Array.isArray(value) ? Object.freeze(value.map(deepFreeze)) : value)
+const frozen = (input) => Object.freeze(Object.fromEntries(Object.entries(input).map(([name, value]) => [name, deepFreeze(value)])))
 
 describe('the visualizer registry', () => {
   it('finds every visualizer the lessons use', () => {
@@ -251,6 +432,8 @@ describe('the visualizer registry', () => {
       'builtin-sort',
       'counting-sort',
       'dynamic-push',
+      'factorial',
+      'fibonacci',
       'function-call',
       'grade-branch',
       'grid-walk',
@@ -259,7 +442,13 @@ describe('the visualizer registry', () => {
       'largest-bug',
       'largest-steps',
       'linear-search',
+      'maze',
       'merge-sort',
+      'missing-base-case',
+      'n-queens',
+      'open-dolls',
+      'permutations',
+      'power',
       'quick-sort',
       'reverse-memory',
       'search-cases',
@@ -269,6 +458,8 @@ describe('the visualizer registry', () => {
       'string-building',
       'string-edit',
       'string-ops',
+      'subsets',
+      'sum-list',
       'sum-loop',
     ])
   })
@@ -296,7 +487,7 @@ describe.each(tracerIds.map((id) => [id, definitions[id], cases[id]]))('visualiz
     it('says what it shows and which pictures to draw', () => {
       expect(definition.title.length).toBeGreaterThan(10)
       expect(definition.views.length).toBeGreaterThan(0)
-      for (const view of definition.views) expect(['array', 'bars', 'grid', 'string', 'variables', 'memory']).toContain(view)
+      for (const view of definition.views) expect(['array', 'bars', 'grid', 'string', 'variables', 'memory', 'calls', 'tree', 'choices', 'board']).toContain(view)
     })
 
     it('describes every input with a label, limits and a hint that states them', () => {
@@ -343,7 +534,9 @@ describe.each(tracerIds.map((id) => [id, definitions[id], cases[id]]))('visualiz
 
   describe(`its traces, over ${inputs.length} inputs`, () => {
     it('is being tested on plenty of inputs, including the smallest and the largest allowed', () => {
-      expect(inputs.length).toBeGreaterThan(40)
+      // A visualizer that allows only a few inputs is tested on every one of them.
+      if (check.exhaustive) expect(inputs.length).toBe(inputCount(definition))
+      else expect(inputs.length).toBeGreaterThan(40)
       for (const input of inputs) expect(inputProblem(definition.inputs, input), JSON.stringify(input)).toBeNull()
     })
 
@@ -445,6 +638,12 @@ describe.each(tracerIds.map((id) => [id, definitions[id], cases[id]]))('visualiz
           const { printed, error } = runProgram(trace.code)
 
           expect(trace.language).toBe('javascript')
+          if (check.stopsEarly?.(input)) {
+            // Code shown failing on purpose: it really fails, and the trace shows how its output begins.
+            expect(error?.name, JSON.stringify(input)).toBe('RangeError')
+            expect(printed.slice(0, trace.steps.at(-1).printed.length), JSON.stringify(input)).toEqual(trace.steps.at(-1).printed)
+            continue
+          }
           expect(error, JSON.stringify(input)).toBeNull()
           expect(trace.steps.at(-1).printed, JSON.stringify(input)).toEqual(printed)
         }

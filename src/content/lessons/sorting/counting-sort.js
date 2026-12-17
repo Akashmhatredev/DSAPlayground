@@ -30,7 +30,7 @@ export default {
 
   analogy: [
     'A teacher has thirty tests to sort by grade, and every grade is from 1 to 5. She does not compare tests with each other at all. She puts five empty trays on the desk, labelled 1 to 5, and drops each test into the tray for its grade, in the order the tests come.',
-    'Then she stacks the trays in order: everything from tray 1, then tray 2, up to tray 5. The pile is sorted. She looked at each test once to drop it in, and once more to stack it. With thirty tests or three thousand, it is two looks per test plus the five trays.',
+    'Then she empties the trays in order onto one pile: everything from tray 1, then tray 2, up to tray 5. The pile is sorted. She looked at each test once to drop it in, and once more to move it to the pile. With thirty tests or three thousand, it is two looks per test plus the five trays.',
     'Within each tray the tests are still in the order they arrived, so two pupils with the same grade stay in their original order. And the method only works because she knew the grades were 1 to 5: with marks from 0 to a million, she would need a million trays.',
   ],
 

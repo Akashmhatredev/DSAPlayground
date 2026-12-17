@@ -76,6 +76,7 @@ const related = computed(() =>
           :key="exercise.id"
           :exercise="exercise"
           :number="index + 1"
+          :lesson-id="lesson.id"
         />
       </div>
     </LessonPart>

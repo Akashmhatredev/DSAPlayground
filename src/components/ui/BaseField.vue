@@ -5,7 +5,7 @@ import BaseIcon from './BaseIcon.vue'
 const props = defineProps({
   /** The visible name of the field. Every field has one. */
   label: { type: String, required: true },
-  /** text, number, search and so on for a typed input; "select" or "range" for those controls. */
+  /** text, number, search and so on for a typed input; "select", "range" or "textarea" for those controls. */
   type: { type: String, default: 'text' },
   /** Choices for a select: [{ value: 'fast', label: 'Fast' }, ...]. */
   options: { type: Array, default: () => [] },
@@ -19,6 +19,10 @@ const props = defineProps({
   placeholder: { type: String, default: undefined },
   disabled: { type: Boolean, default: false },
   required: { type: Boolean, default: false },
+  /** For a textarea: how many lines tall it starts. */
+  rows: { type: Number, default: 3 },
+  /** Turns off the browser's spelling and autocorrection, for fields that hold code or values. */
+  code: { type: Boolean, default: false },
 })
 
 const model = defineModel({ type: [String, Number], default: '' })
@@ -38,6 +42,7 @@ const shared = computed(() => ({
   required: props.required,
   'aria-invalid': props.error ? 'true' : undefined,
   'aria-describedby': describedBy.value,
+  ...(props.code ? { spellcheck: 'false', autocapitalize: 'off', autocomplete: 'off', autocorrect: 'off' } : {}),
 }))
 
 function update(event) {
@@ -72,6 +77,16 @@ function update(event) {
       :min="min"
       :max="max"
       :step="step"
+      @input="update"
+    />
+
+    <textarea
+      v-else-if="type === 'textarea'"
+      class="field-control field-textarea"
+      v-bind="shared"
+      :value="model"
+      :rows="rows"
+      :placeholder="placeholder"
       @input="update"
     />
 
@@ -128,6 +143,11 @@ function update(event) {
   color: var(--text);
   font-family: var(--font-mono);
   font-size: var(--font-size-base);
+}
+
+.field-textarea {
+  resize: vertical;
+  line-height: var(--leading-code);
 }
 
 .field-control::placeholder {
