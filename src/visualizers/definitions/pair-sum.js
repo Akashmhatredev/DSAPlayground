@@ -155,7 +155,9 @@ export default {
   ],
   random: () => {
     const numbers = sortedRandom()
-    return { numbers, target: numbers[0] + numbers.at(-1) + randomInteger(-6, 6), method: Math.random() < 0.6 ? 'pointers' : 'pairs' }
+    // Near the sum of the ends, so that a pair is often there, and never outside the target's limits.
+    const target = Math.min(198, Math.max(0, numbers[0] + numbers.at(-1) + randomInteger(-6, 6)))
+    return { numbers, target, method: Math.random() < 0.6 ? 'pointers' : 'pairs' }
   },
   complexity: {
     time: 'Two pointers: each sum rules out a number for good, so at most n − 1 sums. Brute force: up to n × (n − 1) ÷ 2 sums.',

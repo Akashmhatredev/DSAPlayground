@@ -331,7 +331,7 @@ console.log(allOrders('abc'))
         'Sort the letters, and in each call skip a letter if it equals the letter just before it and that earlier equal letter is not currently used, so that equal letters are always placed in their original order. Or, in each call, keep the letters already tried in this place and skip a repeat. Either way, equal letters never start two identical branches.',
       approach: 'Find where the repeats come from: the same letter value tried twice in the same place.',
       steps: [
-        'Repeats happen when two equal letters are each tried in the same place, starting two identical subtrees.',
+        'Repeats happen when two equal letters are each tried in the same place, starting two identical branches of the tree.',
         'In each call, remember which letter values have already been tried in this place.',
         'Skip a letter whose value is already in that set.',
         'Each different arrangement is now reached by exactly one path.',

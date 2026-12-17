@@ -42,6 +42,9 @@ describe('createRecorder', () => {
       queue: null,
       tables: [],
       maps: [],
+      bintree: null,
+      heap: null,
+      trie: null,
       printed: [],
     })
   })

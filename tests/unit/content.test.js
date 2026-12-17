@@ -116,11 +116,25 @@ describe('the lessons as a whole', () => {
     expect(ids.indexOf('searching-on-the-answer')).toBeLessThan(ids.indexOf('backtracking-intro'))
   })
 
+  it('teaches trees, binary search trees, heaps and tries in this order, after backtracking', () => {
+    const order = (id) => modules.find((module) => module.id === id).lessons.map((lesson) => lesson.id)
+
+    expect(order('trees')).toEqual(['trees-intro', 'binary-trees', 'tree-traversals-depth-first', 'tree-traversal-level-order', 'tree-height-and-depth'])
+    expect(order('binary-search-trees')).toEqual(['binary-search-trees-intro', 'bst-insert-and-search', 'bst-delete', 'balanced-trees', 'lowest-common-ancestor'])
+    expect(order('heaps')).toEqual(['heaps-intro', 'heap-as-an-array', 'heap-insert-and-extract', 'building-a-heap', 'heap-sort', 'priority-queues'])
+    expect(order('tries')).toEqual(['tries-intro', 'trie-operations'])
+    const ids = inOrder.map((lesson) => lesson.id)
+    expect(ids.indexOf('n-queens')).toBeLessThan(ids.indexOf('trees-intro'))
+  })
+
   it('carries each module’s everyday picture through its lessons', () => {
     const pictures = {
       'linked-lists': ['treasure', 'clue'],
       'stacks-and-queues': ['plate', 'line', 'queue at', 'counter'],
       hashing: ['coat', 'ticket', 'hook'],
+      trees: ['family', 'folder'],
+      heaps: ['hospital', 'urgent', 'patient'],
+      tries: ['autocomplete', 'phone', 'typ'],
     }
     for (const [moduleId, words] of Object.entries(pictures)) {
       for (const { id } of modules.find((module) => module.id === moduleId).lessons) {

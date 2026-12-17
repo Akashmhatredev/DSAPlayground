@@ -28,6 +28,11 @@ import { lineFinder } from '../codeLines'
 import { parseField } from '../inputs'
 import { LIST_OPERATIONS, ListPicture, listOperationById, listOperationTrace, listText, plural, workInWords } from '../listOps'
 import { createRecorder, formatValue } from '../trace'
+import bstDelete from '../definitions/bst-delete'
+import bstInsert from '../definitions/bst-insert'
+import bstSearch from '../definitions/bst-search'
+import { heapCommandTrace } from '../heapOps'
+import { buildBST, heightOf, inOrder, pictureOfBST } from '../treeOps'
 
 /** A picture of the structure as it is, drawn by the same views as a run: one recorded step's snapshot. */
 function snapshotOf(field, value) {
@@ -488,5 +493,238 @@ export const hashLab = {
 }
 
 
+// ------------------------------------------------------------ binary search tree
+
+const BST_OPERATIONS = [
+  { id: 'insert', label: 'Insert a value', needs: ['value'], growth: 'linear', theirGrowth: 'linear', cost: 'Follow one path down to an empty place: one look per level. A long thin tree makes the path as long as the tree.' },
+  { id: 'remove', label: 'Remove a value', needs: ['value'], growth: 'linear', theirGrowth: 'linear', cost: 'Follow the path to the value, and for two children on down to the next bigger value. Nothing else moves.' },
+  { id: 'search', label: 'Search for a value', needs: ['value'], growth: 'linear', theirGrowth: 'logarithmic', cost: 'One look per level on the path down.' },
+]
+const BST_IDS = BST_OPERATIONS.map((operation) => operation.id)
+
+/** The values of a tree in pre-order. Inserting them in this order into an empty tree builds the very same tree. */
+function preOrder(root) {
+  const values = []
+  const stack = root ? [root] : []
+  while (stack.length) {
+    const node = stack.pop()
+    values.push(node.value)
+    if (node.right) stack.push(node.right)
+    if (node.left) stack.push(node.left)
+  }
+  return values
+}
+
+/**
+ * The nodes looked at on the way down to a value, and, when `successor` is
+ * set and the value's node has two children, on down to the next bigger
+ * value, as removing it does.
+ */
+function pathLength(root, value, successor = false) {
+  let looks = 0
+  let node = root
+  while (node) {
+    looks += 1
+    if (node.value === value) break
+    node = value < node.value ? node.left : node.right
+  }
+  if (successor && node && node.left && node.right) {
+    for (let next = node.right; next; next = next.left) looks += 1
+  }
+  return looks
+}
+
+/** The same job on a sorted array, run for real: binary search for the place, then shift to insert or remove. */
+export function sortedArrayWork(values, id, value) {
+  const items = [...values].sort((a, b) => a - b)
+  let looks = 0
+  let low = 0
+  let high = items.length
+  while (low < high) {
+    const middle = Math.floor((low + high) / 2)
+    looks += 1
+    if (items[middle] < value) low = middle + 1
+    else high = middle
+  }
+  const present = low < items.length && items[low] === value
+  let moved = 0
+  if (id === 'insert' && !present) {
+    for (let i = items.length; i > low; i--) {
+      items[i] = items[i - 1]
+      moved += 1
+    }
+    items[low] = value
+  } else if (id === 'remove' && present) {
+    for (let i = low; i < items.length - 1; i++) {
+      items[i] = items[i + 1]
+      moved += 1
+    }
+    items.pop()
+  }
+  return { items, steps: looks + moved, words: stepWords(moved, looks) }
+}
+
+export const bstLab = {
+  id: 'bst-lab',
+  title: 'The tree builder',
+  noun: 'tree',
+  ours: 'Binary search tree',
+  theirs: 'Sorted array',
+  views: ['bintree', 'variables'],
+  space: 'One new node at most, and a variable to walk with.',
+  defaults: Object.freeze({ start: [8, 3, 10, 1, 6, 14], operations: BST_IDS, operation: 'insert' }),
+  problem(settings) {
+    return commonProblem(settings, this.defaults, BST_IDS, numbersProblem)
+  },
+  startField: {
+    label: 'Your tree, built from these values in order',
+    hint: `Up to ${LAB_LIMIT} whole numbers from 0 to 99, separated by commas, inserted in this order. Try them sorted to see a long thin tree.`,
+    parse: (text) => parseField(numbersField('tree'), text),
+    format: (value) => value.join(', '),
+  },
+  argumentFields: { value: VALUE },
+  // Ready-made starts: the same seven values make a bushy tree or a long thin line.
+  presets: [
+    { label: 'A bushy tree', start: [4, 2, 6, 1, 3, 5, 7] },
+    { label: 'Sorted values: a long thin line', start: [1, 2, 3, 4, 5, 6, 7] },
+    { label: 'A mixed order', start: [5, 2, 7, 1, 4, 6, 3] },
+  ],
+  offered: (ids) => BST_OPERATIONS.filter((operation) => ids.includes(operation.id)),
+  // The tree is kept as its values in pre-order, which rebuild exactly this tree.
+  initial: (settings) => preOrder(buildBST(settings.start).root),
+  contents: (values) => {
+    const { root } = buildBST(values)
+    return values.length ? `${inOrder(root).join(' ')} in order, height ${heightOf(root)}` : 'empty'
+  },
+  size: (values) => values.length,
+  picture(values) {
+    const { root, picture } = pictureOfBST(values, 'your tree')
+    return { view: 'bintree', props: { tree: snapshotOf('bintree', picture.snapshot(root, { pointers: { root } })) } }
+  },
+  run(values, id, args) {
+    const operation = BST_OPERATIONS.find((candidate) => candidate.id === id)
+    const value = args.value
+    const label = `${operation.label}: ${value}`
+    const { root } = buildBST(values)
+    const present = values.includes(value)
+    if (id === 'insert' && !present && values.length >= LAB_LIMIT) return { trace: null, state: values, entry: { ...limitEntry(label, values.length, 'tree'), growth: operation.growth, theirGrowth: operation.theirGrowth } }
+    const definition = { insert: bstInsert, remove: bstDelete, search: bstSearch }[id]
+    const trace = definition.trace(id === 'search' ? { values, target: value } : { values, value })
+    let after = values
+    if (id === 'insert' && !present) after = [...values, value]
+    if (id === 'remove' && present) {
+      // The tree as remove leaves it: rebuilt from the trace's last picture, read back in pre-order.
+      const last = trace.steps.at(-1).bintree
+      const byId = new Map(last.nodes.map((node) => [node.id, node]))
+      const order = []
+      const stack = last.root ? [last.root] : []
+      while (stack.length) {
+        const node = byId.get(stack.pop())
+        order.push(node.value)
+        if (node.right) stack.push(node.right)
+        if (node.left) stack.push(node.left)
+      }
+      after = order
+    }
+    const looks = pathLength(root, value, id === 'remove')
+    const ours = id === 'insert' && !present ? looks + 1 : looks
+    const theirs = sortedArrayWork(values, id, value)
+    const refused = id === 'remove' && !present ? `${value} is not in the tree, so there is nothing to remove.` : id === 'insert' && present ? `${value} is already in the tree; a binary search tree keeps each value once.` : null
+    return {
+      trace,
+      state: after,
+      entry: {
+        label,
+        size: values.length,
+        ours: { steps: ours, words: `${plural(looks, 'node')} looked at${id === 'insert' && !present ? ', 1 link changed' : ''}` },
+        theirs: { steps: theirs.steps, words: theirs.words },
+        growth: operation.growth,
+        theirGrowth: operation.theirGrowth,
+        refused,
+      },
+    }
+  },
+}
+
+// ------------------------------------------------------------ heap
+
+const HEAP_OPERATIONS = [
+  { id: 'insert', label: 'Insert', needs: ['value'], growth: 'logarithmic', theirGrowth: 'constant', cost: 'Add at the end, then swap it up past each parent it belongs above: at most one swap per level, about log₂ n.' },
+  { id: 'extract', label: 'Take the smallest', needs: [], growth: 'logarithmic', theirGrowth: 'linear', cost: 'The smallest is on top. Move the last value up there and swap it down: at most one swap per level, about log₂ n.' },
+  { id: 'peek', label: 'Read the smallest', needs: [], growth: 'constant', theirGrowth: 'linear', cost: 'The smallest is always at position 0: one step.' },
+]
+const HEAP_IDS = HEAP_OPERATIONS.map((operation) => operation.id)
+
+/** The same jobs on an array in no order, run for real: add to the end, or look through every value for the smallest. */
+export function unsortedArrayWork(values, id, value) {
+  const items = [...values]
+  if (id === 'insert') {
+    items.push(value)
+    return { items, steps: 1, words: '1 step' }
+  }
+  if (items.length === 0) return { items, steps: 0, words: 'nothing to do' }
+  let smallest = 0
+  let looks = 1
+  for (let i = 1; i < items.length; i++) {
+    looks += 1
+    if (items[i] < items[smallest]) smallest = i
+  }
+  if (id === 'extract') {
+    items[smallest] = items[items.length - 1]
+    items.pop()
+    return { items, steps: looks + 1, words: `${plural(looks, 'look')} and 1 move` }
+  }
+  return { items, steps: looks, words: plural(looks, 'look') }
+}
+
+export const heapLab = {
+  id: 'heap-lab',
+  title: 'The heap lab',
+  noun: 'heap',
+  ours: 'Heap',
+  theirs: 'Array in no order',
+  views: ['heap'],
+  space: 'The array itself; sifting needs a position or two.',
+  defaults: Object.freeze({ start: [2, 5, 3, 9, 7], operations: HEAP_IDS, operation: 'extract' }),
+  problem(settings) {
+    return commonProblem(settings, this.defaults, HEAP_IDS, numbersProblem)
+  },
+  startField: {
+    label: 'Your heap, made from these values',
+    hint: `Up to ${LAB_LIMIT} whole numbers from 0 to 99, separated by commas. They are put in heap order, smallest on top.`,
+    parse: (text) => parseField(numbersField('heap'), text),
+    format: (value) => value.join(', '),
+  },
+  argumentFields: { value: VALUE },
+  offered: (ids) => HEAP_OPERATIONS.filter((operation) => ids.includes(operation.id)),
+  // The values are inserted one at a time, as the heap lessons do.
+  initial: (settings) => settings.start.reduce((built, value) => heapCommandTrace(built, 'min', 'insert', value).heap, []),
+  contents: (heap) => (heap.length ? `${formatValue(heap)}, ${heap[0]} on top` : 'empty'),
+  size: (heap) => heap.length,
+  picture: (heap) => ({ view: 'heap', props: { heap: snapshotOf('heap', { name: 'your heap', kind: 'min', items: heap }) } }),
+  run(heap, id, args) {
+    const operation = HEAP_OPERATIONS.find((candidate) => candidate.id === id)
+    const label = id === 'insert' ? `Insert ${args.value}` : operation.label
+    if (id === 'insert' && heap.length >= LAB_LIMIT) return { trace: null, state: heap, entry: { ...limitEntry(label, heap.length, 'heap'), growth: operation.growth, theirGrowth: operation.theirGrowth } }
+    const outcome = heapCommandTrace(heap, 'min', id, args.value)
+    const empty = id !== 'insert' && heap.length === 0
+    const theirs = unsortedArrayWork(heap, id, args.value)
+    const work = outcome.counts.compared + outcome.counts.swapped
+    return {
+      trace: outcome.trace,
+      state: outcome.heap,
+      entry: {
+        label,
+        size: heap.length,
+        ours: { steps: empty ? 0 : id === 'peek' ? 1 : 1 + work, words: empty ? 'refused' : id === 'peek' ? '1 step' : `1 step, ${plural(outcome.counts.compared, 'comparison')} and ${plural(outcome.counts.swapped, 'swap')}` },
+        theirs: { steps: theirs.steps, words: theirs.words },
+        growth: operation.growth,
+        theirGrowth: operation.theirGrowth,
+        refused: empty ? 'The heap is empty, so there is nothing to take or read.' : null,
+      },
+    }
+  },
+}
+
 /** Every lab, by id. */
-export const LABS = Object.freeze({ 'linked-list-lab': linkedListLab, 'stack-lab': stackLab, 'queue-lab': queueLab, 'hash-lab': hashLab })
+export const LABS = Object.freeze({ 'linked-list-lab': linkedListLab, 'stack-lab': stackLab, 'queue-lab': queueLab, 'hash-lab': hashLab, 'bst-lab': bstLab, 'heap-lab': heapLab })

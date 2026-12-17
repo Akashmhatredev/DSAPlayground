@@ -34,6 +34,8 @@ const VIEWS = {
   stack: defineAsyncComponent(() => import('../views/StackView.vue')),
   queue: defineAsyncComponent(() => import('../views/QueueView.vue')),
   table: defineAsyncComponent(() => import('../views/HashTableView.vue')),
+  bintree: defineAsyncComponent(() => import('../views/TreeView.vue')),
+  heap: defineAsyncComponent(() => import('../views/HeapView.vue')),
 }
 
 const current = ref({ ...props.settings })
@@ -72,6 +74,13 @@ function startAgain() {
   report.value = null
   history.value = []
 }
+
+/** A ready-made start (the model's presets), used as if it had been typed. */
+function usePreset(start) {
+  startText.value = props.model.startField.format(start)
+  useStart()
+}
+const isCurrentStart = (start) => JSON.stringify(start) === JSON.stringify(current.value.start)
 
 /** Uses the starting contents typed, and any settings changed: the lab starts again from them. */
 function useStart() {
@@ -144,6 +153,14 @@ async function run() {
       <div class="lab-row">
         <BaseField v-model="startText" class="lab-wide" :label="model.startField.label" :hint="model.startField.hint" :error="startError" />
         <BaseButton type="submit" size="sm">Start from this</BaseButton>
+      </div>
+      <div v-if="model.presets" class="lab-presets">
+        <p class="lab-presets-title label">Or start from one of these</p>
+        <div class="cluster">
+          <BaseButton v-for="preset in model.presets" :key="preset.label" size="sm" :pressed="isCurrentStart(preset.start)" @click="usePreset(preset.start)">
+            {{ preset.label }}
+          </BaseButton>
+        </div>
       </div>
     </form>
 
@@ -259,6 +276,11 @@ async function run() {
 
 .lab-wide {
   flex: 1 1 16rem;
+}
+
+.lab-presets-title {
+  margin: 0 0 var(--space-2);
+  color: var(--text-soft);
 }
 
 .lab-setting {

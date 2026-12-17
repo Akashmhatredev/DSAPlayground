@@ -1,4 +1,4 @@
-// The sorts and searches of step 9, checked against the truth: every sort
+// The sorts and searches of step 9, and heap sort (step 12), checked against the truth: every sort
 // against JavaScript's own, its stability, its counts against the formulas,
 // the searches against indexOf, the arrangements, the offer to put a list in
 // order, and the comparison of two sorts kept in step by their work.
@@ -9,10 +9,14 @@ import linearSearch from '@/visualizers/definitions/linear-search'
 import { ARRANGEMENT_IDS, arrange } from '@/visualizers/arrangements'
 import { BIG_SIZES, COMPARE_DEFAULTS, bigTable, compareRun, describeRace, framesOf, seeded, sideAt, workOf } from '@/visualizers/explorers/compareModel'
 import { parseField, parseInput } from '@/visualizers/inputs'
-import { SORT_IDS, SORTS, countsInWords, equalOrder, equalOrderText, runSort, sortById, sortCode, sortTrace, tagged } from '@/visualizers/sorts'
+import { HEAP_SORT, SORT_IDS, SORTS, countsInWords, equalOrder, equalOrderText, runSort, sortById, sortCode, sortTrace, tagged } from '@/visualizers/sorts'
 import { runProgram } from './content/runner'
 
 const ascending = (numbers) => [...numbers].sort((a, b) => a - b)
+// Heap sort is checked like the six, though it is kept out of SORTS: the sorting
+// module's lessons, which compare the six, come before the word "heap".
+const EVERY_ID = [...SORT_IDS, HEAP_SORT.id]
+const EVERY_SORT = [...SORTS, HEAP_SORT]
 
 /** Arrays to sort: the awkward ones by hand, then many repeatable random ones. */
 function arraysToSort(largest) {
@@ -35,14 +39,14 @@ describe('the sorts', () => {
     expect(sortById('bogo')).toBeNull()
   })
 
-  it.each(SORT_IDS.map((id) => [id]))('"%s" sorts exactly as JavaScript’s own sort does, on every array tried', (id) => {
+  it.each(EVERY_ID.map((id) => [id]))('"%s" sorts exactly as JavaScript’s own sort does, on every array tried', (id) => {
     const largest = id === 'counting' ? 9 : 99
     for (const numbers of arraysToSort(largest)) {
       expect(runSort(id, numbers, { largest }).values, JSON.stringify(numbers)).toEqual(ascending(numbers))
     }
   })
 
-  it.each(SORT_IDS.map((id) => [id]))('"%s" leaves the array it was given untouched', (id) => {
+  it.each(EVERY_ID.map((id) => [id]))('"%s" leaves the array it was given untouched', (id) => {
     const numbers = Object.freeze([5, 3, 9, 3, 1])
     expect(() => runSort(id, numbers)).not.toThrow()
     expect(numbers).toEqual([5, 3, 9, 3, 1])
@@ -54,7 +58,7 @@ describe('the sorts', () => {
     }
   })
 
-  it.each(SORTS.filter((sort) => !sort.stable).map((sort) => [sort.id]))('"%s" is not stable: some array changes the order of equal values', (id) => {
+  it.each(EVERY_SORT.filter((sort) => !sort.stable).map((sort) => [sort.id]))('"%s" is not stable: some array changes the order of equal values', (id) => {
     const broken = arraysToSort(5).find((numbers) => !equalOrder(runSort(id, numbers).items).kept)
     expect(broken).toBeDefined()
   })
@@ -103,7 +107,7 @@ describe('the sorts', () => {
 })
 
 describe('sortTrace', () => {
-  it.each(SORT_IDS.map((id) => [id]))('"%s": the code it shows really runs and prints the sorted array', (id) => {
+  it.each(EVERY_ID.map((id) => [id]))('"%s": the code it shows really runs and prints the sorted array', (id) => {
     for (const numbers of [[5, 1, 4, 2, 8], [3, 3, 1], [9], [8, 7, 6, 5, 4, 3, 2, 1]]) {
       const trace = sortTrace(id, numbers)
       const { printed, error } = runProgram(trace.code)
@@ -114,7 +118,7 @@ describe('sortTrace', () => {
     }
   })
 
-  it.each(SORT_IDS.map((id) => [id]))('"%s": its running counts only ever grow, and end at the counts of the run', (id) => {
+  it.each(EVERY_ID.map((id) => [id]))('"%s": its running counts only ever grow, and end at the counts of the run', (id) => {
     const numbers = [7, 2, 9, 4, 3, 8, 5, 2]
     const trace = sortTrace(id, numbers)
     const works = trace.steps.map((step) => workOf(step.counts))
@@ -158,6 +162,30 @@ describe('sortTrace', () => {
   it('writes the learner’s numbers and counting sort’s range into the code', () => {
     expect(sortCode('bubble', [4, 2])).toMatch(/^const items = \[4, 2\]\n/)
     expect(sortCode('counting', [4, 2], { largest: 20 })).toContain('const largest = 20')
+  })
+})
+
+describe('heap sort', () => {
+  it('is kept apart from the six sorts the sorting module teaches, and found by its id', () => {
+    expect(SORT_IDS).not.toContain('heap')
+    expect(sortById('heap')).toBe(HEAP_SORT)
+    expect(HEAP_SORT.stable).toBe(false)
+  })
+
+  it('never makes more than 2 comparisons per level per sift: within 2n log₂ n + 2n', () => {
+    for (let size = 1; size <= 64; size += 1) {
+      const numbers = Array.from({ length: size }, (unused, index) => (index * 37) % 101)
+      const { comparisons } = runSort('heap', numbers).counts
+      expect(comparisons, `${size}`).toBeLessThanOrEqual(2 * size * Math.ceil(Math.log2(size + 1)) + 2 * size)
+    }
+  })
+
+  it('records the heap beside the bars in every step, and its size shrinks as the sorted end grows', () => {
+    const trace = sortTrace('heap', [40, 70, 20, 90, 10, 60])
+    const sizes = trace.steps.map((step) => step.heap?.size)
+    expect(sizes.every((size) => typeof size === 'number')).toBe(true)
+    expect(sizes).toEqual([...sizes].sort((a, b) => b - a))
+    expect(sizes.at(-1)).toBeLessThanOrEqual(1)
   })
 })
 
