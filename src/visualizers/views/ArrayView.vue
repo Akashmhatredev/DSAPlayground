@@ -7,7 +7,7 @@ import { formatValue } from '../trace'
 const props = defineProps({
   /**
    * A step's array: { name, cells: [{ index, value, state }], pointers: [{ name, index }],
-   * capacity, moves: [{ from, to }], outside }. See trace.js.
+   * capacity, moves: [{ from, to }], outside, window, totals }. See trace.js.
    */
   array: { type: Object, required: true },
 })
@@ -35,6 +35,19 @@ const places = computed(() => {
 })
 
 const movedFrom = (index) => moves.value.find((move) => move.to === index)?.from
+
+// A window is a bracket over a stretch of cells. Running totals are a second
+// row with one more entry than the cells, each drawn on the boundary before the
+// cell of the same number, so every cell is given the same width.
+const bracket = computed(() => props.array.window ?? null)
+const totals = computed(() => props.array.totals ?? null)
+const inWindow = (index) => bracket.value !== null && index >= bracket.value.from && index <= bracket.value.to
+const windowClasses = (index) =>
+  inWindow(index) ? ['in-window', { 'window-start': index === bracket.value.from, 'window-end': index === bracket.value.to }] : []
+const widest = computed(() =>
+  Math.max(2, ...props.array.cells.map((cell) => formatValue(cell.value).length), ...(totals.value?.cells ?? []).map((cell) => formatValue(cell.value).length)),
+)
+const sizing = computed(() => (totals.value ? { '--cell-width': `max(var(--size-control), calc(${widest.value}ch + 1.25rem))` } : {}))
 const pointersAt = (index) => props.array.pointers.filter((pointer) => pointer.index === index)
 
 // A position that was asked for and does not exist is drawn as a dashed ghost,
@@ -70,6 +83,15 @@ const description = computed(() => {
   if (ghost.value) {
     const pointing = pointersAt(ghost.value.index).map((pointer) => pointer.name)
     parts.push(`Position ${ghost.value.index} was asked for, and it does not exist${pointing.length ? `: ${listInWords(pointing)} points there` : ''}.`)
+  }
+
+  if (bracket.value) {
+    const { from, to, label } = bracket.value
+    parts.push(to < from ? `The ${label} is empty, before position ${from}.` : from === to ? `The ${label} covers position ${from}.` : `The ${label} covers positions ${from} to ${to}.`)
+  }
+  if (totals.value) {
+    const entries = totals.value.cells.map((cell) => `${formatValue(cell.value)}${words[cell.state] ? ` (${words[cell.state]})` : ''}`)
+    parts.push(`Running totals ${totals.value.name}, one on each boundary from before position 0 to after the last: ${entries.join(', ')}.`)
   }
   return parts.join(' ')
 })
@@ -132,10 +154,10 @@ onBeforeUnmount(() => {
 
     <!-- A long list scrolls inside its own box, which can be scrolled with the keyboard. -->
     <div class="array-scroll" tabindex="0" role="region" :aria-label="`The list ${array.name}`">
-      <div class="array-picture" role="img" :aria-label="description">
+      <div class="array-picture" :class="{ 'has-totals': totals }" :style="sizing" role="img" :aria-label="description">
         <p v-if="places.length === 0 && !ghost" class="array-empty mono">empty: no items</p>
 
-        <ol v-else class="cells">
+        <ol v-else class="cells" :class="{ 'has-window': bracket }">
           <li v-if="ghost && ghost.before" class="cell is-outside" :data-place="ghost.index">
             <span class="cell-box">?</span>
             <span class="cell-index mono">{{ ghost.index }}</span>
@@ -150,9 +172,10 @@ onBeforeUnmount(() => {
             v-for="place in places"
             :key="place.index"
             class="cell"
-            :class="[`is-${place.state}`, { 'is-empty': place.empty, 'is-moved': movedFrom(place.index) !== undefined }]"
+            :class="[`is-${place.state}`, { 'is-empty': place.empty, 'is-moved': movedFrom(place.index) !== undefined }, ...windowClasses(place.index)]"
             :data-place="place.index"
           >
+            <span v-if="bracket" class="cell-bracket mono" aria-hidden="true"><span v-if="place.index === bracket.from" class="bracket-label">{{ bracket.label }}</span></span>
             <span class="cell-move mono" aria-hidden="true">
               <template v-if="movedFrom(place.index) !== undefined">
                 {{ movedFrom(place.index) < place.index ? '→' : '←' }} from {{ movedFrom(place.index) }}
@@ -179,6 +202,16 @@ onBeforeUnmount(() => {
             </span>
           </li>
         </ol>
+
+        <template v-if="totals">
+          <p class="totals-name label" aria-hidden="true">{{ totals.name }}: running totals, on the boundaries</p>
+          <ol class="totals" aria-hidden="true">
+            <li v-for="cell in totals.cells" :key="cell.index" class="total" :class="`is-${cell.state}`">
+              <span class="total-box mono">{{ formatValue(cell.value) }}</span>
+              <span class="cell-index mono">{{ cell.index }}</span>
+            </li>
+          </ol>
+        </template>
       </div>
     </div>
 
@@ -340,6 +373,115 @@ onBeforeUnmount(() => {
   background: var(--surface-inverse);
   color: var(--text-inverse);
   white-space: nowrap;
+}
+
+/* A window: a bracket over the cells it covers, with its name over the first. */
+.cell-bracket {
+  position: relative;
+  align-self: stretch;
+  min-block-size: var(--space-4);
+  /* Every strip has the line's thickness, drawn only inside the window, so all the boxes stay level. */
+  border-block-start: var(--border-base) solid transparent;
+  color: var(--text-accent);
+  font-size: var(--font-size-xs);
+  font-weight: var(--weight-bold);
+  white-space: nowrap;
+}
+
+.in-window .cell-bracket {
+  border-block-start: var(--border-base) solid var(--text-accent);
+}
+
+/* The line carries on across the gap to the next cell in the window. */
+.in-window:not(.window-end) .cell-bracket {
+  margin-inline-end: calc(-1 * var(--space-2));
+}
+
+.window-start .cell-bracket {
+  border-inline-start: var(--border-base) solid var(--text-accent);
+}
+
+/* The window's name sits over its first box without widening it. */
+.bracket-label {
+  position: absolute;
+  inset-block-start: var(--space-1);
+  inset-inline-start: var(--space-1);
+  white-space: nowrap;
+}
+
+.window-end .cell-bracket {
+  border-inline-end: var(--border-base) solid var(--text-accent);
+}
+
+.in-window .cell-box {
+  outline: var(--border-thin) dashed var(--text-accent);
+  outline-offset: 2px;
+}
+
+/* With running totals, every cell has the same width, and the cells start half a place in, so each total sits on a boundary. */
+.has-totals .cell,
+.has-totals .cell-box,
+.total,
+.total-box {
+  inline-size: var(--cell-width);
+  min-inline-size: var(--cell-width);
+}
+
+.has-totals .cells {
+  padding-inline-start: calc((var(--cell-width) + var(--space-2)) / 2);
+}
+
+.totals-name {
+  margin: var(--space-3) 0 var(--space-1);
+  color: var(--text-soft);
+}
+
+.totals {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: var(--space-2);
+  inline-size: max-content;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* margin: 0 undoes the space the site puts between list items, which would push every box after the first down. */
+.total {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.total-box {
+  display: grid;
+  place-items: center;
+  min-block-size: 2.25rem;
+  border: var(--border-light);
+  border-style: dashed;
+  background: var(--surface-raised);
+  font-weight: var(--weight-bold);
+}
+
+.total.is-active .total-box {
+  border-style: solid;
+  background: var(--viz-active);
+  color: var(--viz-on-active);
+}
+
+.total.is-changed .total-box {
+  border-style: solid;
+  box-shadow: var(--shadow-sm);
+  background: var(--viz-found);
+  color: var(--viz-on-found);
+}
+
+.total.is-done .total-box {
+  border-style: solid;
+  background: var(--viz-done);
+  color: var(--viz-on-done);
 }
 
 .array-outside {

@@ -3,17 +3,25 @@
 // A visualizer describes each thing it needs as a FIELD:
 //
 //   { name, label, kind: 'number', min, max, hint? }
-//   { name, label, kind: 'number-list', min, max, minItems, maxItems, increasing?, hint? }
+//   { name, label, kind: 'number-list', min, max, minItems, maxItems, increasing?, repeats?, hint? }
 //       with `increasing: '<why>'`, the numbers must be in order, smallest
-//       first, each once. A list that is not is explained with that reason,
+//       first, each once (or, with `repeats: true`, equal numbers side by
+//       side are allowed). A list that is not is explained with that reason,
 //       and a fix is offered: the same numbers put in order. Nothing is put
 //       in order without the learner choosing the fix.
 //   { name, label, kind: 'choice', options: [{ value, label }], hint? }
 //   { name, label, kind: 'number-grid', min, max, maxRows, maxColumns, hint? }
 //       rows of numbers, the rows separated by a slash: 1 2 3 / 4 5 6
-//   { name, label, kind: 'text', minLength, maxLength, hint? }
+//   { name, label, kind: 'text', minLength, maxLength, characters?, hint? }
 //       letters and spaces only, so that the text can be written into code as
-//       it is. Spaces at either end are dropped; spaces inside are kept.
+//       it is. Spaces at either end are dropped; spaces inside are kept. With
+//       `characters: '()[]{}'`, only those characters are allowed instead.
+//   { name, label, kind: 'commands', commands: [{ name, takes?: ['number' | 'word'] }],
+//     min, max, wordLength, minItems, maxItems, hint? }
+//       a list of commands separated by commas, each a name and what it
+//       takes: push 4, pop, set cat 3. The value is [{ command, args }].
+//       Numbers are whole numbers from min to max; words are lower-case
+//       letters, 1 to wordLength of them.
 //
 // Numbers are whole numbers. The limits keep a run short enough to follow and
 // small enough to draw, and every message says what the limit is, so that a
@@ -57,13 +65,14 @@ function parseNumberList(field, text) {
 /** A list that must be in order, smallest first, each number once: explained, with a fix, when it is not. */
 function checkIncreasing(field, value) {
   const wrong = value.findIndex((number, index) => index > 0 && value[index - 1] > number)
-  const repeated = value.find((number, index) => value.indexOf(number) !== index)
+  const repeated = field.repeats ? undefined : value.find((number, index) => value.indexOf(number) !== index)
   if (wrong === -1 && repeated === undefined) return { value }
 
-  const fixed = [...new Set(value)].sort((a, b) => a - b)
+  const sorted = [...value].sort((a, b) => a - b)
+  const fixed = field.repeats ? sorted : [...new Set(sorted)]
   const problem = wrong !== -1 ? `here ${value[wrong - 1]} comes before ${value[wrong]}` : `here ${repeated} appears more than once`
   return {
-    error: `${field.increasing} The numbers must be in order, smallest first, each once, and ${problem}.`,
+    error: `${field.increasing} The numbers must be in order, smallest first${field.repeats ? '' : ', each once'}, and ${problem}.`,
     fix: { label: repeated === undefined ? 'Put them in order' : 'Put them in order, each once', value: fixed },
   }
 }
@@ -94,12 +103,64 @@ const LETTERS_AND_SPACES = /^[A-Za-z ]*$/
 function parseText(field, text) {
   const value = text.trim()
 
-  if (!LETTERS_AND_SPACES.test(value)) return { error: 'Use letters and spaces only.' }
+  if (field.characters) {
+    const stranger = [...value].find((char) => !field.characters.includes(char))
+    if (stranger !== undefined) return { error: `Use only these characters: ${[...field.characters].join(' ')}.` }
+  } else if (!LETTERS_AND_SPACES.test(value)) return { error: 'Use letters and spaces only.' }
   if (value.length < field.minLength) {
     return { error: field.minLength === 1 ? 'Type at least one letter.' : `Type at least ${field.minLength} letters.` }
   }
   if (value.length > field.maxLength) {
     return { error: field.maxLength === 1 ? 'Type a single letter.' : `Use at most ${field.maxLength} characters, so that every step stays easy to follow.` }
+  }
+  return { value }
+}
+
+const WORD = /^[a-z]+$/
+
+/** One argument of a command: a whole number or a lower-case word, within the field's limits. */
+function parseArgument(field, kind, text, command) {
+  if (kind === 'word') {
+    if (!WORD.test(text)) return { error: `${command} takes a word of lower-case letters, such as ${command} cat.` }
+    if (text.length > field.wordLength) return { error: `Use words of at most ${field.wordLength} letters.` }
+    return { value: text }
+  }
+  if (!WHOLE_NUMBER.test(text)) return { error: `${command} takes a whole number, such as ${command} 4.` }
+  const value = Number(text)
+  if (value < field.min || value > field.max) return { error: `Use numbers ${range(field)}.` }
+  return { value }
+}
+
+const example = (command) => [command.name, ...(command.takes ?? []).map((kind) => (kind === 'word' ? 'cat' : '4'))].join(' ')
+
+function parseCommands(field, text) {
+  const parts = text
+    .split(/[,\n]+/)
+    .map((part) => part.trim())
+    .filter(Boolean)
+  const names = field.commands.map((command) => command.name)
+
+  if (parts.length < field.minItems) {
+    return { error: field.minItems === 1 ? `Enter at least one command, such as ${example(field.commands[0])}.` : `Enter at least ${field.minItems} commands.` }
+  }
+  if (parts.length > field.maxItems) return { error: `Use at most ${field.maxItems} commands, so that every step stays easy to follow.` }
+
+  const value = []
+  for (const part of parts) {
+    const [name, ...given] = part.split(/\s+/)
+    const command = field.commands.find((candidate) => candidate.name === name)
+    if (!command) return { error: `"${name}" is not a command here. Use ${names.join(', ')}, separated by commas.` }
+    const takes = command.takes ?? []
+    if (given.length !== takes.length) {
+      return { error: takes.length === 0 ? `${name} takes nothing after it.` : `Write ${name} like this: ${example(command)}.` }
+    }
+    const args = []
+    for (const [position, kind] of takes.entries()) {
+      const parsed = parseArgument(field, kind, given[position], name)
+      if (parsed.error) return parsed
+      args.push(parsed.value)
+    }
+    value.push({ command: name, args })
   }
   return { value }
 }
@@ -115,6 +176,7 @@ export function parseField(field, text) {
   if (field.kind === 'choice') return parseChoice(field, typed)
   if (field.kind === 'number-grid') return parseNumberGrid(field, typed)
   if (field.kind === 'text') return parseText(field, typed)
+  if (field.kind === 'commands') return parseCommands(field, typed)
   return field.kind === 'number-list' ? parseNumberList(field, typed) : parseNumber(field, typed)
 }
 
@@ -122,6 +184,7 @@ export function parseField(field, text) {
 export function formatField(field, value) {
   if (field.kind === 'number-list') return value.join(', ')
   if (field.kind === 'number-grid') return value.map((row) => row.join(' ')).join(' / ')
+  if (field.kind === 'commands') return value.map(({ command, args }) => [command, ...args].join(' ')).join(', ')
   return String(value)
 }
 

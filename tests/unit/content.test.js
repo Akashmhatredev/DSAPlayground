@@ -93,6 +93,43 @@ describe('the lessons as a whole', () => {
     expect(order('backtracking')).toEqual(['backtracking-intro', 'subsets', 'permutations', 'n-queens'])
   })
 
+  it('teaches linked lists, stacks and queues, hashing and the array patterns in this order', () => {
+    const order = (id) => modules.find((module) => module.id === id).lessons.map((lesson) => lesson.id)
+
+    expect(order('linked-lists')).toEqual(['linked-lists-intro', 'singly-linked-list-operations', 'doubly-linked-lists', 'reversing-a-linked-list', 'fast-and-slow-pointers'])
+    expect(order('stacks-and-queues')).toEqual(['stacks', 'stack-applications', 'queues', 'circular-queues-and-deques'])
+    expect(order('hashing')).toEqual([
+      'hashing-intro',
+      'hash-functions',
+      'collisions-chaining',
+      'collisions-open-addressing',
+      'load-factor-and-resizing',
+      'maps-and-sets-in-javascript',
+      'hashing-patterns',
+    ])
+    expect(order('two-pointers')).toEqual(['two-pointers-opposite-ends', 'two-pointers-same-direction'])
+    expect(order('sliding-window')).toEqual(['sliding-window-fixed', 'sliding-window-variable'])
+    expect(order('prefix-sums')).toEqual(['prefix-sums-intro'])
+    expect(order('binary-search-patterns')).toEqual(['binary-search-variations', 'searching-on-the-answer'])
+    // The array patterns come before backtracking, which teaches words they must not use.
+    const ids = inOrder.map((lesson) => lesson.id)
+    expect(ids.indexOf('searching-on-the-answer')).toBeLessThan(ids.indexOf('backtracking-intro'))
+  })
+
+  it('carries each module’s everyday picture through its lessons', () => {
+    const pictures = {
+      'linked-lists': ['treasure', 'clue'],
+      'stacks-and-queues': ['plate', 'line', 'queue at', 'counter'],
+      hashing: ['coat', 'ticket', 'hook'],
+    }
+    for (const [moduleId, words] of Object.entries(pictures)) {
+      for (const { id } of modules.find((module) => module.id === moduleId).lessons) {
+        const analogy = JSON.stringify(byId.get(id).analogy).toLowerCase()
+        expect(words.some((word) => analogy.includes(word)), id).toBe(true)
+      }
+    }
+  })
+
   it('sums up the sorts in a table that agrees with each sort’s own lesson and with the code', () => {
     // The table in "choosing-a-sort" links every row to a lesson. Its growth
     // rates must be the ones that lesson gives, and its "Stable" column must be

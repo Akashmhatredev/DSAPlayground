@@ -162,6 +162,162 @@ function solveMaze(maze, order) {
   return ['No way out']
 }
 
+// ------------------------------------------- lists, stacks, queues, hashing
+// Each answer below is worked out with JavaScript's own arrays, Maps and Sets,
+// not with the nodes, buckets or pointers the tracers use.
+
+/** Repeatable lists of commands, from the names and argument makers given. */
+function commandLists(makers, seed, count = 48, longest = 10) {
+  const pick = sequence(seed)
+  return Array.from({ length: count }, (unused, round) =>
+    Array.from({ length: 1 + (round % longest) }, () => {
+      const [command, make] = makers[pick(0, makers.length - 1)]
+      return { command, args: make(pick) }
+    }),
+  )
+}
+
+const number = (pick) => [pick(0, 99)]
+const nothing = () => []
+
+/** What a list of stack commands prints, run on a plain array. */
+function stackPrints(commands) {
+  const stack = []
+  const printed = []
+  for (const { command, args } of commands) {
+    if (command === 'push') stack.push(args[0])
+    else if (stack.length === 0) printed.push('empty')
+    else printed.push(String(command === 'pop' ? stack.pop() : stack.at(-1)))
+  }
+  return printed
+}
+
+/** What a list of queue commands prints, run on a plain array with shift. */
+function queuePrints(commands, capacity = Infinity) {
+  const queue = []
+  const printed = []
+  for (const { command, args } of commands) {
+    if (command === 'enqueue') {
+      if (queue.length === capacity) printed.push(`full: ${args[0]} cannot join`)
+      else queue.push(args[0])
+    } else if (queue.length === 0) printed.push('empty')
+    else printed.push(String(command === 'dequeue' ? queue.shift() : queue[0]))
+  }
+  return printed
+}
+
+/** What a list of deque commands prints, run on a plain array with unshift, push, shift and pop. */
+function dequePrints(commands, capacity) {
+  const deque = []
+  const printed = []
+  for (const { command, args } of commands) {
+    if (command.startsWith('add')) {
+      if (deque.length === capacity) printed.push(`full: ${args[0]} cannot join`)
+      else if (command === 'addFront') deque.unshift(args[0])
+      else deque.push(args[0])
+    } else if (deque.length === 0) printed.push('empty')
+    else printed.push(String(command === 'removeFront' ? deque.shift() : deque.pop()))
+  }
+  return printed
+}
+
+/** Balanced brackets, worked out by wiping out matched pairs until none are left. */
+function balanced(text) {
+  let rest = text
+  for (;;) {
+    const shorter = rest.replace(/\(\)|\[\]|\{\}/g, '')
+    if (shorter === rest) return rest === ''
+    rest = shorter
+  }
+}
+
+const bracketTexts = (seed) => {
+  const pick = sequence(seed)
+  const made = ['', '()', '([]{})', '([)]', '(()', '())(', '{[(())]}', ')(', '((((((', '[]{}()[]{}()', '{', '}']
+  for (let round = 0; round < 40; round += 1) made.push(Array.from({ length: pick(1, 12) }, () => '()[]{}'[pick(0, 5)]).join(''))
+  return made
+}
+
+/** What a list of hash table commands prints, and what the table ends holding, worked out with a Map. */
+function tableAnswer({ method, size, commands }) {
+  const map = new Map()
+  const printed = []
+  for (const { command, args } of commands) {
+    const [key, value] = args
+    if (command === 'set') {
+      if (!map.has(key) && method === 'probing' && map.size === size) printed.push('The table is full')
+      else map.set(key, value)
+    } else if (command === 'get') printed.push(map.has(key) ? String(map.get(key)) : 'not found')
+    else map.delete(key)
+  }
+  const contents = [...map].sort(([a], [b]) => (a < b ? -1 : 1)).map(([key, value]) => `${key}: ${value}`)
+  return [...printed, ...contents]
+}
+
+const KEYS = ['cat', 'dog', 'ant', 'tea', 'eat', 'ate', 'owl', 'bee', 'a', 'zebra', 'cod', 'cow']
+const word = (pick) => KEYS[pick(0, KEYS.length - 1)]
+
+function tableInputs(seed) {
+  const pick = sequence(seed)
+  const made = []
+  for (const method of ['chaining', 'probing']) {
+    for (const hashing of ['letters', 'weighted', 'first', 'length']) {
+      for (const size of [1, 2, 3, 7, 11]) {
+        const commands = commandLists([['set', (p) => [word(p), p(0, 99)]], ['set', (p) => [word(p), p(0, 99)]], ['get', (p) => [word(p)]], ['remove', (p) => [word(p)]]], pick(1, 1000), 1, 8)[0]
+        made.push({ method, hashing, size, commands })
+      }
+    }
+    // The worst case: eight different keys of the same length, all hashed to one place.
+    made.push({ method, hashing: 'length', size: 11, commands: ['cat', 'dog', 'ant', 'tea', 'eat', 'ate', 'owl', 'bee'].map((key, index) => ({ command: 'set', args: [key, index] })) })
+  }
+  return made
+}
+
+/** The table that grows: the number of keys, the final buckets and the keys moved, by counting alone. */
+function growAnswer({ start, commands }) {
+  const keys = new Set()
+  let size = start
+  let moved = 0
+  for (const { args } of commands) {
+    if (keys.has(args[0])) continue
+    keys.add(args[0])
+    if (keys.size / size > 0.75) {
+      size *= 2
+      moved += keys.size
+    }
+  }
+  return [keys.size, size, moved]
+}
+
+/** Every pair, smallest positions first: the values of the first pair that adds up to the target. */
+function pairValues(numbers, target) {
+  for (let i = 0; i < numbers.length; i++) for (let j = i + 1; j < numbers.length; j++) if (numbers[i] + numbers[j] === target) return [numbers[i], numbers[j]]
+  return 'no pair'
+}
+
+/** Sorted lists that may repeat numbers, of every length from 0 to `most`. */
+function sortedWithRepeats(most, seed, top = 12) {
+  const pick = sequence(seed)
+  const made = []
+  for (let length = 0; length <= most; length += 1) {
+    for (let round = 0; round < 4; round += 1) made.push(Array.from({ length }, () => pick(0, top)).sort((a, b) => a - b))
+  }
+  return made
+}
+
+const windowsOf = (numbers, k) => Array.from({ length: numbers.length - k + 1 }, (unused, start) => sum(numbers.slice(start, start + k)))
+
+/** The longest stretch with no repeat, by trying every start and every end. */
+function longestPlain(text) {
+  let best = 0
+  for (let start = 0; start < text.length; start++) {
+    for (let end = start; end < text.length; end++) {
+      if (new Set(text.slice(start, end + 1)).size === end - start + 1) best = Math.max(best, end - start + 1)
+    }
+  }
+  return best
+}
+
 const sortCase = (id, seed, mostSteps) => ({
   inputs: lists(definitions[id].inputs[0], seed).map((numbers) => ({ numbers })),
   answer: ({ numbers }) => ascending(numbers),
@@ -401,6 +557,207 @@ const cases = {
     answer: ({ items }) => indexOrders(items.length).map((order) => bracketed(order.map((index) => items[index]))),
     mostSteps: ({ items }) => 3 * [1, 2, 5, 16][items.length],
   },
+  'linked-list-walk': {
+    inputs: lists(definitions['linked-list-walk'].inputs[0], 191).map((values) => ({ values })),
+    answer: ({ values }) => [...values],
+    mostSteps: ({ values }) => 4 + 3 * values.length,
+  },
+  'linked-list-ops': {
+    inputs: lists(definitions['linked-list-ops'].inputs[0], 193).flatMap((values, round) =>
+      definitions['linked-list-ops'].inputs[1].options.map((option, place) => ({ values, operation: option.value, index: (round + place) % 8, value: (round * 7 + place) % 100 })),
+    ),
+    answer: ({ values, operation, index, value }) => {
+      const copy = [...values]
+      if (operation === 'insert-head') return [value, ...copy]
+      if (operation === 'insert-tail') return [...copy, value]
+      if (operation === 'insert-at') return index <= copy.length ? [...copy.slice(0, index), value, ...copy.slice(index)] : copy
+      if (operation === 'delete-head') return copy.slice(1)
+      if (operation === 'delete-tail') return copy.slice(0, -1)
+      if (operation === 'delete-at') return index < copy.length ? copy.filter((unused, position) => position !== index) : copy
+      if (operation === 'find') return copy.indexOf(value)
+      return index < copy.length ? String(copy[index]) : `There is no position ${index}`
+    },
+    mostSteps: ({ values }) => 9 + 3 * values.length,
+  },
+  'doubly-linked-ops': {
+    inputs: lists(definitions['doubly-linked-ops'].inputs[0], 197).flatMap((values, round) =>
+      definitions['doubly-linked-ops'].inputs[1].options.map((option, place) => ({ values, operation: option.value, index: (round + place) % 8, value: (round * 3 + place) % 100 })),
+    ),
+    answer: ({ values, operation, index, value }) => {
+      if (operation === 'insert-head') return [value, ...values]
+      if (operation === 'insert-tail') return [...values, value]
+      if (operation === 'delete-head') return values.slice(1)
+      if (operation === 'delete-tail') return values.slice(0, -1)
+      return values.filter((unused, position) => position !== index)
+    },
+    mostSteps: ({ values }) => 12 + values.length,
+    codeShows: ({ values, operation, value }) => [`makeList([${values.join(', ')}])`, ...(operation.startsWith('insert') ? [`, ${value})`] : [])],
+  },
+  'reverse-list': {
+    inputs: lists(definitions['reverse-list'].inputs[0], 199).map((values) => ({ values })),
+    answer: ({ values }) => [...values].reverse(),
+    mostSteps: ({ values }) => 8 + 5 * values.length,
+  },
+  'middle-node': {
+    inputs: lists(definitions['middle-node'].inputs[0], 211).map((values) => ({ values })),
+    answer: ({ values }) => (values.length ? values[Math.floor(values.length / 2)] : null),
+    mostSteps: ({ values }) => 8 + 3 * Math.floor(values.length / 2),
+  },
+  'cycle-detection': {
+    inputs: lists(definitions['cycle-detection'].inputs[0], 223).flatMap((values) => [-1, 0, values.length - 1, Math.floor(values.length / 2), 6].map((loopTo) => ({ values, loopTo }))),
+    answer: ({ values, loopTo }) => loopTo >= 0 && loopTo < values.length,
+    // Without a loop fast reaches the end in n ÷ 2 rounds; with one it catches slow within 2n rounds.
+    mostSteps: ({ values }) => 8 + 4 * 2 * values.length,
+  },
+  'stack-ops': {
+    inputs: commandLists([['push', number], ['push', number], ['pop', nothing], ['peek', nothing]], 227).map((commands) => ({ commands })),
+    answer: ({ commands }) => stackPrints(commands),
+    mostSteps: ({ commands }) => 1 + 3 * commands.length,
+    codeShows: ({ commands }) => commands.map(({ command, args }) => (command === 'push' ? `stack.push(${args[0]})` : `console.log(${command}(stack))`)),
+  },
+  'bracket-matching': {
+    inputs: bracketTexts(229).map((text) => ({ text })),
+    answer: ({ text }) => balanced(text),
+    mostSteps: ({ text }) => 3 + 3 * text.length,
+  },
+  'queue-ops': {
+    inputs: commandLists([['enqueue', number], ['enqueue', number], ['dequeue', nothing], ['peek', nothing]], 233).map((commands) => ({ commands })),
+    answer: ({ commands }) => queuePrints(commands),
+    mostSteps: ({ commands }) => 1 + 3 * commands.length,
+    codeShows: ({ commands }) => commands.map(({ command, args }) => (command === 'enqueue' ? `enqueue(queue, ${args[0]})` : `console.log(${command}(queue))`)),
+  },
+  'circular-queue': {
+    inputs: commandLists([['enqueue', number], ['enqueue', number], ['dequeue', nothing]], 239).map((commands, round) => ({ capacity: 2 + (round % 5), commands })),
+    answer: ({ capacity, commands }) => queuePrints(commands, capacity),
+    mostSteps: ({ commands }) => 1 + 4 * commands.length,
+    codeShows: ({ capacity, commands }) => [`new Array(${capacity})`, ...commands.map(({ command, args }) => (command === 'enqueue' ? `enqueue(queue, ${args[0]})` : 'console.log(dequeue(queue))'))],
+  },
+  'deque-ops': {
+    inputs: commandLists([['addFront', number], ['addBack', number], ['removeFront', nothing], ['removeBack', nothing]], 241).map((commands, round) => ({ capacity: 2 + (round % 5), commands })),
+    answer: ({ capacity, commands }) => dequePrints(commands, capacity),
+    mostSteps: ({ commands }) => 1 + 3 * commands.length,
+    codeShows: ({ capacity, commands }) => [`new Array(${capacity})`, ...commands.map(({ command, args }) => (args.length ? `${command}(deque, ${args[0]})` : `console.log(${command}(deque))`))],
+  },
+  'hash-table': {
+    inputs: tableInputs(251),
+    answer: tableAnswer,
+    mostSteps: ({ size, commands }) => 1 + commands.length * (6 + 2 * Math.min(size, commands.length)),
+    codeShows: ({ size, commands }) => [`const size = ${size}`, ...commands.map(({ command, args }) => `'${args[0]}'`)],
+  },
+  'hash-resize': {
+    inputs: commandLists([['add', (pick) => [word(pick)]]], 257, 48, 8).map((commands, round) => ({ start: 1 + (round % 4), commands })),
+    answer: growAnswer,
+    mostSteps: ({ commands }) => 2 + 4 * commands.length + 2 * 3 + 16,
+    codeShows: ({ start, commands }) => [`let size = ${start}`, ...commands.map(({ args }) => `add('${args[0]}')`)],
+  },
+  'map-counting': {
+    inputs: ['', 'a', 'banana', 'Anna', 'a b', 'stack', 'mississippi', 'aaaaaaaaaaaa', 'abcdefghijkl', 'hello world', 'queue', 'abba', 'tooth', 'xyzzy']
+      .flatMap((word_) => ['count', 'distinct'].map((job) => ({ word: word_, job })))
+      .concat(bracketTexts(263).slice(12, 32).map((text, round) => ({ word: text.replace(/[(]/g, 'a').replace(/[)]/g, 'b').replace(/[[]/g, 'c').replace(/[\]]/g, 'd').replace(/[{]/g, 'e').replace(/[}]/g, 'f'), job: round % 2 ? 'count' : 'distinct' }))),
+    answer: ({ word: text, job }) => {
+      const letters = [...text].filter((char) => char !== ' ')
+      if (job === 'distinct') {
+        const different = letters.filter((char, index) => letters.indexOf(char) === index)
+        return [different.length, ...different]
+      }
+      return letters.filter((char, index) => letters.indexOf(char) === index).map((char) => `${char} ${letters.filter((other) => other === char).length}`)
+    },
+    mostSteps: ({ word: text }) => 4 + 3 * text.length,
+  },
+  'two-sum': {
+    inputs: lists(definitions['two-sum'].inputs[0], 269).flatMap((numbers) =>
+      [numbers.length > 1 ? numbers[0] + numbers.at(-1) : 0, 40, -40, 7].flatMap((target) => ['map', 'pairs'].map((method) => ({ numbers, target, method }))),
+    ),
+    answer: ({ numbers, target, method }) => {
+      if (method === 'pairs') {
+        for (let i = 0; i < numbers.length; i++) for (let j = i + 1; j < numbers.length; j++) if (numbers[i] + numbers[j] === target) return [i, j]
+        return 'no pair'
+      }
+      // The first second number to find a partner, with the latest earlier partner it has.
+      for (let j = 1; j < numbers.length; j++) {
+        const i = numbers.slice(0, j).lastIndexOf(target - numbers[j])
+        if (i !== -1) return [i, j]
+      }
+      return 'no pair'
+    },
+    mostSteps: ({ numbers, method }) => (method === 'map' ? 4 + 2 * numbers.length : 3 + (numbers.length * (numbers.length - 1)) / 2),
+  },
+  'pair-sum': {
+    inputs: sortedWithRepeats(10, 271, 40).flatMap((numbers) =>
+      [numbers.length ? numbers[0] + numbers.at(-1) : 0, 50, 0, 198].flatMap((target) => ['pointers', 'pairs'].map((method) => ({ numbers, target, method }))),
+    ),
+    answer: ({ numbers, target }) => pairValues(numbers, target),
+    mostSteps: ({ numbers, method }) => (method === 'pointers' ? 4 + numbers.length : 3 + (numbers.length * (numbers.length - 1)) / 2),
+  },
+  'remove-duplicates': {
+    inputs: sortedWithRepeats(10, 277, 5).flatMap((numbers) => ['pointers', 'shift'].map((method) => ({ numbers, method }))),
+    answer: ({ numbers }) => [...new Set(numbers)],
+    mostSteps: ({ numbers, method }) => (method === 'pointers' ? 4 + 2 * numbers.length : 3 + numbers.length + (numbers.length * (numbers.length + 1)) / 2),
+    // Both ways change the array where it is, on purpose.
+    changesList: true,
+  },
+  'window-sum': {
+    inputs: lists(definitions['window-sum'].inputs[0], 281).flatMap((numbers) => [1, 2, 3, numbers.length, numbers.length + 1].filter((k) => k >= 1 && k <= 8).flatMap((k) => ['slide', 'every'].map((method) => ({ numbers, k, method })))),
+    answer: ({ numbers, k }) => (k > numbers.length ? 'too short' : Math.max(...windowsOf(numbers, k))),
+    mostSteps: ({ numbers, k }) => 4 + numbers.length * Math.max(k, 2) + 2 * numbers.length,
+  },
+  'longest-unique': {
+    inputs: ['', 'a', 'abcabcbb', 'bbbbb', 'pwwkew', 'planet', 'abba', 'dvdf', 'a b a', 'aab', 'abcdefghijkl', 'aaaaaaaaaaaa', 'tmmzuxt', 'abcadcbefg'].concat(
+      bracketTexts(283).slice(12, 50).map((text) => text.replace(/[()]/g, 'a').replace(/[[\]]/g, 'b').replace(/[{}]/g, 'c')),
+    ).map((text) => ({ text })),
+    answer: ({ text }) => longestPlain(text),
+    mostSteps: ({ text }) => 2 + 4 * text.length + text.length,
+  },
+  'prefix-sums': {
+    inputs: lists(definitions['prefix-sums'].inputs[0], 293).flatMap((numbers, round) =>
+      ['prefix', 'add'].map((method) => ({
+        numbers,
+        queries: [
+          { command: 'sum', args: [0, numbers.length - 1] },
+          { command: 'sum', args: [round % numbers.length, numbers.length - 1] },
+          { command: 'sum', args: [numbers.length - 1, 0] },
+          { command: 'sum', args: [0, 7] },
+        ].slice(0, 1 + (round % 4)),
+        method,
+      })),
+    ),
+    answer: ({ numbers, queries }) => queries.map(({ args: [from, to] }) => (from <= to && to < numbers.length ? String(sum(numbers.slice(from, to + 1))) : 'no such stretch')),
+    mostSteps: ({ numbers, queries }) => 2 + numbers.length + queries.length * (3 + numbers.length),
+    codeShows: ({ numbers, queries }) => [`const numbers = [${numbers.join(', ')}]`, ...queries.map(({ args }) => `rangeSum(${args[0]}, ${args[1]})`)],
+  },
+  'binary-search-variants': {
+    inputs: sortedWithRepeats(15, 307).flatMap((numbers) => [0, 3, 6, 13, numbers[0] ?? 1].flatMap((target) => ['first', 'last', 'insert'].map((variant) => ({ numbers, target, variant })))),
+    answer: ({ numbers, target, variant }) => {
+      if (variant === 'first') return numbers.indexOf(target)
+      if (variant === 'last') return numbers.lastIndexOf(target)
+      const place = numbers.findIndex((value) => value >= target)
+      return place === -1 ? numbers.length : place
+    },
+    mostSteps: ({ numbers }) => 5 + 2 * (Math.floor(Math.log2(numbers.length + 1)) + 1),
+  },
+  'rotated-search': {
+    inputs: sortedLists(15, 311).flatMap((numbers) => [0, 1, Math.floor(numbers.length / 2), numbers.length - 1, 14].map((turn) => ({ numbers, turn, target: numbers[(turn * 7) % numbers.length] }))).concat(
+      sortedLists(8, 313).map((numbers) => ({ numbers, turn: 3, target: 100 - 1 - numbers[0] })),
+    ),
+    answer: ({ numbers, turn, target }) => {
+      const by = turn % numbers.length
+      return [...numbers.slice(by), ...numbers.slice(0, by)].indexOf(target)
+    },
+    mostSteps: ({ numbers }) => 5 + 3 * (Math.floor(Math.log2(numbers.length)) + 1),
+    // The array searched is the sorted one turned round, so it is drawn and written in its turned order.
+    changesList: true,
+    codeShows: ({ numbers, turn }) => {
+      const by = turn % numbers.length
+      return [`[${[...numbers.slice(by), ...numbers.slice(0, by)].join(', ')}]`]
+    },
+  },
+  'search-on-answer': {
+    inputs: [0, 1, 2, 3, 4, 8, 9, 15, 16, 24, 25, 40, 48, 49, 50, 99, 100, 101, 143, 144, 255, 256, 399, 400, 500, 624, 625, 700, 899, 900, 960, 961, 999, 1000]
+      .concat(Array.from({ length: 12 }, (unused, index) => index * 83 + 5))
+      .map((n) => ({ n })),
+    answer: ({ n }) => Math.floor(Math.sqrt(n)),
+    mostSteps: ({ n }) => 4 + 2 * (Math.floor(Math.log2(n + 1)) + 1),
+  },
   'n-queens': {
     inputs: everyInput(definitions['n-queens']),
     exhaustive: true,
@@ -427,10 +784,16 @@ describe('the visualizer registry', () => {
       'array-update',
       'basket-total',
       'binary-search',
+      'binary-search-variants',
       'bounds',
+      'bracket-matching',
       'bubble-sort',
       'builtin-sort',
+      'circular-queue',
       'counting-sort',
+      'cycle-detection',
+      'deque-ops',
+      'doubly-linked-ops',
       'dynamic-push',
       'factorial',
       'fibonacci',
@@ -438,22 +801,41 @@ describe('the visualizer registry', () => {
       'grade-branch',
       'grid-walk',
       'growth-rates',
+      'hash-lab',
+      'hash-resize',
+      'hash-table',
       'insertion-sort',
       'largest-bug',
       'largest-steps',
       'linear-search',
+      'linked-list-lab',
+      'linked-list-ops',
+      'linked-list-walk',
+      'longest-unique',
+      'map-counting',
       'maze',
       'merge-sort',
+      'middle-node',
       'missing-base-case',
       'n-queens',
       'open-dolls',
+      'pair-sum',
       'permutations',
       'power',
+      'prefix-sums',
+      'queue-lab',
+      'queue-ops',
       'quick-sort',
+      'remove-duplicates',
+      'reverse-list',
       'reverse-memory',
+      'rotated-search',
       'search-cases',
+      'search-on-answer',
       'selection-sort',
       'sort-compare',
+      'stack-lab',
+      'stack-ops',
       'step-counter',
       'string-building',
       'string-edit',
@@ -461,6 +843,8 @@ describe('the visualizer registry', () => {
       'subsets',
       'sum-list',
       'sum-loop',
+      'two-sum',
+      'window-sum',
     ])
   })
 
@@ -487,17 +871,26 @@ describe.each(tracerIds.map((id) => [id, definitions[id], cases[id]]))('visualiz
     it('says what it shows and which pictures to draw', () => {
       expect(definition.title.length).toBeGreaterThan(10)
       expect(definition.views.length).toBeGreaterThan(0)
-      for (const view of definition.views) expect(['array', 'bars', 'grid', 'string', 'variables', 'memory', 'calls', 'tree', 'choices', 'board']).toContain(view)
+      for (const view of definition.views) {
+        expect(['array', 'bars', 'grid', 'string', 'variables', 'memory', 'calls', 'tree', 'choices', 'board', 'list', 'stack', 'queue', 'table', 'map']).toContain(view)
+      }
     })
 
     it('describes every input with a label, limits and a hint that states them', () => {
       expect(definition.inputs.length).toBeGreaterThan(0)
       for (const field of definition.inputs) {
         expect(field.label, field.name).toBeTruthy()
-        expect(['number', 'number-list', 'choice', 'number-grid', 'text']).toContain(field.kind)
+        expect(['number', 'number-list', 'choice', 'number-grid', 'text', 'commands']).toContain(field.kind)
         if (field.kind === 'choice') {
           expect(field.options.length, field.name).toBeGreaterThanOrEqual(2)
           for (const option of field.options) expect(option.label, field.name).toBeTruthy()
+          continue
+        }
+        if (field.kind === 'commands') {
+          expect(field.commands.length, field.name).toBeGreaterThanOrEqual(1)
+          expect(field.min).toBeLessThanOrEqual(field.max)
+          expect(field.maxItems, field.name).toBeLessThanOrEqual(10)
+          expect(field.hint, field.name).toMatch(/\d/)
           continue
         }
         if (field.kind === 'text') {

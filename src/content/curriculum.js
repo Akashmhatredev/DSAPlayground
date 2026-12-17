@@ -190,7 +190,13 @@ const definitions = [
     summary: 'A chain of items where each one knows only where the next one is.',
     analogy: 'A treasure hunt: every clue tells you where to find the next clue.',
     topics: ['linked-lists'],
-    lessons: [],
+    lessons: [
+      { id: 'linked-lists-intro', title: 'Linked lists: a treasure hunt of nodes' },
+      { id: 'singly-linked-list-operations', title: 'Inserting and deleting in a linked list' },
+      { id: 'doubly-linked-lists', title: 'Doubly linked lists: pointers both ways' },
+      { id: 'reversing-a-linked-list', title: 'Reversing a linked list' },
+      { id: 'fast-and-slow-pointers', title: 'Fast and slow pointers: middles and loops' },
+    ],
   },
   {
     id: 'stacks-and-queues',
@@ -199,7 +205,12 @@ const definitions = [
     summary: 'Two ways of waiting your turn: last in goes first, or first in goes first.',
     analogy: 'A pile of plates, and a line at a shop counter.',
     topics: ['stacks-and-queues'],
-    lessons: [],
+    lessons: [
+      { id: 'stacks', title: 'Stacks: push, pop and peek' },
+      { id: 'stack-applications', title: 'What stacks are for: brackets and undo' },
+      { id: 'queues', title: 'Queues: first in, first out' },
+      { id: 'circular-queues-and-deques', title: 'Circular queues and deques' },
+    ],
   },
   {
     id: 'hashing',
@@ -208,7 +219,15 @@ const definitions = [
     summary: 'Storing things so that any one of them can be found in a single step.',
     analogy: 'A coat check: the number on your ticket says exactly which hook to look at.',
     topics: ['hash-maps-and-hash-sets'],
-    lessons: [],
+    lessons: [
+      { id: 'hashing-intro', title: 'Hash tables: a coat check for data' },
+      { id: 'hash-functions', title: 'Hash functions: turning a key into a number' },
+      { id: 'collisions-chaining', title: 'Collisions and chaining' },
+      { id: 'collisions-open-addressing', title: 'Open addressing: try the next place' },
+      { id: 'load-factor-and-resizing', title: 'Load factor and resizing' },
+      { id: 'maps-and-sets-in-javascript', title: 'Map and Set in JavaScript' },
+      { id: 'hashing-patterns', title: 'Hashing patterns: counting, pairs and groups' },
+    ],
   },
 
   // -------------------------------------------------------- intermediate ---
@@ -219,7 +238,10 @@ const definitions = [
     summary: 'Walking through a list with two markers at once instead of one.',
     analogy: 'Two people checking a bookshelf from opposite ends until they meet.',
     topics: ['two-pointers'],
-    lessons: [],
+    lessons: [
+      { id: 'two-pointers-opposite-ends', title: 'Two pointers from opposite ends' },
+      { id: 'two-pointers-same-direction', title: 'Two pointers in the same direction' },
+    ],
   },
   {
     id: 'sliding-window',
@@ -228,7 +250,10 @@ const definitions = [
     summary: 'Studying a long list one stretch at a time, without starting over for each stretch.',
     analogy: 'Watching a long train go by through a window.',
     topics: ['sliding-window'],
-    lessons: [],
+    lessons: [
+      { id: 'sliding-window-fixed', title: 'Sliding window: a fixed size' },
+      { id: 'sliding-window-variable', title: 'Sliding window: growing and shrinking' },
+    ],
   },
   {
     id: 'prefix-sums',
@@ -237,7 +262,9 @@ const definitions = [
     summary: 'Keeping running totals so the sum of any stretch takes one subtraction.',
     analogy: 'The distance counter in a car: trip length is the end reading minus the start reading.',
     topics: ['prefix-sums'],
-    lessons: [],
+    lessons: [
+      { id: 'prefix-sums-intro', title: 'Prefix sums: range totals in one step' },
+    ],
   },
   {
     id: 'binary-search-patterns',
@@ -246,7 +273,10 @@ const definitions = [
     summary: 'Halving the possibilities again and again, in problems that do not look like searching.',
     analogy: 'The number-guessing game: "higher" or "lower" throws away half the numbers each time.',
     topics: ['binary-search-patterns'],
-    lessons: [],
+    lessons: [
+      { id: 'binary-search-variations', title: 'Binary search patterns: first, last and where it goes' },
+      { id: 'searching-on-the-answer', title: 'Searching on the answer' },
+    ],
   },
   {
     id: 'backtracking',

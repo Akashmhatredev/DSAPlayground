@@ -1,0 +1,492 @@
+// The labs for the linked list, the stack, the queue and the hash table. Each
+// is a MODEL: pure functions that hold the learner's structure, run one
+// operation on it for real (as a trace that can be followed step by step),
+// and count its steps beside the steps an array needs for the same job,
+// also counted by running real code (../arrayOps.js). StructureLab.vue
+// draws any of them.
+//
+// A model is:
+//   id, title          as the definition's
+//   noun               what the learner keeps: 'list', 'stack', 'queue', 'table'
+//   ours, theirs       the names of the two ways compared
+//   views              the pictures a run is drawn with
+//   space              how the memory grows, for the shell
+//   defaults           the settings it starts from
+//   problem(settings)  why a lesson's settings are not valid, or null
+//   startField         how the starting contents are typed: { label, hint, parse, format }
+//   argumentFields     { index?, value?, key? }: how each argument is typed (see ../inputs.js)
+//   offered(ids)       the operations offered, in order: [{ id, label, needs, cost, growth, theirGrowth }]
+//   initial(settings)  the state to start from
+//   contents(state)    the state in a few words, for "now"
+//   size(state)        how many items it holds
+//   picture(state)     { view, props }: the structure drawn as it is, before anything runs
+//   run(state, id, args, settings)  { trace, state, entry }: entry is { label, size,
+//                      ours: { steps, words }, theirs: { steps, words }, growth, theirGrowth, refused }
+import { operationById, runOperation } from '../arrayOps'
+import { HASH_FUNCTIONS, METHODS, emptyTable, entriesOf, firstCommandLine, runCommand, tableCode, tableSnapshot } from '../hashOps'
+import { lineFinder } from '../codeLines'
+import { parseField } from '../inputs'
+import { LIST_OPERATIONS, ListPicture, listOperationById, listOperationTrace, listText, plural, workInWords } from '../listOps'
+import { createRecorder, formatValue } from '../trace'
+
+/** A picture of the structure as it is, drawn by the same views as a run: one recorded step's snapshot. */
+function snapshotOf(field, value) {
+  const recorder = createRecorder({ code: '' })
+  recorder.step({ operation: 'show', note: 'The structure as it is.', [field]: value })
+  return recorder.finish({}).steps[0][field]
+}
+
+/** The most items any lab holds, so that every step stays easy to follow. */
+export const LAB_LIMIT = 8
+
+const isWhole = (value, min, max) => Number.isInteger(value) && value >= min && value <= max
+const VALUE = { kind: 'number', min: 0, max: 99, label: 'Value', hint: 'A whole number from 0 to 99.' }
+const INDEX = { kind: 'number', min: 0, max: 9, label: 'Position', hint: 'A whole number from 0 to 9, counted from 0.' }
+const KEY = { kind: 'text', minLength: 1, maxLength: 6, label: 'Key', hint: 'A word of 1 to 6 lower-case letters.' }
+
+const numbersField = (noun) => ({
+  name: 'start',
+  label: `Your ${noun}`,
+  kind: 'number-list',
+  min: 0,
+  max: 99,
+  minItems: 0,
+  maxItems: LAB_LIMIT,
+  hint: `Up to ${LAB_LIMIT} whole numbers from 0 to 99, separated by commas.`,
+})
+
+const numbersStart = (noun) => {
+  const field = numbersField(noun)
+  return { label: field.label, hint: field.hint, parse: (text) => parseField(field, text), format: (value) => value.join(', ') }
+}
+
+/** The checks every lab makes on start, operations and operation, plus its own. */
+function commonProblem(settings, defaults, ids, checkStart, extra = () => null) {
+  const merged = { ...defaults, ...settings }
+  const unknown = Object.keys(settings ?? {}).find((name) => !(name in defaults))
+  if (unknown) return `"${unknown}" is not a setting of this lab`
+  const startProblem = checkStart(merged.start)
+  if (startProblem) return startProblem
+  if (!Array.isArray(merged.operations) || merged.operations.length === 0) return '"operations" must name at least one operation'
+  const stranger = merged.operations.find((id) => !ids.includes(id))
+  if (stranger) return `"${stranger}" is not an operation of this lab`
+  if (!merged.operations.includes(merged.operation)) return `"operation" must be one of the operations offered: ${merged.operations.join(', ')}`
+  return extra(merged)
+}
+
+const numbersProblem = (start) =>
+  !Array.isArray(start) || start.length > LAB_LIMIT || !start.every((value) => isWhole(value, 0, 99)) ? `"start" must be up to ${LAB_LIMIT} whole numbers from 0 to 99` : null
+
+/** The array's count for the same job, from the array operations themselves. */
+function arrayWork(id, items, args) {
+  const outcome = runOperation(id, items, args)
+  return { steps: outcome.steps, words: outcome.error ? 'refused' : stepWords(outcome.counts.moved, outcome.counts.visited), outcome }
+}
+
+function stepWords(moved, visited) {
+  if (moved === 0) return plural(visited, 'step')
+  return `${plural(moved, 'move')} and ${plural(visited, 'other step')}`
+}
+
+const limitEntry = (label, size, noun) => ({
+  label,
+  size,
+  ours: { steps: 0, words: 'refused' },
+  theirs: { steps: 0, words: 'refused' },
+  refused: `The lab's ${noun} holds at most ${LAB_LIMIT} items, so that every step stays easy to follow. Take one out first.`,
+})
+
+// ------------------------------------------------------------ linked list
+
+const LIST_IDS = LIST_OPERATIONS.map((operation) => operation.id)
+
+export const linkedListLab = {
+  id: 'linked-list-lab',
+  title: 'The linked list lab',
+  noun: 'list',
+  ours: 'Linked list',
+  theirs: 'Array',
+  views: ['list', 'variables'],
+  space: 'At most one new node and a few pointers. The nodes are changed where they are.',
+  defaults: Object.freeze({ start: [4, 9, 2, 7], operations: LIST_IDS, operation: 'insert-head' }),
+  problem(settings) {
+    return commonProblem(settings, this.defaults, LIST_IDS, numbersProblem)
+  },
+  startField: numbersStart('list'),
+  argumentFields: { index: INDEX, value: VALUE },
+  offered: (ids) =>
+    LIST_OPERATIONS.filter((operation) => ids.includes(operation.id)).map((operation) => ({ ...operation, theirGrowth: operationById(operation.array.id).growth })),
+  initial: (settings) => [...settings.start],
+  contents: (values) => (values.length ? listText(values) : 'empty: head is null'),
+  picture(values) {
+    const picture = new ListPicture()
+    const head = picture.build(values)
+    return { view: 'list', props: { list: snapshotOf('list', picture.snapshot({ pointers: { head } })) } }
+  },
+  size: (values) => values.length,
+  run(values, id, args) {
+    const operation = listOperationById(id)
+    const label = describeArgs(operation, args)
+    if ((id === 'insert-head' || id === 'insert-tail' || id === 'insert-at') && values.length >= LAB_LIMIT) {
+      return { trace: null, state: values, entry: { ...limitEntry(label, values.length, 'list'), growth: operation.growth, theirGrowth: operationById(operation.array.id).growth } }
+    }
+    const { outcome, ...trace } = listOperationTrace(id, values, args)
+    const theirs = arrayWork(operation.array.id, values, { ...operation.array.args(args), ...('value' in args ? { value: args.value } : {}) })
+    return {
+      trace,
+      state: outcome.values,
+      entry: {
+        label,
+        size: values.length,
+        ours: { steps: outcome.error ? 0 : outcome.steps, words: outcome.error ? 'refused' : workInWords(outcome.counts) },
+        theirs: { steps: theirs.outcome.error ? 0 : theirs.steps, words: theirs.words },
+        growth: operation.growth,
+        theirGrowth: operationById(operation.array.id).growth,
+        refused: outcome.error,
+      },
+    }
+  },
+}
+
+function describeArgs(operation, args) {
+  const parts = operation.needs.map((need) => `${need === 'index' ? 'position' : need} ${args[need]}`)
+  return parts.length ? `${operation.label}: ${parts.join(', ')}` : operation.label
+}
+
+// ------------------------------------------------------------ stack
+
+const STACK_OPERATIONS = [
+  { id: 'push', label: 'Push', needs: ['value'], growth: 'constant', theirGrowth: 'linear', cost: 'One step on average: the value goes on the end of the array, the top, and nothing moves. Now and then the array has to grow first, which copies it, as dynamic arrays do.' },
+  { id: 'pop', label: 'Pop', needs: [], growth: 'constant', theirGrowth: 'linear', cost: 'One step: the last value of the array, the top, is taken off. Nothing moves.' },
+  { id: 'peek', label: 'Peek', needs: [], growth: 'constant', theirGrowth: 'constant', cost: 'One step: read the last value of the array without taking it.' },
+]
+const STACK_IDS = STACK_OPERATIONS.map((operation) => operation.id)
+
+/** A trace of one stack command, with the stack's contents written into the code. */
+function stackTrace(items, id, value) {
+  const line = id === 'push' ? `stack.push(${value})` : id === 'pop' ? 'console.log(stack.pop())' : 'console.log(stack[stack.length - 1])'
+  const code =
+    id === 'push'
+      ? `const stack = [${items.join(', ')}]\n${line}\nconsole.log(stack)\n`
+      : `const stack = [${items.join(', ')}]
+
+if (stack.length === 0) {
+  console.log('The stack is empty')
+} else {
+  ${line}
+}
+console.log(stack)
+`
+  const at = lineFinder(code)
+  const recorder = createRecorder({ code })
+  const stack = [...items]
+  const printed = []
+  const step = (line_, operation, note, extra = {}) => recorder.step({ line: line_, operation, note, stack: { name: 'stack', items: stack, ...extra }, printed: [...printed] })
+  step(1, 'declare', stack.length ? `The stack holds ${stack.join(', ')}, bottom to top: ${stack.at(-1)} is on top, at the end of the array.` : 'The stack is empty.')
+  const empty = stack.length === 0 && id !== 'push'
+  if (id !== 'push') step(at('if (stack.length === 0)'), 'check', empty ? `The stack is empty, so there is nothing to ${id}.` : `The stack is not empty: ${stack.at(-1)} is on top.`, empty ? {} : { active: [stack.length - 1] })
+  let refused = null
+  if (empty) {
+    printed.push('The stack is empty')
+    refused = `The stack is empty, so there is nothing to ${id}.`
+    step(at("console.log('The stack is empty')"), 'refuse', `Say so. Taking from an empty stack is a mistake, often called a stack underflow.`)
+  } else if (id === 'push') {
+    stack.push(value)
+    step(at(line), 'push', `Push ${value}: it goes on the top, at position ${stack.length - 1}. One step.`, { changed: [stack.length - 1] })
+  } else if (id === 'pop') {
+    const taken = stack.pop()
+    printed.push(String(taken))
+    step(at(line), 'pop', `Pop: take ${taken} off the top and print it. One step.`, { removed: { value: taken, name: 'popped' } })
+  } else {
+    printed.push(String(stack.at(-1)))
+    step(at(line), 'peek', `Peek: print ${stack.at(-1)}, the top value. It stays where it is.`, { active: [stack.length - 1] })
+  }
+  printed.push(formatValue(stack))
+  step(at('console.log(stack)'), 'print', `Print the array: ${formatValue(stack)}.`)
+  return { trace: recorder.finish({ answer: [...stack], text: `The stack holds ${stack.length ? stack.join(', ') : 'nothing'}${stack.length ? `, ${stack.at(-1)} on top` : ''}.` }), state: stack, refused }
+}
+
+export const stackLab = {
+  id: 'stack-lab',
+  title: 'The stack lab',
+  noun: 'stack',
+  ours: 'Top at the end',
+  theirs: 'Top at the front',
+  views: ['stack'],
+  space: 'One place in the array for each value on the stack.',
+  defaults: Object.freeze({ start: [4, 7], operations: STACK_IDS, operation: 'push' }),
+  problem(settings) {
+    return commonProblem(settings, this.defaults, STACK_IDS, numbersProblem)
+  },
+  startField: numbersStart('stack'),
+  argumentFields: { value: VALUE },
+  offered: (ids) => STACK_OPERATIONS.filter((operation) => ids.includes(operation.id)),
+  initial: (settings) => [...settings.start],
+  contents: (items) => (items.length ? `${formatValue(items)}, top last` : 'empty'),
+  picture: (items) => ({ view: 'stack', props: { stack: snapshotOf('stack', { name: 'stack', items }) } }),
+  size: (items) => items.length,
+  run(items, id, args) {
+    const operation = STACK_OPERATIONS.find((candidate) => candidate.id === id)
+    const label = id === 'push' ? `Push ${args.value}` : operation.label
+    if (id === 'push' && items.length >= LAB_LIMIT) return { trace: null, state: items, entry: { ...limitEntry(label, items.length, 'stack'), growth: operation.growth, theirGrowth: operation.theirGrowth } }
+    const { trace, state, refused } = stackTrace(items, id, args.value)
+    // The same job with the top kept at the front of the array: every value shifts along.
+    const theirs = id === 'push' ? arrayWork('insert', items, { index: 0, value: args.value }) : id === 'pop' ? arrayWork('delete', items, { index: 0 }) : arrayWork('get', items, { index: 0 })
+    return {
+      trace,
+      state,
+      entry: {
+        label,
+        size: items.length,
+        ours: { steps: refused ? 0 : 1, words: refused ? 'refused' : '1 step' },
+        theirs: { steps: theirs.outcome.error ? 0 : theirs.steps, words: theirs.words },
+        growth: operation.growth,
+        theirGrowth: operation.theirGrowth,
+        refused,
+      },
+    }
+  },
+}
+
+// ------------------------------------------------------------ queue
+
+const QUEUE_OPERATIONS = [
+  { id: 'enqueue', label: 'Enqueue', needs: ['value'], growth: 'constant', theirGrowth: 'constant', cost: 'One step on average: the value joins at the back, the end of the array. Now and then the array has to grow first, which copies it, as dynamic arrays do.' },
+  { id: 'dequeue', label: 'Dequeue', needs: [], growth: 'constant', theirGrowth: 'linear', cost: 'One step: take the value at front and move front on. Nothing shifts.' },
+  { id: 'peek', label: 'Peek', needs: [], growth: 'constant', theirGrowth: 'constant', cost: 'One step: read the value at front.' },
+]
+const QUEUE_IDS = QUEUE_OPERATIONS.map((operation) => operation.id)
+
+/** A trace of one queue command on a queue kept as an array and a front position. */
+function queueTrace(waiting, id, value) {
+  const line = id === 'enqueue' ? `queue.items.push(${value})` : 'console.log(queue.items[queue.front])'
+  const code =
+    id === 'enqueue'
+      ? `const queue = { items: [${waiting.join(', ')}], front: 0 }\n${line}\nconsole.log(queue.items.slice(queue.front))\n`
+      : `const queue = { items: [${waiting.join(', ')}], front: 0 }
+
+if (queue.front === queue.items.length) {
+  console.log('The queue is empty')
+} else {
+  ${line}${id === 'dequeue' ? '\n  queue.front++' : ''}
+}
+console.log(queue.items.slice(queue.front))
+`
+  const at = lineFinder(code)
+  const recorder = createRecorder({ code })
+  const items = [...waiting]
+  let front = 0
+  const printed = []
+  const step = (line_, operation, note, extra = {}) =>
+    recorder.step({
+      line: line_,
+      operation,
+      note,
+      variables: { 'queue.front': front },
+      queue: { name: 'queue', items: items.slice(front), ...extra.queue },
+      array: { name: 'queue.items', items, discarded: items.map((unused, index) => index).filter((index) => index < front), pointers: front < items.length ? { front } : {}, ...extra.array },
+      printed: [...printed],
+    })
+  step(1, 'declare', items.length ? `${plural(items.length, 'value')} waiting, front first: ${items.join(', ')}. front is 0.` : 'Nobody is waiting.')
+  const empty = items.length === 0 && id !== 'enqueue'
+  if (id !== 'enqueue') step(at('if (queue.front === queue.items.length)'), 'check', empty ? `The queue is empty, so there is nothing to ${id}.` : `The value at front is ${items[0]}.`)
+  let refused = null
+  if (empty) {
+    printed.push('The queue is empty')
+    refused = `The queue is empty, so there is nothing to ${id}.`
+    step(at("console.log('The queue is empty')"), 'refuse', 'Say so, and change nothing.')
+  } else if (id === 'enqueue') {
+    items.push(value)
+    step(at(line), 'enqueue', `${value} joins at the back, position ${items.length - 1}. One step.`, { queue: { changed: [items.length - 1] }, array: { changed: [items.length - 1] } })
+  } else {
+    printed.push(String(items[0]))
+    step(at(line), id, `Print ${items[0]}, the value that has waited longest.`, { queue: { active: [0] }, array: { active: [0] } })
+    if (id === 'dequeue') {
+      const taken = items[front]
+      front += 1
+      step(at('queue.front++'), 'dequeue', `Move front on to ${front}: ${taken} has left. Nothing shifts. One step.`, { queue: { removed: { value: taken, name: 'dequeued' } } })
+    }
+  }
+  const left = items.slice(front)
+  printed.push(formatValue(left))
+  step(at('console.log(queue.items.slice(queue.front))'), 'print', `Print the values still waiting: ${formatValue(left)}.`)
+  return { trace: recorder.finish({ answer: left, text: `Waiting now, front first: ${left.length ? left.join(', ') : 'nobody'}.` }), state: left, refused }
+}
+
+export const queueLab = {
+  id: 'queue-lab',
+  title: 'The queue lab',
+  noun: 'queue',
+  ours: 'Front position',
+  theirs: 'Array shift',
+  views: ['queue', 'array', 'variables'],
+  space: 'One place in the array for each value waiting, plus the places left behind at the front.',
+  defaults: Object.freeze({ start: [4, 7, 2], operations: QUEUE_IDS, operation: 'dequeue' }),
+  problem(settings) {
+    return commonProblem(settings, this.defaults, QUEUE_IDS, numbersProblem)
+  },
+  startField: numbersStart('queue'),
+  argumentFields: { value: VALUE },
+  offered: (ids) => QUEUE_OPERATIONS.filter((operation) => ids.includes(operation.id)),
+  initial: (settings) => [...settings.start],
+  contents: (items) => (items.length ? `${formatValue(items)}, front first` : 'empty'),
+  picture: (items) => ({ view: 'queue', props: { queue: snapshotOf('queue', { name: 'queue', items }) } }),
+  size: (items) => items.length,
+  run(items, id, args) {
+    const operation = QUEUE_OPERATIONS.find((candidate) => candidate.id === id)
+    const label = id === 'enqueue' ? `Enqueue ${args.value}` : operation.label
+    if (id === 'enqueue' && items.length >= LAB_LIMIT) return { trace: null, state: items, entry: { ...limitEntry(label, items.length, 'queue'), growth: operation.growth, theirGrowth: operation.theirGrowth } }
+    const { trace, state, refused } = queueTrace(items, id, args.value)
+    // The same job with JavaScript's shift: taking the first value moves every other one along.
+    const theirs = id === 'enqueue' ? arrayWork('push', items, { value: args.value }) : id === 'dequeue' ? arrayWork('delete', items, { index: 0 }) : arrayWork('get', items, { index: 0 })
+    return {
+      trace,
+      state,
+      entry: {
+        label,
+        size: items.length,
+        ours: { steps: refused ? 0 : 1, words: refused ? 'refused' : '1 step' },
+        theirs: { steps: theirs.outcome.error ? 0 : theirs.steps, words: theirs.words },
+        growth: operation.growth,
+        theirGrowth: operation.theirGrowth,
+        refused,
+      },
+    }
+  },
+}
+
+// ------------------------------------------------------------ hash table
+
+const HASH_OPERATIONS = [
+  { id: 'set', label: 'Set a key', needs: ['key', 'value'], growth: 'linear', theirGrowth: 'linear', cost: 'Hash the key, then look only in its bucket. Usually one or two looks; all of them if every key collides.' },
+  { id: 'get', label: 'Get a key', needs: ['key'], growth: 'linear', theirGrowth: 'linear', cost: 'Hash the key, then look only in its bucket.' },
+  { id: 'remove', label: 'Remove a key', needs: ['key'], growth: 'linear', theirGrowth: 'linear', cost: 'Hash the key, find it in its bucket, and take it out.' },
+]
+const HASH_IDS = HASH_OPERATIONS.map((operation) => operation.id)
+const WORD = /^[a-z]{1,6}$/
+
+/** The same jobs on an array of { key, value } pairs, searched from the start: real code, counted. */
+export function pairsWork(pairs, id, key, value) {
+  const list = pairs.map((pair) => ({ ...pair }))
+  let looked = 0
+  let moved = 0
+  let position = -1
+  for (let i = 0; i < list.length; i++) {
+    looked += 1
+    if (list[i].key === key) {
+      position = i
+      break
+    }
+  }
+  if (id === 'set') {
+    if (position === -1) list.push({ key, value })
+    else list[position].value = value
+    looked += 1
+  } else if (id === 'remove' && position !== -1) {
+    for (let i = position; i < list.length - 1; i++) {
+      list[i] = list[i + 1]
+      moved += 1
+    }
+    list.pop()
+  }
+  return { pairs: list, steps: looked + moved, words: stepWords(moved, looked) }
+}
+
+const keysProblem = (start) =>
+  !Array.isArray(start) || start.length > LAB_LIMIT || !start.every((key) => typeof key === 'string' && WORD.test(key)) ? `"start" must be up to ${LAB_LIMIT} keys of 1 to 6 lower-case letters` : null
+
+export const hashLab = {
+  id: 'hash-lab',
+  title: 'The hash table lab',
+  noun: 'table',
+  ours: 'Hash table',
+  theirs: 'Array of pairs',
+  views: ['table'],
+  space: 'One place for each bucket, and one entry for each key.',
+  defaults: Object.freeze({ start: ['cat', 'dog', 'ant'], method: 'chaining', hashing: 'letters', size: 7, operations: HASH_IDS, operation: 'get' }),
+  problem(settings) {
+    return commonProblem(settings, this.defaults, HASH_IDS, keysProblem, (merged) => {
+      if (!METHODS.some((method) => method.value === merged.method)) return `"method" must be ${METHODS.map((method) => method.value).join(' or ')}`
+      if (!HASH_FUNCTIONS.some((candidate) => candidate.id === merged.hashing)) return `"hashing" must be one of ${HASH_FUNCTIONS.map((candidate) => candidate.id).join(', ')}`
+      if (!isWhole(merged.size, 1, 11)) return '"size" must be a whole number from 1 to 11'
+      if (merged.method === 'probing' && new Set(merged.start).size > merged.size) return '"start" has more keys than a probing table of this size can hold'
+      return null
+    })
+  },
+  startField: {
+    label: 'Your keys',
+    hint: `Up to ${LAB_LIMIT} keys of 1 to 6 lower-case letters, separated by spaces. Each gets the value of its place in the list: 1, 2, 3 and so on.`,
+    parse(text) {
+      const words = text.split(/[\s,]+/).filter(Boolean)
+      if (words.length > LAB_LIMIT) return { error: `Use at most ${LAB_LIMIT} keys, so that every step stays easy to follow.` }
+      if (!words.every((word) => WORD.test(word))) return { error: 'Use keys of 1 to 6 lower-case letters, separated by spaces.' }
+      return { value: words }
+    },
+    format: (value) => value.join(' '),
+  },
+  argumentFields: { key: KEY, value: VALUE },
+  settingsFields: [
+    { name: 'method', label: 'When two keys share a bucket', kind: 'choice', options: METHODS },
+    { name: 'hashing', label: 'The hash function', kind: 'choice', options: HASH_FUNCTIONS.map(({ id, label }) => ({ value: id, label })) },
+    { name: 'size', label: 'Number of buckets', kind: 'choice', options: Array.from({ length: 11 }, (unused, index) => ({ value: index + 1, label: String(index + 1) })) },
+  ],
+  offered: (ids) => HASH_OPERATIONS.filter((operation) => ids.includes(operation.id)),
+  initial(settings) {
+    let table = emptyTable(settings.method, settings.size)
+    const at = lineFinder(tableCode({ ...settings, commands: [{ command: 'set', args: ['a', 0] }] }))
+    settings.start.forEach((key, index) => {
+      table = runCommand(table, settings.hashing, { command: 'set', args: [key, index + 1] }, at).table
+    })
+    return table
+  },
+  contents: (table) => {
+    const entries = entriesOf(table)
+    return entries.length ? entries.map(({ key, value }) => `${key}: ${value}`).join(', ') : 'empty'
+  },
+  size: (table) => entriesOf(table).length,
+  picture: (table) => ({ view: 'table', props: { tables: snapshotOf('tables', [tableSnapshot(table, table.method === 'probing' ? 'slots' : 'buckets')]) } }),
+  run(table, id, args, settings) {
+    const operation = HASH_OPERATIONS.find((candidate) => candidate.id === id)
+    const label = describeArgs(operation, args)
+    const entries = entriesOf(table)
+    const adds = id === 'set' && !entries.some((entry) => entry.key === args.key)
+    if (adds && entries.length >= LAB_LIMIT) return { trace: null, state: table, entry: { ...limitEntry(label, entries.length, 'table'), growth: operation.growth, theirGrowth: operation.theirGrowth } }
+    const command = { command: id, args: id === 'set' ? [args.key, args.value] : [args.key] }
+    const code = tableCode({ method: table.method, hashing: settings.hashing, size: table.size, commands: [command], before: entries })
+    const at = lineFinder(code)
+    const recorder = createRecorder({ code })
+    const name = table.method === 'probing' ? 'slots' : 'buckets'
+    recorder.step({ line: 1, operation: 'declare', note: `The table as you left it: ${plural(entries.length, 'key')} in ${plural(table.size, 'bucket')}.`, table: tableSnapshot(table, name) })
+    const start = firstCommandLine({ method: table.method, size: table.size, before: entries })
+    const outcome = runCommand(table, settings.hashing, command, at, ({ line, operation: op, note, drawing, printed }) => recorder.step({ line, operation: op, note, table: tableSnapshot(drawing.table, name, drawing), printed }), start)
+    const refused = outcome.outcome === 'full' ? 'Every place is taken, so the key cannot be added.' : null
+    const theirs = pairsWork(entries, id, args.key, args.value)
+    const said = {
+      added: `${args.key} was added`,
+      updated: `${args.key} was already there, and its value was changed`,
+      found: `Found ${args.key}: ${outcome.printed[0]}`,
+      missing: `${args.key} is not in the table`,
+      removed: `${args.key} was removed`,
+      absent: `${args.key} is not in the table, so nothing was removed`,
+      full: 'The table is full',
+    }[outcome.outcome]
+    const trace = recorder.finish({ answer: outcome.printed, text: `${said}. One hash, then ${plural(outcome.counts.looked, 'look')}.` })
+    return {
+      trace,
+      state: outcome.table,
+      entry: {
+        label,
+        size: entries.length,
+        ours: { steps: refused ? 0 : outcome.counts.hashed + outcome.counts.looked, words: refused ? 'refused' : `1 hash and ${plural(outcome.counts.looked, 'look')}` },
+        theirs: { steps: theirs.steps, words: theirs.words },
+        growth: operation.growth,
+        theirGrowth: operation.theirGrowth,
+        refused,
+      },
+    }
+  },
+}
+
+
+/** Every lab, by id. */
+export const LABS = Object.freeze({ 'linked-list-lab': linkedListLab, 'stack-lab': stackLab, 'queue-lab': queueLab, 'hash-lab': hashLab })
