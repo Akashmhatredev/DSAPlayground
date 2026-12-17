@@ -299,7 +299,13 @@ const definitions = [
     summary: 'Information that branches: one item at the top, with items beneath it, and items beneath those.',
     analogy: 'A family tree, or folders inside folders on a computer.',
     topics: ['trees-and-binary-trees'],
-    lessons: [],
+    lessons: [
+      { id: 'trees-intro', title: 'Trees: one node at the top, branching down' },
+      { id: 'binary-trees', title: 'Binary trees: at most two children' },
+      { id: 'tree-traversals-depth-first', title: 'Depth-first traversals: pre-order, in-order, post-order' },
+      { id: 'tree-traversal-level-order', title: 'Level-order traversal: one level at a time' },
+      { id: 'tree-height-and-depth', title: 'Height and depth: how tall a tree is' },
+    ],
   },
   {
     id: 'binary-search-trees',
@@ -308,7 +314,13 @@ const definitions = [
     summary: 'A tree that keeps its items in order, so finding one means following a single path down.',
     analogy: 'A game of "smaller goes left, larger goes right" played from the top.',
     topics: ['binary-search-trees'],
-    lessons: [],
+    lessons: [
+      { id: 'binary-search-trees-intro', title: 'Binary search trees: smaller left, bigger right' },
+      { id: 'bst-insert-and-search', title: 'Searching and inserting in a binary search tree' },
+      { id: 'bst-delete', title: 'Deleting from a binary search tree' },
+      { id: 'balanced-trees', title: 'Balanced trees: why the shape matters' },
+      { id: 'lowest-common-ancestor', title: 'The lowest common ancestor' },
+    ],
   },
   {
     id: 'heaps',
@@ -317,7 +329,14 @@ const definitions = [
     summary: 'A structure that can always hand you the most important item next.',
     analogy: 'A hospital waiting room, where the most urgent patient is seen first.',
     topics: ['heaps-and-priority-queues'],
-    lessons: [],
+    lessons: [
+      { id: 'heaps-intro', title: 'Heaps: the most urgent item always on top' },
+      { id: 'heap-as-an-array', title: 'A heap is an array' },
+      { id: 'heap-insert-and-extract', title: 'Inserting into a heap and taking the top' },
+      { id: 'building-a-heap', title: 'Building a heap in one pass' },
+      { id: 'heap-sort', title: 'Heap sort' },
+      { id: 'priority-queues', title: 'Priority queues at work: the k largest and merging lists' },
+    ],
   },
   {
     id: 'tries',
@@ -326,7 +345,10 @@ const definitions = [
     summary: 'A tree of letters, where words that start the same way share the same path.',
     analogy: 'Autocomplete on a phone: type "ca" and it already knows "cat", "car" and "cake".',
     topics: ['tries'],
-    lessons: [],
+    lessons: [
+      { id: 'tries-intro', title: 'Tries: words that share their beginnings' },
+      { id: 'trie-operations', title: 'Searching, prefixes and removing in a trie' },
+    ],
   },
   {
     id: 'graphs',

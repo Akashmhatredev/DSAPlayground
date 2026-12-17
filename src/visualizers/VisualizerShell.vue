@@ -26,6 +26,10 @@ const StackView = defineAsyncComponent(() => import('./views/StackView.vue'))
 const QueueView = defineAsyncComponent(() => import('./views/QueueView.vue'))
 const HashTableView = defineAsyncComponent(() => import('./views/HashTableView.vue'))
 const MapView = defineAsyncComponent(() => import('./views/MapView.vue'))
+// And the views of binary trees, heaps and prefix trees.
+const TreeView = defineAsyncComponent(() => import('./views/TreeView.vue'))
+const HeapView = defineAsyncComponent(() => import('./views/HeapView.vue'))
+const TrieView = defineAsyncComponent(() => import('./views/TrieView.vue'))
 
 const props = defineProps({
   /** What this visualizer shows, in a few words. It names the whole box for screen readers. */
@@ -34,7 +38,7 @@ const props = defineProps({
   trace: { type: Object, required: true },
   /**
    * Which pictures to draw, in order: 'array', 'bars', 'grid', 'string', 'variables', 'memory', 'calls',
-   * 'tree', 'choices', 'board', 'list', 'stack', 'queue', 'table', 'map'.
+   * 'tree', 'choices', 'board', 'list', 'stack', 'queue', 'table', 'map', 'bintree', 'heap', 'trie'.
    */
   views: { type: Array, required: true },
   /** How the work and the memory grow, in plain words: { time, space }. */
@@ -66,6 +70,12 @@ const prints = computed(() => props.trace.steps.some((entry) => entry.printed.le
 const marked = computed(() => (step.value?.line ? [step.value.line] : []))
 // A tree is laid out from the whole run, so that nothing in it moves as it grows.
 const lastTree = computed(() => props.trace.steps.at(-1)?.tree ?? { nodes: [] })
+// A prefix tree can lose nodes as well as gain them, so it is laid out from every node it ever had.
+const everyTrieNode = computed(() => {
+  const seen = new Map()
+  for (const entry of props.trace.steps) for (const node of entry.trie?.nodes ?? []) if (!seen.has(node.id)) seen.set(node.id, { id: node.id, parent: node.parent })
+  return [...seen.values()]
+})
 
 // Shortcuts work only while the keyboard is inside this box, and never take a
 // key away from a control that needs it.
@@ -124,6 +134,9 @@ function onKeydown(event) {
           <QueueView v-else-if="view === 'queue' && step.queue" :queue="step.queue" />
           <HashTableView v-else-if="view === 'table' && step.tables.length > 0" :tables="step.tables" />
           <MapView v-else-if="view === 'map' && step.maps.length > 0" :maps="step.maps" />
+          <TreeView v-else-if="view === 'bintree' && step.bintree" :tree="step.bintree" />
+          <HeapView v-else-if="view === 'heap' && step.heap" :heap="step.heap" />
+          <TrieView v-else-if="view === 'trie' && step.trie" :trie="step.trie" :whole="everyTrieNode" />
         </template>
 
         <div v-if="prints" class="viz-printed">

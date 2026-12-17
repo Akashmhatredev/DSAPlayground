@@ -318,6 +318,101 @@ function longestPlain(text) {
   return best
 }
 
+// ------------------------------------------- trees, heaps and prefix trees
+// Trees typed in level order are worked out from the array itself: the
+// children of place i are places 2i + 1 and 2i + 2.
+
+/** Trees in level order with empty places, of every size up to 15 places, none with a number under an empty place. */
+function levelTrees(seed, count = 50) {
+  const pick = sequence(seed)
+  const made = [[], [7], [5, 3], [5, null, 8], [8, 3, 10, 1, 6, null, 14], [1, 2, null, 3, null, null, null, 4], [8, 4, 12, 2, 6, 10, 14, 1, 3, 5, 7, 9, 11, 13, 15]]
+  while (made.length < count) {
+    const length = pick(1, 15)
+    const tree = []
+    for (let index = 0; index < length; index += 1) tree.push(index > 0 && (tree[Math.floor((index - 1) / 2)] === null || pick(1, 10) <= 3) ? null : pick(0, 30))
+    while (tree.length && tree.at(-1) === null) tree.pop()
+    made.push(tree)
+  }
+  return made
+}
+
+const has = (tree, index) => index < tree.length && tree[index] !== null && tree[index] !== undefined
+function orderOf(tree, kind, index = 0) {
+  if (!has(tree, index)) return []
+  const left = orderOf(tree, kind, 2 * index + 1)
+  const right = orderOf(tree, kind, 2 * index + 2)
+  if (kind === 'pre') return [tree[index], ...left, ...right]
+  if (kind === 'in') return [...left, tree[index], ...right]
+  return [...left, ...right, tree[index]]
+}
+const levelHeight = (tree) => Math.max(-1, ...tree.map((value, index) => (value === null ? -1 : Math.floor(Math.log2(index + 1)))))
+
+/** A binary search tree built by the test's own code, as nested objects, for the questions only a real tree answers. */
+function testBST(values) {
+  let root = null
+  const add = (node, value) => (node === null ? { value, left: null, right: null } : (value < node.value ? (node.left = add(node.left, value)) : value > node.value ? (node.right = add(node.right, value)) : null, node))
+  for (const value of values) root = add(root, value)
+  return root
+}
+const testHeight = (node) => (node === null ? -1 : 1 + Math.max(testHeight(node.left), testHeight(node.right)))
+function pathTo(node, value) {
+  const path = []
+  while (node) {
+    path.push(node)
+    if (node.value === value) return path
+    node = value < node.value ? node.left : node.right
+  }
+  return null
+}
+
+/** The heap that sifting up after each insert gives, written recursively. */
+function siftUpHeap(values, kind) {
+  const heap = []
+  const above = (a, b) => (kind === 'min' ? a < b : a > b)
+  const up = (i) => {
+    const parent = Math.floor((i - 1) / 2)
+    if (i > 0 && above(heap[i], heap[parent])) {
+      ;[heap[i], heap[parent]] = [heap[parent], heap[i]]
+      up(parent)
+    }
+  }
+  for (const value of values) {
+    heap.push(value)
+    up(heap.length - 1)
+  }
+  return heap
+}
+
+/** The heap that sifting down from the last parent gives, written recursively. */
+function bottomUpHeap(values, kind) {
+  const heap = [...values]
+  const above = (a, b) => (kind === 'min' ? a < b : a > b)
+  const down = (i) => {
+    const best = [2 * i + 1, 2 * i + 2].filter((child) => child < heap.length).reduce((winner, child) => (above(heap[child], heap[winner]) ? child : winner), i)
+    if (best !== i) {
+      ;[heap[i], heap[best]] = [heap[best], heap[i]]
+      down(best)
+    }
+  }
+  for (let i = Math.floor(heap.length / 2) - 1; i >= 0; i -= 1) down(i)
+  return heap
+}
+
+/** What a list of prefix tree commands prints, and the words left, worked out with a Set of words. */
+function trieAnswer(commands) {
+  const words = new Set()
+  const printed = []
+  for (const { command, args } of commands) {
+    const [word] = args
+    if (command === 'insert') words.add(word)
+    if (command === 'remove') words.delete(word)
+    if (command === 'search') printed.push(String(words.has(word)))
+    if (command === 'prefix') printed.push(String([...words].some((stored) => stored.startsWith(word))))
+  }
+  return [...printed, ...[...words].sort()]
+}
+const TRIE_WORDS = ['car', 'cat', 'card', 'care', 'c', 'ca', 'dog', 'do', 'dot', 'a', 'an', 'ant', 'cart']
+
 const sortCase = (id, seed, mostSteps) => ({
   inputs: lists(definitions[id].inputs[0], seed).map((numbers) => ({ numbers })),
   answer: ({ numbers }) => ascending(numbers),
@@ -758,6 +853,134 @@ const cases = {
     answer: ({ n }) => Math.floor(Math.sqrt(n)),
     mostSteps: ({ n }) => 4 + 2 * (Math.floor(Math.log2(n + 1)) + 1),
   },
+  'tree-count': {
+    inputs: levelTrees(331).flatMap((tree) => ['nodes', 'leaves'].map((job) => ({ tree, job }))),
+    answer: ({ tree, job }) =>
+      job === 'nodes' ? tree.filter((value) => value !== null).length : tree.filter((value, index) => value !== null && !has(tree, 2 * index + 1) && !has(tree, 2 * index + 2)).length,
+    mostSteps: ({ tree }) => 3 + 3 * tree.length + 2,
+  },
+  'tree-traversal': {
+    inputs: levelTrees(337).flatMap((tree) => ['pre', 'in', 'post'].map((order) => ({ tree, order }))),
+    answer: ({ tree, order }) => orderOf(tree, order),
+    mostSteps: ({ tree }) => 2 + 4 * tree.length + 2,
+  },
+  'level-order': {
+    inputs: levelTrees(347).map((tree) => ({ tree })),
+    answer: ({ tree }) => tree.filter((value) => value !== null),
+    mostSteps: ({ tree }) => 4 + 3 * tree.length,
+  },
+  'tree-height': {
+    inputs: levelTrees(349).map((tree) => ({ tree })),
+    answer: ({ tree }) => levelHeight(tree),
+    mostSteps: ({ tree }) => 3 + 3 * tree.length + 2,
+  },
+  'bst-validate': {
+    inputs: [...levelTrees(353), ...levelTrees(359).map((tree) => orderOf(tree, 'in').length && tree)].filter(Array.isArray).map((tree) => ({ tree })).concat(
+      [[8, 3, 10, 1, 6, null, 14], [8, 3, 10, 1, 9], [5, 5], [2, 1, 3], [10, 5, 15, null, null, 6, 20]].map((tree) => ({ tree })),
+    ),
+    answer: ({ tree }) => {
+      const values = orderOf(tree, 'in')
+      return values.every((value, index) => index === 0 || values[index - 1] < value)
+    },
+    mostSteps: ({ tree }) => 3 + 3 * tree.length + 2,
+  },
+  'bst-search': {
+    inputs: lists(definitions['bst-search'].inputs[0], 367).flatMap((values) => [values[0] ?? 1, values.at(-1) ?? 2, 50, 0].map((target) => ({ values, target }))),
+    answer: ({ values, target }) => values.includes(target),
+    mostSteps: ({ values }) => 5 + 2 * values.length,
+  },
+  'bst-insert': {
+    inputs: lists(definitions['bst-insert'].inputs[0], 373).flatMap((values) => [values[0] ?? 1, 0, 99, 50].map((value) => ({ values, value }))),
+    answer: ({ values, value }) => [...new Set([...values, value])].sort((a, b) => a - b),
+    mostSteps: ({ values }) => 6 + values.length,
+  },
+  'bst-delete': {
+    inputs: lists(definitions['bst-delete'].inputs[0], 379).flatMap((values) => [values[0] ?? 1, values.at(-1) ?? 2, values[Math.floor(values.length / 2)] ?? 3, 77].map((value) => ({ values, value }))),
+    answer: ({ values, value }) => [...new Set(values)].filter((kept) => kept !== value).sort((a, b) => a - b),
+    mostSteps: ({ values }) => 6 + 4 * values.length,
+  },
+  'bst-lca': {
+    inputs: lists(definitions['bst-lca'].inputs[0], 383).flatMap((values) => [
+      { values, a: values[0] ?? 1, b: values.at(-1) ?? 2 },
+      { values, a: values.at(-1) ?? 3, b: values[Math.floor(values.length / 2)] ?? 3 },
+      { values, a: values[0] ?? 1, b: 98 },
+    ]),
+    answer: ({ values, a, b }) => {
+      const root = testBST(values)
+      const pathA = pathTo(root, a)
+      const pathB = pathTo(root, b)
+      if (!pathA || !pathB) return 'not both in the tree'
+      let shared = null
+      for (let index = 0; index < Math.min(pathA.length, pathB.length) && pathA[index] === pathB[index]; index += 1) shared = pathA[index]
+      return shared.value
+    },
+    mostSteps: ({ values }) => 4 + values.length,
+  },
+  'tree-rotation': {
+    inputs: lists(definitions['tree-rotation'].inputs[0], 389).flatMap((values) => ['right', 'left'].map((direction) => ({ values, direction }))),
+    answer: ({ values, direction }) => {
+      let root = testBST(values)
+      const up = direction === 'right' ? 'left' : 'right'
+      const down = direction === 'right' ? 'right' : 'left'
+      if (root && root[up]) {
+        const top = root[up]
+        root[up] = top[down]
+        top[down] = root
+        root = top
+      }
+      return [testHeight(root), ...[...new Set(values)].sort((a, b) => a - b)]
+    },
+    mostSteps: () => 8,
+    codeShows: ({ values }) => [`makeBST([${values.join(', ')}])`],
+  },
+  'heap-insert': {
+    inputs: lists(definitions['heap-insert'].inputs[0], 397).flatMap((values) => ['min', 'max'].map((kind) => ({ values, kind }))),
+    answer: ({ values, kind }) => siftUpHeap(values, kind),
+    mostSteps: ({ values }) => 2 + values.length * (2 + 2 * Math.ceil(Math.log2(values.length + 1))),
+    codeShows: ({ values }) => values.map((value) => `insert(heap, ${value})`),
+  },
+  'heap-check': {
+    inputs: lists(definitions['heap-check'].inputs[0], 401).flatMap((items) => ['min', 'max'].flatMap((kind) => [{ items, kind }, { items: siftUpHeap(items, kind), kind }])),
+    answer: ({ items, kind }) => items.every((value, index) => index === 0 || (kind === 'min' ? items[Math.floor((index - 1) / 2)] <= value : items[Math.floor((index - 1) / 2)] >= value)),
+    mostSteps: ({ items }) => 3 + 2 * items.length,
+  },
+  'heap-extract': {
+    inputs: lists(definitions['heap-extract'].inputs[0], 409).flatMap((values) => ['min', 'max'].flatMap((kind) => [1, Math.max(1, values.length), Math.min(8, values.length + 2)].map((times) => ({ values, kind, times })))),
+    answer: ({ values, kind, times }) => {
+      const order = [...values].sort((a, b) => (kind === 'min' ? a - b : b - a)).map(String)
+      return Array.from({ length: times }, (unused, index) => order[index] ?? 'empty')
+    },
+    mostSteps: ({ times, values }) => 1 + times * (4 + 2 * Math.ceil(Math.log2(values.length + 1))),
+    codeShows: ({ values }) => [`makeHeap([${values.join(', ')}])`],
+  },
+  'build-heap': {
+    inputs: lists(definitions['build-heap'].inputs[0], 419).flatMap((items) => ['min', 'max'].map((kind) => ({ items, kind }))),
+    answer: ({ items, kind }) => bottomUpHeap(items, kind),
+    mostSteps: ({ items }) => 2 + items.length * 3 + 4,
+  },
+  'heap-sort': sortCase('heap-sort', 421, ({ numbers }) => 3 + numbers.length * (2 + 2 * Math.ceil(Math.log2(numbers.length + 1)))),
+  'top-k': {
+    inputs: lists(definitions['top-k'].inputs[0], 431).flatMap((numbers) => [1, 2, 3, numbers.length, 8].map((k) => ({ numbers, k: Math.max(1, Math.min(8, k)) }))),
+    answer: ({ numbers, k }) => [...numbers].sort((a, b) => b - a).slice(0, k),
+    mostSteps: ({ numbers }) => 4 + numbers.length,
+  },
+  'trie-ops': {
+    inputs: commandLists(
+      [
+        ['insert', (pick) => [TRIE_WORDS[pick(0, TRIE_WORDS.length - 1)]]],
+        ['insert', (pick) => [TRIE_WORDS[pick(0, TRIE_WORDS.length - 1)]]],
+        ['search', (pick) => [TRIE_WORDS[pick(0, TRIE_WORDS.length - 1)]]],
+        ['prefix', (pick) => [TRIE_WORDS[pick(0, TRIE_WORDS.length - 1)]]],
+        ['remove', (pick) => [TRIE_WORDS[pick(0, TRIE_WORDS.length - 1)]]],
+      ],
+      433,
+      60,
+      6,
+    ).map((commands) => ({ commands })),
+    answer: ({ commands }) => trieAnswer(commands),
+    mostSteps: ({ commands }) => 1 + commands.length * 12,
+    codeShows: ({ commands }) => commands.map(({ command, args }) => `${command}('${args[0]}')`),
+  },
   'n-queens': {
     inputs: everyInput(definitions['n-queens']),
     exhaustive: true,
@@ -787,7 +1010,14 @@ describe('the visualizer registry', () => {
       'binary-search-variants',
       'bounds',
       'bracket-matching',
+      'bst-delete',
+      'bst-insert',
+      'bst-lab',
+      'bst-lca',
+      'bst-search',
+      'bst-validate',
       'bubble-sort',
+      'build-heap',
       'builtin-sort',
       'circular-queue',
       'counting-sort',
@@ -804,9 +1034,15 @@ describe('the visualizer registry', () => {
       'hash-lab',
       'hash-resize',
       'hash-table',
+      'heap-check',
+      'heap-extract',
+      'heap-insert',
+      'heap-lab',
+      'heap-sort',
       'insertion-sort',
       'largest-bug',
       'largest-steps',
+      'level-order',
       'linear-search',
       'linked-list-lab',
       'linked-list-ops',
@@ -843,6 +1079,12 @@ describe('the visualizer registry', () => {
       'subsets',
       'sum-list',
       'sum-loop',
+      'top-k',
+      'tree-count',
+      'tree-height',
+      'tree-rotation',
+      'tree-traversal',
+      'trie-ops',
       'two-sum',
       'window-sum',
     ])
@@ -872,7 +1114,7 @@ describe.each(tracerIds.map((id) => [id, definitions[id], cases[id]]))('visualiz
       expect(definition.title.length).toBeGreaterThan(10)
       expect(definition.views.length).toBeGreaterThan(0)
       for (const view of definition.views) {
-        expect(['array', 'bars', 'grid', 'string', 'variables', 'memory', 'calls', 'tree', 'choices', 'board', 'list', 'stack', 'queue', 'table', 'map']).toContain(view)
+        expect(['array', 'bars', 'grid', 'string', 'variables', 'memory', 'calls', 'tree', 'choices', 'board', 'list', 'stack', 'queue', 'table', 'map', 'bintree', 'heap', 'trie']).toContain(view)
       }
     })
 
@@ -880,7 +1122,7 @@ describe.each(tracerIds.map((id) => [id, definitions[id], cases[id]]))('visualiz
       expect(definition.inputs.length).toBeGreaterThan(0)
       for (const field of definition.inputs) {
         expect(field.label, field.name).toBeTruthy()
-        expect(['number', 'number-list', 'choice', 'number-grid', 'text', 'commands']).toContain(field.kind)
+        expect(['number', 'number-list', 'choice', 'number-grid', 'text', 'commands', 'tree']).toContain(field.kind)
         if (field.kind === 'choice') {
           expect(field.options.length, field.name).toBeGreaterThanOrEqual(2)
           for (const option of field.options) expect(option.label, field.name).toBeTruthy()

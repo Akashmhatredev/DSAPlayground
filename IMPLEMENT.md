@@ -3,9 +3,9 @@
 This file is the single source of truth for what gets built, in what order, and where each step stands. It is updated at the start and at the end of every step, so work can resume from it at any time.
 
 - **Last updated:** 2026-12-17
-- **Current step:** 11, Linked lists, stacks, queues, hash tables and array patterns (issue #21)
+- **Current step:** 12, Trees, binary search trees, heaps and tries (issue #23)
 - **Current status:** `WAITING FOR MANUAL MERGE`
-- **Next action (owner):** review `feat/011-lists-hashing-patterns`, commit and push it, merge it into `main` by hand, then send `next`. Step 12 has no issue or branch yet: its issue description is ready in section 6, between the `issue-12` markers. The descriptions for issues #1–#9 still need pasting into GitHub.
+- **Next action:** the owner reviews `feat/012-trees-heaps-tries` (all work is uncommitted in the working tree), commits it and merges it into `main`. Step 13 then needs its issue (the description is in its section below) and its branch, `feat/013-graph-algorithms`. The descriptions for issues #1–#9 still need pasting into GitHub.
 - **Plan change (2026-12-15):** at the owner's request, the sixteen steps that were still planned (the old steps 10–25) were combined into six, so the plan now has 15 steps. Each new step takes whole old steps, in their old order; section 6 says which.
 
 ---
@@ -79,8 +79,8 @@ The **Description** column tracks the issue text on GitHub separately: `PENDING`
 | 8 | #8 | Array and string visualizers | `feat/008-array-string-visualizer` | exists, closed | `PENDING` | `COMPLETED` |
 | 9 | #9 | Searching and sorting animations | `feat/009-search-sort-visualizer` | exists, closed | `PENDING` | `COMPLETED` |
 | 10 | #19 | Coding playground, recursion and backtracking | `feat/010-recursion-playground` | exists, open | `UPDATED` | `COMPLETED` |
-| 11 | #21 | Linked lists, stacks, queues, hash tables and array patterns | `feat/011-lists-hashing-patterns` | exists, open | `UPDATED` | `WAITING FOR MANUAL MERGE` |
-| 12 | to be created | Trees, binary search trees, heaps and tries | `feat/012-trees-heaps-tries` | not created | n/a | `NOT STARTED` |
+| 11 | #21 | Linked lists, stacks, queues, hash tables and array patterns | `feat/011-lists-hashing-patterns` | exists, closed | `UPDATED` | `COMPLETED` |
+| 12 | #23 | Trees, binary search trees, heaps and tries | `feat/012-trees-heaps-tries` | exists, open | `UPDATED` | `WAITING FOR MANUAL MERGE` |
 | 13 | to be created | Graph traversal, shortest paths, spanning trees and union-find | `feat/013-graph-algorithms` | not created | n/a | `NOT STARTED` |
 | 14 | to be created | Greedy, dynamic programming, bit manipulation and advanced algorithms | `feat/014-greedy-dp-advanced` | not created | n/a | `NOT STARTED` |
 | 15 | to be created | Interview mode, mock interviews, revision and release polish | `feat/015-interview-revision-release` | not created | n/a | `NOT STARTED` |
@@ -102,17 +102,18 @@ Where the roadmap comes from:
 - **Issue numbers from step 10 on** are not the step numbers. Pull request #10 took the number 10 (see "Issue numbers and step numbers" in section 3), so this file records the real number when an issue is made: step 10 is issue #19.
 - At the end of every step, the report gives the next step's issue title, branch name and description, ready to paste into GitHub.
 
-### GitHub state (checked 2026-12-17)
+### GitHub state (checked 2026-12-17, at the start of step 12)
 
 - GitHub CLI is installed but **not logged in**. By instruction it is never logged in from this workflow.
 - The repository is public, so issues can be **read** through GitHub's public API without a login. They cannot be edited that way.
 - Issues #1–#9 exist and are closed. All nine still have **empty descriptions**.
 - Issue #19, "Coding playground, recursion and backtracking", is step 10. The owner created it on 2026-12-15 with the description in section 6, except its Dependencies section; the text on GitHub begins with a line reading "Description:". It is still open although step 10 is merged.
-- Issue #21, "Linked lists, stacks, queues, hash tables and array patterns", is step 11. The owner created it with the description in section 6, except its Dependencies section.
-- Pull request #10 merged step 1, #11 step 2, #12 step 3, #13 step 4, #14 step 5, #15 step 6, #16 step 7, #17 step 8, #18 step 9 and #20 step 10. `main` is at `b97617e`.
-- The step 10 commit included this file, so the copy on `main` was current when step 11 began.
+- Issue #21, "Linked lists, stacks, queues, hash tables and array patterns", is step 11, closed by its merge.
+- Issue #23, "Trees, binary search trees, heaps and tries", is step 12. The owner created it with the description in section 6, except its Dependencies section.
+- Pull request #10 merged step 1, #11 step 2, #12 step 3, #13 step 4, #14 step 5, #15 step 6, #16 step 7, #17 step 8, #18 step 9, #20 step 10 and #22 step 11. `main` is at `9c51906`.
+- The step 11 commit included this file, so the copy on `main` was current when step 12 began.
 - The remote has a branch named `-feat/010-recursion-playground` (with a leading hyphen) at `7908526`, holding no commits of its own. It is not used: Git does not accept a local branch name that begins with a hyphen. Step 10 works on `feat/010-recursion-playground`, created from `main`. The owner may delete the hyphenated branch on GitHub; this workflow never deletes branches.
-- Steps 12 onwards need their issue and branch created when they start.
+- Steps 13 onwards need their issue and branch created when they start.
 
 **Manual action for the owner:** paste the descriptions from section 6 into issues #1–#9. See "Updating issue descriptions by hand" below.
 
@@ -354,6 +355,15 @@ Since step 11:
 - **Labs for structures**: `StructureLab.vue` draws any model in `src/visualizers/explorers/structureLabs.js` (linked list, stack, queue, hash table). Each operation runs for real as a trace, and is counted beside an array doing the same job, which is also counted by running real code (`arrayOps.js`, or an array of key-value pairs). A lab holds at most 8 items (`LAB_LIMIT`).
 - **Words now taught**: 50 more, from "linked list", "node", "object", "pointer", "head node" and "null" to "rotated sorted array", "search on the answer" and "monotonic". **"Node" is taught here**, so step 12's trees lessons must not list it again; they teach root, child, leaf and the rest. Still to come, and so still banned: "graph", "heap", "priority queue", "trie", "memoization", "dynamic programming". Everyday words already used in earlier lessons ("head", "push", "pop", "top", "front", "back", "key", "undo", "window", "pair", "chain") cannot be terms; the lessons teach phrases such as "head node" and "key-value pair" instead. `the-call-stack` no longer says "Node" (the program that runs JavaScript outside a browser).
 - **The tracer tests** gained answers worked out with plain arrays, Maps and Sets for every new visualizer; `tests/unit/structures.test.js` runs the list and table operations against arrays and Maps over long random runs and checks the views and the labs.
+
+Since step 12:
+
+- **Trees are written once**, in `src/visualizers/treeOps.js`: real nodes `{ value, left, right }` built from a level-order list (`MAKE_TREE`) or by inserting values (`MAKE_BST`), and `TreePicture`, which gives every node an id and a column. Columns come from in-order, by value for a binary search tree, so a node never moves sideways when links change; only its row does. The 10 tree tracers use it, with the call tracker beside the tree for the recursive ones.
+- **Heaps are written once**, in `src/visualizers/heapOps.js` (sift up, sift down, build, check, and one command on a heap for the lab). **Heap sort** is in `sorts.js` as `HEAP_SORT`, outside `SORTS`: the sorting module's comparison and summary table cannot name it, because their lessons come first.
+- **New snapshots and views**: `bintree` (`TreeView`), `heap` (`HeapView`, which draws one array as a tree and as an array, so they cannot disagree), `trie` (`TrieView`, laid out from every node the run ever had). New input kind `tree`: level order with `-` for an empty place.
+- **Two more labs** on the step 11 lab model: the tree builder (`bst-lab`, beside a sorted array) and the heap lab (`heap-lab`, beside an array in no order). The tree builder keeps its tree as its values in pre-order, which rebuild exactly the same tree.
+- **Words**: "node" and "tree" were already taught, so the trees lessons teach "root node", "parent node", "child node", "leaf node" and "subtree"; "tree height" and "node depth" are phrases because "height" and "depth" are everyday words in earlier lessons; "trie" is introduced as another name for the term "prefix tree", because the validator would read every earlier "tries" as the word. `permutations` was reworded to drop "subtrees". **Step 13 must not teach a bare "edge"** (nine lessons now say "edge case"); the trees lessons call it a link. **Step 14 must not teach a bare "bit"**: `common-growth-rates` and `tree-traversal-level-order` say "a bit" in its everyday sense; teach "binary digit" and name it bit in bold, as "trie" was.
+- **Visualizer and lab text is not read by the validator.** The heap lab, opened in the first heap lesson, said "sift up" two lessons before it is taught; this step checked every demonstration and experiment against the words of later lessons with a throwaway script, which found nothing more once that was fixed. A later step could make that check part of `npm test`.
 
 **The playground is a sandbox.** Learner code runs in a Web Worker with no DOM access and with network APIs removed. A run that exceeds its time limit is stopped by terminating the worker. Console output and errors are captured and shown. Measured runtime is displayed apart from the educational complexity estimate. The runner sits behind a small language interface so a Python runner can be added later.
 
@@ -2658,7 +2668,7 @@ How the merge is to be verified on `next`: after `git fetch`, `origin/main` must
 ### Step 11 · Issue #21 · Linked lists, stacks, queues, hash tables and array patterns
 
 - **Branch:** `feat/011-lists-hashing-patterns` (created by the owner; level with `main` at `b97617e` when the step began)
-- **Status:** `WAITING FOR MANUAL MERGE` (implemented and validated 2026-12-17; not committed, not pushed, not merged)
+- **Status:** `COMPLETED` (merged into `main` through pull request #22, verified 2026-12-17)
 - **Depends on:** steps 8, 9 and 10
 - **Combines:** the old steps 12 (Linked list, stack and queue visualizers), 13 (Hash table visualizer) and 14 (Two pointers, sliding window and prefix sums)
 
@@ -2832,12 +2842,14 @@ Known limitations and open points:
 
 How the merge is to be verified on `next`: after `git fetch`, `origin/main` must contain this step's files (for example `src/visualizers/listOps.js`, `src/content/lessons/hashing/hashing-intro.js` and `src/visualizers/views/LinkedListView.vue`), and `IMPLEMENT.md` on `main` should show step 11 as `WAITING FOR MANUAL MERGE`. Step 12 then needs its issue (the description is in its section below) and its branch, `feat/012-trees-heaps-tries`.
 
+**2026-12-17: merge verified.** The owner committed the step as `cc6d1bd` and merged it through pull request #22 (`9c51906`). `origin/main` contains `cc6d1bd`, and the merge has no differences from it.
+
 ---
 
-### Step 12 · Issue not created yet · Trees, binary search trees, heaps and tries
+### Step 12 · Issue #23 · Trees, binary search trees, heaps and tries
 
-- **Branch:** `feat/012-trees-heaps-tries` (to be created from the latest `main`)
-- **Status:** `NOT STARTED`
+- **Branch:** `feat/012-trees-heaps-tries` (created by the owner; level with `main` at `9c51906` when the step began)
+- **Status:** `WAITING FOR MANUAL MERGE` (started and implemented 2026-12-17)
 - **Depends on:** steps 10 and 11
 - **Combines:** the old steps 15 (Binary tree and BST visualizers) and 16 (Heap and trie visualizers)
 
@@ -2906,6 +2918,90 @@ Words, which the validator will hold this step to:
 - Step 11 (#21): nodes and pointers, queues (level order), hashing (tries are often compared with hash maps).
 <!-- issue-12:end -->
 
+#### Work log
+
+**2026-12-17: started.** On `next`, step 11 was verified as merged: `origin/main` (`9c51906`, pull request #22) contains the step's commit `cc6d1bd`. The owner had already created issue #23 with the description above (without its Dependencies section) and the branch `feat/012-trees-heaps-tries`, level with `main`. The working tree was clean.
+
+**2026-12-17: implemented on `feat/012-trees-heaps-tries`.** All step 12 work is uncommitted in the working tree. Nothing was pushed or merged.
+
+What was built:
+
+- **Four topics, 18 lessons**, each with all 19 parts, a new illustration, a demonstration, an experiment, 6 quiz questions, 3 interview questions and 2 runnable exercises: Trees and binary trees (`trees-intro`, `binary-trees`, `tree-traversals-depth-first`, `tree-traversal-level-order`, `tree-height-and-depth`), Binary search trees (`binary-search-trees-intro`, `bst-insert-and-search`, `bst-delete`, `balanced-trees`, `lowest-common-ancestor`), Heaps and priority queues (`heaps-intro`, `heap-as-an-array`, `heap-insert-and-extract`, `building-a-heap`, `heap-sort`, `priority-queues`), Tries (`tries-intro`, `trie-operations`). In all: 42 new terms, 108 quiz questions, 54 interview questions, 36 exercises with 69 solutions, 72 experiment tasks, about 66,000 words.
+- **17 visualizers**: counting nodes or leaves, the three depth-first orders, level order with its queue, height and depth, checking the ordering rule, search, insert, delete (the three cases), the lowest common ancestor, a rotation; inserting into a heap, checking the heap rule, taking the top, building a heap (with the count for inserting one at a time beside it), heap sort, the k largest; and a prefix tree's insert, search, prefix and remove.
+- **Two labs** on the step 11 lab model: the tree builder (a binary search tree beside a sorted array, with ready-made starts, one of them a long thin line) and the heap lab (a min-heap beside an array in no order).
+- **The engine pieces** listed in section 4 under "Since step 12": three views, the `tree` input, `treeOps.js`, `heapOps.js`, heap sort in `sorts.js`.
+
+Changes to the issue text, and choices made where it left room:
+
+- **`binary-search-trees` is `binary-search-trees-intro`**: a lesson may not share its topic's id.
+- **"Trie" is the second name of the term "prefix tree"**, taught in bold beside it (see section 4).
+- **`TreeView` places nodes by their in-order position**, not with `treeLayout.js`, so that a delete or a rotation changes links without sliding the nodes sideways; `TrieView` does use `treeLayout.js`, over every node the run ever had.
+- **Heap sort is in `sorts.js` but outside `SORTS`**, and is tested in `sorts.test.js` beside the six: the sorting module's comparison and summary cannot name it, because their lessons come first.
+- **The trie visualizer's `prefix` command answers yes or no**; listing every word under a beginning, as autocomplete does, is taught in `trie-operations` and its exercises.
+- **The heap lab is a min-heap only** (the heap visualizers offer min or max); its code calls the downward walk `moveDown`, because the first heap lesson opens it two lessons before "sift down" is taught.
+- **The k largest** shows linear growth for a fixed k, as counting sort treats its range; the lesson gives O(n log k) and says it becomes O(n log n) when k grows with n.
+- **The lessons were written in parallel** by four writers from one brief that fixed every lesson's terms, visualizers and rules, then checked as a whole: the validator across all lessons, the content tests, the visualizer words, a read of the outside claims, and the browser check.
+
+Defects found and fixed during the step:
+
+- The heap lab said "sift up" and "sift it down" in the first heap lesson; it now says what happens in plain words.
+- `build-heap` promised "fewer than 2n swaps"; measured on every size to 300 the most is 0.99 n, so it now says fewer than n swaps and 2n comparisons, as the lesson does.
+- The rotation's summary, "3 links changed, and root moved", read as four changes; it now counts two links and `root`.
+- The tree builder's remove did not count the walk to the in-order successor.
+- The code shown by the tree helpers used the conditional operator, which no lesson has taught; it uses if and else.
+- `bst-lca` printed "Print 0.", too short to read; `tree-count` claimed more calls than it counted.
+- From step 11, `pair-sum` could make a random target below 0, outside its own field; more random runs in the tests found it.
+- One lesson said C++'s `partial_sort` "is" built on a heap; the standard does not require it, so it now says "usually".
+
+Files added:
+
+- Engine: `src/visualizers/treeOps.js`, `heapOps.js`; views `TreeView.vue`, `HeapView.vue`, `TrieView.vue`; labs `explorers/BstLab.vue`, `HeapLab.vue`; 19 definitions (`tree-count`, `tree-traversal`, `level-order`, `tree-height`, `bst-validate`, `bst-search`, `bst-insert`, `bst-delete`, `bst-lca`, `tree-rotation`, `heap-insert`, `heap-check`, `heap-extract`, `build-heap`, `heap-sort`, `top-k`, `trie-ops`, `bst-lab`, `heap-lab`).
+- Content: 18 lessons in `src/content/lessons/{trees,binary-search-trees,heaps,tries}/`, and 18 figures (`FigureTreeParts`, `FigureTreeFromList`, `FigureThreeOrders`, `FigureLevelQueue`, `FigureHeightDepth`, `FigureBstPath`, `FigureInsertOrder`, `FigureSuccessorCopy`, `FigureRotateRight`, `FigureSplitPoint`, `FigureUrgentTop`, `FigureHeapPositions`, `FigureSiftPaths`, `FigureHeapifyLevels`, `FigureHeapSortRounds`, `FigureMergeFronts`, `FigurePrefixTree`, `FigureTrieCollect`).
+- Tests: `tests/unit/trees.test.js`.
+
+Files changed: `trace.js` (three snapshots), `inputs.js` (the tree input), `sorts.js` (heap sort), `VisualizerShell.vue`, `explorers/StructureLab.vue` (tree and heap views, ready-made starts), `explorers/structureLabs.js`, `definitions/pair-sum.js`, `curriculum.js`, `permutations.js`, the tests `visualizer-tracers`, `visualizer-explorers`, `visualizer-trace`, `sorts`, `content`, `figures` and `pages`, `README.md`, `CONTENT_GUIDE.md` and this file.
+
+Validation:
+
+| Check | Result |
+| --- | --- |
+| `npm test` | 8,149 tests in 61 files pass, with no Vue warnings. |
+| `npm run build` | Passes with no warnings. The lesson page grew from 93.0 kB to 97.8 kB; the new views, labs and engine modules are their own chunks, fetched when a lesson needs them; the first page load is unchanged at 116.2 kB. |
+| Clean copy (`npm ci`, tests and build on only the 503 files that would be committed) | Passed. It ran before the last changes (the tree builder's ready-made starts, heap sort's tests moved into `sorts.test.js`, and the guide), which edited existing files and added none; a second run was not done. |
+| `npm audit` | Unchanged: 5 moderate advisories under `@vue/test-utils`; dependencies did not change. |
+| Browser check of the production build in Chrome | 211 of 211. |
+| Accessibility scan (axe, WCAG 2.1 A and AA) | No violations in 59 states: the 18 lessons in all three phases, 4 labs after a run, and the tree builder after a ready-made start. |
+| Figure lettering | No text past the edge in any of the 18 new figures at 1280 or 360 px (658 pieces of text). |
+| Words in visualizers and labs | No word taught by a later lesson, and no word of a later step, in any text the 18 lessons' demonstrations and experiments can show. |
+| Development server | The new pages and labs run with no console message. |
+| TypeScript files | None. |
+
+The browser check used throwaway scripts that borrow Playwright and axe from another project on this machine. It covered: every new lesson in every phase at 1280 and 360 px, with no sideways scrolling and nothing sticking out; every right quiz answer accepted in all 18 quizzes; a counted tree of 6 nodes and 5 links with `root` over the top; pre-order printing 8 3 1 6 10 14 with the visit order along the bottom; level order with its queue; heights and depths written under the nodes; a delete naming its case and showing the node taken out; a rotation marking each changed link while the in-order stays the same; a heap drawn as a tree and as an array with the same values; heap sort ending sorted; three end-of-word rings in a prefix tree; the two labs counting both ways in four lessons, and at 320 px; the long thin start of the tree builder; 150 exercises listed in the playground; four new exercises failing on their starters and solved in the browser sandbox, then counted on the dashboard; no animation library fetched under reduced motion; the 62 earlier lessons in every phase without sideways scrolling; no console error, warning or failed request anywhere. The new views were also screenshotted at 1280 and 360 px and looked at.
+
+Acceptance criteria:
+
+| Criterion | Result |
+| --- | --- |
+| Traversal orders are correct for any tree the learner builds | Met. Every order, level order included, is checked against a reference over many random trees, and the code shown is run by the tests. |
+| Binary search tree insert, search and delete keep the ordering rule, and delete shows which of the three cases applies | Met. 600 random inserts, removes and searches keep the in-order equal to a sorted `Set`; the delete names its case, tested for all three. |
+| The degenerate tree makes the worst case visible | Met. Sorted values give a line of height n − 1 in the visualizers and the tree builder, which has it as a ready-made start; the lab counts the looks beside a sorted array. |
+| The tree and array pictures of a heap always agree, and the heap rule holds after every operation | Met. Both are drawn from one array, and a test compares them at every step; 800 random operations on a min-heap and on a max-heap keep the rule. |
+| Trie search tells a whole word from a word's beginning | Met. Search is checked against a `Set` and prefix against filtering the words, over the visualizer's test inputs; "car" in a tree holding "card" is found as a beginning, not a word. |
+| All lessons pass content validation, and every exercise runs in the playground with its solutions passing | Met: 36 exercises, 69 solutions, through the runner core; four solved in the browser sandbox. |
+| Views work at 320 px and by keyboard | Met. Trees wider than the screen scroll sideways inside their own box, keeping the node in hand in view. |
+| `npm test` and `npm run build` pass | Met. |
+
+Known limitations and open points:
+
+- **The 18 lessons have not been read by a beginner.** The checks prove the code, the answers, the word order and the outside claims I checked, not that a fifteen-year-old can follow the in-order successor. The lessons run from 3,364 to about 3,900 words, longer than the 3,600 planned.
+- **Limits**: trees have at most 15 places; the labs hold at most 8 values; prefix trees take words of up to 5 letters and at most 6 commands.
+- **Self-balancing trees are in outline only**, as the issue's scope says: one rotation is shown, not AVL or red-black rebalancing.
+- **Not tried with a real screen reader**, nor in Safari or Firefox.
+- **Dev-dependency advisories** are unchanged.
+- **Issue descriptions** for #1–#9 are still empty on GitHub; #19, #21 and #23 have their step's text without the Dependencies section.
+
+How the merge is to be verified on `next`: after `git fetch`, `origin/main` must contain this step's files (for example `src/visualizers/treeOps.js`, `src/content/lessons/heaps/heaps-intro.js` and `src/visualizers/views/TreeView.vue`), and `IMPLEMENT.md` on `main` should show step 12 as `WAITING FOR MANUAL MERGE`. Step 13 then needs its issue (the description is in its section below) and its branch, `feat/013-graph-algorithms`.
+
 ---
 
 ### Step 13 · Issue not created yet · Graph traversal, shortest paths, spanning trees and union-find
@@ -2915,45 +3011,77 @@ Words, which the validator will hold this step to:
 - **Depends on:** steps 11 and 12
 - **Combines:** the old steps 17 (Graph traversal visualizer) and 18 (Shortest paths, spanning trees and union-find)
 
+The issue description, ready to paste into GitHub, is between the markers.
+
+<!-- issue-13:start -->
 #### Objective
 
-Teach graphs and the two fundamental ways of exploring them, breadth-first and depth-first, plus the ordering of tasks with prerequisites. Then teach how to find the cheapest route and the cheapest network, and the union-find structure that makes one of those algorithms fast.
+Teach graphs and the two basic ways of exploring them, breadth-first and depth-first, and how to put tasks with prerequisites in a workable order. Then teach how to find the cheapest route and the cheapest network that connects everything, and the union-find structure that makes one of those algorithms fast.
 
-#### Implementation instructions
+#### Scope
 
-Part 1 · Graph traversal (was step 17):
+In scope:
 
-- Lessons: `graphs-intro` (cities and roads; friends in a social network), `graph-representations` (adjacency list, adjacency matrix, edge list), `breadth-first-search` (ripples spreading in a pond), `depth-first-search` (exploring a maze by always going deeper), `connected-components`, `cycle-detection`, `grid-traversal` (flood fill, counting islands), `topological-sort` (getting dressed in a workable order).
-- View: `GraphView` with draggable nodes, directed and undirected edges, weights, and states for unvisited, in the frontier and visited; the queue or stack shown beside the graph; `GridView` reused for grid problems.
-- Graph editor: add and remove nodes and edges, with presets.
-- Tracers: BFS, DFS (recursive and with an explicit stack), components, cycle detection in directed and undirected graphs, flood fill, topological sort (Kahn's algorithm and the DFS method).
+- The topics "Graphs and graph traversal" (with BFS and DFS), "Topological sorting", "Shortest path algorithms", "Disjoint Set Union" and "Minimum spanning trees", with their lessons.
+- The views, tracers and a graph editor they need.
+- Runnable exercises for every lesson, in the playground.
 
-Part 2 · Shortest paths, spanning trees and union-find (was step 18):
+Out of scope:
 
-- Lessons: `shortest-path-intro` (a map app choosing a route), `dijkstra`, `bellman-ford` (when roads can have negative cost), `floyd-warshall` (all pairs), `union-find` (merging friend groups; union by size; path compression), `minimum-spanning-trees` (wiring every house with the least cable), `kruskal`, `prim`.
-- Views: `GraphView` with edge states (considered, chosen, rejected), a distance table, the priority queue's contents, and a `ForestView` for union-find.
-- Tracers: Dijkstra, Bellman–Ford with negative-cycle detection, Floyd–Warshall on small graphs, union and find, Kruskal, Prim.
-- Dijkstra's failure on negative edges is shown on purpose with a preset.
+- Greedy algorithms and dynamic programming as topics (step 14), although Dijkstra, Prim and Kruskal are greedy and Bellman–Ford and Floyd–Warshall build answers from smaller ones; the lessons may say what they do without those words.
+- A* and other searches guided by an estimate.
+
+#### Implementation tasks
+
+Graph traversal:
+
+- [ ] Lessons, each with all 19 parts, in the module `graphs`: `graphs-intro` (cities and roads; friends in a social network), `graph-representations` (adjacency list, adjacency matrix, list of links), `breadth-first-search` (ripples spreading in a pond), `depth-first-search` (exploring a maze by always going deeper), `connected-components`, `graph-cycles`, `grid-traversal` (flood fill, counting islands).
+- [ ] In the module `topological-sort`: `topological-sort-intro` (getting dressed in a workable order), with Kahn's method and the depth-first method.
+- [ ] View: `GraphView` with nodes placed by a fixed layout or dragged, directed and undirected links, weights, and states for unvisited, waiting (in the queue or stack) and visited; the queue or stack shown beside the graph; `GridView` reused for grid problems.
+- [ ] A graph editor (an explorer): add and remove nodes and links, with presets.
+- [ ] Tracers: BFS, DFS (calling itself, and with its own stack), components, cycles in directed and undirected graphs, flood fill, topological sort (Kahn's method and the depth-first method).
+
+Shortest paths, union-find and spanning trees:
+
+- [ ] Lessons, each with all 19 parts: in the module `shortest-paths`, `shortest-path-intro` (a map app choosing a route), `dijkstra`, `bellman-ford` (when roads can have a negative cost), `floyd-warshall` (every pair); in the module `union-find`, `union-find-intro` (friend groups merging at a party; union by size; path compression); in the module `minimum-spanning-trees`, `minimum-spanning-trees-intro` (wiring every house with the least cable), `kruskal`, `prim`.
+- [ ] Views: `GraphView` with link states (being looked at, chosen, rejected), a table of distances, the priority queue's contents, and a `ForestView` for union-find.
+- [ ] Tracers: Dijkstra, Bellman–Ford with negative-cycle detection, Floyd–Warshall on small graphs, union and find, Kruskal, Prim.
+- [ ] Dijkstra's failure on negative links is shown on purpose with a preset.
+
+Words and order, which the validator will hold this step to:
+
+- [ ] A lesson may not share its id with a topic (`tests/unit/curriculum.test.js`), hence `topological-sort-intro`, `union-find-intro` and `minimum-spanning-trees-intro`.
+- [ ] "Edge" is used in its everyday sense by nine earlier lessons ("edge case"), so it cannot be a bare term: teach a phrase such as "graph edge", or keep "link", which the trees lessons use. "Cycle" (step 11), "queue", "stack", "priority queue", "heap" and "depth-first traversal" (step 12) are already taught and must not be listed again.
+- [ ] In the curriculum, greedy algorithms and bit manipulation (step 14) come between the graphs topic and the four advanced topics of this step. Step 14's greedy lessons will therefore come before Dijkstra, Prim and Kruskal: this step should keep their names out of anything step 14 would need to say, and the tracker must record which words it teaches so step 14 can avoid them.
 
 #### Acceptance criteria
 
 - [ ] Visit order matches the real algorithm for the learner's graph and starting node.
 - [ ] The queue or stack shown is the algorithm's actual queue or stack at each step.
 - [ ] Topological sort reports a cycle instead of an order when one exists.
-- [ ] The graph view has a text alternative listing nodes, edges and the current state.
+- [ ] The graph view has a text alternative listing nodes, links and the current state.
 - [ ] Distances and paths shown are correct for the learner's graph, and the priority queue and distance table match the algorithm's state at each step.
 - [ ] Kruskal and Prim reach the same total weight.
 - [ ] Negative cycles are detected and explained.
-- [ ] All lessons pass content validation and their exercises run. `npm test` and `npm run build` pass.
+- [ ] All lessons pass content validation, and every exercise runs in the playground with its solutions passing.
+- [ ] Views work at 320 px and by keyboard.
+- [ ] `npm test` and `npm run build` pass.
 
 #### Testing requirements
 
 - BFS distances and DFS reachability against reference implementations on random graphs.
-- Topological orders validated against the edge list; cyclic graphs rejected.
+- Topological orders checked against the list of links; graphs with a cycle refused.
 - Flood fill and island counts on fixed and random grids.
-- Dijkstra against Bellman–Ford and Floyd–Warshall on random non-negative graphs.
+- Dijkstra against Bellman–Ford and Floyd–Warshall on random graphs with no negative links.
 - Minimum spanning tree weight: Kruskal against Prim.
 - Union-find against a naive grouping over random unions.
+- Content suite for the new lessons, exercises run through the playground's runner core.
+
+#### Dependencies
+
+- Step 11 (#21): queues and stacks, hash maps for adjacency lists.
+- Step 12 (#23): trees, depth-first and level-order traversals, heaps and priority queues for Dijkstra and Prim.
+<!-- issue-13:end -->
 
 ---
 

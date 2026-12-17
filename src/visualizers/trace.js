@@ -99,6 +99,21 @@
 //              number of keys stored.
 //   maps       [{ name, kind, entries: [{ key, value, state }] }]: JavaScript
 //              Maps (kind 'map') and Sets (kind 'set'), as rows.
+//   bintree    { name, root, nodes: [{ id, value, left, right, slot, depth, state, note }],
+//                pointers: [{ name, node }], visit, rewired: [{ from, side }] } or null:
+//              a binary tree. slot is the column a node is drawn in (its place
+//              in in-order, kept the same for the whole run so nothing slides
+//              sideways); depth is worked out from root, and a node that root
+//              cannot reach is drawn below the tree with depth null. note is a
+//              short text under a node (its height, say); visit is the order
+//              nodes have been visited in so far.
+//   heap       { name, kind, size, cells: [{ index, value, state }], pointers } or null:
+//              a heap kept in an array. The first size cells are the heap,
+//              drawn as a tree as well as an array; the rest (heap sort's
+//              sorted part) only in the array. kind is min or max.
+//   trie       { name, nodes: [{ id, parent, char, end, state }], pointers, word } or null:
+//              a prefix tree: each node one letter under its parent, end
+//              marking the last letter of a stored word. word is the word in hand.
 //   printed    every line printed so far
 //
 // A tracer is the algorithm itself, written normally, with a call to
@@ -401,6 +416,89 @@ function snapshotMap(map) {
 }
 
 /**
+ * A binary tree: { name, root, nodes: [{ id, value, left, right }], slots?: { id: column },
+ * notes?: { id: text }, pointers?: { name: id | null }, visit?, rewired?, ...states: [id] }.
+ * Without slots, nodes take the columns of their in-order position.
+ */
+function snapshotBinaryTree(tree) {
+  if (!tree) return null
+  const byId = new Map(tree.nodes.map((node) => [node.id, node]))
+  const link = (target) => (target !== null && target !== undefined && byId.has(target) ? target : null)
+  const depths = new Map()
+  const reach = (id, depth) => {
+    // Walked with a list rather than by calling itself, so a deep tree is safe.
+    const jobs = [[id, depth]]
+    while (jobs.length) {
+      const [at, level] = jobs.pop()
+      if (at === null || depths.has(at)) continue
+      depths.set(at, level)
+      jobs.push([link(byId.get(at).right), level + 1], [link(byId.get(at).left), level + 1])
+    }
+  }
+  const root = link(tree.root)
+  if (root !== null) reach(root, 0)
+  let slots = tree.slots
+  if (!slots) {
+    slots = {}
+    let column = 0
+    const stack = []
+    let at = root
+    while (at !== null || stack.length) {
+      while (at !== null) {
+        stack.push(at)
+        at = link(byId.get(at).left)
+      }
+      at = stack.pop()
+      slots[at] = column++
+      at = link(byId.get(at).right)
+    }
+    for (const node of tree.nodes) if (!(node.id in slots)) slots[node.id] = column++
+  }
+  return {
+    name: tree.name,
+    root,
+    nodes: tree.nodes.map((node) => ({
+      id: node.id,
+      value: copy(node.value),
+      left: link(node.left),
+      right: link(node.right),
+      slot: slots[node.id] ?? 0,
+      depth: depths.has(node.id) ? depths.get(node.id) : null,
+      state: itemState(tree, node.id),
+      note: tree.notes?.[node.id] ?? '',
+    })),
+    pointers: named(tree.pointers, (id) => id === null || byId.has(id)).map(({ name, place }) => ({ name, node: place })),
+    visit: copy(tree.visit ?? []),
+    rewired: (tree.rewired ?? []).filter(({ from }) => byId.has(from)).map(({ from, side }) => ({ from, side })),
+  }
+}
+
+/** A heap in an array: { name, kind, items, size?, pointers?: { name: index }, ...states: [index] }. */
+function snapshotHeap(heap) {
+  if (!heap) return null
+  const size = Number.isInteger(heap.size) ? heap.size : heap.items.length
+  return {
+    name: heap.name,
+    kind: heap.kind === 'max' ? 'max' : 'min',
+    size,
+    cells: heap.items.map((value, index) => ({ index, value: copy(value), state: itemState(heap, index) })),
+    pointers: named(heap.pointers, (index) => Number.isInteger(index) && index >= 0 && index < heap.items.length).map(({ name, place }) => ({ name, index: place })),
+  }
+}
+
+/** A prefix tree: { name, nodes: [{ id, parent, char, end }], pointers?: { name: id }, word?, ...states: [id] }. */
+function snapshotTrie(trie) {
+  if (!trie) return null
+  const ids = new Set(trie.nodes.map((node) => node.id))
+  return {
+    name: trie.name,
+    nodes: trie.nodes.map((node) => ({ id: node.id, parent: node.parent ?? null, char: node.char ?? '', end: Boolean(node.end), state: itemState(trie, node.id) })),
+    pointers: named(trie.pointers, (id) => ids.has(id)).map(({ name, place }) => ({ name, node: place })),
+    word: trie.word ?? '',
+  }
+}
+
+/**
  * Starts a recording. `code` is what the code panel shows.
  *
  *   recorder.step({ line, operation, note, variables?, scopes?, active?, array?, printed? })
@@ -430,6 +528,9 @@ function snapshotMap(map) {
  *     table      { name, method, buckets: [[{ key, value, state?, tombstone? }]], active?, compared?,
  *                  found?: [index], working?: { key, text, index }, count? }, or tables: [table]
  *     maps       [{ name, kind: 'map' | 'set', entries: [{ key, value?, state? }] }]
+ *     bintree    { name, root, nodes: [{ id, value, left, right }], slots?, notes?, pointers?, visit?, rewired?, ...states }
+ *     heap       { name, kind, items, size?, pointers?, ...states }
+ *     trie       { name, nodes: [{ id, parent, char, end }], pointers?, word?, ...states }
  *     printed    every line printed so far
  *
  *   recorder.finish({ answer, text, correct? })  returns the trace
@@ -462,6 +563,9 @@ export function createRecorder({ code, language = 'javascript' }) {
       table = null,
       tables = null,
       maps = null,
+      bintree = null,
+      heap = null,
+      trie = null,
       printed = [],
     }) {
       if (steps.length >= MAX_STEPS) throw new TraceTooLongError()
@@ -494,6 +598,9 @@ export function createRecorder({ code, language = 'javascript' }) {
         queue: snapshotQueue(queue),
         tables: (tables ?? (table ? [table] : [])).map(snapshotTable),
         maps: (maps ?? []).map(snapshotMap),
+        bintree: snapshotBinaryTree(bintree),
+        heap: snapshotHeap(heap),
+        trie: snapshotTrie(trie),
         printed: [...printed],
       })
     },

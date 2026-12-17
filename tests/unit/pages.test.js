@@ -164,7 +164,7 @@ describe('HomePage (landing)', () => {
     expect(ready.findAll('li').map((item) => item.text())).toEqual([
       'This page',
       'The curriculum map',
-      `The first ${totals.lessons} lessons, each with something to run and a quiz: programming foundations, time and space complexity, arrays, strings, searching, sorting, recursion, linked lists, stacks and queues, hash maps and hash sets, two pointers, sliding window, prefix sums, binary search patterns and backtracking`,
+      `The first ${totals.lessons} lessons, each with something to run and a quiz: programming foundations, time and space complexity, arrays, strings, searching, sorting, recursion, linked lists, stacks and queues, hash maps and hash sets, two pointers, sliding window, prefix sums, binary search patterns, backtracking, trees and binary trees, binary search trees, heaps and priority queues and tries`,
       'The playground, where you write JavaScript, run it and check it against tests',
       'The dashboard, which keeps track of what you finish',
       'The design system',

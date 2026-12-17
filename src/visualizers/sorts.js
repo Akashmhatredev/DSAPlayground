@@ -1,4 +1,4 @@
-// Putting an array in order, six ways, each written once as real code.
+// Putting an array in order, seven ways (heap sort the seventh), each written once as real code.
 //
 // Every sort here is ordinary JavaScript working on a copy of the array. Three
 // counters go up as it works, at the moment the code does the thing counted:
@@ -41,9 +41,16 @@ export const SORTS = Object.freeze([
 
 export const SORT_IDS = Object.freeze(SORTS.map((sort) => sort.id))
 
+/**
+ * Heap sort, taught later, with heaps. It is kept apart from SORTS, which
+ * holds the six the sorting module teaches and compares: lessons before the
+ * heaps lessons cannot name it.
+ */
+export const HEAP_SORT = Object.freeze({ id: 'heap', label: 'Heap sort', lesson: 'heap-sort', stable: false })
+
 /** The sort with this id, or null. */
 export function sortById(id) {
-  return SORTS.find((sort) => sort.id === id) ?? null
+  return [...SORTS, HEAP_SORT].find((sort) => sort.id === id) ?? null
 }
 
 // ---------------------------------------------------------------- equal values
@@ -104,6 +111,42 @@ export function countsInWords({ comparisons, swaps, writes }) {
 // ---------------------------------------------------------------- the code
 
 const PROGRAMS = {
+  heap: (values) => `const items = ${list(values)}
+
+for (let i = Math.floor(items.length / 2) - 1; i >= 0; i--) {
+  siftDown(items, i, items.length)
+}
+for (let end = items.length - 1; end > 0; end--) {
+  const held = items[0]
+  items[0] = items[end]
+  items[end] = held
+  siftDown(items, 0, end)
+}
+
+console.log(items)
+
+function siftDown(items, i, size) {
+  while (true) {
+    const left = 2 * i + 1
+    const right = 2 * i + 2
+    let largest = i
+    if (left < size && items[left] > items[largest]) {
+      largest = left
+    }
+    if (right < size && items[right] > items[largest]) {
+      largest = right
+    }
+    if (largest === i) {
+      return
+    }
+    const held = items[i]
+    items[i] = items[largest]
+    items[largest] = held
+    i = largest
+  }
+}
+`,
+
   bubble: (values) => `const items = ${list(values)}
 
 for (let end = items.length - 1; end > 0; end--) {
@@ -283,9 +326,21 @@ const LINES = (() => {
   const merge = of('merge')
   const quick = of('quick')
   const counting = of('counting')
+  const heap = of('heap')
+  const siftAt = heap('function siftDown(')
   const mergeAt = merge('function merge(')
   const partitionAt = quick('function partition(')
   return {
+    heap: {
+      start: 1,
+      build: heap('siftDown(items, i, items.length)'),
+      swapEnd: heap('items[0] = items[end]'),
+      shrink: heap('siftDown(items, 0, end)'),
+      compare: heap('if (left < size && items[left] > items[largest])', siftAt),
+      stop: heap('return', siftAt),
+      swap: heap('items[i] = items[largest]', siftAt),
+      print: heap('console.log'),
+    },
     bubble: {
       start: 1,
       compare: bubble('if (items[i] > items[i + 1])'),
@@ -860,7 +915,118 @@ function counting(items, record, counts, { largest }) {
   items.splice(0, items.length, ...result)
 }
 
-const RUNNERS = { bubble, selection, insertion, merge, quick, counting }
+/**
+ * Heap sort: first turn the array into a heap with the largest value on top
+ * (sifting each parent down, from the last parent to the first), then again
+ * and again swap the top, the largest left, to the end of the heap part and
+ * sift the new top down in the smaller heap. Each step also records the heap,
+ * so the tree and the array can be drawn together.
+ */
+function heap(items, record, counts) {
+  const L = LINES.heap
+  const done = []
+  let size = items.length
+  const heapOf = (extra = {}) => ({ name: 'items', kind: 'max', items: items.map((item) => item.value), size, done: [...done], ...extra })
+  const snap = (extra = {}) => ({ name: 'items', items, done: [...done], range: size > 0 ? [0, size - 1] : undefined, ...extra })
+
+  function siftDown(start, phase) {
+    let i = start
+    for (;;) {
+      const left = 2 * i + 1
+      const right = 2 * i + 2
+      let largest = i
+      const looked = []
+      if (left < size) {
+        counts.comparisons += 1
+        looked.push(left)
+        if (items[left].value > items[largest].value) largest = left
+      }
+      if (right < size) {
+        counts.comparisons += 1
+        looked.push(right)
+        if (items[right].value > items[largest].value) largest = right
+      }
+      const at = i
+      const biggest = largest
+      if (looked.length === 0) {
+        record(() => ({
+          line: L.stop,
+          operation: 'no children',
+          note: `${nameOf(items[at])} at position ${at} has no children in the heap part: it can go no lower.`,
+          variables: { i: at, size },
+          bars: snap({ active: [at] }),
+          heap: heapOf({ active: [at] }),
+          counts: { ...counts },
+        }))
+        return
+      }
+      record(() => ({
+        line: biggest === at ? L.stop : L.compare,
+        operation: 'compare',
+        note:
+          biggest === at
+            ? `Compare ${nameOf(items[at])} with its ${looked.length === 1 ? 'child' : 'children'}, ${looked.map((index) => nameOf(items[index])).join(' and ')}: none is bigger, so ${nameOf(items[at])} stays. The heap rule holds ${phase}.`
+            : `Compare ${nameOf(items[at])} with its ${looked.length === 1 ? 'child' : 'children'}, ${looked.map((index) => nameOf(items[index])).join(' and ')}: the biggest is ${nameOf(items[biggest])}, at position ${biggest}.`,
+        variables: { i: at, size, largest: biggest },
+        bars: snap({ compared: [at, ...looked], pointers: { i: at } }),
+        heap: heapOf({ compared: looked, active: [at] }),
+        counts: { ...counts },
+      }))
+      if (biggest === at) return
+      const held = items[at]
+      items[at] = items[biggest]
+      items[biggest] = held
+      counts.swaps += 1
+      record(() => ({
+        line: L.swap,
+        operation: 'swap',
+        note: `Swap: ${nameOf(items[at])} moves up to position ${at}, and ${nameOf(items[biggest])} moves down to ${biggest}. Keep sifting it down from there.`,
+        variables: { i: biggest, size },
+        bars: snap({ moved: [at, biggest] }),
+        heap: heapOf({ changed: [at, biggest] }),
+        counts: { ...counts },
+      }))
+      i = biggest
+    }
+  }
+
+  for (let i = Math.floor(items.length / 2) - 1; i >= 0; i--) {
+    const at = i
+    record(() => ({
+      line: L.build,
+      operation: 'build heap',
+      note: `Building the heap: sift ${nameOf(items[at])}, at position ${at}, down until it is bigger than its children. Positions after ${Math.floor(items.length / 2) - 1} have no children, so they need nothing.`,
+      variables: { i: at, size },
+      bars: snap({ active: [at] }),
+      heap: heapOf({ active: [at] }),
+      counts: { ...counts },
+    }))
+    siftDown(i, 'from here down')
+  }
+  for (let end = items.length - 1; end > 0; end--) {
+    const held = items[0]
+    items[0] = items[end]
+    items[end] = held
+    counts.swaps += 1
+    done.unshift(end)
+    size = end
+    const top = items[end]
+    record(() => ({
+      line: L.swapEnd,
+      operation: 'swap',
+      note: `The top, ${nameOf(top)}, is the largest left. Swap it to position ${end}, its final place: the heap part shrinks to positions 0 to ${end - 1}.`,
+      variables: { end, size },
+      bars: snap({ moved: [0, end] }),
+      heap: heapOf({ changed: [0], done: [...done] }),
+      counts: { ...counts },
+    }))
+    siftDown(0, 'again')
+  }
+  if (items.length > 0) done.unshift(0)
+  size = 0
+}
+
+const RUNNERS = { bubble, selection, insertion, merge, quick, counting, heap }
 
 /**
  * Runs a sort for real on a copy of the numbers. Returns { items, values,
@@ -893,6 +1059,7 @@ export function sortTrace(id, numbers, { largest = COUNTING_LARGEST } = {}) {
           }`,
     variables: {},
     bars: id === 'counting' ? { name: 'items', items: start, helper: { name: 'result', items: [], length: numbers.length } } : { name: 'items', items: start },
+    ...(id === 'heap' ? { heap: { name: 'items', kind: 'max', items: start.map((item) => item.value) } } : {}),
     counts: { comparisons: 0, swaps: 0, writes: 0 },
   })
 
@@ -909,6 +1076,7 @@ export function sortTrace(id, numbers, { largest = COUNTING_LARGEST } = {}) {
     note: `Every item is in order. Print the ${id === 'counting' ? 'result' : 'array'}: ${formatValue(outcome.values)}.`,
     variables: {},
     bars: finalBars,
+    ...(id === 'heap' ? { heap: { name: 'items', kind: 'max', items: outcome.values, size: 0, done: upTo(numbers.length) } } : {}),
     counts: outcome.counts,
     printed,
   })

@@ -16,6 +16,11 @@
 //       letters and spaces only, so that the text can be written into code as
 //       it is. Spaces at either end are dropped; spaces inside are kept. With
 //       `characters: '()[]{}'`, only those characters are allowed instead.
+//   { name, label, kind: 'tree', min, max, maxItems, hint? }
+//       a binary tree in level order: the root, then its two children, then
+//       theirs, left to right, with - for an empty place: 4 2 6 1 - - 7.
+//       The value is a list of numbers and nulls. A number may not sit under
+//       an empty place, and empty places at the end are dropped.
 //   { name, label, kind: 'commands', commands: [{ name, takes?: ['number' | 'word'] }],
 //     min, max, wordLength, minItems, maxItems, hint? }
 //       a list of commands separated by commas, each a name and what it
@@ -165,6 +170,23 @@ function parseCommands(field, text) {
   return { value }
 }
 
+function parseTree(field, text) {
+  const parts = text.split(/[\s,]+/).filter(Boolean)
+  if (parts.some((part) => part !== '-' && !WHOLE_NUMBER.test(part))) {
+    return { error: 'Use whole numbers, with - for an empty place, such as 4 2 6 - 3.' }
+  }
+  const value = parts.map((part) => (part === '-' ? null : Number(part)))
+  while (value.length > 0 && value.at(-1) === null) value.pop()
+  if (value.length > field.maxItems) return { error: `Use at most ${field.maxItems} places, so that every step stays easy to follow.` }
+  if (value.some((number) => number !== null && (number < field.min || number > field.max))) return { error: `Every number must be ${range(field)}.` }
+  const orphan = value.findIndex((number, index) => index > 0 && number !== null && value[Math.floor((index - 1) / 2)] === null)
+  if (orphan !== -1) {
+    const parent = Math.floor((orphan - 1) / 2)
+    return { error: `Place ${orphan + 1} holds ${value[orphan]}, but the place above it, place ${parent + 1}, is empty. A node needs a parent node.` }
+  }
+  return { value }
+}
+
 function parseChoice(field, text) {
   const option = field.options.find((candidate) => String(candidate.value) === text)
   return option ? { value: option.value } : { error: `Choose one of: ${field.options.map((candidate) => candidate.label).join(', ')}.` }
@@ -177,6 +199,7 @@ export function parseField(field, text) {
   if (field.kind === 'number-grid') return parseNumberGrid(field, typed)
   if (field.kind === 'text') return parseText(field, typed)
   if (field.kind === 'commands') return parseCommands(field, typed)
+  if (field.kind === 'tree') return parseTree(field, typed)
   return field.kind === 'number-list' ? parseNumberList(field, typed) : parseNumber(field, typed)
 }
 
@@ -185,6 +208,7 @@ export function formatField(field, value) {
   if (field.kind === 'number-list') return value.join(', ')
   if (field.kind === 'number-grid') return value.map((row) => row.join(' ')).join(' / ')
   if (field.kind === 'commands') return value.map(({ command, args }) => [command, ...args].join(' ')).join(', ')
+  if (field.kind === 'tree') return value.map((number) => (number === null ? '-' : number)).join(' ')
   return String(value)
 }
 
