@@ -4,9 +4,11 @@ import { canAnimate, loadGsap, loadedGsap } from '../motion'
 import { formatValue } from '../trace'
 
 // A two-dimensional array, drawn as rows of numbered places, with the row
-// number down the side and the column number along the top.
+// number down the side and the column number along the top, or their names
+// when the grid gives them (the nodes of a graph, for a table of distances).
+// Infinity, the distance before any way has been found, is written ∞.
 const props = defineProps({
-  /** A step's grid: { name, rows: [[{ value, state }]], pointers: [{ name, row, column }] }. See trace.js. */
+  /** A step's grid: { name, rows: [[{ value, state }]], pointers: [{ name, row, column }], rowNames?, columnNames? }. See trace.js. */
   grid: { type: Object, required: true },
 })
 
@@ -14,6 +16,10 @@ const root = ref(null)
 const words = { active: 'being looked at', compared: 'being compared', changed: 'just changed', done: 'done' }
 
 const columns = computed(() => Math.max(0, ...props.grid.rows.map((row) => row.length)))
+const rowName = (r) => props.grid.rowNames?.[r] ?? r
+const columnName = (c) => props.grid.columnNames?.[c] ?? c
+const cellText = (value) => (value === Infinity ? '∞' : value === -Infinity ? '−∞' : formatValue(value))
+const cellSaid = (value) => (value === Infinity ? 'infinity' : value === -Infinity ? 'minus infinity' : formatValue(value))
 const rowPointers = (row) => props.grid.pointers.filter((pointer) => pointer.row === row && pointer.column === null)
 const columnPointers = (column) => props.grid.pointers.filter((pointer) => pointer.column === column && pointer.row === null)
 const cellPointers = (row, column) => props.grid.pointers.filter((pointer) => pointer.row === row && pointer.column === column)
@@ -25,9 +31,9 @@ const description = computed(() => {
   const lines = rows.map((row, r) => {
     const cells = row.map((cell, c) => {
       const notes = [words[cell.state], ...cellPointers(r, c).map((pointer) => `${pointer.name} points here`)].filter(Boolean)
-      return `${formatValue(cell.value)}${notes.length ? ` (${notes.join(', ')})` : ''}`
+      return `${props.grid.columnNames ? `${columnName(c)} ` : ''}${cellSaid(cell.value)}${notes.length ? ` (${notes.join(', ')})` : ''}`
     })
-    return `row ${r}: ${cells.join(', ')}`
+    return `row ${rowName(r)}: ${cells.join(', ')}`
   })
   const marks = pointers
     .filter((pointer) => pointer.row === null || pointer.column === null)
@@ -68,17 +74,17 @@ onBeforeUnmount(() => {
           <span v-for="column in columns" :key="`head-${column}`" class="grid-head mono">
             <span v-for="pointer in columnPointers(column - 1)" :key="pointer.name" class="grid-pointer label">{{ pointer.name }}</span>
             {{ ' ' }}
-            <span>{{ column - 1 }}</span>
+            <span>{{ columnName(column - 1) }}</span>
           </span>
 
           <template v-for="(row, r) in grid.rows" :key="`row-${r}`">
             <span class="grid-side mono">
               <span v-for="pointer in rowPointers(r)" :key="pointer.name" class="grid-pointer label">{{ pointer.name }}</span>
               {{ ' ' }}
-              <span>{{ r }}</span>
+              <span>{{ rowName(r) }}</span>
             </span>
             <span v-for="(cell, c) in row" :key="`cell-${r}-${c}`" class="grid-cell" :class="`is-${cell.state}`">
-              <span class="grid-box">{{ formatValue(cell.value) }}</span>
+              <span class="grid-box">{{ cellText(cell.value) }}</span>
               <span v-for="pointer in cellPointers(r, c)" :key="pointer.name" class="grid-pointer label">{{ pointer.name }}</span>
             </span>
           </template>

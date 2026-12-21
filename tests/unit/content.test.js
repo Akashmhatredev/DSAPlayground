@@ -127,6 +127,20 @@ describe('the lessons as a whole', () => {
     expect(ids.indexOf('n-queens')).toBeLessThan(ids.indexOf('trees-intro'))
   })
 
+  it('teaches graphs, then topological sorting, shortest paths, union-find and spanning trees, in this order', () => {
+    const order = (id) => modules.find((module) => module.id === id).lessons.map((lesson) => lesson.id)
+
+    expect(order('graphs')).toEqual(['graphs-intro', 'graph-representations', 'breadth-first-search', 'depth-first-search', 'connected-components', 'graph-cycles', 'grid-traversal'])
+    expect(order('topological-sort')).toEqual(['topological-sort-intro'])
+    expect(order('shortest-paths')).toEqual(['shortest-path-intro', 'dijkstra', 'bellman-ford', 'floyd-warshall'])
+    expect(order('union-find')).toEqual(['union-find-intro'])
+    expect(order('minimum-spanning-trees')).toEqual(['minimum-spanning-trees-intro', 'kruskal', 'prim'])
+    const ids = inOrder.map((lesson) => lesson.id)
+    // Union-find comes before Kruskal's algorithm, which uses it; heaps come before Dijkstra's and Prim's, which use them.
+    expect(ids.indexOf('union-find-intro')).toBeLessThan(ids.indexOf('kruskal'))
+    expect(ids.indexOf('priority-queues')).toBeLessThan(ids.indexOf('dijkstra'))
+  })
+
   it('carries each module’s everyday picture through its lessons', () => {
     const pictures = {
       'linked-lists': ['treasure', 'clue'],
@@ -135,6 +149,11 @@ describe('the lessons as a whole', () => {
       trees: ['family', 'folder'],
       heaps: ['hospital', 'urgent', 'patient'],
       tries: ['autocomplete', 'phone', 'typ'],
+      graphs: ['cit', 'road', 'friend'],
+      'topological-sort': ['dress', 'sock', 'shoe'],
+      'shortest-paths': ['map', 'route', 'home'],
+      'union-find': ['party', 'friend', 'group'],
+      'minimum-spanning-trees': ['village', 'cable', 'house'],
     }
     for (const [moduleId, words] of Object.entries(pictures)) {
       for (const { id } of modules.find((module) => module.id === moduleId).lessons) {
@@ -178,9 +197,13 @@ describe('the lessons as a whole', () => {
     const notationAt = inOrder.findIndex((lesson) => lesson.id === 'big-o-notation')
 
     expect(inOrder.slice(0, notationAt).filter(namesGrowth).map((lesson) => lesson.id)).toEqual([])
-    // From there on, every lesson names the growth rate of each case, and of its memory.
+    // From there on, every lesson names the growth rate of each case, and of its memory. When none of
+    // the seven rates is right (Floyd–Warshall's n³, Bellman–Ford's n × m), it leaves the cases out
+    // and its summary gives the rate in Big O notation instead: a wrong badge would be worse than none.
     for (const lesson of inOrder.slice(notationAt)) {
-      expect(Object.keys(lesson.complexity.time.growth ?? {}), lesson.id).toEqual(['best', 'average', 'worst'])
+      const { time } = lesson.complexity
+      if (time.growth === undefined) expect(time.summary, lesson.id).toMatch(/O\(/)
+      else expect(Object.keys(time.growth), lesson.id).toEqual(['best', 'average', 'worst'])
       expect(lesson.complexity.space.growth, lesson.id).toBeTruthy()
     }
   })

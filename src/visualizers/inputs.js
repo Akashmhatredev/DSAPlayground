@@ -21,6 +21,16 @@
 //       theirs, left to right, with - for an empty place: 4 2 6 1 - - 7.
 //       The value is a list of numbers and nulls. A number may not sit under
 //       an empty place, and empty places at the end are dropped.
+//   { name, label, kind: 'graph', directed: true | false | 'either', weighted, min, max,
+//     maxNodes, maxLinks, hint? }
+//       a graph written as its links, separated by commas: A-B for a link
+//       both ways, A>B for a link one way, from A to B, and a weight after
+//       each link when the graph is weighted: A-B 4 (from min to max). A
+//       node with no links is written alone: E. Nodes are capital letters.
+//       With directed: 'either', the arrows typed decide, all the same kind.
+//       The value is { directed, nodes, links }: the nodes in alphabetical
+//       order, and the links in the order typed, each [from, to] or
+//       [from, to, weight], as the code shown writes them.
 //   { name, label, kind: 'commands', commands: [{ name, takes?: ['number' | 'word'] }],
 //     min, max, wordLength, minItems, maxItems, hint? }
 //       a list of commands separated by commas, each a name and what it
@@ -187,6 +197,60 @@ function parseTree(field, text) {
   return { value }
 }
 
+const LINK = /^([A-Za-z])(?:\s*([->])\s*([A-Za-z])(?:\s+(-?\d+))?)?$/
+
+/** How a link is typed in this field, for the examples in messages. */
+function linkExample(field, a = 'A', b = 'B') {
+  const arrow = field.directed === true ? '>' : '-'
+  return `${a}${arrow}${b}${field.weighted ? ' 4' : ''}`
+}
+
+function parseGraph(field, text) {
+  const parts = text
+    .split(/[,\n]+/)
+    .map((part) => part.trim())
+    .filter(Boolean)
+  if (parts.length === 0) return { error: `Enter at least one link, such as ${linkExample(field)}.` }
+
+  const nodes = new Set()
+  const links = []
+  const seen = new Set()
+  let oneWay = field.directed === 'either' ? null : field.directed
+  for (const part of parts) {
+    const match = LINK.exec(part)
+    if (!match) return { error: `"${part}" is not a node or a link. Write each link like ${linkExample(field)}, with commas between them.` }
+    const [, first, arrow, second, weight] = match
+    const a = first.toUpperCase()
+    nodes.add(a)
+    if (!arrow) continue
+    const b = second.toUpperCase()
+    const typedOneWay = arrow === '>'
+    if (a === b) return { error: `${a}${arrow}${b} joins ${a} to itself. A link must join two different nodes.` }
+    if (field.directed === true && !typedOneWay) return { error: `Links here go one way: write ${a}>${b} for a link from ${a} to ${b}.` }
+    if (field.directed === false && typedOneWay) return { error: `Links here go both ways: write ${a}-${b}.` }
+    if (oneWay === null) oneWay = typedOneWay
+    else if (field.directed === 'either' && oneWay !== typedOneWay) return { error: 'Use - for every link (both ways) or > for every link (one way), not a mix of the two.' }
+    if (field.weighted && weight === undefined) return { error: `Give every link a weight from ${field.min} to ${field.max}, such as ${a}${arrow}${b} 4.` }
+    if (!field.weighted && weight !== undefined) return { error: `Links here have no weights: write ${a}${arrow}${b}.` }
+    if (field.weighted && (Number(weight) < field.min || Number(weight) > field.max)) return { error: `Every weight must be ${range(field)}.` }
+    const key = typedOneWay ? `${a}>${b}` : [a, b].sort().join('-')
+    if (seen.has(key)) return { error: typedOneWay ? `The link ${a}>${b} appears twice.` : `The link between ${a} and ${b} appears twice. ${a}-${b} and ${b}-${a} are the same link.` }
+    seen.add(key)
+    nodes.add(b)
+    links.push(field.weighted ? [a, b, Number(weight)] : [a, b])
+  }
+  if (nodes.size > field.maxNodes) return { error: `Use at most ${field.maxNodes} nodes, so that every step stays easy to follow.` }
+  if (links.length > field.maxLinks) return { error: `Use at most ${field.maxLinks} links, so that every step stays easy to follow.` }
+  return { value: { directed: Boolean(oneWay), nodes: [...nodes].sort(), links } }
+}
+
+/** A graph as the text a learner would type for it: its links, then any node with no link. */
+function formatGraph(value) {
+  const arrow = value.directed ? '>' : '-'
+  const linked = new Set(value.links.flatMap(([a, b]) => [a, b]))
+  return [...value.links.map(([a, b, weight]) => `${a}${arrow}${b}${weight === undefined ? '' : ` ${weight}`}`), ...value.nodes.filter((node) => !linked.has(node))].join(', ')
+}
+
 function parseChoice(field, text) {
   const option = field.options.find((candidate) => String(candidate.value) === text)
   return option ? { value: option.value } : { error: `Choose one of: ${field.options.map((candidate) => candidate.label).join(', ')}.` }
@@ -200,6 +264,7 @@ export function parseField(field, text) {
   if (field.kind === 'text') return parseText(field, typed)
   if (field.kind === 'commands') return parseCommands(field, typed)
   if (field.kind === 'tree') return parseTree(field, typed)
+  if (field.kind === 'graph') return parseGraph(field, typed)
   return field.kind === 'number-list' ? parseNumberList(field, typed) : parseNumber(field, typed)
 }
 
@@ -209,6 +274,7 @@ export function formatField(field, value) {
   if (field.kind === 'number-grid') return value.map((row) => row.join(' ')).join(' / ')
   if (field.kind === 'commands') return value.map(({ command, args }) => [command, ...args].join(' ')).join(', ')
   if (field.kind === 'tree') return value.map((number) => (number === null ? '-' : number)).join(' ')
+  if (field.kind === 'graph') return formatGraph(value)
   return String(value)
 }
 
@@ -237,6 +303,8 @@ export function inputProblem(fields, input) {
     if (!(field.name in (input ?? {}))) return `"${field.name}" is missing`
     const result = parseField(field, formatField(field, input[field.name]))
     if (result.error) return `"${field.name}": ${result.error}`
+    // A graph must be written as typing it would give it: nodes in order, each link once.
+    if (field.kind === 'graph' && JSON.stringify(result.value) !== JSON.stringify(input[field.name])) return `"${field.name}" is not written as typing it would give it`
   }
   const extra = Object.keys(input ?? {}).find((name) => !fields.some((field) => field.name === name))
   return extra ? `"${extra}" is not an input of this visualizer` : null

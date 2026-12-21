@@ -2,7 +2,7 @@
 
 An interactive platform for learning data structures and algorithms from zero: plain-language explanations, everyday comparisons, animations that run the real algorithm one step at a time, a coding playground and interview practice.
 
-**Status:** under construction. The project is built in 15 reviewed steps (25 until the remaining ones were combined). So far there is the project foundation (step 1), the design system (step 2), the landing page, navigation and curriculum map (step 3), progress tracking with its dashboard (step 4), the lesson engine with the first six lessons, "Programming foundations" (step 5), the three-phase lesson (Learn, Experiment, Understand) with its visualizer engine and quiz engine (step 6), the second topic, "Time and space complexity", with six lessons, a step counter, a growth chart, a bounds explorer and a memory meter (step 7), "Arrays" and "Strings", with nine lessons, the array lab, grid and string views, and a live example on the landing page (step 8), "Searching" and "Sorting", with nine lessons, six sorts drawn as bars and counted as they run, and a side-by-side comparison of two sorts (step 9), and the coding playground, where every coding exercise runs against its tests, with "Recursion" and "Backtracking", nine lessons drawn as calls in progress, trees of calls and boards (step 10), and seven more topics with 23 lessons: "Linked lists", "Stacks and queues", "Hash maps and hash sets", "Two pointers", "Sliding window", "Prefix sums" and "Binary search patterns", with labs for the linked list, the stack, the queue and the hash table (step 11), and "Trees and binary trees", "Binary search trees", "Heaps and priority queues" and "Tries", 18 lessons with a tree builder and a heap lab (step 12). The other 13 topics have no lessons yet. [IMPLEMENT.md](IMPLEMENT.md) tracks every step and its current state.
+**Status:** under construction. The project is built in 15 reviewed steps (25 until the remaining ones were combined). So far there is the project foundation (step 1), the design system (step 2), the landing page, navigation and curriculum map (step 3), progress tracking with its dashboard (step 4), the lesson engine with the first six lessons, "Programming foundations" (step 5), the three-phase lesson (Learn, Experiment, Understand) with its visualizer engine and quiz engine (step 6), the second topic, "Time and space complexity", with six lessons, a step counter, a growth chart, a bounds explorer and a memory meter (step 7), "Arrays" and "Strings", with nine lessons, the array lab, grid and string views, and a live example on the landing page (step 8), "Searching" and "Sorting", with nine lessons, six sorts drawn as bars and counted as they run, and a side-by-side comparison of two sorts (step 9), and the coding playground, where every coding exercise runs against its tests, with "Recursion" and "Backtracking", nine lessons drawn as calls in progress, trees of calls and boards (step 10), and seven more topics with 23 lessons: "Linked lists", "Stacks and queues", "Hash maps and hash sets", "Two pointers", "Sliding window", "Prefix sums" and "Binary search patterns", with labs for the linked list, the stack, the queue and the hash table (step 11), and "Trees and binary trees", "Binary search trees", "Heaps and priority queues" and "Tries", 18 lessons with a tree builder and a heap lab (step 12), and "Graphs and graph traversal", "Topological sorting", "Shortest path algorithms", "Disjoint Set Union" and "Minimum spanning trees", 16 lessons with a graph lab (step 13). The other 8 topics have no lessons yet. [IMPLEMENT.md](IMPLEMENT.md) tracks every step and its current state.
 
 ## Requirements
 
@@ -76,11 +76,14 @@ src/
     codeLines.js       finds a line of a long program by its text
     treeOps.js         binary trees and binary search trees: real nodes, and the code the visualizers show
     heapOps.js         heaps in an array: sift up, sift down, build, check
+    graphOps.js        graphs: the graph input, the code that builds one, a min-heap, random graphs
+    graphLayout.js     where each node of a graph is drawn, the same in every step
     definitions/       one file per visualizer: the algorithm and its inputs
     views/             the pictures: an array, bars, a grid, strings, variables as boxes, a memory meter,
                        the calls in progress, a tree of calls or choices, a board, a linked list,
                        a stack, a queue, hash tables, Maps and Sets, a binary tree, a heap
-                       (tree and array together), a prefix tree
+                       (tree and array together), a prefix tree, a graph, a table of
+                       distances, a priority queue, union-find's groups
     explorers/         visualizers that are adjusted, not run: each a model and a component
     VisualizerShell.vue  code, pictures, explanation, controls, keyboard
     InputEditor.vue    the learner's input, ready-made inputs, a random one
@@ -133,6 +136,7 @@ tests/unit/            Vitest suites
   recursion.test.js    calls start and finish in order, at the real depth, in every recursive visualizer
   structures.test.js   linked lists and hash tables against arrays and Maps over long random runs, the views, the labs
   trees.test.js        binary search trees, heaps and heap sort against simple references, the tree views, the labs
+  graphs.test.js       graph visualizers checked against each other on random graphs, the graph views, the graph lab
   fixtures/            a stand-in curriculum and a stand-in lesson for tests
 CONTENT_GUIDE.md       how to write a lesson
 IMPLEMENT.md           roadmap, issue descriptions and status for all 15 steps
@@ -206,6 +210,7 @@ Some visualizers are **explorers**: something to adjust, such as a chart with a 
 - **Each structure has a lab.** The learner's own linked list, stack, queue or hash table, and its operations. Each operation runs for real and is counted beside an array doing the same job, counted by running real code too, so "for four items, a linked list inserts at the head in three steps and an array in five" is something to see happen.
 
 - **Trees keep their nodes in place.** A binary tree is drawn with every node in its own column for the whole run, its place in in-order, so when links change (a delete, a rotation) nothing slides sideways. Recursive walks show the calls in progress beside the tree, and the order nodes are visited in grows along the bottom. A heap is drawn twice from one array, as a tree and as the array, so the two cannot disagree; a prefix tree marks where each word ends.
+- **Graphs are drawn once and judged honestly.** Where each node sits is worked out from the whole graph, for the width of the screen, so nothing moves while a run plays, and the learner can drag a node aside. Dijkstra's algorithm accepts negative weights on purpose: when one makes it wrong, the result says so, against the true distances worked out the Bellman–Ford way.
 
 [CONTENT_GUIDE.md](CONTENT_GUIDE.md) explains how to write a visualizer or an explorer.
 

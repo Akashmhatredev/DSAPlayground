@@ -42,6 +42,15 @@ const broken = {
   ],
   'bst-lab': [{ start: Array(9).fill(1) }, { start: [100] }, { operations: [] }, { operations: ['rotate'] }, { operations: ['search'], operation: 'insert' }, { shape: 'round' }],
   'heap-lab': [{ start: [-1] }, { start: 'many' }, { operations: ['extract'], operation: 'peek' }, { operations: ['sort'] }, { kind: 'max' }],
+  'graph-lab': [
+    { start: [1, 2] },
+    { start: { directed: true, nodes: ['A', 'B'], links: [['A', 'B']] } },
+    { start: { directed: false, nodes: ['B', 'A'], links: [['A', 'B']] } },
+    { start: { directed: false, nodes: 'ABCDEFGHI'.split(''), links: [['A', 'B']] } },
+    { operations: ['colour'] },
+    { operations: ['check'], operation: 'add-node' },
+    { weighted: true },
+  ],
   'growth-rates': [{ size: 99 }, { size: 2.5 }, { curves: [] }, { curves: ['cubic'] }, { scale: 'sideways' }, { colour: 'red' }],
   'step-counter': [{ program: 'nonsense' }, { size: 0 }, { program: 'doubling', size: 17 }, { programs: [] }, { programs: ['loop'], program: 'grid' }, { names: 'yes' }, { speed: 2 }],
   bounds: [{ f: 'n-cubed' }, { g: 'log-n' }, { claim: 'exact' }, { constant: 0 }, { constant: 11 }, { start: 21 }, { lowerConstant: 1.5 }, { claims: ['upper'], claim: 'tight' }, { extra: 1 }],
@@ -62,7 +71,7 @@ const broken = {
 
 describe('the explorers', () => {
   it('are the labs, the growth chart, the step counter, the bounds explorer and the comparison of sorts', () => {
-    expect(explorerIds).toEqual(['array-lab', 'bounds', 'bst-lab', 'growth-rates', 'hash-lab', 'heap-lab', 'linked-list-lab', 'queue-lab', 'sort-compare', 'stack-lab', 'step-counter'])
+    expect(explorerIds).toEqual(['array-lab', 'bounds', 'bst-lab', 'graph-lab', 'growth-rates', 'hash-lab', 'heap-lab', 'linked-list-lab', 'queue-lab', 'sort-compare', 'stack-lab', 'step-counter'])
   })
 
   it('each have a list of broken settings in this test, so a new one cannot go unchecked', () => {

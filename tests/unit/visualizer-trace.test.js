@@ -45,6 +45,10 @@ describe('createRecorder', () => {
       bintree: null,
       heap: null,
       trie: null,
+      graph: null,
+      distances: null,
+      pq: null,
+      forest: null,
       printed: [],
     })
   })

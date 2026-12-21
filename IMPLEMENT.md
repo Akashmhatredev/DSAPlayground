@@ -3,9 +3,9 @@
 This file is the single source of truth for what gets built, in what order, and where each step stands. It is updated at the start and at the end of every step, so work can resume from it at any time.
 
 - **Last updated:** 2026-12-17
-- **Current step:** 12, Trees, binary search trees, heaps and tries (issue #23)
+- **Current step:** 13, Graph traversal, shortest paths, spanning trees and union-find (issue #24)
 - **Current status:** `WAITING FOR MANUAL MERGE`
-- **Next action:** the owner reviews `feat/012-trees-heaps-tries` (all work is uncommitted in the working tree), commits it and merges it into `main`. Step 13 then needs its issue (the description is in its section below) and its branch, `feat/013-graph-algorithms`. The descriptions for issues #1–#9 still need pasting into GitHub.
+- **Next action:** the owner reviews `feat/013-graph-algorithms` (all work is uncommitted in the working tree), commits it and merges it into `main`. Step 14 then needs its issue (the description is in its section below) and its branch, `feat/014-greedy-dp-advanced`. The descriptions for issues #1–#9 still need pasting into GitHub.
 - **Plan change (2026-12-15):** at the owner's request, the sixteen steps that were still planned (the old steps 10–25) were combined into six, so the plan now has 15 steps. Each new step takes whole old steps, in their old order; section 6 says which.
 
 ---
@@ -80,8 +80,8 @@ The **Description** column tracks the issue text on GitHub separately: `PENDING`
 | 9 | #9 | Searching and sorting animations | `feat/009-search-sort-visualizer` | exists, closed | `PENDING` | `COMPLETED` |
 | 10 | #19 | Coding playground, recursion and backtracking | `feat/010-recursion-playground` | exists, open | `UPDATED` | `COMPLETED` |
 | 11 | #21 | Linked lists, stacks, queues, hash tables and array patterns | `feat/011-lists-hashing-patterns` | exists, closed | `UPDATED` | `COMPLETED` |
-| 12 | #23 | Trees, binary search trees, heaps and tries | `feat/012-trees-heaps-tries` | exists, open | `UPDATED` | `WAITING FOR MANUAL MERGE` |
-| 13 | to be created | Graph traversal, shortest paths, spanning trees and union-find | `feat/013-graph-algorithms` | not created | n/a | `NOT STARTED` |
+| 12 | #23 | Trees, binary search trees, heaps and tries | `feat/012-trees-heaps-tries` | exists, closed | `UPDATED` | `COMPLETED` |
+| 13 | #24 | Graph traversal, shortest paths, spanning trees and union-find | `feat/013-graph-algorithms` | exists, open | `UPDATED` | `WAITING FOR MANUAL MERGE` |
 | 14 | to be created | Greedy, dynamic programming, bit manipulation and advanced algorithms | `feat/014-greedy-dp-advanced` | not created | n/a | `NOT STARTED` |
 | 15 | to be created | Interview mode, mock interviews, revision and release polish | `feat/015-interview-revision-release` | not created | n/a | `NOT STARTED` |
 
@@ -102,18 +102,19 @@ Where the roadmap comes from:
 - **Issue numbers from step 10 on** are not the step numbers. Pull request #10 took the number 10 (see "Issue numbers and step numbers" in section 3), so this file records the real number when an issue is made: step 10 is issue #19.
 - At the end of every step, the report gives the next step's issue title, branch name and description, ready to paste into GitHub.
 
-### GitHub state (checked 2026-12-17, at the start of step 12)
+### GitHub state (checked 2026-12-17, at the start of step 13)
 
 - GitHub CLI is installed but **not logged in**. By instruction it is never logged in from this workflow.
 - The repository is public, so issues can be **read** through GitHub's public API without a login. They cannot be edited that way.
 - Issues #1–#9 exist and are closed. All nine still have **empty descriptions**.
 - Issue #19, "Coding playground, recursion and backtracking", is step 10. The owner created it on 2026-12-15 with the description in section 6, except its Dependencies section; the text on GitHub begins with a line reading "Description:". It is still open although step 10 is merged.
 - Issue #21, "Linked lists, stacks, queues, hash tables and array patterns", is step 11, closed by its merge.
-- Issue #23, "Trees, binary search trees, heaps and tries", is step 12. The owner created it with the description in section 6, except its Dependencies section.
-- Pull request #10 merged step 1, #11 step 2, #12 step 3, #13 step 4, #14 step 5, #15 step 6, #16 step 7, #17 step 8, #18 step 9, #20 step 10 and #22 step 11. `main` is at `9c51906`.
-- The step 11 commit included this file, so the copy on `main` was current when step 12 began.
+- Issue #23, "Trees, binary search trees, heaps and tries", is step 12, closed by its merge.
+- Issue #24, "Graph traversal, shortest paths, spanning trees and union-find", is step 13. The owner created it with the description in section 6, except its Dependencies section.
+- Pull request #10 merged step 1, #11 step 2, #12 step 3, #13 step 4, #14 step 5, #15 step 6, #16 step 7, #17 step 8, #18 step 9, #20 step 10, #22 step 11 and #25 step 12. `main` is at `3a75795`.
+- The step 12 commit included this file, so the copy on `main` was current when step 13 began.
 - The remote has a branch named `-feat/010-recursion-playground` (with a leading hyphen) at `7908526`, holding no commits of its own. It is not used: Git does not accept a local branch name that begins with a hyphen. Step 10 works on `feat/010-recursion-playground`, created from `main`. The owner may delete the hyphenated branch on GitHub; this workflow never deletes branches.
-- Steps 13 onwards need their issue and branch created when they start.
+- Steps 14 onwards need their issue and branch created when they start.
 
 **Manual action for the owner:** paste the descriptions from section 6 into issues #1–#9. See "Updating issue descriptions by hand" below.
 
@@ -364,6 +365,15 @@ Since step 12:
 - **Two more labs** on the step 11 lab model: the tree builder (`bst-lab`, beside a sorted array) and the heap lab (`heap-lab`, beside an array in no order). The tree builder keeps its tree as its values in pre-order, which rebuild exactly the same tree.
 - **Words**: "node" and "tree" were already taught, so the trees lessons teach "root node", "parent node", "child node", "leaf node" and "subtree"; "tree height" and "node depth" are phrases because "height" and "depth" are everyday words in earlier lessons; "trie" is introduced as another name for the term "prefix tree", because the validator would read every earlier "tries" as the word. `permutations` was reworded to drop "subtrees". **Step 13 must not teach a bare "edge"** (nine lessons now say "edge case"); the trees lessons call it a link. **Step 14 must not teach a bare "bit"**: `common-growth-rates` and `tree-traversal-level-order` say "a bit" in its everyday sense; teach "binary digit" and name it bit in bold, as "trie" was.
 - **Visualizer and lab text is not read by the validator.** The heap lab, opened in the first heap lesson, said "sift up" two lessons before it is taught; this step checked every demonstration and experiment against the words of later lessons with a throwaway script, which found nothing more once that was fixed. A later step could make that check part of `npm test`.
+
+Since step 13:
+
+- **Graphs are written once**, in `src/visualizers/graphOps.js`: the graph field and a node field, the helper every graph visualizer shows (`makeGraph`, a `Map` from each node to its list of neighbours, which step 11 taught), each node's neighbours in the same order, a min-heap (`HEAP_CODE`) for Dijkstra and Prim with `comeOutOrder` for its picture, the true distances (`trueDistances`) used to judge Dijkstra, every spanning tree by brute force (`everySpanningTree`), and random graphs. New input kind `graph`: links typed `A-B`, `A>B` or `A-B 4`, written back the same way; a ready-made graph must be exactly what typing would give.
+- **Where nodes are drawn** (`graphLayout.js`): a spring model from a fixed start, so the same graph is always drawn the same way and no node moves during a run; laid out for the width there is, from 190 to 400 pixels, never scaled down, so letters stay full size on a phone. The learner may drag nodes; the text alternative says everything without them.
+- **New snapshots and views**: `graph` (`GraphView`), `distances` (`DistanceView`, ∞ for no way yet), `pq` (`PriorityQueueView`, cards in the order the heap will give them back) and `forest` (`ForestView`, union-find's trees). Grids take row and column names and draw `Infinity` as ∞.
+- **16 tracers and a lab**: the graph lab compares a list of neighbours with a table of 0s and 1s on the step 11 lab model. Two answers are deliberately coarse, because their detail depends on how ties fall: the cycle finder answers yes or no (the cycle it names is checked to be real), and Prim answers its total (its tree is checked to be a spanning tree of that weight).
+- **Tests**: random graphs for the tracer cases come from a well-spread generator (`wellSpread`); the plain one repeats its low digits, which made every graph a single node, and a check now makes sure the graph cases try many different graphs.
+- **Words**: "edge" is not a term (nine earlier lessons say "edge case"); `graphs-intro` teaches it in bold as the other name for a link. Greedy algorithms and bit manipulation (step 14) sit between the graphs topic and the other four topics of this step, so **step 14's lessons must not use this step's terms that come after them**: "topological sort", "directed acyclic graph", "DAG", "in-degree", "shortest path", "Dijkstra's algorithm", "relaxation", "negative weight", "negative cycle", "union-find", "spanning tree" and the rest of that table, nor name Dijkstra, Bellman–Ford, Floyd–Warshall, Kahn, Kruskal or Prim.
 
 **The playground is a sandbox.** Learner code runs in a Web Worker with no DOM access and with network APIs removed. A run that exceeds its time limit is stopped by terminating the worker. Console output and errors are captured and shown. Measured runtime is displayed apart from the educational complexity estimate. The runner sits behind a small language interface so a Python runner can be added later.
 
@@ -3002,12 +3012,14 @@ Known limitations and open points:
 
 How the merge is to be verified on `next`: after `git fetch`, `origin/main` must contain this step's files (for example `src/visualizers/treeOps.js`, `src/content/lessons/heaps/heaps-intro.js` and `src/visualizers/views/TreeView.vue`), and `IMPLEMENT.md` on `main` should show step 12 as `WAITING FOR MANUAL MERGE`. Step 13 then needs its issue (the description is in its section below) and its branch, `feat/013-graph-algorithms`.
 
+**2026-12-17: merge verified.** The owner committed the step as `78ba856` and merged it through pull request #25 (`3a75795`). `origin/main` contains `78ba856`, and the merge has no differences from it.
+
 ---
 
-### Step 13 · Issue not created yet · Graph traversal, shortest paths, spanning trees and union-find
+### Step 13 · Issue #24 · Graph traversal, shortest paths, spanning trees and union-find
 
-- **Branch:** `feat/013-graph-algorithms` (to be created from the latest `main`)
-- **Status:** `NOT STARTED`
+- **Branch:** `feat/013-graph-algorithms` (created by the owner; level with `main` at `3a75795` when the step began)
+- **Status:** `WAITING FOR MANUAL MERGE` (started 2026-12-17, implemented 2026-12-21)
 - **Depends on:** steps 11 and 12
 - **Combines:** the old steps 17 (Graph traversal visualizer) and 18 (Shortest paths, spanning trees and union-find)
 
@@ -3083,43 +3095,152 @@ Words and order, which the validator will hold this step to:
 - Step 12 (#23): trees, depth-first and level-order traversals, heaps and priority queues for Dijkstra and Prim.
 <!-- issue-13:end -->
 
+#### Work log
+
+**2026-12-17: started.** On `next`, step 12 was verified as merged: `origin/main` (`3a75795`, pull request #25) contains the step's commit `78ba856`. The owner had already created issue #24 with the description above (without its Dependencies section) and the branch `feat/013-graph-algorithms`, level with `main`. The working tree was clean.
+
+**2026-12-21: implemented on `feat/013-graph-algorithms`.** All step 13 work is uncommitted in the working tree. Nothing was pushed or merged.
+
+What was built:
+
+- **Five topics, 16 lessons**, each with all 19 parts, a new illustration, a demonstration, an experiment, 6 quiz questions, 3 interview questions and 2 runnable exercises: Graphs and graph traversal (`graphs-intro`, `graph-representations`, `breadth-first-search`, `depth-first-search`, `connected-components`, `graph-cycles`, `grid-traversal`), Topological sorting (`topological-sort-intro`), Shortest path algorithms (`shortest-path-intro`, `dijkstra`, `bellman-ford`, `floyd-warshall`), Disjoint Set Union (`union-find-intro`), Minimum spanning trees (`minimum-spanning-trees-intro`, `kruskal`, `prim`). In all: 42 new terms, 96 quiz questions, 48 interview questions, 32 exercises with 60 solutions, 64 experiment tasks, about 61,000 words.
+- **16 visualizers**: building a graph as lists or as a table; breadth-first search; depth-first search (calling itself, or with its own stack); connected components; finding a cycle (both kinds of graph); flood fill; counting islands; topological sort (Kahn's way and the depth-first way); the fewest links; Dijkstra; Bellman–Ford; Floyd–Warshall; union-find (plain, by size, with path compression); a spanning tree, compared with the cheapest; Kruskal; Prim.
+- **A graph lab** (the graph editor of the issue): the learner's own graph, nodes and links added and removed, each operation run for real on lists of neighbours and counted beside a table of 0s and 1s, with ready-made starts.
+- **The engine pieces** listed in section 4 under "Since step 13": the graph input, four views, `graphOps.js`, `graphLayout.js`.
+
+Changes to the issue text, and choices made where it left room:
+
+- **"Nodes placed by a fixed layout or dragged"**: a spring layout from a fixed start, worked out once for the whole run, laid out for the width of the screen (190 to 400 pixels) rather than scaled down; any node can be dragged and put back. Graphs are typed as their links (`A-B 4`) rather than drawn, so every graph can also be written into the code shown.
+- **The graph editor is a lab** on the step 11 model: building is typing the start, and adding and removing are operations, each counted against a table of 0s and 1s, which is what a graph editor can teach about the two ways of keeping a graph.
+- **Dijkstra's failure on negative links** is not a special mode: the visualizer accepts negative weights, and every run with one is judged against the true distances, worked out the Bellman–Ford way; the preset "A negative weight" shows it going wrong.
+- **The priority queue's contents** are drawn as cards in the order the code's min-heap will give them back, worked out by taking them out of a copy of the heap, rather than as the heap's array.
+- **Floyd–Warshall** shows one step for each row and stop (all its columns at once, every improved place named), so that a 4-node run stays under 30 steps; the code runs all three loops.
+- **Two answers are kept coarse** because their detail depends on how ties fall: the cycle finder's answer is yes or no, and Prim's is its total; the cycle it names and the tree it builds are checked separately to be real.
+- **No growth badge for O(n³) or O(n × m)**: none of the seven rates is right, so Floyd–Warshall and Bellman–Ford give the rate in Big O notation in their summaries. The content test that wanted a badge on every lesson after Big O now accepts that, and says why.
+- **Words**: see section 4. No lesson names an algorithm before its own lesson (checked by script, since the validator only checks whole terms).
+
+Defects found and fixed during the step:
+
+- The repeatable generator of the tracer tests made every random graph the single node A: it repeats its low digits in short cycles. The graph cases use a well-spread generator, and a check now fails when a case tries too few different graphs.
+- Random one-way graphs were capped at half the links they can have.
+- Two descriptions of empty views were too short to read ("heap is empty.").
+- Floyd–Warshall's note quoted a value changed during its own row (only possible with a negative cycle); it now quotes the value at the start of the row and says when it dropped.
+- The depth-first search's memory sentence understated the loop's stack, which can hold a node more than once.
+- The visualizer-text check still banned the step 12 list ("graph" among them); updated to step 14's words.
+- Several notes were wrong or awkward and were reworded: a link "would make a cycle" when it was the tree's own link seen from its other end; "by a cheaper link" when the earlier link could cost the same; "6 nodes taken from the queue before the goal", which counted the goal; "12 links followed" for 6 links followed both ways; "4 + -4", now "4 + (-4)"; "B is the top of its own group" for a top with others under it.
+- Raw font sizes in the two new SVG views were replaced with tokens (the token test caught them).
+
+Files added:
+
+- Engine: `src/visualizers/graphOps.js`, `graphLayout.js`; views `GraphView.vue`, `DistanceView.vue`, `PriorityQueueView.vue`, `ForestView.vue`; lab `explorers/GraphLab.vue`; 17 definitions (`graph-build`, `bfs`, `dfs`, `components`, `graph-cycle`, `flood-fill`, `islands`, `topo-sort`, `bfs-path`, `dijkstra`, `bellman-ford`, `floyd-warshall`, `union-find`, `spanning-tree`, `kruskal`, `prim`, `graph-lab`).
+- Content: 16 lessons in `src/content/lessons/{graphs,topological-sort,shortest-paths,union-find,minimum-spanning-trees}/`, and 16 figures (`FigureGraphKinds`, `FigureGraphWays`, `FigureBfsRings`, `FigureDfsDive`, `FigureFriendGroups`, `FigureCycleTests`, `FigureGridNeighbours`, `FigureDressingOrder`, `FigureFewestVsCheapest`, `FigureSettleNearest`, `FigureEveryLinkRounds`, `FigureThroughStop`, `FigureParentTrees`, `FigureVillageCut`, `FigureCheapestFirst`, `FigureGrowingTree`).
+- Tests: `tests/unit/graphs.test.js`.
+
+Files changed: `trace.js` (four snapshots, grid names), `inputs.js` (the graph input), `VisualizerShell.vue`, `views/GridView.vue`, `explorers/StructureLab.vue` (graph view, node arguments, item word), `explorers/structureLabs.js`, `curriculum.js`, the tests `visualizer-tracers`, `visualizer-explorers`, `visualizer-trace`, `content`, `figures` and `pages`, `README.md`, `CONTENT_GUIDE.md` and this file.
+
+Validation:
+
+| Check | Result |
+| --- | --- |
+| `npm test` | 9,271 tests in 62 files pass, with no Vue warnings. |
+| `npm run build` | Passes with no warnings. The lesson page grew from 97.8 kB to 104.0 kB (the graph input and the new snapshots); the views, the lab and the engine modules are their own chunks; the first page load is unchanged at 116.2 kB. |
+| Clean copy (`npm ci`, tests and build on only the 560 files that would be committed) | Passes. |
+| `npm audit` | Unchanged: 5 moderate advisories in development tools; dependencies did not change. |
+| Browser check of the production build in Chrome | 184 of 184. |
+| Accessibility scan (axe, WCAG 2.1 A and AA) | No violations in 49 states: the 16 lessons in all three phases, and the graph lab after a run. |
+| Figure lettering | No text past the edge in any of the 16 new figures at 1280 or 360 px (672 pieces of text). |
+| Words | All 96 lessons validate; no text a demonstration or experiment can show uses a later term; no lesson names an algorithm before its own lesson. |
+| Development server | The new pages and the lab run with no console message. |
+| TypeScript files | None. |
+
+The browser check covered: every new lesson in every phase at 1280 and 360 px, with no sideways scrolling and nothing sticking out; every right quiz answer accepted in all 16 quizzes; a graph of 5 nodes and 5 links with each node's list; breadth-first search's queue and visit order; depth-first search's calls piling up; flood fill's grid; topological sort's counts; Dijkstra's table with ∞ and its heap as cards; Dijkstra marked wrong on the negative weight preset; Floyd–Warshall's table named by the nodes; union-find's trees beside the parent array; Kruskal's links cheapest first, kept and left out; Prim's total equal to Kruskal's; the graph lab counting both ways, and at 320 px; 182 exercises listed in the playground; four new exercises failing on their starters and solved in the browser sandbox, then counted on the dashboard; no animation library fetched under reduced motion; the 80 earlier lessons in every phase without sideways scrolling; no console error, warning or failed request anywhere. The views were also screenshotted at 1280, 360 and 320 px and looked at.
+
+Acceptance criteria:
+
+| Criterion | Result |
+| --- | --- |
+| Visit order matches the real algorithm for the learner's graph and starting node | Met. Breadth-first and depth-first orders are checked against separate references on 60 graphs each, and both depth-first versions give the same order on 3,000 random graphs. |
+| The queue or stack shown is the algorithm's actual queue or stack at each step | Met. They are drawn from the tracer's own queue and stack, which run the code shown; the tests run that code and compare what it prints. |
+| Topological sort reports a cycle instead of an order when one exists | Met. On 300 random one-way graphs, both methods refuse exactly the graphs with a cycle, and every order they give has every link pointing forward. |
+| The graph view has a text alternative listing nodes, links and the current state | Met. Every node with its state and note, every link with its weight and state, the names and the visit order; tested. |
+| Distances and paths shown are correct, and the priority queue and distance table match the algorithm's state at each step | Met. Dijkstra, Bellman–Ford and Floyd–Warshall agree on 150 random graphs; the paths are walked back from the real Map; the heap's cards are its entries in the order it gives them back. |
+| Kruskal and Prim reach the same total weight | Met, and both equal the cheapest found by trying every spanning tree, on 150 random graphs and from every start. |
+| Negative cycles are detected and explained | Met. Bellman–Ford names the cycle (each one named is checked to add up to less than 0) and Floyd–Warshall points at the node whose distance to itself is below 0. |
+| All lessons pass content validation, and every exercise runs in the playground with its solutions passing | Met: 32 exercises, 60 solutions, through the runner core; four solved in the browser sandbox. |
+| Views work at 320 px and by keyboard | Met. Graphs are laid out for the room there is, so at 320 px they fit without scrolling. |
+| `npm test` and `npm run build` pass | Met. |
+
+Known limitations and open points:
+
+- **The 16 lessons have not been read by a beginner.** The checks prove the code, the answers, the word order and the outside claims I checked, not that a fifteen-year-old can follow Floyd–Warshall's table. They run from 3,518 to 4,366 words; the four shortest path lessons are the longest.
+- **Limits**: graphs have at most 8 nodes and 12 links (fewer for Bellman–Ford, 5 and 8, and Floyd–Warshall, 4 and 8, to keep every step shown); grids at most 4 × 4 for flood fill and 4 × 5 for islands; union-find has 8 people and at most 8 commands.
+- **Dragging nodes** works with a mouse, a pen or a finger, not with the keyboard; it only tidies the drawing, and the text alternative says everything without it.
+- **Not tried with a real screen reader**, nor in Safari or Firefox.
+- **Dev-dependency advisories** are unchanged.
+- **Issue descriptions** for #1–#9 are still empty on GitHub; #19, #21, #23 and #24 have their step's text without the Dependencies section.
+
+How the merge is to be verified on `next`: after `git fetch`, `origin/main` must contain this step's files (for example `src/visualizers/graphOps.js`, `src/content/lessons/shortest-paths/dijkstra.js` and `src/visualizers/views/GraphView.vue`), and `IMPLEMENT.md` on `main` should show step 13 as `WAITING FOR MANUAL MERGE`. Step 14 then needs its issue (the description is in its section below) and its branch, `feat/014-greedy-dp-advanced`.
+
 ---
 
 ### Step 14 · Issue not created yet · Greedy, dynamic programming, bit manipulation and advanced algorithms
 
 - **Branch:** `feat/014-greedy-dp-advanced` (to be created from the latest `main`)
 - **Status:** `NOT STARTED`
-- **Depends on:** steps 10, 11 and 12
+- **Depends on:** steps 10, 11, 12 and 13
 - **Combines:** the old steps 19 (Greedy algorithms and dynamic programming tables), 20 (Bit manipulation and monotonic stack and queue) and 21 (Advanced strings, advanced patterns and competitive programming)
 
+The issue description, ready to paste into GitHub, is between the markers.
+
+<!-- issue-14:start -->
 #### Objective
 
-Teach two ways of solving optimisation problems, greedy choices and dynamic programming, and when greedy is safe; how numbers look as bits and what the bit operators do; the monotonic stack and queue patterns; and the advanced material that completes the curriculum: fast pattern matching in text, further algorithm patterns, range-query structures and the fundamentals of competitive programming.
+Teach two ways of solving optimisation problems, greedy choices and dynamic programming, and when greedy is safe; how numbers look as binary digits and what the bit operators do; the monotonic stack and queue patterns; and the advanced material that completes the curriculum: fast pattern matching in text, further algorithm patterns, range-query structures and the fundamentals of competitive programming.
 
-#### Implementation instructions
+#### Scope
 
-Part 1 · Greedy algorithms and dynamic programming (was step 19):
+In scope:
 
-- Lessons, greedy: `greedy-intro` (giving change with the fewest coins), `interval-scheduling`, `jump-game`, `when-greedy-fails`.
-- Lessons, dynamic programming: `dp-intro` (writing answers down so you never redo them), `memoization-vs-tabulation`, `climbing-stairs`, `house-robber`, `coin-change`, `knapsack`, `longest-common-subsequence`, `longest-increasing-subsequence`, `edit-distance`, `grid-paths`.
-- Views: `DPTableView` for one- and two-dimensional tables, showing the fill order, arrows to the cells each new cell is computed from, and the reconstruction of the answer; the recursion tree from step 10 with remembered calls marked.
-- Each dynamic programming lesson goes brute-force recursion → memoization → table, with operation counts for all three.
-- A coin set where greedy gives the wrong answer is used to motivate dynamic programming.
+- The topics "Greedy algorithms", "Bit manipulation", "Dynamic programming", "Monotonic stacks and queues", "Advanced string algorithms", "Advanced algorithm patterns" and "Competitive programming fundamentals", with their lessons.
+- The views, tracers and explorers they need.
+- Runnable exercises for every lesson, in the playground.
 
-Part 2 · Bit manipulation, monotonic stack and queue (was step 20):
+Out of scope:
 
-- Lessons, bits: `binary-numbers` (a row of light switches), `bitwise-operators` (AND, OR, XOR, NOT, shifts), `bit-tricks` (test, set, clear and toggle a bit; power of two; counting set bits), `xor-patterns` (the single number), `bitmasks-for-subsets`. JavaScript's 32-bit behaviour and `BigInt` are explained.
-- Lessons, monotonic: `monotonic-stack` (next greater element, daily temperatures), `largest-rectangle-in-histogram`, `monotonic-queue` (sliding window maximum).
-- Views: `BitsView` (bit rows aligned in columns, operations worked column by column, shifts animated), and a stack or deque beside `ArrayView` or `BarsView` for the monotonic patterns.
-- Tracers for every operation and problem above.
+- "Interview problem-solving strategies", interview mode and revision (step 15).
 
-Part 3 · Advanced strings, advanced patterns and competitive programming (was step 21):
+#### Implementation tasks
 
-- Lessons, strings: `pattern-matching-intro` (the slow way and why it is slow), `kmp` (the "how far can I fall back" table), `rabin-karp` (rolling hash), `z-algorithm`.
-- Lessons, patterns: `merge-intervals`, `divide-and-conquer`, `line-sweep`, `matrix-patterns`, `fenwick-trees`, `segment-trees`.
-- Lessons, competitive programming: `reading-constraints` (choosing an algorithm from the input limits), `number-theory-basics` (greatest common divisor, sieve of primes, modular arithmetic), `contest-habits` (templates, testing against brute force, typical pitfalls including number precision in JavaScript).
-- Views: a pattern-alignment view (text and pattern sliding against each other with the helper table), an interval timeline, a segment tree view on `TreeView`.
-- Tracers for each algorithm named above.
+Greedy algorithms and dynamic programming:
+
+- [ ] Lessons, greedy (module `greedy`): `greedy-intro` (giving change with the fewest coins), `interval-scheduling`, `jump-game`, `when-greedy-fails`.
+- [ ] Lessons, dynamic programming (module `dynamic-programming`): `dp-intro` (writing answers down so you never redo them), `memoization-vs-tabulation`, `climbing-stairs`, `house-robber`, `coin-change`, `knapsack`, `longest-common-subsequence`, `longest-increasing-subsequence`, `edit-distance`, `grid-paths`.
+- [ ] View: `DPTableView` for one- and two-dimensional tables, showing the fill order, arrows to the cells each new cell is computed from, and the reconstruction of the answer; the tree of calls from step 10 with remembered calls marked.
+- [ ] Each dynamic programming lesson goes brute-force recursion, then memoization, then a table, with operation counts for all three.
+- [ ] A coin set where greedy gives the wrong answer is used to motivate dynamic programming.
+
+Bit manipulation, monotonic stack and queue:
+
+- [ ] Lessons, bits (module `bit-manipulation`): `binary-numbers` (a row of light switches), `bitwise-operators` (AND, OR, XOR, NOT, shifts), `bit-tricks` (test, set, clear and toggle a bit; power of two; counting set bits), `xor-patterns` (the single number), `bitmasks-for-subsets`. JavaScript's 32-bit behaviour and `BigInt` are explained.
+- [ ] Lessons, monotonic (module `monotonic-structures`): `monotonic-stack` (next greater element, daily temperatures), `largest-rectangle-in-histogram`, `monotonic-queue` (sliding window maximum).
+- [ ] Views: `BitsView` (bit rows aligned in columns, operations worked column by column, shifts animated), and a stack or deque beside `ArrayView` or `BarsView` for the monotonic patterns.
+- [ ] Tracers for every operation and problem above.
+
+Advanced strings, advanced patterns and competitive programming:
+
+- [ ] Lessons, strings (module `advanced-strings`): `pattern-matching-intro` (the slow way and why it is slow), `kmp` (the "how far can I fall back" table), `rabin-karp` (rolling hash), `z-algorithm`.
+- [ ] Lessons, patterns (module `advanced-patterns`): `merge-intervals`, `divide-and-conquer`, `line-sweep`, `matrix-patterns`, `fenwick-trees`, `segment-trees`.
+- [ ] Lessons, competitive programming (module `competitive-programming`): `reading-constraints` (choosing an algorithm from the input limits), `number-theory-basics` (greatest common divisor, sieve of primes, modular arithmetic), `contest-habits` (templates, testing against brute force, typical pitfalls including number precision in JavaScript).
+- [ ] Views: a pattern-alignment view (text and pattern sliding against each other with the helper table), an interval timeline, a segment tree view built on `TreeView`.
+- [ ] Tracers for each algorithm named above.
+
+Words and order, which the validator will hold this step to:
+
+- [ ] In the curriculum, `greedy` and `bit-manipulation` come right after the graphs topic and **before** topological sorting, shortest paths, union-find and spanning trees (step 13). Their lessons must not use those topics' terms ("topological sort", "directed acyclic graph", "DAG", "in-degree", "shortest path", "Dijkstra's algorithm", "relaxation", "negative weight", "negative cycle", "Bellman–Ford algorithm", "Floyd–Warshall algorithm", "all-pairs shortest paths", "disjoint set union", "union-find", "union by size", "path compression", "spanning tree", "minimum spanning tree", "MST", "Kruskal's algorithm", "Prim's algorithm"), nor name those algorithms. Dynamic programming and the later topics come after them and may use them.
+- [ ] Step 13's Dijkstra, Prim and Kruskal lessons describe "taking the best-looking choice at each step" without the word greedy, because greedy was not taught when they were written. They come after the greedy lessons, so once those exist they may be updated to call the three algorithms greedy; the greedy lessons, coming first, can only point ahead to "lessons later in the course".
+- [ ] "Bit" is used in its everyday sense ("a bit of patience") by two earlier lessons, so it cannot be a bare term: teach "binary digit" and name it **bit** in bold, as the trie and edge were.
+- [ ] A lesson may not share its id with a topic (`tests/unit/curriculum.test.js`).
+- [ ] "Monotonic", "sliding window", "prefix sum", "binary search", "recursion", "call stack", "heap" and "priority queue" are already taught and must not be listed again.
 
 #### Acceptance criteria
 
@@ -3130,8 +3251,10 @@ Part 3 · Advanced strings, advanced patterns and competitive programming (was s
 - [ ] The monotonic structure shown keeps its ordering rule at every step, and every pop is explained; pattern results match brute force on every input.
 - [ ] Pattern matchers find every occurrence, and the helper tables shown are the real ones.
 - [ ] Range-query structures return the same answers as direct summation after arbitrary updates.
-- [ ] Every brief topic now has lessons; the curriculum map shows no unbuilt module.
-- [ ] All lessons pass content validation and their exercises run. `npm test` and `npm run build` pass.
+- [ ] Every topic except "Interview problem-solving strategies" (step 15) has lessons.
+- [ ] All lessons pass content validation, and every exercise runs in the playground with its solutions passing.
+- [ ] Views work at 320 px and by keyboard.
+- [ ] `npm test` and `npm run build` pass.
 
 #### Testing requirements
 
@@ -3140,7 +3263,16 @@ Part 3 · Advanced strings, advanced patterns and competitive programming (was s
 - Matchers against a naive search over random texts and patterns.
 - Fenwick and segment trees against brute force over random updates and queries.
 - Sieve, greatest common divisor and modular helpers against direct checks.
-- A curriculum coverage test: every module has at least one lesson.
+- A curriculum coverage test: every module but the interview strategies has at least one lesson.
+- Content suite for the new lessons, exercises run through the playground's runner core.
+
+#### Dependencies
+
+- Step 10 (#19): recursion, the call tracker and the tree of calls, for memoization.
+- Step 11 (#21): stacks, queues, deques, sliding windows and prefix sums, for the monotonic patterns.
+- Step 12 (#23): trees and `TreeView`, for segment trees.
+- Step 13 (#24): graphs, for the greedy choices of Dijkstra, Prim and Kruskal and for grid paths.
+<!-- issue-14:end -->
 
 ---
 
