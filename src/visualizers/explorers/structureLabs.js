@@ -1,4 +1,5 @@
-// The labs for the linked list, the stack, the queue and the hash table. Each
+// The labs for the linked list, the stack, the queue, the hash table, the
+// binary search tree, the heap and the graph. Each
 // is a MODEL: pure functions that hold the learner's structure, run one
 // operation on it for real (as a trace that can be followed step by step),
 // and count its steps beside the steps an array needs for the same job,
@@ -14,7 +15,9 @@
 //   defaults           the settings it starts from
 //   problem(settings)  why a lesson's settings are not valid, or null
 //   startField         how the starting contents are typed: { label, hint, parse, format }
-//   argumentFields     { index?, value?, key? }: how each argument is typed (see ../inputs.js)
+//   argumentFields     { index?, value?, key?, node?, other? }: how each argument is typed (see ../inputs.js)
+//   itemWord           optional: what the size counts, 'item' when not given
+//   presets            optional: ready-made starts, [{ label, start }]
 //   offered(ids)       the operations offered, in order: [{ id, label, needs, cost, growth, theirGrowth }]
 //   initial(settings)  the state to start from
 //   contents(state)    the state in a few words, for "now"
@@ -25,14 +28,16 @@
 import { operationById, runOperation } from '../arrayOps'
 import { HASH_FUNCTIONS, METHODS, emptyTable, entriesOf, firstCommandLine, runCommand, tableCode, tableSnapshot } from '../hashOps'
 import { lineFinder } from '../codeLines'
-import { parseField } from '../inputs'
+import { formatField, inputProblem, parseField } from '../inputs'
 import { LIST_OPERATIONS, ListPicture, listOperationById, listOperationTrace, listText, plural, workInWords } from '../listOps'
 import { createRecorder, formatValue } from '../trace'
+import { count as countOf } from '@/utils/words'
 import bstDelete from '../definitions/bst-delete'
 import bstInsert from '../definitions/bst-insert'
 import bstSearch from '../definitions/bst-search'
 import { heapCommandTrace } from '../heapOps'
 import { buildBST, heightOf, inOrder, pictureOfBST } from '../treeOps'
+import { buildLine, graphField, graphPicture, listsPicture, makeGraphCode, makeValue, neighbours } from '../graphOps'
 
 /** A picture of the structure as it is, drawn by the same views as a run: one recorded step's snapshot. */
 function snapshotOf(field, value) {
@@ -726,5 +731,258 @@ export const heapLab = {
   },
 }
 
+// ------------------------------------------------------------ graph
+
+const GRAPH_START = graphField({ name: 'start', label: 'Your graph', directed: false, maxNodes: LAB_LIMIT, maxLinks: 12 })
+const NODE = { kind: 'text', minLength: 1, maxLength: 1, characters: 'ABCDEFGH', label: 'Node', hint: 'A capital letter from A to H.' }
+const OTHER = { ...NODE, label: 'Other node' }
+
+const GRAPH_OPERATIONS = [
+  { id: 'check', label: 'Are two nodes linked?', needs: ['node', 'other'], growth: 'linear', theirGrowth: 'constant', cost: 'Read the first node’s list until the other turns up. The table needs one look: row, then column.' },
+  { id: 'neighbours', label: 'List a node’s neighbours', needs: ['node'], growth: 'linear', theirGrowth: 'linear', cost: 'Read the node’s list: as long as its links. The table reads the whole row, one place for every node.' },
+  { id: 'add-link', label: 'Add a link', needs: ['node', 'other'], growth: 'constant', theirGrowth: 'constant', cost: 'Add each node to the other’s list. The table writes two places.' },
+  { id: 'remove-link', label: 'Remove a link', needs: ['node', 'other'], growth: 'linear', theirGrowth: 'constant', cost: 'Find each node in the other’s list and take it out, shifting the rest. The table writes two places.' },
+  { id: 'add-node', label: 'Add a node', needs: ['node'], growth: 'constant', theirGrowth: 'quadratic', cost: 'Give the new node an empty list. The table needs a new row and column: a new table, copying every place.' },
+  { id: 'remove-node', label: 'Remove a node', needs: ['node'], growth: 'linear', theirGrowth: 'quadratic', cost: 'Take the node out of each neighbour’s list, then drop its own. The table is copied without its row and column.' },
+]
+const GRAPH_IDS = GRAPH_OPERATIONS.map((operation) => operation.id)
+
+const graphProblem = (start) => {
+  if (typeof start !== 'object' || start === null || !Array.isArray(start.nodes) || !Array.isArray(start.links)) return '"start" must be a graph'
+  return inputProblem([GRAPH_START], { start }) ? `"start" must be a graph with links both ways, up to ${LAB_LIMIT} nodes and 12 links, written as typing it would give it` : null
+}
+
+/** The same job on a table of 0s and 1s, a row and a column for each node, counted. */
+export function tableWork(graph, id, args) {
+  const n = graph.nodes.length
+  if (id === 'check') return { steps: 1, words: '1 look' }
+  if (id === 'neighbours') return { steps: n, words: `${countOf(n, 'place')} read, the whole row` }
+  if (id === 'add-link' || id === 'remove-link') return { steps: 2, words: '2 places written' }
+  if (id === 'add-node') return { steps: (n + 1) * (n + 1), words: `a new table of ${n + 1} × ${n + 1} = ${countOf((n + 1) * (n + 1), 'place')}, ${countOf(n * n, 'place')} of them copied` }
+  return { steps: (n - 1) * (n - 1), words: `a new table of ${n - 1} × ${n - 1} = ${countOf((n - 1) * (n - 1), 'place')}, copied from the old` }
+}
+
+/** One operation on the lists, run for real as a trace. Returns { trace, graph, looks, moves }. */
+export function graphLabTrace(graph, id, { node, other }) {
+  const lists = new Map([...neighbours(graph)].map(([key, list]) => [key, list.map((entry) => entry.node)]))
+  const helper = makeGraphCode({ directed: false, weighted: false })
+  const codes = {
+    check: `function linked(graph, a, b) {
+  for (const next of graph.get(a)) {
+    if (next === b) {
+      return true
+    }
+  }
+  return false
+}
+
+${buildLine(graph)}
+console.log(linked(graph, '${node}', '${other}'))`,
+    neighbours: `${buildLine(graph)}
+for (const next of graph.get('${node}')) {
+  console.log(next)
+}`,
+    'add-link': `function addLink(graph, a, b) {
+  graph.get(a).push(b)
+  graph.get(b).push(a)
+}
+
+${buildLine(graph)}
+addLink(graph, '${node}', '${other}')
+console.log('${node}: ' + graph.get('${node}').join(' '))
+console.log('${other}: ' + graph.get('${other}').join(' '))`,
+    'remove-link': `function removeLink(graph, a, b) {
+  const listA = graph.get(a)
+  listA.splice(listA.indexOf(b), 1)
+  const listB = graph.get(b)
+  listB.splice(listB.indexOf(a), 1)
+}
+
+${buildLine(graph)}
+removeLink(graph, '${node}', '${other}')
+console.log('${node}: ' + graph.get('${node}').join(' '))
+console.log('${other}: ' + graph.get('${other}').join(' '))`,
+    'add-node': `${buildLine(graph)}
+graph.set('${node}', [])
+console.log(graph.size + ' nodes')`,
+    'remove-node': `function removeNode(graph, x) {
+  for (const next of graph.get(x)) {
+    const list = graph.get(next)
+    list.splice(list.indexOf(x), 1)
+  }
+  graph.delete(x)
+}
+
+${buildLine(graph)}
+removeNode(graph, '${node}')
+console.log(graph.size + ' nodes')`,
+  }
+  const code = `${codes[id]}
+
+${helper}`
+  const at = lineFinder(code)
+  const recorder = createRecorder({ code })
+  let nodes = [...graph.nodes]
+  let links = graph.links.map((link) => [...link])
+  const printed = []
+  let looks = 0
+  let moves = 0
+  const step = (line, operation, note, { active = [], link = null, changed = {} } = {}) => {
+    const current = { directed: false, nodes, links }
+    const picture = graphPicture(current, 'your graph')
+    recorder.step({
+      line,
+      operation,
+      note,
+      graph: picture({ active, linkStates: { active: link === null ? [] : [link] } }),
+      maps: [listsPicture(new Map([...lists].map(([key, list]) => [key, list.map((entry) => ({ node: entry, weight: null }))])), 'graph', changed)],
+      printed: [...printed],
+    })
+  }
+  const linkIndex = (a, b) => links.findIndex(([x, y]) => (x === a && y === b) || (x === b && y === a))
+
+  step(at('const graph = makeGraph('), 'build', `Your graph, as a list of neighbours for each node: ${countOf(nodes.length, 'node')}, ${countOf(links.length, 'link')}.`)
+  if (id === 'check') {
+    let found = false
+    for (const next of lists.get(node)) {
+      looks += 1
+      if (next === other) {
+        found = true
+        step(at('return true'), 'found', `Look ${looks} in ${node}'s list: ${next}. Found: ${node} and ${other} are linked.`, { active: [node, other], link: linkIndex(node, other), changed: { [node]: 'found' } })
+        break
+      }
+      step(at('if (next === b)'), 'look', `Look ${looks} in ${node}'s list: ${next}, not ${other}.`, { active: [node], changed: { [node]: 'active' } })
+    }
+    if (!found) step(at('return false'), 'not found', `${node}'s list is read to the end${looks ? '' : ' (it is empty)'} and ${other} is not in it: not linked.`, { active: [node], changed: { [node]: 'active' } })
+    printed.push(String(found))
+    step(at('console.log(linked('), 'print', `Print ${found}.`, { active: [node, other] })
+  } else if (id === 'neighbours') {
+    for (const next of lists.get(node)) {
+      looks += 1
+      printed.push(next)
+      step(at('console.log(next)'), 'read', `${node}'s list, entry ${looks}: ${next}.`, { active: [node, next], link: linkIndex(node, next), changed: { [node]: 'active' } })
+    }
+    if (looks === 0) step(at("for (const next of graph.get("), 'empty', `${node}'s list is empty: ${node} has no neighbours.`, { active: [node], changed: { [node]: 'active' } })
+  } else if (id === 'add-link') {
+    lists.get(node).push(other)
+    links = [...links, [node, other]]
+    moves += 1
+    step(at('graph.get(a).push(b)'), 'add', `Add ${other} to the end of ${node}'s list.`, { active: [node, other], link: links.length - 1, changed: { [node]: 'changed' } })
+    lists.get(other).push(node)
+    moves += 1
+    step(at('graph.get(b).push(a)'), 'add', `Add ${node} to the end of ${other}'s list. The link goes both ways.`, { active: [node, other], link: links.length - 1, changed: { [other]: 'changed' } })
+    printed.push(`${node}: ${lists.get(node).join(' ')}`, `${other}: ${lists.get(other).join(' ')}`)
+    step(at(`console.log('${other}: '`), 'print', `Print the two lists that changed.`, { active: [node, other] })
+  } else if (id === 'remove-link') {
+    for (const [a, b] of [
+      [node, other],
+      [other, node],
+    ]) {
+      const list = lists.get(a)
+      const place = list.indexOf(b)
+      looks += place + 1
+      moves += list.length - place - 1
+      list.splice(place, 1)
+      if (a === node) links = links.filter((unused, index) => index !== linkIndex(node, other))
+      step(at(a === node ? 'listA.splice(listA.indexOf(b), 1)' : 'listB.splice(listB.indexOf(a), 1)'), 'remove', `Find ${b} in ${a}'s list (${countOf(place + 1, 'look')}) and take it out; ${countOf(list.length - place, 'entry', 'entries')} after it shift down.`, { active: [a, b], changed: { [a]: 'changed' } })
+    }
+    printed.push(`${node}: ${lists.get(node).join(' ')}`, `${other}: ${lists.get(other).join(' ')}`)
+    step(at(`console.log('${other}: '`), 'print', 'Print the two lists that changed.', { active: [node, other] })
+  } else if (id === 'add-node') {
+    lists.set(node, [])
+    nodes = [...nodes, node].sort()
+    moves += 1
+    step(at(`graph.set('${node}', [])`), 'add', `Give ${node} an empty list of its own. No other list changes.`, { active: [node], changed: { [node]: 'changed' } })
+    printed.push(`${lists.size} nodes`)
+    step(at("console.log(graph.size + ' nodes')"), 'print', `Print the number of nodes: ${lists.size}.`)
+  } else {
+    for (const next of [...lists.get(node)]) {
+      const list = lists.get(next)
+      const place = list.indexOf(node)
+      looks += place + 1
+      moves += list.length - place - 1
+      list.splice(place, 1)
+      links = links.filter(([a, b]) => !((a === node && b === next) || (a === next && b === node)))
+      step(at('list.splice(list.indexOf(x), 1)'), 'remove', `${node} is a neighbour of ${next}: find it in ${next}'s list (${countOf(place + 1, 'look')}) and take it out.`, { active: [node, next], changed: { [next]: 'changed' } })
+    }
+    lists.delete(node)
+    nodes = nodes.filter((id) => id !== node)
+    moves += 1
+    step(at('graph.delete(x)'), 'remove', `No list mentions ${node} now: drop ${node}'s own list.`)
+    printed.push(`${lists.size} nodes`)
+    step(at("console.log(graph.size + ' nodes')"), 'print', `Print the number of nodes: ${lists.size}.`)
+  }
+  const after = makeValue(false, links, nodes)
+  return { trace: recorder.finish({ answer: [...printed], text: `${printed.join('; ') || 'Done'}.` }), graph: after, looks, moves }
+}
+
+export const graphLab = {
+  id: 'graph-lab',
+  title: 'The graph lab',
+  noun: 'graph',
+  itemWord: 'node',
+  ours: 'Lists of neighbours',
+  theirs: 'A table of 0s and 1s',
+  views: ['graph', 'map'],
+  space: 'The lists hold each link twice; the table always has n × n places.',
+  defaults: Object.freeze({ start: makeValue(false, [['A', 'B'], ['A', 'C'], ['B', 'D'], ['C', 'D'], ['D', 'E']]), operations: GRAPH_IDS, operation: 'check' }),
+  presets: [
+    { label: 'Friends', start: makeValue(false, [['A', 'B'], ['A', 'C'], ['B', 'D'], ['C', 'D'], ['D', 'E']]) },
+    { label: 'Few links', start: makeValue(false, [['A', 'B'], ['C', 'D']], ['E', 'F']) },
+    { label: 'Everyone linked', start: makeValue(false, [['A', 'B'], ['A', 'C'], ['A', 'D'], ['A', 'E'], ['B', 'C'], ['B', 'D'], ['B', 'E'], ['C', 'D'], ['C', 'E'], ['D', 'E']]) },
+  ],
+  problem(settings) {
+    return commonProblem(settings, this.defaults, GRAPH_IDS, graphProblem)
+  },
+  startField: {
+    label: GRAPH_START.label,
+    hint: GRAPH_START.hint,
+    parse: (text) => parseField(GRAPH_START, text),
+    format: (value) => formatField(GRAPH_START, value),
+  },
+  argumentFields: { node: NODE, other: OTHER },
+  offered: (ids) => GRAPH_OPERATIONS.filter((operation) => ids.includes(operation.id)),
+  initial: (settings) => settings.start,
+  contents: (graph) => formatField(GRAPH_START, graph) || 'empty',
+  size: (graph) => graph.nodes.length,
+  picture: (graph) => ({ view: 'graph', props: { graph: snapshotOf('graph', graphPicture(graph, 'your graph')()) } }),
+  run(graph, id, args) {
+    const operation = GRAPH_OPERATIONS.find((candidate) => candidate.id === id)
+    const { node, other } = args
+    const label = { check: `Are ${node} and ${other} linked?`, neighbours: `${node}'s neighbours`, 'add-link': `Add the link ${node}-${other}`, 'remove-link': `Remove the link ${node}-${other}`, 'add-node': `Add ${node}`, 'remove-node': `Remove ${node}` }[id]
+    const has = (x) => graph.nodes.includes(x)
+    const linked = graph.links.some(([a, b]) => (a === node && b === other) || (a === other && b === node))
+    const refused =
+      id === 'add-node'
+        ? has(node)
+          ? `${node} is in your graph already.`
+          : graph.nodes.length >= LAB_LIMIT
+            ? `The lab's graph holds at most ${LAB_LIMIT} nodes, so that every step stays easy to follow. Take one out first.`
+            : null
+        : !has(node)
+          ? `${node} is not in your graph.`
+          : operation.needs.includes('other') && !has(other)
+            ? `${other} is not in your graph.`
+            : operation.needs.includes('other') && node === other && id !== 'check'
+              ? 'A link must join two different nodes.'
+              : id === 'add-link' && linked
+                ? `${node} and ${other} are linked already.`
+                : id === 'add-link' && graph.links.length >= 12
+                  ? 'The lab’s graph holds at most 12 links, so that every step stays easy to follow. Take one out first.'
+                  : id === 'remove-link' && !linked
+                    ? `${node} and ${other} are not linked, so there is nothing to remove.`
+                    : null
+    if (refused) return { trace: null, state: graph, entry: { label, size: graph.nodes.length, ours: { steps: 0, words: 'refused' }, theirs: { steps: 0, words: 'refused' }, growth: operation.growth, theirGrowth: operation.theirGrowth, refused } }
+    const outcome = graphLabTrace(graph, id, args)
+    const theirs = tableWork(graph, id, args)
+    const oursWords = { check: `${countOf(outcome.looks, 'look')} in ${node}'s list`, neighbours: `${countOf(outcome.looks, 'entry', 'entries')} read`, 'add-link': '2 entries added', 'remove-link': `${countOf(outcome.looks, 'look')} and ${countOf(outcome.moves, 'shift')}`, 'add-node': '1 new empty list', 'remove-node': `${countOf(outcome.looks, 'look')}, ${countOf(outcome.moves - 1, 'shift')} and 1 list dropped` }[id]
+    return {
+      trace: outcome.trace,
+      state: outcome.graph,
+      entry: { label, size: graph.nodes.length, ours: { steps: outcome.looks + outcome.moves, words: oursWords }, theirs: { steps: theirs.steps, words: theirs.words }, growth: operation.growth, theirGrowth: operation.theirGrowth, refused: null },
+    }
+  },
+}
+
 /** Every lab, by id. */
-export const LABS = Object.freeze({ 'linked-list-lab': linkedListLab, 'stack-lab': stackLab, 'queue-lab': queueLab, 'hash-lab': hashLab, 'bst-lab': bstLab, 'heap-lab': heapLab })
+export const LABS = Object.freeze({ 'linked-list-lab': linkedListLab, 'stack-lab': stackLab, 'queue-lab': queueLab, 'hash-lab': hashLab, 'bst-lab': bstLab, 'heap-lab': heapLab, 'graph-lab': graphLab })

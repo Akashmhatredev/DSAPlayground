@@ -6,6 +6,7 @@
 // that show JavaScript, the code in the panel is really run and must print
 // what the trace says it prints.
 import { describe, expect, it } from 'vitest'
+import { linksText, randomGraph } from '@/visualizers/graphOps'
 import { inputProblem } from '@/visualizers/inputs'
 import { extraCells, memoryOverTime } from '@/visualizers/memory'
 import { isExplorer, loadVisualizer, visualizerIds } from '@/visualizers/registry'
@@ -424,6 +425,321 @@ const sum = (numbers) => numbers.reduce((total, number) => total + number, 0)
 const grade = (score) => (score >= 90 ? 'A' : score >= 70 ? 'B' : 'C')
 
 // For each visualizer: the inputs to try, and the right answer worked out directly.
+
+// ------------------------------------------------------------ graphs
+// Every answer here is worked out by code written separately from the
+// tracers, by a different method where there is one: union-find for cycles
+// in an undirected graph, Kahn's counts for cycles in a directed one, the
+// Bellman–Ford rounds for Dijkstra's distances, and so on.
+
+/**
+ * Repeatable "random" numbers that are spread well enough for many choices in
+ * a row. The plain generator above repeats its low digits in short cycles, so
+ * a graph built from a fixed number of its picks came out the same each time.
+ */
+function wellSpread(seed) {
+  let state = seed >>> 0
+  return (min, max) => {
+    // mulberry32
+    state = (state + 0x6d2b79f5) >>> 0
+    let t = state
+    t = Math.imul(t ^ (t >>> 15), t | 1)
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
+    const unit = ((t ^ (t >>> 14)) >>> 0) / 4294967296
+    return min + Math.floor(unit * (max - min + 1))
+  }
+}
+
+/** Graphs that follow a field's rules, from the shared generator with a repeatable pick. */
+function graphsFor(field, seed, count = 60, options = {}) {
+  const pick = wellSpread(seed)
+  // The smallest graph once, by hand; then random ones of 2 nodes or more.
+  const made = [{ directed: field.directed === true, nodes: ['A'], links: [] }]
+  for (let round = 1; round < count; round += 1) {
+    const directed = field.directed === 'either' ? pick(0, 2) === 0 : field.directed
+    const graph = randomGraph({ directed, weighted: field.weighted, min: field.min, max: field.max, maxNodes: field.maxNodes, maxLinks: pick(0, 1) ? field.maxLinks : Math.ceil(field.maxLinks / 2), minNodes: 2, ...options }, pick)
+    if (field.directed === 'either' && graph.links.length === 0) graph.directed = false
+    made.push(graph)
+  }
+  return made
+}
+
+/** A start (or goal) for each graph: mostly one of its nodes, now and then a letter that is not in it. */
+const nodesFor = (graphs, seed) => {
+  const pick = wellSpread(seed)
+  return graphs.map((graph) => (pick(0, 9) === 0 ? 'ABCDEFGH'[pick(0, 7)] : graph.nodes[pick(0, graph.nodes.length - 1)]))
+}
+
+/** Each node's neighbours as plain lists of [node, weight], both ways for an undirected graph, in the order the links were typed. */
+function adjacency({ directed, nodes, links }) {
+  const lists = Object.fromEntries(nodes.map((node) => [node, []]))
+  for (const [a, b, weight] of links) {
+    lists[a].push([b, weight])
+    if (!directed) lists[b].push([a, weight])
+  }
+  return lists
+}
+
+function bfsOrder(graph, start) {
+  if (!graph.nodes.includes(start)) return []
+  const lists = adjacency(graph)
+  const order = [start]
+  for (let at = 0; at < order.length; at += 1) for (const [next] of lists[order[at]]) if (!order.includes(next)) order.push(next)
+  return order
+}
+
+function dfsOrder(graph, start) {
+  if (!graph.nodes.includes(start)) return []
+  const lists = adjacency(graph)
+  const order = []
+  const go = (node) => {
+    order.push(node)
+    for (const [next] of lists[node]) if (!order.includes(next)) go(next)
+  }
+  go(start)
+  return order
+}
+
+function componentsOf(graph) {
+  const lists = adjacency(graph)
+  const group = {}
+  let count = 0
+  for (const node of graph.nodes) {
+    if (group[node]) continue
+    count += 1
+    const stack = [node]
+    while (stack.length) {
+      const at = stack.pop()
+      if (group[at]) continue
+      group[at] = count
+      for (const [next] of lists[at]) stack.push(next)
+    }
+  }
+  return [count, ...Array.from({ length: count }, (unused, index) => graph.nodes.filter((node) => group[node] === index + 1).join(' '))]
+}
+
+/** Undirected: a link between two nodes already joined closes a cycle. Directed: Kahn's counts leave some node waiting. */
+function hasCycleOf(graph) {
+  if (!graph.directed) {
+    const parent = Object.fromEntries(graph.nodes.map((node) => [node, node]))
+    const top = (x) => (parent[x] === x ? x : top(parent[x]))
+    for (const [a, b] of graph.links) {
+      if (top(a) === top(b)) return true
+      parent[top(a)] = top(b)
+    }
+    return false
+  }
+  return kahnOrder(graph) === null
+}
+
+function kahnOrder(graph) {
+  const coming = Object.fromEntries(graph.nodes.map((node) => [node, 0]))
+  for (const [, b] of graph.links) coming[b] += 1
+  const lists = adjacency(graph)
+  const order = graph.nodes.filter((node) => coming[node] === 0)
+  for (let at = 0; at < order.length; at += 1) {
+    for (const [next] of lists[order[at]]) {
+      coming[next] -= 1
+      if (coming[next] === 0) order.push(next)
+    }
+  }
+  return order.length === graph.nodes.length ? order : null
+}
+
+function finishOrder(graph) {
+  const lists = adjacency(graph)
+  const state = {}
+  const finished = []
+  const visit = (node) => {
+    state[node] = 'open'
+    for (const [next] of lists[node]) {
+      if (state[next] === 'open') return false
+      if (!state[next] && !visit(next)) return false
+    }
+    state[node] = 'done'
+    finished.push(node)
+    return true
+  }
+  for (const node of graph.nodes) if (!state[node] && !visit(node)) return null
+  return finished.reverse()
+}
+
+function pathOf(graph, start, goal) {
+  if (!graph.nodes.includes(start) || !graph.nodes.includes(goal)) return ['no way']
+  const lists = adjacency(graph)
+  const from = { [start]: null }
+  const queue = [start]
+  // The whole search: the goal's way back is fixed when it is first reached.
+  for (let at = 0; at < queue.length; at += 1) {
+    for (const [next] of lists[queue[at]]) {
+      if (!(next in from)) {
+        from[next] = queue[at]
+        queue.push(next)
+      }
+    }
+  }
+  if (!(goal in from)) return ['no way']
+  const path = []
+  for (let at = goal; at !== null; at = from[at]) path.unshift(at)
+  return [path.length - 1, path.join(' ')]
+}
+
+/** Shortest distances by rounds over every link; null when a negative cycle can be reached. */
+function roundsDistances(graph, start) {
+  const dist = Object.fromEntries(graph.nodes.map((node) => [node, Infinity]))
+  dist[start] = 0
+  const pairs = graph.links.flatMap(([a, b, w]) => (graph.directed ? [[a, b, w]] : [[a, b, w], [b, a, w]]))
+  for (let round = 0; round < graph.nodes.length; round += 1) for (const [a, b, w] of pairs) if (dist[a] + w < dist[b]) dist[b] = dist[a] + w
+  if (pairs.some(([a, b, w]) => dist[a] + w < dist[b])) return null
+  return dist
+}
+
+const distanceAnswer = (graph, dist) => graph.nodes.map((node) => `${node} ${dist[node] === Infinity ? 'Infinity' : dist[node]}`)
+
+function allPairsOf(graph) {
+  // A negative cycle anywhere: rounds from a start joined to every node at 0.
+  const withSource = { directed: true, nodes: [...graph.nodes, 'Z'], links: [...graph.links.flatMap(([a, b, w]) => (graph.directed ? [[a, b, w]] : [[a, b, w], [b, a, w]])), ...graph.nodes.map((node) => ['Z', node, 0])] }
+  if (roundsDistances(withSource, 'Z') === null) return ['negative cycle']
+  return graph.nodes.map((node) => {
+    const dist = roundsDistances(graph, node)
+    return `${node}: ${graph.nodes.map((other) => (dist[other] === Infinity ? '∞' : dist[other])).join(' ')}`
+  })
+}
+
+/** The weight of a minimum spanning tree, Prim's way with no heap, or null for a graph in pieces. */
+function cheapestTree(graph) {
+  const lists = adjacency(graph)
+  const inside = new Set([graph.nodes[0]])
+  let total = 0
+  while (inside.size < graph.nodes.length) {
+    let best = null
+    for (const node of inside) for (const [next, w] of lists[node]) if (!inside.has(next) && (best === null || w < best[1])) best = [next, w]
+    if (best === null) return null
+    inside.add(best[0])
+    total += best[1]
+  }
+  return total
+}
+
+function bfsTreeWeight(graph) {
+  const lists = adjacency(graph)
+  const reached = [graph.nodes[0]]
+  let total = 0
+  for (let at = 0; at < reached.length; at += 1) {
+    for (const [next, w] of lists[reached[at]]) {
+      if (!reached.includes(next)) {
+        reached.push(next)
+        total += w
+      }
+    }
+  }
+  return reached.length === graph.nodes.length ? total : null
+}
+
+function kruskalPicks(graph) {
+  const order = graph.links.map((link, index) => ({ link, index })).sort((x, y) => x.link[2] - y.link[2] || x.index - y.index)
+  const group = Object.fromEntries(graph.nodes.map((node) => [node, node]))
+  const top = (x) => (group[x] === x ? x : top(group[x]))
+  const picks = []
+  let total = 0
+  for (const { link: [a, b, w] } of order) {
+    if (top(a) === top(b)) continue
+    group[top(b)] = top(a)
+    picks.push(`${a}-${b}`)
+    total += w
+  }
+  return picks.length === graph.nodes.length - 1 ? [total, ...picks] : ['no spanning tree']
+}
+
+function unionFindOf(commands, method) {
+  const parent = Array.from({ length: 8 }, (unused, index) => index)
+  const size = Array(8).fill(1)
+  const top = (x) => {
+    let at = x
+    while (parent[at] !== at) at = parent[at]
+    if (method === 'both') {
+      let walk = x
+      while (parent[walk] !== at) [walk, parent[walk]] = [parent[walk], at]
+    }
+    return at
+  }
+  const printed = []
+  for (const { command, args } of commands) {
+    if (command === 'find') {
+      printed.push(String(top(args[0])))
+      continue
+    }
+    let a = top(args[0])
+    let b = top(args[1])
+    if (a === b) continue
+    if (method !== 'plain' && size[a] < size[b]) [a, b] = [b, a]
+    parent[b] = a
+    size[a] += size[b]
+  }
+  return [...printed, parent.join(' ')]
+}
+
+function floodOf(grid, row, column, colour) {
+  if (row >= grid.length || column >= grid[0].length) return ['off the grid']
+  const from = grid[row][column]
+  if (from === colour) return ['already that colour']
+  const result = grid.map((line) => [...line])
+  const queue = [[row, column]]
+  result[row][column] = colour
+  while (queue.length) {
+    const [r, c] = queue.shift()
+    for (const [nr, nc] of [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]]) {
+      if (result[nr]?.[nc] === from) {
+        result[nr][nc] = colour
+        queue.push([nr, nc])
+      }
+    }
+  }
+  return result.map((line) => line.join(' '))
+}
+
+function islandsOf(grid) {
+  const seen = grid.map((line) => line.map(() => false))
+  const sizes = []
+  grid.forEach((line, r) =>
+    line.forEach((value, c) => {
+      if (value !== 1 || seen[r][c]) return
+      let size = 0
+      const stack = [[r, c]]
+      seen[r][c] = true
+      while (stack.length) {
+        const [sr, sc] = stack.pop()
+        size += 1
+        for (const [nr, nc] of [[sr - 1, sc], [sr + 1, sc], [sr, sc - 1], [sr, sc + 1]]) {
+          if (grid[nr]?.[nc] === 1 && !seen[nr][nc]) {
+            seen[nr][nc] = true
+            stack.push([nr, nc])
+          }
+        }
+      }
+      sizes.push(size)
+    }),
+  )
+  return [sizes.length, ...sizes]
+}
+
+function gridsOf(seed, { rows, columns, colours, count = 50 }) {
+  const pick = wellSpread(seed)
+  const made = [[[1]], Array.from({ length: rows }, () => Array(columns).fill(1)), Array.from({ length: rows }, (unused, r) => Array.from({ length: columns }, (unused2, c) => (r + c) % 2))]
+  while (made.length < count) {
+    const height = pick(1, rows)
+    const width = pick(1, columns)
+    made.push(Array.from({ length: height }, () => Array.from({ length: width }, () => pick(0, colours - 1))))
+  }
+  return made
+}
+
+const gridShown = (grid) => grid.map((row) => `[${row.join(', ')}]`)
+const unionCommands = (seed) => {
+  const pick = wellSpread(seed)
+  return Array.from({ length: 60 }, () => Array.from({ length: pick(1, 8) }, () => (pick(0, 9) < 7 ? { command: 'union', args: [pick(0, 7), pick(0, 7)] } : { command: 'find', args: [pick(0, 7)] })))
+}
+
 const cases = {
   'largest-steps': {
     inputs: lists(definitions['largest-steps'].inputs[0], 11).map((numbers) => ({ numbers })),
@@ -991,11 +1307,168 @@ const cases = {
     },
     mostSteps: () => 60,
   },
+  'graph-build': {
+    inputs: graphsFor(definitions['graph-build'].inputs[0], 501).flatMap((graph, round) => [{ graph, way: round % 2 ? 'table' : 'lists' }]),
+    answer: ({ graph, way }) => {
+      const lists = adjacency(graph)
+      if (way === 'lists') return graph.nodes.map((node) => `${node}: [${lists[node].map(([next]) => next).join(', ')}]`)
+      return graph.nodes.map((node) => `${node}: ${graph.nodes.map((other) => (lists[node].some(([next]) => next === other) ? 1 : 0)).join(' ')}`)
+    },
+    mostSteps: ({ graph }) => 3 + graph.links.length + graph.nodes.length,
+    codeShows: ({ graph }) => [linksText(graph)],
+  },
+  bfs: (() => {
+    const graphs = graphsFor(definitions.bfs.inputs[0], 503)
+    const starts = nodesFor(graphs, 504)
+    return {
+      inputs: graphs.map((graph, index) => ({ graph, start: starts[index] })),
+      answer: ({ graph, start }) => bfsOrder(graph, start),
+      mostSteps: ({ graph }) => 4 + graph.nodes.length + 2 * graph.links.length,
+      codeShows: ({ graph, start }) => [linksText(graph), `bfs(graph, '${start}')`],
+    }
+  })(),
+  dfs: (() => {
+    const graphs = graphsFor(definitions.dfs.inputs[0], 505)
+    const starts = nodesFor(graphs, 506)
+    return {
+      inputs: graphs.map((graph, index) => ({ graph, start: starts[index], method: index % 2 ? 'stack' : 'calls' })),
+      answer: ({ graph, start }) => dfsOrder(graph, start),
+      mostSteps: ({ graph }) => 4 + 2 * graph.nodes.length + 4 * graph.links.length,
+      codeShows: ({ graph, start }) => [linksText(graph), `'${start}'`],
+    }
+  })(),
+  components: {
+    inputs: graphsFor(definitions.components.inputs[0], 507).map((graph) => ({ graph })),
+    answer: ({ graph }) => componentsOf(graph),
+    mostSteps: ({ graph }) => 3 + 4 * graph.nodes.length + 2 * graph.links.length,
+    codeShows: ({ graph }) => [linksText(graph)],
+  },
+  'graph-cycle': {
+    inputs: [...graphsFor(definitions['graph-cycle'].inputs[0], 509), ...graphsFor(definitions['graph-cycle'].inputs[0], 510, 30, { acyclic: true })].map((graph) => ({ graph })),
+    answer: ({ graph }) => [hasCycleOf(graph)],
+    mostSteps: ({ graph }) => 3 + 4 * graph.nodes.length + 3 * graph.links.length,
+    codeShows: ({ graph }) => [linksText(graph)],
+  },
+  'flood-fill': (() => {
+    const pick = wellSpread(511)
+    const grids = gridsOf(512, { rows: 4, columns: 4, colours: 3, count: 60 })
+    return {
+      inputs: grids.map((grid) => ({ grid, row: pick(0, 3), column: pick(0, 3), colour: pick(0, 3) })),
+      answer: ({ grid, row, column, colour }) => floodOf(grid, row, column, colour),
+      mostSteps: ({ grid }) => 3 + 5 * grid.length * grid[0].length,
+      codeShows: ({ grid, row, column, colour }) => [...gridShown(grid), `const row = ${row}`, `const column = ${column}`, `const colour = ${colour}`],
+    }
+  })(),
+  islands: {
+    inputs: gridsOf(513, { rows: 4, columns: 5, colours: 2, count: 60 }).map((grid) => ({ grid })),
+    answer: ({ grid }) => islandsOf(grid),
+    mostSteps: ({ grid }) => 3 + 3 * grid.length * grid[0].length,
+    codeShows: ({ grid }) => gridShown(grid),
+  },
+  'topo-sort': {
+    inputs: [...graphsFor(definitions['topo-sort'].inputs[0], 515, 40), ...graphsFor(definitions['topo-sort'].inputs[0], 516, 40, { acyclic: true })].map((graph, index) => ({ graph, method: index % 2 ? 'dfs' : 'kahn' })),
+    answer: ({ graph, method }) => (method === 'kahn' ? kahnOrder(graph) : finishOrder(graph)) ?? ['cycle'],
+    mostSteps: ({ graph }) => 6 + 3 * graph.nodes.length + 3 * graph.links.length,
+    codeShows: ({ graph }) => [linksText(graph)],
+  },
+  'bfs-path': (() => {
+    const graphs = graphsFor(definitions['bfs-path'].inputs[0], 517)
+    const starts = nodesFor(graphs, 518)
+    const goals = nodesFor(graphs, 519)
+    return {
+      inputs: graphs.map((graph, index) => ({ graph, start: starts[index], goal: goals[index] })),
+      answer: ({ graph, start, goal }) => pathOf(graph, start, goal),
+      mostSteps: ({ graph }) => 5 + 2 * graph.nodes.length + 2 * graph.links.length,
+      codeShows: ({ graph, start, goal }) => [linksText(graph), `shortestPath(graph, '${start}', '${goal}')`],
+    }
+  })(),
+  dijkstra: (() => {
+    // No negative weights here: with one, Dijkstra's answer depends on the order of ties. The negative cases are checked in graphs.test.js.
+    const graphs = graphsFor(definitions.dijkstra.inputs[0], 521, 60, { min: 0 })
+    const starts = nodesFor(graphs, 522)
+    return {
+      inputs: graphs.map((graph, index) => ({ graph, start: starts[index] })),
+      answer: ({ graph, start }) => (graph.nodes.includes(start) ? distanceAnswer(graph, roundsDistances(graph, start)) : ['not in the graph']),
+      mostSteps: ({ graph }) => 4 + graph.nodes.length + 3 * graph.links.length,
+      codeShows: ({ graph, start }) => [linksText(graph), `dijkstra(graph, '${start}')`],
+    }
+  })(),
+  'bellman-ford': (() => {
+    const graphs = graphsFor(definitions['bellman-ford'].inputs[0], 523)
+    const starts = nodesFor(graphs, 524)
+    return {
+      inputs: graphs.map((graph, index) => ({ graph, start: starts[index] })),
+      answer: ({ graph, start }) => {
+        if (!graph.nodes.includes(start)) return ['not in the graph']
+        const dist = roundsDistances(graph, start)
+        return dist === null ? ['negative cycle'] : distanceAnswer(graph, dist)
+      },
+      mostSteps: ({ graph }) => 5 + graph.nodes.length * (graph.links.length + 1) + graph.links.length,
+      codeShows: ({ graph, start }) => [linksText(graph), `bellmanFord(nodes, links, '${start}')`],
+    }
+  })(),
+  'floyd-warshall': {
+    inputs: graphsFor(definitions['floyd-warshall'].inputs[0], 525).map((graph) => ({ graph })),
+    answer: ({ graph }) => allPairsOf(graph),
+    mostSteps: ({ graph }) => 3 + graph.links.length + graph.nodes.length * (graph.nodes.length + 1),
+    codeShows: ({ graph }) => [linksText(graph)],
+  },
+  'union-find': {
+    inputs: unionCommands(527).map((commands, index) => ({ commands, method: ['plain', 'size', 'both'][index % 3] })),
+    answer: ({ commands, method }) => unionFindOf(commands, method),
+    mostSteps: ({ commands }) => 2 + 4 * commands.length,
+    codeShows: ({ commands }) => commands.map(({ command, args }) => (command === 'find' ? `find(parent, ${args[0]})` : `${args[0]}, ${args[1]})`)),
+  },
+  'spanning-tree': {
+    inputs: [...graphsFor(definitions['spanning-tree'].inputs[0], 529, 50, { connected: true }), ...graphsFor(definitions['spanning-tree'].inputs[0], 530, 10)].map((graph) => ({ graph })),
+    answer: ({ graph }) => {
+      const total = bfsTreeWeight(graph)
+      return total === null ? ['no spanning tree'] : [total, cheapestTree(graph)]
+    },
+    mostSteps: ({ graph }) => 4 + 2 * graph.links.length + graph.nodes.length,
+    codeShows: ({ graph }) => [linksText(graph)],
+  },
+  kruskal: {
+    inputs: [...graphsFor(definitions.kruskal.inputs[0], 531, 50, { connected: true }), ...graphsFor(definitions.kruskal.inputs[0], 532, 10)].map((graph) => ({ graph })),
+    answer: ({ graph }) => kruskalPicks(graph),
+    mostSteps: ({ graph }) => 4 + graph.links.length,
+    codeShows: ({ graph }) => [linksText(graph)],
+  },
+  prim: (() => {
+    const graphs = [...graphsFor(definitions.prim.inputs[0], 533, 50, { connected: true }), ...graphsFor(definitions.prim.inputs[0], 534, 10)]
+    const starts = nodesFor(graphs, 535)
+    return {
+      inputs: graphs.map((graph, index) => ({ graph, start: starts[index] })),
+      answer: ({ graph, start }) => {
+        if (!graph.nodes.includes(start)) return ['not in the graph']
+        const total = cheapestTree(graph)
+        return total === null ? ['no spanning tree'] : [total]
+      },
+      mostSteps: ({ graph }) => 4 + 2 * graph.links.length,
+      codeShows: ({ graph, start }) => [linksText(graph), `prim(graph, '${start}')`],
+    }
+  })(),
 }
 
 /** Freezes an input all the way down, so a tracer that changed it would throw. */
-const deepFreeze = (value) => (Array.isArray(value) ? Object.freeze(value.map(deepFreeze)) : value)
+const deepFreeze = (value) => {
+  if (Array.isArray(value)) return Object.freeze(value.map(deepFreeze))
+  if (typeof value === 'object' && value !== null) return Object.freeze(Object.fromEntries(Object.entries(value).map(([key, inner]) => [key, deepFreeze(inner)])))
+  return value
+}
 const frozen = (input) => Object.freeze(Object.fromEntries(Object.entries(input).map(([name, value]) => [name, deepFreeze(value)])))
+
+describe('the graph cases', () => {
+  const graphCases = Object.entries(cases).filter(([, check]) => check.inputs[0]?.graph)
+
+  it.each(graphCases.map(([id]) => [id]))('try many different graphs, of many sizes, for "%s"', (id) => {
+    const graphs = cases[id].inputs.map((input) => input.graph)
+    const field = definitions[id].inputs.find((candidate) => candidate.kind === 'graph')
+    expect(new Set(graphs.map((graph) => JSON.stringify(graph))).size).toBeGreaterThanOrEqual(graphs.length * 0.75)
+    expect(new Set(graphs.map((graph) => graph.nodes.length)).size).toBeGreaterThanOrEqual(3)
+    expect(Math.max(...graphs.map((graph) => graph.links.length))).toBeGreaterThanOrEqual(Math.min(6, field.maxLinks - 2))
+  })
+})
 
 describe('the visualizer registry', () => {
   it('finds every visualizer the lessons use', () => {
@@ -1006,6 +1479,9 @@ describe('the visualizer registry', () => {
       'array-traverse',
       'array-update',
       'basket-total',
+      'bellman-ford',
+      'bfs',
+      'bfs-path',
       'binary-search',
       'binary-search-variants',
       'bounds',
@@ -1020,15 +1496,23 @@ describe('the visualizer registry', () => {
       'build-heap',
       'builtin-sort',
       'circular-queue',
+      'components',
       'counting-sort',
       'cycle-detection',
       'deque-ops',
+      'dfs',
+      'dijkstra',
       'doubly-linked-ops',
       'dynamic-push',
       'factorial',
       'fibonacci',
+      'flood-fill',
+      'floyd-warshall',
       'function-call',
       'grade-branch',
+      'graph-build',
+      'graph-cycle',
+      'graph-lab',
       'grid-walk',
       'growth-rates',
       'hash-lab',
@@ -1040,6 +1524,8 @@ describe('the visualizer registry', () => {
       'heap-lab',
       'heap-sort',
       'insertion-sort',
+      'islands',
+      'kruskal',
       'largest-bug',
       'largest-steps',
       'level-order',
@@ -1059,6 +1545,7 @@ describe('the visualizer registry', () => {
       'permutations',
       'power',
       'prefix-sums',
+      'prim',
       'queue-lab',
       'queue-ops',
       'quick-sort',
@@ -1070,6 +1557,7 @@ describe('the visualizer registry', () => {
       'search-on-answer',
       'selection-sort',
       'sort-compare',
+      'spanning-tree',
       'stack-lab',
       'stack-ops',
       'step-counter',
@@ -1080,12 +1568,14 @@ describe('the visualizer registry', () => {
       'sum-list',
       'sum-loop',
       'top-k',
+      'topo-sort',
       'tree-count',
       'tree-height',
       'tree-rotation',
       'tree-traversal',
       'trie-ops',
       'two-sum',
+      'union-find',
       'window-sum',
     ])
   })
@@ -1114,7 +1604,7 @@ describe.each(tracerIds.map((id) => [id, definitions[id], cases[id]]))('visualiz
       expect(definition.title.length).toBeGreaterThan(10)
       expect(definition.views.length).toBeGreaterThan(0)
       for (const view of definition.views) {
-        expect(['array', 'bars', 'grid', 'string', 'variables', 'memory', 'calls', 'tree', 'choices', 'board', 'list', 'stack', 'queue', 'table', 'map', 'bintree', 'heap', 'trie']).toContain(view)
+        expect(['array', 'bars', 'grid', 'string', 'variables', 'memory', 'calls', 'tree', 'choices', 'board', 'list', 'stack', 'queue', 'table', 'map', 'bintree', 'heap', 'trie', 'graph', 'distances', 'pq', 'forest']).toContain(view)
       }
     })
 
@@ -1122,7 +1612,7 @@ describe.each(tracerIds.map((id) => [id, definitions[id], cases[id]]))('visualiz
       expect(definition.inputs.length).toBeGreaterThan(0)
       for (const field of definition.inputs) {
         expect(field.label, field.name).toBeTruthy()
-        expect(['number', 'number-list', 'choice', 'number-grid', 'text', 'commands', 'tree']).toContain(field.kind)
+        expect(['number', 'number-list', 'choice', 'number-grid', 'text', 'commands', 'tree', 'graph']).toContain(field.kind)
         if (field.kind === 'choice') {
           expect(field.options.length, field.name).toBeGreaterThanOrEqual(2)
           for (const option of field.options) expect(option.label, field.name).toBeTruthy()
@@ -1132,6 +1622,14 @@ describe.each(tracerIds.map((id) => [id, definitions[id], cases[id]]))('visualiz
           expect(field.commands.length, field.name).toBeGreaterThanOrEqual(1)
           expect(field.min).toBeLessThanOrEqual(field.max)
           expect(field.maxItems, field.name).toBeLessThanOrEqual(10)
+          expect(field.hint, field.name).toMatch(/\d/)
+          continue
+        }
+        if (field.kind === 'graph') {
+          expect([true, false, 'either']).toContain(field.directed)
+          expect(field.maxNodes, field.name).toBeLessThanOrEqual(8)
+          expect(field.maxLinks, field.name).toBeLessThanOrEqual(12)
+          expect(field.min).toBeLessThanOrEqual(field.max)
           expect(field.hint, field.name).toMatch(/\d/)
           continue
         }

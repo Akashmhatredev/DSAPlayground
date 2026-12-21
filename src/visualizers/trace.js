@@ -140,6 +140,9 @@ export const BOARD_STATES = Object.freeze(['current', 'attacked', 'dead', 'path'
 // a queue, and the entries of a hash table or a Map.
 export const ITEM_STATES = Object.freeze(['removed', 'found', 'changed', 'active', 'compared', 'done'])
 export const BUCKET_STATES = Object.freeze(['active', 'compared', 'found'])
+// In order of priority, for the nodes and the links of a graph.
+export const GRAPH_NODE_STATES = Object.freeze(['active', 'found', 'path', 'waiting', 'done'])
+export const GRAPH_LINK_STATES = Object.freeze(['active', 'chosen', 'rejected', 'done'])
 
 /**
  * A separate copy of plain data: numbers, text, lists and objects, however
@@ -214,6 +217,9 @@ function snapshotGrid(grid) {
   const stateOf = (row, column) => ARRAY_STATES.find((state) => at(grid[state], row, column)) ?? 'idle'
   return {
     name: grid.name,
+    // Names for the rows and the columns, such as the nodes of a graph, instead of their numbers.
+    rowNames: grid.rowNames ? [...grid.rowNames] : null,
+    columnNames: grid.columnNames ? [...grid.columnNames] : null,
     rows: grid.rows.map((row, r) => row.map((value, c) => ({ value: copy(value), state: stateOf(r, c) }))),
     pointers: Object.entries(grid.pointers ?? {})
       .filter(([, place]) => Number.isInteger(place?.row) || Number.isInteger(place?.column))
@@ -499,6 +505,75 @@ function snapshotTrie(trie) {
 }
 
 /**
+ * A graph: { name, directed, nodes: [id], links: [[from, to, weight?]], ...node states: [id],
+ * linkStates?: { active?, chosen?, rejected?, done?: [link index] }, notes?: { id: text },
+ * pointers?: { name: id | null }, visit?: [id], order?: { label, links: [link index] } }.
+ */
+function snapshotGraph(graph) {
+  if (!graph) return null
+  const ids = new Set(graph.nodes)
+  const nodeState = (id) => GRAPH_NODE_STATES.find((state) => Array.isArray(graph[state]) && graph[state].includes(id)) ?? 'idle'
+  const linkState = (index) => GRAPH_LINK_STATES.find((state) => graph.linkStates?.[state]?.includes(index)) ?? 'idle'
+  const count = graph.links.length
+  return {
+    name: graph.name,
+    directed: Boolean(graph.directed),
+    weighted: graph.links.some((link) => link.length > 2),
+    nodes: graph.nodes.map((id) => ({ id, state: nodeState(id), note: graph.notes?.[id] ?? '' })),
+    links: graph.links.map(([from, to, weight], index) => ({ index, from, to, weight: weight ?? null, state: linkState(index) })),
+    pointers: named(graph.pointers, (id) => id === null || ids.has(id)).map(({ name, place }) => ({ name, node: place })),
+    visit: (graph.visit ?? []).filter((id) => ids.has(id)),
+    order: graph.order ? { label: graph.order.label, links: graph.order.links.filter((index) => Number.isInteger(index) && index >= 0 && index < count) } : null,
+  }
+}
+
+/**
+ * A table of distances, one row a node: { name, rows: [{ node, distance, via? }], heading?,
+ * ...states: [node] }. A distance may be Infinity, drawn as ∞: no way there found yet.
+ */
+function snapshotDistances(distances) {
+  if (!distances) return null
+  const stateOf = (node) => ['changed', 'active', 'found', 'done'].find((state) => distances[state]?.includes(node)) ?? 'idle'
+  return {
+    name: distances.name,
+    heading: distances.heading ?? 'distance',
+    // The "came from" column is drawn when the rows say where each distance came from.
+    via: distances.rows.some((row) => 'via' in row),
+    rows: distances.rows.map((row) => ({ node: row.node, distance: row.distance, via: row.via ?? null, state: stateOf(row.node) })),
+  }
+}
+
+/**
+ * A priority queue: { name, entries: [{ priority, item }], changed?, taken? }, the entries
+ * in the order they will come out. `changed` lists entry positions just added; `taken`
+ * is the entry just taken out, drawn beside the rest.
+ */
+function snapshotPriorityQueue(pq) {
+  if (!pq) return null
+  return {
+    name: pq.name,
+    entries: pq.entries.map((entry, index) => ({ index, priority: entry.priority, item: copy(entry.item), state: (pq.changed ?? []).includes(index) ? 'changed' : 'idle' })),
+    taken: pq.taken ? { priority: pq.taken.priority, item: copy(pq.taken.item) } : null,
+  }
+}
+
+/**
+ * Trees that share no nodes, as union-find keeps its groups: { name, parent: [index],
+ * sizes?: [number], ...states: [index], pointers?: { name: index } }. parent[i] === i
+ * marks the top of a tree.
+ */
+function snapshotForest(forest) {
+  if (!forest) return null
+  const n = forest.parent.length
+  const stateOf = (index) => ['active', 'found', 'changed', 'compared', 'done'].find((state) => forest[state]?.includes(index)) ?? 'idle'
+  return {
+    name: forest.name,
+    nodes: forest.parent.map((parent, index) => ({ id: index, parent: Number.isInteger(parent) && parent >= 0 && parent < n ? parent : index, size: forest.sizes?.[index] ?? null, state: stateOf(index) })),
+    pointers: named(forest.pointers, (index) => Number.isInteger(index) && index >= 0 && index < n).map(({ name, place }) => ({ name, node: place })),
+  }
+}
+
+/**
  * Starts a recording. `code` is what the code panel shows.
  *
  *   recorder.step({ line, operation, note, variables?, scopes?, active?, array?, printed? })
@@ -531,6 +606,10 @@ function snapshotTrie(trie) {
  *     bintree    { name, root, nodes: [{ id, value, left, right }], slots?, notes?, pointers?, visit?, rewired?, ...states }
  *     heap       { name, kind, items, size?, pointers?, ...states }
  *     trie       { name, nodes: [{ id, parent, char, end }], pointers?, word?, ...states }
+ *     graph      { name, directed, nodes, links, ...node states, linkStates?, notes?, pointers?, visit?, order? }
+ *     distances  { name, rows: [{ node, distance, via? }], heading?, ...states: [node] }
+ *     pq         { name, entries: [{ priority, item }], changed?, taken? }  in the order they come out
+ *     forest     { name, parent: [index], sizes?, ...states: [index], pointers? }
  *     printed    every line printed so far
  *
  *   recorder.finish({ answer, text, correct? })  returns the trace
@@ -566,6 +645,10 @@ export function createRecorder({ code, language = 'javascript' }) {
       bintree = null,
       heap = null,
       trie = null,
+      graph = null,
+      distances = null,
+      pq = null,
+      forest = null,
       printed = [],
     }) {
       if (steps.length >= MAX_STEPS) throw new TraceTooLongError()
@@ -601,6 +684,10 @@ export function createRecorder({ code, language = 'javascript' }) {
         bintree: snapshotBinaryTree(bintree),
         heap: snapshotHeap(heap),
         trie: snapshotTrie(trie),
+        graph: snapshotGraph(graph),
+        distances: snapshotDistances(distances),
+        pq: snapshotPriorityQueue(pq),
+        forest: snapshotForest(forest),
         printed: [...printed],
       })
     },

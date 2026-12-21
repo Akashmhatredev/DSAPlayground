@@ -5,6 +5,7 @@ import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseField from '@/components/ui/BaseField.vue'
 import BaseIcon from '@/components/ui/BaseIcon.vue'
 import BaseTag from '@/components/ui/BaseTag.vue'
+import { count } from '@/utils/words'
 import { parseField } from '../inputs'
 import VisualizerShell from '../VisualizerShell.vue'
 
@@ -36,6 +37,7 @@ const VIEWS = {
   table: defineAsyncComponent(() => import('../views/HashTableView.vue')),
   bintree: defineAsyncComponent(() => import('../views/TreeView.vue')),
   heap: defineAsyncComponent(() => import('../views/HeapView.vue')),
+  graph: defineAsyncComponent(() => import('../views/GraphView.vue')),
 }
 
 const current = ref({ ...props.settings })
@@ -43,7 +45,7 @@ const state = shallowRef(props.model.initial(current.value))
 const startText = ref(props.model.startField.format(props.settings.start))
 const startError = ref('')
 const operationId = ref(props.settings.operation)
-const texts = ref({ index: '1', value: '5', key: 'cat' })
+const texts = ref({ index: '1', value: '5', key: 'cat', node: 'A', other: 'B' })
 const fieldErrors = ref({})
 const trace = shallowRef(null)
 const report = ref(null)
@@ -215,7 +217,7 @@ async function run() {
       {{ ' ' }}
       <code class="lab-items">{{ model.contents(state) }}</code>
       {{ ' ' }}
-      <span class="lab-size">{{ model.size(state) === 1 ? '1 item' : `${model.size(state)} items` }}</span>
+      <span class="lab-size">{{ count(model.size(state), model.itemWord ?? 'item') }}</span>
     </p>
 
     <VisualizerShell

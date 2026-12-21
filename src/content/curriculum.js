@@ -357,7 +357,15 @@ const definitions = [
     summary: 'Things joined by connections, and the two basic ways of exploring them: breadth-first and depth-first search.',
     analogy: 'Cities joined by roads, or friends in a social network.',
     topics: ['graphs-and-graph-traversal', 'bfs-and-dfs'],
-    lessons: [],
+    lessons: [
+      { id: 'graphs-intro', title: 'Graphs: things joined by links' },
+      { id: 'graph-representations', title: 'Writing a graph down: lists, a table, a list of links' },
+      { id: 'breadth-first-search', title: 'Breadth-first search: nearest first' },
+      { id: 'depth-first-search', title: 'Depth-first search: as deep as you can go' },
+      { id: 'connected-components', title: 'Connected components: the separate pieces' },
+      { id: 'graph-cycles', title: 'Cycles in graphs' },
+      { id: 'grid-traversal', title: 'Grids are graphs: flood fill and islands' },
+    ],
   },
   {
     id: 'greedy',
@@ -386,7 +394,9 @@ const definitions = [
     summary: 'Putting tasks in a workable order when some must be finished before others can start.',
     analogy: 'Getting dressed: socks before shoes.',
     topics: ['topological-sorting'],
-    lessons: [],
+    lessons: [
+      { id: 'topological-sort-intro', title: 'Topological sort: an order that respects every link' },
+    ],
   },
   {
     id: 'shortest-paths',
@@ -395,7 +405,12 @@ const definitions = [
     summary: 'Finding the cheapest route between two points in a network.',
     analogy: 'A map app choosing the quickest way home.',
     topics: ['shortest-path-algorithms'],
-    lessons: [],
+    lessons: [
+      { id: 'shortest-path-intro', title: 'Shortest paths: the cheapest way from here to there' },
+      { id: 'dijkstra', title: 'Dijkstra’s algorithm' },
+      { id: 'bellman-ford', title: 'Bellman–Ford: when weights can be negative' },
+      { id: 'floyd-warshall', title: 'Floyd–Warshall: every pair at once' },
+    ],
   },
   {
     id: 'union-find',
@@ -404,7 +419,9 @@ const definitions = [
     summary: 'Keeping track of which items belong to the same group as groups keep merging.',
     analogy: 'Friend groups joining up at a party.',
     topics: ['disjoint-set-union'],
-    lessons: [],
+    lessons: [
+      { id: 'union-find-intro', title: 'Union-find: groups that keep merging' },
+    ],
   },
   {
     id: 'minimum-spanning-trees',
@@ -413,7 +430,11 @@ const definitions = [
     summary: 'Connecting everything in a network using the least total cost.',
     analogy: 'Wiring every house in a village with as little cable as possible.',
     topics: ['minimum-spanning-trees'],
-    lessons: [],
+    lessons: [
+      { id: 'minimum-spanning-trees-intro', title: 'Spanning trees: joining everything for the least cost' },
+      { id: 'kruskal', title: 'Kruskal’s algorithm' },
+      { id: 'prim', title: 'Prim’s algorithm' },
+    ],
   },
   {
     id: 'dynamic-programming',

@@ -30,6 +30,11 @@ const MapView = defineAsyncComponent(() => import('./views/MapView.vue'))
 const TreeView = defineAsyncComponent(() => import('./views/TreeView.vue'))
 const HeapView = defineAsyncComponent(() => import('./views/HeapView.vue'))
 const TrieView = defineAsyncComponent(() => import('./views/TrieView.vue'))
+// And the views of graphs: the graph, a table of distances, a priority queue, union-find's trees.
+const GraphView = defineAsyncComponent(() => import('./views/GraphView.vue'))
+const DistanceView = defineAsyncComponent(() => import('./views/DistanceView.vue'))
+const PriorityQueueView = defineAsyncComponent(() => import('./views/PriorityQueueView.vue'))
+const ForestView = defineAsyncComponent(() => import('./views/ForestView.vue'))
 
 const props = defineProps({
   /** What this visualizer shows, in a few words. It names the whole box for screen readers. */
@@ -38,7 +43,8 @@ const props = defineProps({
   trace: { type: Object, required: true },
   /**
    * Which pictures to draw, in order: 'array', 'bars', 'grid', 'string', 'variables', 'memory', 'calls',
-   * 'tree', 'choices', 'board', 'list', 'stack', 'queue', 'table', 'map', 'bintree', 'heap', 'trie'.
+   * 'tree', 'choices', 'board', 'list', 'stack', 'queue', 'table', 'map', 'bintree', 'heap', 'trie',
+   * 'graph', 'distances', 'pq', 'forest'.
    */
   views: { type: Array, required: true },
   /** How the work and the memory grow, in plain words: { time, space }. */
@@ -137,6 +143,10 @@ function onKeydown(event) {
           <TreeView v-else-if="view === 'bintree' && step.bintree" :tree="step.bintree" />
           <HeapView v-else-if="view === 'heap' && step.heap" :heap="step.heap" />
           <TrieView v-else-if="view === 'trie' && step.trie" :trie="step.trie" :whole="everyTrieNode" />
+          <GraphView v-else-if="view === 'graph' && step.graph" :graph="step.graph" />
+          <DistanceView v-else-if="view === 'distances' && step.distances" :distances="step.distances" />
+          <PriorityQueueView v-else-if="view === 'pq' && step.pq" :pq="step.pq" />
+          <ForestView v-else-if="view === 'forest' && step.forest" :forest="step.forest" />
         </template>
 
         <div v-if="prints" class="viz-printed">
