@@ -11,6 +11,11 @@ import { inputProblem } from '@/visualizers/inputs'
 import { extraCells, memoryOverTime } from '@/visualizers/memory'
 import { isExplorer, loadVisualizer, visualizerIds } from '@/visualizers/registry'
 import { MAX_STEPS } from '@/visualizers/trace'
+import bitsNumbersCases from './cases/bits-numbers'
+import dpCases from './cases/dp'
+import greedyMonotonicCases from './cases/greedy-monotonic'
+import patternsCases from './cases/patterns'
+import stringsCases from './cases/strings'
 import { runProgram } from './content/runner'
 
 const files = import.meta.glob('/src/visualizers/definitions/*.js', { eager: true, import: 'default' })
@@ -1448,6 +1453,12 @@ const cases = {
       codeShows: ({ graph, start }) => [linksText(graph), `prim(graph, '${start}')`],
     }
   })(),
+  // Step 14's groups, each in a file of its own in ./cases.
+  ...greedyMonotonicCases,
+  ...bitsNumbersCases,
+  ...dpCases,
+  ...stringsCases,
+  ...patternsCases,
 }
 
 /** Freezes an input all the way down, so a tracer that changed it would throw. */
@@ -1482,8 +1493,11 @@ describe('the visualizer registry', () => {
       'bellman-ford',
       'bfs',
       'bfs-path',
+      'binary-convert',
       'binary-search',
       'binary-search-variants',
+      'bit-tricks',
+      'bitwise-ops',
       'bounds',
       'bracket-matching',
       'bst-delete',
@@ -1496,6 +1510,8 @@ describe('the visualizer registry', () => {
       'build-heap',
       'builtin-sort',
       'circular-queue',
+      'climbing-stairs',
+      'coin-change-dp',
       'components',
       'counting-sort',
       'cycle-detection',
@@ -1504,15 +1520,22 @@ describe('the visualizer registry', () => {
       'dijkstra',
       'doubly-linked-ops',
       'dynamic-push',
+      'edit-distance',
       'factorial',
+      'fenwick',
+      'fib-dp',
       'fibonacci',
       'flood-fill',
       'floyd-warshall',
       'function-call',
+      'gcd',
       'grade-branch',
       'graph-build',
       'graph-cycle',
       'graph-lab',
+      'greedy-coins',
+      'greedy-vs-best',
+      'grid-paths',
       'grid-walk',
       'growth-rates',
       'hash-lab',
@@ -1523,23 +1546,38 @@ describe('the visualizer registry', () => {
       'heap-insert',
       'heap-lab',
       'heap-sort',
+      'histogram',
+      'house-robber',
       'insertion-sort',
+      'interval-scheduling',
+      'inversions',
       'islands',
+      'jump-game',
+      'kmp',
+      'knapsack',
       'kruskal',
       'largest-bug',
       'largest-steps',
+      'lcs',
       'level-order',
+      'line-sweep',
       'linear-search',
       'linked-list-lab',
       'linked-list-ops',
       'linked-list-walk',
+      'lis',
       'longest-unique',
       'map-counting',
+      'matrix-walk',
       'maze',
+      'merge-intervals',
       'merge-sort',
       'middle-node',
       'missing-base-case',
+      'mod-power',
       'n-queens',
+      'naive-match',
+      'next-greater',
       'open-dolls',
       'pair-sum',
       'permutations',
@@ -1549,21 +1587,27 @@ describe('the visualizer registry', () => {
       'queue-lab',
       'queue-ops',
       'quick-sort',
+      'rabin-karp',
       'remove-duplicates',
       'reverse-list',
       'reverse-memory',
       'rotated-search',
       'search-cases',
       'search-on-answer',
+      'segment-tree',
       'selection-sort',
+      'sieve',
+      'single-number',
       'sort-compare',
       'spanning-tree',
       'stack-lab',
       'stack-ops',
       'step-counter',
+      'stress-test',
       'string-building',
       'string-edit',
       'string-ops',
+      'subset-masks',
       'subsets',
       'sum-list',
       'sum-loop',
@@ -1576,7 +1620,9 @@ describe('the visualizer registry', () => {
       'trie-ops',
       'two-sum',
       'union-find',
+      'window-max',
       'window-sum',
+      'z-algorithm',
     ])
   })
 
@@ -1604,7 +1650,7 @@ describe.each(tracerIds.map((id) => [id, definitions[id], cases[id]]))('visualiz
       expect(definition.title.length).toBeGreaterThan(10)
       expect(definition.views.length).toBeGreaterThan(0)
       for (const view of definition.views) {
-        expect(['array', 'bars', 'grid', 'string', 'variables', 'memory', 'calls', 'tree', 'choices', 'board', 'list', 'stack', 'queue', 'table', 'map', 'bintree', 'heap', 'trie', 'graph', 'distances', 'pq', 'forest']).toContain(view)
+        expect(['array', 'bars', 'grid', 'string', 'variables', 'memory', 'calls', 'tree', 'choices', 'board', 'list', 'stack', 'queue', 'table', 'map', 'bintree', 'heap', 'trie', 'graph', 'distances', 'pq', 'forest', 'dp', 'bits', 'match', 'intervals']).toContain(view)
       }
     })
 
@@ -1612,7 +1658,7 @@ describe.each(tracerIds.map((id) => [id, definitions[id], cases[id]]))('visualiz
       expect(definition.inputs.length).toBeGreaterThan(0)
       for (const field of definition.inputs) {
         expect(field.label, field.name).toBeTruthy()
-        expect(['number', 'number-list', 'choice', 'number-grid', 'text', 'commands', 'tree', 'graph']).toContain(field.kind)
+        expect(['number', 'number-list', 'choice', 'number-grid', 'text', 'commands', 'tree', 'graph', 'intervals']).toContain(field.kind)
         if (field.kind === 'choice') {
           expect(field.options.length, field.name).toBeGreaterThanOrEqual(2)
           for (const option of field.options) expect(option.label, field.name).toBeTruthy()
@@ -1630,6 +1676,12 @@ describe.each(tracerIds.map((id) => [id, definitions[id], cases[id]]))('visualiz
           expect(field.maxNodes, field.name).toBeLessThanOrEqual(8)
           expect(field.maxLinks, field.name).toBeLessThanOrEqual(12)
           expect(field.min).toBeLessThanOrEqual(field.max)
+          expect(field.hint, field.name).toMatch(/\d/)
+          continue
+        }
+        if (field.kind === 'intervals') {
+          expect(field.min).toBeLessThanOrEqual(field.max)
+          expect(field.maxItems, field.name).toBeLessThanOrEqual(8)
           expect(field.hint, field.name).toMatch(/\d/)
           continue
         }

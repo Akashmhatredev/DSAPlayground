@@ -35,6 +35,11 @@ const GraphView = defineAsyncComponent(() => import('./views/GraphView.vue'))
 const DistanceView = defineAsyncComponent(() => import('./views/DistanceView.vue'))
 const PriorityQueueView = defineAsyncComponent(() => import('./views/PriorityQueueView.vue'))
 const ForestView = defineAsyncComponent(() => import('./views/ForestView.vue'))
+// And the views of dynamic programming tables, binary digits, string matching and intervals.
+const DPTableView = defineAsyncComponent(() => import('./views/DPTableView.vue'))
+const BitsView = defineAsyncComponent(() => import('./views/BitsView.vue'))
+const PatternView = defineAsyncComponent(() => import('./views/PatternView.vue'))
+const IntervalView = defineAsyncComponent(() => import('./views/IntervalView.vue'))
 
 const props = defineProps({
   /** What this visualizer shows, in a few words. It names the whole box for screen readers. */
@@ -44,7 +49,7 @@ const props = defineProps({
   /**
    * Which pictures to draw, in order: 'array', 'bars', 'grid', 'string', 'variables', 'memory', 'calls',
    * 'tree', 'choices', 'board', 'list', 'stack', 'queue', 'table', 'map', 'bintree', 'heap', 'trie',
-   * 'graph', 'distances', 'pq', 'forest'.
+   * 'graph', 'distances', 'pq', 'forest', 'dp', 'bits', 'match', 'intervals'.
    */
   views: { type: Array, required: true },
   /** How the work and the memory grow, in plain words: { time, space }. */
@@ -147,6 +152,10 @@ function onKeydown(event) {
           <DistanceView v-else-if="view === 'distances' && step.distances" :distances="step.distances" />
           <PriorityQueueView v-else-if="view === 'pq' && step.pq" :pq="step.pq" />
           <ForestView v-else-if="view === 'forest' && step.forest" :forest="step.forest" />
+          <DPTableView v-else-if="view === 'dp' && step.dp" :dp="step.dp" />
+          <BitsView v-else-if="view === 'bits' && step.bits" :bits="step.bits" />
+          <PatternView v-else-if="view === 'match' && step.match" :match="step.match" />
+          <IntervalView v-else-if="view === 'intervals' && step.intervals" :intervals="step.intervals" />
         </template>
 
         <div v-if="prints" class="viz-printed">

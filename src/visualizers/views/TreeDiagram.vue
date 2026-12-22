@@ -42,7 +42,9 @@ const marksRepeats = computed(() => props.kind === 'calls')
 const shown = computed(() =>
   props.tree.nodes.map((node) => {
     const place = layout.value.places.get(node.id) ?? { column: 0, row: 0 }
-    return { ...node, repeated: node.repeated && marksRepeats.value, x: PAD + place.column * column.value, y: PAD + place.row * ROW }
+    // A call answered from a memo repeats no work, so it is marked as remembered rather than "again".
+    const remembered = Boolean(node.remembered) && marksRepeats.value
+    return { ...node, remembered, repeated: node.repeated && marksRepeats.value && !remembered, x: PAD + place.column * column.value, y: PAD + place.row * ROW }
   }),
 )
 const byId = computed(() => new Map(shown.value.map((node) => [node.id, node])))
@@ -69,19 +71,21 @@ const description = computed(() => {
   if (nodes.length === 0) return `${props.name}: nothing yet.`
   const children = (id) => nodes.filter((node) => node.parent === id)
   const describe = (node) => {
-    const extra = [node.choice ? `chosen by ${node.choice}` : '', node.repeated ? 'made before' : '', node.state === 'done' && node.result !== null ? `returned ${node.result}` : stateWords.value[node.state]]
+    const extra = [node.choice ? `chosen by ${node.choice}` : '', node.repeated ? 'made before' : '', node.remembered ? 'answered from memory' : '', node.state === 'done' && node.result !== null ? `returned ${node.result}` : stateWords.value[node.state]]
       .filter(Boolean)
       .join(', ')
     const kids = children(node.id)
     return `${node.label} (${extra})${kids.length ? ` made ${kids.map((kid) => kid.label).join(' and ')}` : ''}`
   }
   const repeats = nodes.filter((node) => node.repeated).length
+  const remembered = nodes.filter((node) => node.remembered).length
   const active = nodes.find((node) => node.state === 'active')
   const what = props.kind === 'choices' ? 'choices' : 'calls'
   return [
     `${props.name}: ${nodes.length} ${what} so far.`,
     active ? `Now: ${active.label}.` : '',
     repeats ? `${repeats} of them repeat a call made before.` : '',
+    remembered ? `${remembered} of them ${remembered === 1 ? 'was' : 'were'} answered from memory.` : '',
     `${nodes.map(describe).join('. ')}.`,
   ]
     .filter(Boolean)
@@ -147,7 +151,7 @@ watch(
           />
         </g>
 
-        <g v-for="node in shown" :key="node.id" class="node" :class="[`is-${node.state}`, { 'is-repeated': node.repeated, 'is-new': node.id === newest }]">
+        <g v-for="node in shown" :key="node.id" class="node" :class="[`is-${node.state}`, { 'is-repeated': node.repeated, 'is-remembered': node.remembered, 'is-new': node.id === newest }]">
           <text v-if="node.choice" class="node-choice" :x="node.x + boxWidth / 2" :y="node.y - 6" text-anchor="middle">{{ node.choice }}</text>
           <rect v-if="node.repeated" class="node-echo" :x="node.x + 4" :y="node.y + 4" :width="boxWidth" :height="BOX" />
           <rect class="node-box" :x="node.x" :y="node.y" :width="boxWidth" :height="BOX" />
@@ -155,6 +159,7 @@ watch(
           <text class="node-label" :x="node.x + boxWidth / 2" :y="node.y + 18" text-anchor="middle">{{ node.label }}</text>
           <text class="node-second" :x="node.x + boxWidth / 2" :y="node.y + 35" text-anchor="middle">{{ second(node) }}</text>
           <text v-if="node.repeated" class="node-again" :x="node.x + boxWidth" :y="node.y - 6" text-anchor="end">again</text>
+          <text v-if="node.remembered" class="node-remembered" :x="node.x + boxWidth" :y="node.y - 6" text-anchor="end">remembered</text>
         </g>
       </svg>
     </div>
@@ -233,7 +238,8 @@ watch(
 
 /* A halo in the colour of the stage, so that a line passing behind a label does not cross its letters. */
 .node-choice,
-.node-again {
+.node-again,
+.node-remembered {
   fill: var(--text-soft);
   font-size: var(--font-size-xs);
   paint-order: stroke;
@@ -245,6 +251,15 @@ watch(
 .node-again {
   fill: var(--text-accent);
   font-weight: var(--weight-bold);
+}
+
+.node-remembered {
+  font-weight: var(--weight-bold);
+}
+
+/* Looked up, not worked out: a dashed box. */
+.node.is-remembered .node-box {
+  stroke-dasharray: 5 3;
 }
 
 .node.is-active .node-box {

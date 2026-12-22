@@ -308,6 +308,8 @@ function snapshotTree(tree) {
       state: TREE_STATES.includes(node.state) ? node.state : 'done',
       result: node.result ?? null,
       repeated: Boolean(node.repeated),
+      // Answered from a memo: the call was made, but looked its answer up instead of working it out.
+      remembered: Boolean(node.remembered),
     })),
   }
 }
@@ -350,8 +352,15 @@ function snapshotList(list) {
   }
 }
 
-/** A value just taken out of a stack or a queue, drawn beside it: { value, name? } or null. */
-const snapshotRemoved = (removed) => (removed ? { value: copy(removed.value), name: removed.name ?? 'removed' } : null)
+/**
+ * A value just taken out of a stack or a queue, drawn beside it: { value, name? } or null. A
+ * queue's also says which end it left by, `from`: 'front', or 'back' for a queue open at both ends.
+ */
+const snapshotRemoved = (removed, ends = false) => {
+  if (!removed) return null
+  const taken = { value: copy(removed.value), name: removed.name ?? 'removed' }
+  return ends ? { ...taken, from: removed.from === 'back' ? 'back' : 'front' } : taken
+}
 
 function snapshotStack(stack) {
   if (!stack) return null
@@ -365,7 +374,9 @@ function snapshotStack(stack) {
 /**
  * A queue: { name, items, ...states } for a line of items, front first, or
  * { name, ring: true, slots: [value | undefined], ...states } for the places
- * of a fixed array drawn in a circle. pointers are { name: index }.
+ * of a fixed array drawn in a circle. pointers are { name: index }. With
+ * `bothEnds: true`, items may leave at either end (a deque, or a monotonic
+ * queue), and `removed.from` says which.
  */
 function snapshotQueue(queue) {
   if (!queue) return null
@@ -373,10 +384,11 @@ function snapshotQueue(queue) {
   return {
     name: queue.name,
     ring: Boolean(queue.ring),
+    bothEnds: Boolean(queue.bothEnds),
     capacity: places.length,
     slots: places.map((value, index) => ({ index, value: value === undefined ? null : copy(value), filled: value !== undefined, state: itemState(queue, index) })),
     pointers: named(queue.pointers, (index) => Number.isInteger(index) && index >= 0 && index < Math.max(places.length, 1)).map(({ name, place }) => ({ name, index: place })),
-    removed: snapshotRemoved(queue.removed),
+    removed: snapshotRemoved(queue.removed, true),
   }
 }
 
@@ -573,6 +585,96 @@ function snapshotForest(forest) {
   }
 }
 
+/** A place in a table as [row, column], kept only when it is two whole numbers. */
+const places = (list) => (list ?? []).filter((place) => Array.isArray(place) && Number.isInteger(place[0]) && Number.isInteger(place[1])).map(([r, c]) => [r, c])
+
+/**
+ * A dynamic programming table: { name, rows: [[value | null]], rowNames?, columnNames?,
+ * active?: [r, c], reads?: [[r, c]], done?: [[r, c]], path?: [[r, c]], blocked?: [[r, c]] }.
+ * null is a place not filled yet. `reads` are the places the active one is worked out from.
+ */
+function snapshotDp(dp) {
+  if (!dp) return null
+  return {
+    name: dp.name,
+    rows: dp.rows.map((row) => row.map((value) => (value === undefined ? null : copy(value)))),
+    rowNames: dp.rowNames ? dp.rowNames.map(String) : null,
+    columnNames: dp.columnNames ? dp.columnNames.map(String) : null,
+    active: Array.isArray(dp.active) && Number.isInteger(dp.active[0]) ? [dp.active[0], dp.active[1]] : null,
+    reads: places(dp.reads),
+    done: places(dp.done),
+    path: places(dp.path),
+    blocked: places(dp.blocked),
+  }
+}
+
+/**
+ * Numbers as rows of binary digits: { width, rows: [{ label, value, role? }], operator?, column?,
+ * changed?: [position] }. Positions count from 0 at the right; a negative value is written in
+ * two's complement, as JavaScript keeps it in 32 bits.
+ */
+function snapshotBits(bits) {
+  if (!bits) return null
+  const width = bits.width ?? 8
+  const digits = (value) => {
+    const full = (value >>> 0).toString(2).padStart(32, '0')
+    return [...full.slice(32 - width)].map(Number)
+  }
+  return {
+    name: bits.name ?? '',
+    width,
+    rows: bits.rows.map((row) => ({ label: row.label, value: row.value, role: row.role ?? 'input', digits: digits(row.value) })),
+    operator: bits.operator ?? null,
+    column: Number.isInteger(bits.column) && bits.column >= 0 && bits.column < width ? bits.column : null,
+    changed: (bits.changed ?? []).filter((position) => Number.isInteger(position) && position >= 0 && position < width),
+  }
+}
+
+/**
+ * A pattern being looked for in a text: { text, pattern, shift, compare?, state?, found?: [shift],
+ * table?: { name, values, under: 'pattern' | 'text', active? }, window?: [from, to], textName?,
+ * patternName?, foundLength? }. `compare` is the position in the pattern being compared now; `state`
+ * is 'compare', 'match', 'mismatch' or 'found'. The rows may be named for what they hold (a pattern
+ * compared with itself), and `foundLength` is how long each place found is, the pattern's length unless given.
+ */
+function snapshotMatch(match) {
+  if (!match) return null
+  const shift = Number.isInteger(match.shift) ? match.shift : null
+  return {
+    text: String(match.text),
+    pattern: String(match.pattern),
+    shift,
+    compare: Number.isInteger(match.compare) ? match.compare : null,
+    matched: Number.isInteger(match.matched) ? match.matched : 0,
+    state: ['compare', 'match', 'mismatch', 'found'].includes(match.state) ? match.state : null,
+    found: (match.found ?? []).filter(Number.isInteger),
+    table: match.table ? { name: match.table.name, values: copy(match.table.values), under: match.table.under === 'text' ? 'text' : 'pattern', active: Number.isInteger(match.table.active) ? match.table.active : null } : null,
+    window: Array.isArray(match.window) ? [match.window[0], match.window[1]] : null,
+    textName: match.textName ?? 'text',
+    patternName: match.patternName ?? 'pattern',
+    foundLength: Number.isInteger(match.foundLength) ? match.foundLength : String(match.pattern).length,
+  }
+}
+
+/**
+ * Stretches of a line: { name, items: [[start, end]], labels?, min?, max?, cursor?, result?: [[start, end]],
+ * ...states: [index] } with states active, chosen, rejected, done.
+ */
+function snapshotIntervals(intervals) {
+  if (!intervals) return null
+  const stateOf = (index) => ['active', 'chosen', 'rejected', 'done'].find((state) => intervals[state]?.includes(index)) ?? 'idle'
+  const all = [...intervals.items, ...(intervals.result ?? [])].flat()
+  return {
+    name: intervals.name,
+    items: intervals.items.map(([start, end], index) => ({ index, start, end, label: intervals.labels?.[index] ?? '', state: stateOf(index) })),
+    min: Number.isFinite(intervals.min) ? intervals.min : Math.min(0, ...all),
+    max: Number.isFinite(intervals.max) ? intervals.max : Math.max(1, ...all),
+    cursor: Number.isFinite(intervals.cursor) ? intervals.cursor : null,
+    result: intervals.result ? intervals.result.map(([start, end]) => ({ start, end })) : null,
+    resultName: intervals.resultName ?? 'result',
+  }
+}
+
 /**
  * Starts a recording. `code` is what the code panel shows.
  *
@@ -610,6 +712,10 @@ function snapshotForest(forest) {
  *     distances  { name, rows: [{ node, distance, via? }], heading?, ...states: [node] }
  *     pq         { name, entries: [{ priority, item }], changed?, taken? }  in the order they come out
  *     forest     { name, parent: [index], sizes?, ...states: [index], pointers? }
+ *     dp         { name, rows: [[value | null]], rowNames?, columnNames?, active?, reads?, done?, path?, blocked? }
+ *     bits       { width, rows: [{ label, value, role? }], operator?, column?, changed? }
+ *     match      { text, pattern, shift, compare?, matched?, state?, found?, table?, window? }
+ *     intervals  { name, items: [[start, end]], labels?, min?, max?, cursor?, result?, ...states }
  *     printed    every line printed so far
  *
  *   recorder.finish({ answer, text, correct? })  returns the trace
@@ -649,6 +755,10 @@ export function createRecorder({ code, language = 'javascript' }) {
       distances = null,
       pq = null,
       forest = null,
+      dp = null,
+      bits = null,
+      match = null,
+      intervals = null,
       printed = [],
     }) {
       if (steps.length >= MAX_STEPS) throw new TraceTooLongError()
@@ -688,6 +798,10 @@ export function createRecorder({ code, language = 'javascript' }) {
         distances: snapshotDistances(distances),
         pq: snapshotPriorityQueue(pq),
         forest: snapshotForest(forest),
+        dp: snapshotDp(dp),
+        bits: snapshotBits(bits),
+        match: snapshotMatch(match),
+        intervals: snapshotIntervals(intervals),
         printed: [...printed],
       })
     },

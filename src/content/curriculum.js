@@ -374,7 +374,12 @@ const definitions = [
     summary: 'Taking the best-looking choice at every step, and knowing when that is safe.',
     analogy: 'Giving change using the largest coins first.',
     topics: ['greedy-algorithms'],
-    lessons: [],
+    lessons: [
+      { id: 'greedy-intro', title: 'Greedy algorithms: the best-looking choice, step by step' },
+      { id: 'interval-scheduling', title: 'Interval scheduling: as many meetings as fit' },
+      { id: 'jump-game', title: 'The jump game: how far can you reach?' },
+      { id: 'when-greedy-fails', title: 'When greedy fails, and how to tell' },
+    ],
   },
   {
     id: 'bit-manipulation',
@@ -383,7 +388,13 @@ const definitions = [
     summary: 'Working directly with the ones and zeros a computer stores numbers as.',
     analogy: 'A row of light switches, each either on or off.',
     topics: ['bit-manipulation'],
-    lessons: [],
+    lessons: [
+      { id: 'binary-numbers', title: 'Binary numbers: a row of switches' },
+      { id: 'bitwise-operators', title: 'Bitwise operators: AND, OR, XOR, NOT and shifts' },
+      { id: 'bit-tricks', title: 'Bit tricks: test, set, clear and flip' },
+      { id: 'xor-patterns', title: 'XOR patterns: the number left over' },
+      { id: 'bitmasks-for-subsets', title: 'Bitmasks: every subset as a number' },
+    ],
   },
 
   // ------------------------------------------------------------ advanced ---
@@ -443,7 +454,18 @@ const definitions = [
     summary: 'Solving a big problem by solving small ones once and remembering the answers.',
     analogy: 'Writing an answer down so you never have to work it out twice.',
     topics: ['dynamic-programming'],
-    lessons: [],
+    lessons: [
+      { id: 'dp-intro', title: 'Dynamic programming: never work anything out twice' },
+      { id: 'memoization-vs-tabulation', title: 'Memoization and tabulation' },
+      { id: 'climbing-stairs', title: 'Climbing stairs: counting the ways' },
+      { id: 'house-robber', title: 'House robber: take it or leave it' },
+      { id: 'coin-change', title: 'Coin change: the fewest coins, for real' },
+      { id: 'knapsack', title: 'The knapsack: the best value that fits' },
+      { id: 'longest-common-subsequence', title: 'The longest common subsequence' },
+      { id: 'longest-increasing-subsequence', title: 'The longest increasing subsequence' },
+      { id: 'edit-distance', title: 'Edit distance: from one word to another' },
+      { id: 'grid-paths', title: 'Paths through a grid' },
+    ],
   },
   {
     id: 'monotonic-structures',
@@ -452,7 +474,11 @@ const definitions = [
     summary: 'A stack or queue kept in sorted order, for answering "what is the next bigger one?" quickly.',
     analogy: 'Standing in a crowd and looking for the next person taller than you.',
     topics: ['monotonic-stacks-and-queues'],
-    lessons: [],
+    lessons: [
+      { id: 'monotonic-stack', title: 'Monotonic stacks: the next greater number' },
+      { id: 'largest-rectangle-in-histogram', title: 'The largest rectangle in a histogram' },
+      { id: 'monotonic-queue', title: 'Monotonic queues: the largest in every window' },
+    ],
   },
   {
     id: 'advanced-strings',
@@ -461,7 +487,12 @@ const definitions = [
     summary: 'Finding a piece of text inside a much longer one without rereading what you have already seen.',
     analogy: 'Searching a whole book for one phrase.',
     topics: ['advanced-string-algorithms'],
-    lessons: [],
+    lessons: [
+      { id: 'pattern-matching-intro', title: 'Pattern matching: finding a word in a text' },
+      { id: 'kmp', title: 'The KMP algorithm: never step back' },
+      { id: 'rabin-karp', title: 'Rabin–Karp: matching by fingerprints' },
+      { id: 'z-algorithm', title: 'The Z-algorithm: how far each place matches the start' },
+    ],
   },
   {
     id: 'advanced-patterns',
@@ -470,7 +501,14 @@ const definitions = [
     summary: 'More problem-solving shapes worth recognising, from overlapping time slots to answering range questions fast.',
     analogy: 'A toolbox: half the skill is knowing which tool fits the job.',
     topics: ['advanced-algorithm-patterns'],
-    lessons: [],
+    lessons: [
+      { id: 'merge-intervals', title: 'Merging intervals' },
+      { id: 'divide-and-conquer', title: 'Divide and conquer: counting inversions' },
+      { id: 'line-sweep', title: 'Line sweep: one pass along the timeline' },
+      { id: 'matrix-patterns', title: 'Matrix patterns: spirals and quarter turns' },
+      { id: 'fenwick-trees', title: 'Fenwick trees: running totals that can change' },
+      { id: 'segment-trees', title: 'Segment trees: the total of any stretch' },
+    ],
   },
   {
     id: 'interview-strategies',
@@ -488,7 +526,11 @@ const definitions = [
     summary: 'Solving problems correctly and quickly, against the clock.',
     analogy: 'Chess with a timer: thinking well is not enough, you also have to be fast.',
     topics: ['competitive-programming-fundamentals'],
-    lessons: [],
+    lessons: [
+      { id: 'reading-constraints', title: 'Reading the constraints' },
+      { id: 'number-theory-basics', title: 'Number theory: divisors, primes and remainders' },
+      { id: 'contest-habits', title: 'Contest habits: test against brute force' },
+    ],
   },
 ]
 

@@ -10,8 +10,9 @@
 //       and a fix is offered: the same numbers put in order. Nothing is put
 //       in order without the learner choosing the fix.
 //   { name, label, kind: 'choice', options: [{ value, label }], hint? }
-//   { name, label, kind: 'number-grid', min, max, maxRows, maxColumns, hint? }
-//       rows of numbers, the rows separated by a slash: 1 2 3 / 4 5 6
+//   { name, label, kind: 'number-grid', min, max, maxRows, maxColumns, minColumns?, hint? }
+//       rows of numbers, the rows separated by a slash: 1 2 3 / 4 5 6. With
+//       minColumns, a row of fewer numbers is refused (a weight with no value).
 //   { name, label, kind: 'text', minLength, maxLength, characters?, hint? }
 //       letters and spaces only, so that the text can be written into code as
 //       it is. Spaces at either end are dropped; spaces inside are kept. With
@@ -31,6 +32,10 @@
 //       The value is { directed, nodes, links }: the nodes in alphabetical
 //       order, and the links in the order typed, each [from, to] or
 //       [from, to, weight], as the code shown writes them.
+//   { name, label, kind: 'intervals', min, max, minItems, maxItems, hint? }
+//       stretches of a line, separated by commas, each its start and its end
+//       with a dash between: 1-3, 2-6, 8-10. A start may not be after its end.
+//       The value is [[start, end]] in the order typed.
 //   { name, label, kind: 'commands', commands: [{ name, takes?: ['number' | 'word'] }],
 //     min, max, wordLength, minItems, maxItems, hint? }
 //       a list of commands separated by commas, each a name and what it
@@ -107,6 +112,9 @@ function parseNumberGrid(field, text) {
     return { error: `Use at most ${field.maxColumns} numbers in a row, so that the grid stays easy to follow.` }
   }
   if (rows.some((row) => row.length !== rows[0].length)) return { error: 'Every row must have the same number of numbers.' }
+  if (field.minColumns && rows[0].length < field.minColumns) {
+    return { error: `Give each row ${field.minColumns} numbers, such as ${Array.from({ length: field.minColumns }, (unused, i) => i + 2).join(' ')}.` }
+  }
 
   const value = rows.map((row) => row.map(Number))
   if (value.flat().some((number) => number < field.min || number > field.max)) return { error: `Every number must be ${range(field)}.` }
@@ -251,6 +259,27 @@ function formatGraph(value) {
   return [...value.links.map(([a, b, weight]) => `${a}${arrow}${b}${weight === undefined ? '' : ` ${weight}`}`), ...value.nodes.filter((node) => !linked.has(node))].join(', ')
 }
 
+const STRETCH = /^(\d+)\s*-\s*(\d+)$/
+
+function parseIntervals(field, text) {
+  const parts = text
+    .split(/[,\n]+/)
+    .map((part) => part.trim())
+    .filter(Boolean)
+  if (parts.length < field.minItems) return { error: field.minItems === 1 ? 'Enter at least one stretch, such as 1-3.' : `Enter at least ${field.minItems} stretches, such as 1-3, 2-6.` }
+  if (parts.length > field.maxItems) return { error: `Use at most ${field.maxItems} stretches, so that every step stays easy to follow.` }
+  const value = []
+  for (const part of parts) {
+    const match = STRETCH.exec(part)
+    if (!match) return { error: `"${part}" is not a stretch. Write each one as its start, a dash and its end, such as 1-3, with commas between them.` }
+    const [start, end] = [Number(match[1]), Number(match[2])]
+    if (start < field.min || end > field.max) return { error: `Every start and end must be ${range(field)}.` }
+    if (start > end) return { error: `${part} starts after it ends. Write the smaller number first: ${end}-${start}.` }
+    value.push([start, end])
+  }
+  return { value }
+}
+
 function parseChoice(field, text) {
   const option = field.options.find((candidate) => String(candidate.value) === text)
   return option ? { value: option.value } : { error: `Choose one of: ${field.options.map((candidate) => candidate.label).join(', ')}.` }
@@ -265,6 +294,7 @@ export function parseField(field, text) {
   if (field.kind === 'commands') return parseCommands(field, typed)
   if (field.kind === 'tree') return parseTree(field, typed)
   if (field.kind === 'graph') return parseGraph(field, typed)
+  if (field.kind === 'intervals') return parseIntervals(field, typed)
   return field.kind === 'number-list' ? parseNumberList(field, typed) : parseNumber(field, typed)
 }
 
@@ -275,6 +305,7 @@ export function formatField(field, value) {
   if (field.kind === 'commands') return value.map(({ command, args }) => [command, ...args].join(' ')).join(', ')
   if (field.kind === 'tree') return value.map((number) => (number === null ? '-' : number)).join(' ')
   if (field.kind === 'graph') return formatGraph(value)
+  if (field.kind === 'intervals') return value.map(([start, end]) => `${start}-${end}`).join(', ')
   return String(value)
 }
 

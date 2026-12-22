@@ -3,9 +3,9 @@
 This file is the single source of truth for what gets built, in what order, and where each step stands. It is updated at the start and at the end of every step, so work can resume from it at any time.
 
 - **Last updated:** 2026-12-17
-- **Current step:** 13, Graph traversal, shortest paths, spanning trees and union-find (issue #24)
+- **Current step:** 14, Greedy, dynamic programming, bit manipulation and advanced algorithms (issue #27)
 - **Current status:** `WAITING FOR MANUAL MERGE`
-- **Next action:** the owner reviews `feat/013-graph-algorithms` (all work is uncommitted in the working tree), commits it and merges it into `main`. Step 14 then needs its issue (the description is in its section below) and its branch, `feat/014-greedy-dp-advanced`. The descriptions for issues #1–#9 still need pasting into GitHub.
+- **Next action:** the owner reviews `feat/014-greedy-dp-advanced` (all work is uncommitted in the working tree), commits it and merges it into `main`. Step 15, the last, then needs its issue (the description is in its section below) and its branch, `feat/015-interview-revision-release`. The descriptions for issues #1–#9 still need pasting into GitHub.
 - **Plan change (2026-12-15):** at the owner's request, the sixteen steps that were still planned (the old steps 10–25) were combined into six, so the plan now has 15 steps. Each new step takes whole old steps, in their old order; section 6 says which.
 
 ---
@@ -81,8 +81,8 @@ The **Description** column tracks the issue text on GitHub separately: `PENDING`
 | 10 | #19 | Coding playground, recursion and backtracking | `feat/010-recursion-playground` | exists, open | `UPDATED` | `COMPLETED` |
 | 11 | #21 | Linked lists, stacks, queues, hash tables and array patterns | `feat/011-lists-hashing-patterns` | exists, closed | `UPDATED` | `COMPLETED` |
 | 12 | #23 | Trees, binary search trees, heaps and tries | `feat/012-trees-heaps-tries` | exists, closed | `UPDATED` | `COMPLETED` |
-| 13 | #24 | Graph traversal, shortest paths, spanning trees and union-find | `feat/013-graph-algorithms` | exists, open | `UPDATED` | `WAITING FOR MANUAL MERGE` |
-| 14 | to be created | Greedy, dynamic programming, bit manipulation and advanced algorithms | `feat/014-greedy-dp-advanced` | not created | n/a | `NOT STARTED` |
+| 13 | #24 | Graph traversal, shortest paths, spanning trees and union-find | `feat/013-graph-algorithms` | exists, closed | `UPDATED` | `COMPLETED` |
+| 14 | #27 | Greedy, dynamic programming, bit manipulation and advanced algorithms | `feat/014-greedy-dp-advanced` | exists, open | `UPDATED` | `WAITING FOR MANUAL MERGE` |
 | 15 | to be created | Interview mode, mock interviews, revision and release polish | `feat/015-interview-revision-release` | not created | n/a | `NOT STARTED` |
 
 Where the roadmap comes from:
@@ -102,7 +102,7 @@ Where the roadmap comes from:
 - **Issue numbers from step 10 on** are not the step numbers. Pull request #10 took the number 10 (see "Issue numbers and step numbers" in section 3), so this file records the real number when an issue is made: step 10 is issue #19.
 - At the end of every step, the report gives the next step's issue title, branch name and description, ready to paste into GitHub.
 
-### GitHub state (checked 2026-12-17, at the start of step 13)
+### GitHub state (checked 2026-12-21, at the start of step 14)
 
 - GitHub CLI is installed but **not logged in**. By instruction it is never logged in from this workflow.
 - The repository is public, so issues can be **read** through GitHub's public API without a login. They cannot be edited that way.
@@ -110,11 +110,12 @@ Where the roadmap comes from:
 - Issue #19, "Coding playground, recursion and backtracking", is step 10. The owner created it on 2026-12-15 with the description in section 6, except its Dependencies section; the text on GitHub begins with a line reading "Description:". It is still open although step 10 is merged.
 - Issue #21, "Linked lists, stacks, queues, hash tables and array patterns", is step 11, closed by its merge.
 - Issue #23, "Trees, binary search trees, heaps and tries", is step 12, closed by its merge.
-- Issue #24, "Graph traversal, shortest paths, spanning trees and union-find", is step 13. The owner created it with the description in section 6, except its Dependencies section.
-- Pull request #10 merged step 1, #11 step 2, #12 step 3, #13 step 4, #14 step 5, #15 step 6, #16 step 7, #17 step 8, #18 step 9, #20 step 10, #22 step 11 and #25 step 12. `main` is at `3a75795`.
-- The step 12 commit included this file, so the copy on `main` was current when step 13 began.
+- Issue #24, "Graph traversal, shortest paths, spanning trees and union-find", is step 13, closed by its merge.
+- Issue #27, "Greedy, dynamic programming, bit manipulation and advanced algorithms", is step 14. The owner created it with the description in section 6, except its Dependencies section; the text on GitHub begins with the title and branch.
+- Pull request #10 merged step 1, #11 step 2, #12 step 3, #13 step 4, #14 step 5, #15 step 6, #16 step 7, #17 step 8, #18 step 9, #20 step 10, #22 step 11, #25 step 12 and #26 step 13. `main` is at `54f7bdd`.
+- The step 13 commit included this file, so the copy on `main` was current when step 14 began.
 - The remote has a branch named `-feat/010-recursion-playground` (with a leading hyphen) at `7908526`, holding no commits of its own. It is not used: Git does not accept a local branch name that begins with a hyphen. Step 10 works on `feat/010-recursion-playground`, created from `main`. The owner may delete the hyphenated branch on GitHub; this workflow never deletes branches.
-- Steps 14 onwards need their issue and branch created when they start.
+- Step 15 needs its issue and branch created when it starts.
 
 **Manual action for the owner:** paste the descriptions from section 6 into issues #1–#9. See "Updating issue descriptions by hand" below.
 
@@ -375,6 +376,13 @@ Since step 13:
 - **Tests**: random graphs for the tracer cases come from a well-spread generator (`wellSpread`); the plain one repeats its low digits, which made every graph a single node, and a check now makes sure the graph cases try many different graphs.
 - **Words**: "edge" is not a term (nine earlier lessons say "edge case"); `graphs-intro` teaches it in bold as the other name for a link. Greedy algorithms and bit manipulation (step 14) sit between the graphs topic and the other four topics of this step, so **step 14's lessons must not use this step's terms that come after them**: "topological sort", "directed acyclic graph", "DAG", "in-degree", "shortest path", "Dijkstra's algorithm", "relaxation", "negative weight", "negative cycle", "union-find", "spanning tree" and the rest of that table, nor name Dijkstra, Bellman–Ford, Floyd–Warshall, Kahn, Kruskal or Prim.
 
+Since step 14:
+
+- **Four new snapshots and views**: `dp` (`DPTableView`: a list or table of answers, empty places dashed, an arrow from every place read to the place being filled, the answer's places ringed), `bits` (`BitsView`: numbers as aligned binary digits with place values, the column worked on, the result under a rule; negative numbers in 32 digits), `match` (`PatternView`: the text, the pattern at its shift, the pair compared, a helper table under either; rows may be renamed and found places given a length, for a pattern compared with itself) and `intervals` (`IntervalView`: stretches on a number line, a line across them, a result lane). Calls answered from a memo are marked with `calls.remember(id)` and drawn as "remembered". A queue may be open at both ends (`bothEnds`), and says which end a value left by. New input kind `intervals` (`1-3, 2-6`); grids may require a smallest number of columns (`minColumns`).
+- **35 tracers in five groups**, each with a small helper module where it needed one (`dpOps.js`, `bitsOps.js`, `stringsOps.js`, `patternsOps.js`), its test cases in `tests/unit/cases/<group>.js` (merged into the tracer harness) and its own test file (`dp`, `greedy-monotonic`, `bits-numbers`, `strings`, `patterns`). The groups were built in parallel by five agents from one brief that fixed every visualizer's inputs, views and words, against the shared views I built first; I reviewed each group's runs and made the shared changes they reported (queues open at both ends, renamed pattern rows, the grid's smallest row, an interval line not named before its lesson).
+- **Two visualizers share a lesson's slots differently**: `number-theory-basics` shows `gcd` and lets the learner try `sieve`; `mod-power` is the demonstration of `contest-habits`, where it shows why products are kept small (JavaScript's whole numbers are exact only up to 2⁵³), and the stress test is its experiment.
+- **Words**: "bit" and "binary digit" are already used in their everyday sense, so `binary-numbers` teaches "binary number" and "base 2" and names a binary digit a **bit** in bold. Greedy algorithms and bits come before the step 13 graph topics in the curriculum, so their lessons and visualizers never name them. **Step 15's interview strategies sit between the advanced patterns and the competitive programming lessons**, so they must not use the competitive programming terms ("time limit", "GCD", "prime number", "stress testing" and the rest).
+
 **The playground is a sandbox.** Learner code runs in a Web Worker with no DOM access and with network APIs removed. A run that exceeds its time limit is stopped by terminating the worker. Console output and errors are captured and shown. Measured runtime is displayed apart from the educational complexity estimate. The runner sits behind a small language interface so a Python runner can be added later.
 
 **Progress is local and real.** Pinia stores persist through one storage service (`src/services/storage.js`) that namespaces keys with `dsa:`, versions the saved data and survives corrupt data, quota errors and private mode. Every number on the dashboard is derived from recorded activity.
@@ -427,7 +435,7 @@ Since step 4:
 | 11 | 8, 9, 10 | Linked lists, stacks and queues build on arrays and on the call stack; hashing builds on arrays; the patterns extend binary search; exercises run in the playground. |
 | 12 | 10, 11 | Trees need recursion and the tree of calls; heaps and tries reuse the tree view. |
 | 13 | 11, 12 | Graph traversal uses queues and stacks; Dijkstra needs a priority queue (a heap). |
-| 14 | 10, 11, 12 | Dynamic programming builds on recursion; monotonic structures on stacks and queues; segment trees on the tree view. |
+| 14 | 10, 11, 12, 13 | Dynamic programming builds on recursion; monotonic structures on stacks and queues; segment trees on the tree view; grid paths and the greedy choices of step 13's algorithms on graphs. |
 | 15 | all | Interview mode, mock interviews and revision draw on every lesson; the final audit covers the whole application. |
 
 Steps are still delivered strictly in numeric order.
@@ -3181,12 +3189,14 @@ Known limitations and open points:
 
 How the merge is to be verified on `next`: after `git fetch`, `origin/main` must contain this step's files (for example `src/visualizers/graphOps.js`, `src/content/lessons/shortest-paths/dijkstra.js` and `src/visualizers/views/GraphView.vue`), and `IMPLEMENT.md` on `main` should show step 13 as `WAITING FOR MANUAL MERGE`. Step 14 then needs its issue (the description is in its section below) and its branch, `feat/014-greedy-dp-advanced`.
 
+**2026-12-21: merge verified.** The owner committed the step as `b53d4f5` and merged it through pull request #26 (`54f7bdd`). `origin/main` contains `b53d4f5`, and the merge has no differences from it.
+
 ---
 
-### Step 14 · Issue not created yet · Greedy, dynamic programming, bit manipulation and advanced algorithms
+### Step 14 · Issue #27 · Greedy, dynamic programming, bit manipulation and advanced algorithms
 
-- **Branch:** `feat/014-greedy-dp-advanced` (to be created from the latest `main`)
-- **Status:** `NOT STARTED`
+- **Branch:** `feat/014-greedy-dp-advanced` (created by the owner; level with `main` at `54f7bdd` when the step began)
+- **Status:** `WAITING FOR MANUAL MERGE` (started 2026-12-21, implemented 2026-12-22)
 - **Depends on:** steps 10, 11, 12 and 13
 - **Combines:** the old steps 19 (Greedy algorithms and dynamic programming tables), 20 (Bit manipulation and monotonic stack and queue) and 21 (Advanced strings, advanced patterns and competitive programming)
 
@@ -3274,6 +3284,91 @@ Words and order, which the validator will hold this step to:
 - Step 13 (#24): graphs, for the greedy choices of Dijkstra, Prim and Kruskal and for grid paths.
 <!-- issue-14:end -->
 
+#### Work log
+
+**2026-12-21: started.** On `next`, step 13 was verified as merged: `origin/main` (`54f7bdd`, pull request #26) contains the step's commit `b53d4f5`. The owner had already created issue #27 with the description above (without its Dependencies section) and the branch `feat/014-greedy-dp-advanced`, level with `main`. The working tree was clean.
+
+**2026-12-22: implemented on `feat/014-greedy-dp-advanced`.** All step 14 work is uncommitted in the working tree. Nothing was pushed or merged.
+
+What was built:
+
+- **Seven topics, 35 lessons**, each with all 19 parts, a new illustration, a demonstration, an experiment, 6 quiz questions, 3 interview questions and 2 runnable exercises: Greedy algorithms (`greedy-intro`, `interval-scheduling`, `jump-game`, `when-greedy-fails`), Bit manipulation (`binary-numbers`, `bitwise-operators`, `bit-tricks`, `xor-patterns`, `bitmasks-for-subsets`), Dynamic programming (`dp-intro`, `memoization-vs-tabulation`, `climbing-stairs`, `house-robber`, `coin-change`, `knapsack`, `longest-common-subsequence`, `longest-increasing-subsequence`, `edit-distance`, `grid-paths`), Monotonic stacks and queues (`monotonic-stack`, `largest-rectangle-in-histogram`, `monotonic-queue`), Advanced string algorithms (`pattern-matching-intro`, `kmp`, `rabin-karp`, `z-algorithm`), Advanced algorithm patterns (`merge-intervals`, `divide-and-conquer`, `line-sweep`, `matrix-patterns`, `fenwick-trees`, `segment-trees`), Competitive programming fundamentals (`reading-constraints`, `number-theory-basics`, `contest-habits`). In all: 81 new terms, 210 quiz questions, 105 interview questions, 70 exercises with 137 solutions, 139 experiment tasks, about 138,000 words. Every topic but the interview strategies (step 15) now has lessons.
+- **35 visualizers**: paying with coins largest first, interval scheduling, the jump game, largest first against the fewest coins; binary numbers, the bitwise operators, bit tricks, the single number, subsets by bitmask; Fibonacci three ways (plain, with a memo, with a table), climbing stairs, house robber, coin change, the knapsack, the longest common subsequence, the longest increasing subsequence, edit distance, grid paths; the next greater number, the largest rectangle in a histogram, the largest in every window; naive matching, KMP, Rabin–Karp, the Z-algorithm; merging intervals, counting inversions, a line sweep, spiral order and a quarter turn, a Fenwick tree, a segment tree; the greatest common divisor, the sieve, a power mod a number, and a stress test.
+- **The engine pieces** listed in section 4 under "Since step 14": four views, remembered calls, queues open at both ends, the intervals input.
+
+Changes to the issue text, and choices made where it left room:
+
+- **"Each dynamic programming lesson goes brute-force recursion → memoization → table, with operation counts for all three"**: the lessons walk through all three, and every visualizer's count gives all three, each counted by really running it (the Fibonacci one also shows the three ways as a choice). The table visualizers draw the table; the memo appears as a Map, and calls answered from it are drawn as "remembered".
+- **"Arrows to the cells each new cell is computed from"**: an arrow runs from every place a step reads to the place it fills; in a single row, arrows to places two or more away arc under the row so that they never cross the places between.
+- **"A coin set where greedy gives the wrong answer"**: coins 1, 3 and 4 for 6, in `when-greedy-fails` (largest first against the fewest, found by a breadth-first search over the amounts still to pay) and again in `coin-change`, where the table gets it right.
+- **`reading-constraints`** uses the step counter and growth explorers of step 7; any time per step it gives is called an illustration, as the project keeps estimates apart from measurements.
+- **Lesson slots**: a lesson has one demonstration and one experiment, so `number-theory-basics` shows the greatest common divisor and lets the learner try the sieve, while the power mod a number is the demonstration of `contest-habits`, where it shows why products are taken mod m as they are made (`20 ** 30 % 1000` prints 544 in JavaScript; the true answer is 0).
+- **The engine was built in parallel**: five agents wrote the visualizer groups from one brief against the shared views built first, each group with its own helper, test cases and test file; eight writers then wrote the lessons from a second brief. Everything was checked as a whole afterwards.
+
+Defects found and fixed during the step:
+
+- Interval scheduling sorted by end only, which keeps the wrong meeting when one has no length (found by its builder); it now breaks ties by start.
+- The monotonic queue claimed O(n) "whatever k is" while its code uses `shift`, which moves the rest of the queue; it now says so, and the lesson shows the front-position version that is O(n).
+- A value popped from the back of a monotonic queue was described as leaving "the front"; queues can now be open at both ends and say which end a value left by.
+- The knapsack accepted items with a weight and no value and ran only to say so; the field now refuses them with a reason (`minColumns`).
+- The interval view named its line a "sweep line", a term of a later lesson than some visualizers that draw one; it now describes it plainly.
+- A pattern compared with itself (KMP's table, the Z-algorithm) was drawn in rows named "text" and "pattern"; rows can now be named, and the Z-algorithm underlines its matches.
+- Tick labels on a long number line ran together, and arrows in a single-row table crossed the places between.
+- `recursion.test.js` now also checks the inversion counter's calls; the segment tree makes a fresh top-level call per command, which those one-call checks do not allow, so its own tests check its calls.
+- The shared scratch tools were deleted part-way through the step; they were recreated.
+
+Files added:
+
+- Engine: views `DPTableView.vue`, `BitsView.vue`, `PatternView.vue`, `IntervalView.vue`; helpers `dpOps.js`, `bitsOps.js`, `stringsOps.js`, `patternsOps.js`; 35 definitions.
+- Content: 35 lessons in `src/content/lessons/{greedy,bit-manipulation,dynamic-programming,monotonic-structures,advanced-strings,advanced-patterns,competitive-programming}/`, and 35 figures.
+- Tests: `tests/unit/cases/` (`helpers.js` and five group files), `dp.test.js`, `greedy-monotonic.test.js`, `bits-numbers.test.js`, `strings.test.js`, `patterns.test.js`, `step14-views.test.js`.
+
+Files changed: `trace.js` (four snapshots, remembered calls, queues open at both ends), `recursion.js`, `inputs.js` (intervals, `minColumns`), `VisualizerShell.vue`, `views/TreeDiagram.vue`, `views/QueueView.vue`, `curriculum.js`, the tests `visualizer-tracers`, `visualizer-trace`, `recursion`, `content`, `figures` and `pages`, `README.md`, `CONTENT_GUIDE.md` and this file.
+
+Validation:
+
+| Check | Result |
+| --- | --- |
+| `npm test` | 11,783 tests in 68 files pass, with no Vue warnings. |
+| `npm run build` | Passes with no warnings. The lesson page grew from 104.0 kB to 111.3 kB: the map of what to load on demand gained 105 entries (35 visualizers, lessons and figures); the views and visualizers themselves are separate chunks. The first page load is unchanged at 116.2 kB. |
+| Clean copy (`npm ci`, tests and build on only the 685 files that would be committed) | Passes. |
+| `npm audit` | Unchanged: 5 moderate advisories in development tools; dependencies did not change. |
+| Browser check of the production build in Chrome | 369 of 369. |
+| Accessibility scan (axe, WCAG 2.1 A and AA) | No violations in 105 states: the 35 lessons in all three phases. |
+| Figure lettering | No text past the edge in any of the 35 new figures at 1280 or 360 px (1,622 pieces of text). |
+| Words | All 131 lessons validate; no text a demonstration or experiment can show uses a later term; no lesson names an algorithm (or Euclid, Eratosthenes, Levenshtein, Fenwick) before its own lesson, and none names Kadane. |
+| Development server | The new pages run with no console message. |
+| TypeScript files | None. |
+
+The browser check covered: every new lesson in every phase at 1280 and 360 px, with no sideways scrolling and nothing sticking out; every right quiz answer accepted in all 35 quizzes; meetings on a number line, kept and left out; numbers as rows of digits under their place values; calls answered from memory; a row of answers with empty places and arrows from the places read; a full knapsack table with the answer's places ringed; bars beside a stack; KMP's pattern compared with itself under named rows; merged stretches in their own lane; a segment tree with each node's range; 252 exercises listed in the playground; four new exercises failing on their starters and solved in the browser sandbox, then counted on the dashboard; no animation library fetched under reduced motion; the 96 earlier lessons in every phase without sideways scrolling; no console error, warning or failed request anywhere. The new views were also screenshotted at 1280 and 360 px and looked at.
+
+Acceptance criteria:
+
+| Criterion | Result |
+| --- | --- |
+| Every dynamic programming table cell shown is the value the algorithm computes, and the arrows point at the cells it actually read | Met. Each table is recomputed another way in `dp.test.js`; each step fills at most one place, reads only places already filled, and never changes a filled place; the arrows are drawn from the step's own reads. |
+| The reconstructed answer is valid and optimal | Met. Coins add up, items fit with the best value (checked by trying every set), the letters are a subsequence of both words, the run increases, the edits turn one word into the other, no two houses taken are side by side. |
+| Greedy and dynamic programming results are compared on inputs where they agree and where they differ | Met: `greedy-vs-best` says right or wrong against the fewest coins, and `coin-change` gets the cases right that largest first gets wrong. |
+| Bit results match JavaScript's operators, including negative numbers and shifts | Met, over every input the fields allow; ~ is shown in 32 digits as a negative number. |
+| The monotonic structure shown keeps its ordering rule at every step, every pop is explained; pattern results match brute force | Met. |
+| Pattern matchers find every occurrence, and the helper tables shown are the real ones | Met: all four against an `indexOf` search on 500 random texts; the fall-back table and the Z values against their definitions. |
+| Range-query structures return the same answers as direct summation after arbitrary updates | Met for the Fenwick and segment trees over random commands. |
+| Every topic except "Interview problem-solving strategies" has lessons | Met. |
+| All lessons pass content validation, and every exercise runs in the playground with its solutions passing | Met: 70 exercises, 137 solutions, through the runner core; four solved in the browser sandbox. |
+| Views work at 320 px and by keyboard | Met. Wide tables and long number lines scroll sideways inside their own box. |
+| `npm test` and `npm run build` pass | Met. |
+
+Known limitations and open points:
+
+- **The 35 lessons have not been read by a beginner.** They run from 3,423 to 4,485 words, above the 3,600 planned; the monotonic and the first dynamic programming lessons are the longest.
+- **Limits**: tables stay small enough to show every place filled (words of up to 6 letters, capacities up to 6, at most 8 numbers); texts up to 12 letters; bits up to 255 (32 digits for negative results).
+- **Spaces count as letters** in the two-word dynamic programming visualizers (drawn ·), because the text field allows them.
+- **Not tried with a real screen reader**, nor in Safari or Firefox.
+- **Dev-dependency advisories** are unchanged.
+- **Issue descriptions** for #1–#9 are still empty on GitHub; #19, #21, #23, #24 and #27 have their step's text without the Dependencies section.
+
+How the merge is to be verified on `next`: after `git fetch`, `origin/main` must contain this step's files (for example `src/visualizers/views/DPTableView.vue`, `src/content/lessons/dynamic-programming/knapsack.js` and `tests/unit/cases/dp.js`), and `IMPLEMENT.md` on `main` should show step 14 as `WAITING FOR MANUAL MERGE`. Step 15 then needs its issue (the description is in its section below) and its branch, `feat/015-interview-revision-release`.
+
 ---
 
 ### Step 15 · Issue not created yet · Interview mode, mock interviews, revision and release polish
@@ -3283,48 +3378,68 @@ Words and order, which the validator will hold this step to:
 - **Depends on:** all previous steps
 - **Combines:** the old steps 22 (Interview mode and question bank), 23 (Timed mock interviews), 24 (Revision queue and weak-topic practice) and 25 (Accessibility, responsiveness and release polish)
 
+The issue description, ready to paste into GitHub, is between the markers.
+
+<!-- issue-15:start -->
 #### Objective
 
 Build the interview preparation section (a browsable bank of questions for every topic, with complete model answers and guided practice), timed mock interviews with an honest report, and personalised revision from recorded activity. Then audit the finished application end to end and fix what the audit finds, so the release meets the quality bar in the master brief.
 
-#### Implementation instructions
+#### Scope
 
-Part 1 · Interview mode and question bank (was step 22):
+In scope:
 
-- `/interview`: questions drawn from every lesson's interview data plus cross-topic questions, with filters for topic, level (beginner, intermediate, advanced) and type (concept, coding, predict the output, debugging, scenario, complexity analysis).
-- Each question shows, in order and behind deliberate reveals: progressive hints, what the interviewer expects, how to approach it, the step-by-step solution, why it works, time complexity, space complexity, alternative approaches, follow-up questions.
-- Coding questions open in the playground runner with tests.
-- Guided worksheet for the seven-step method: understand the problem, identify inputs and outputs, consider edge cases, think of a brute-force solution, optimize, explain the complexity, test.
-- Self-rating after each question (solid, shaky, missed) stored as interview performance in a Pinia store, with per-topic summaries on the dashboard.
-- Module "Interview problem-solving strategies": `the-seven-steps`, `thinking-out-loud`, `edge-case-checklist`, `recognising-patterns` (which signs in a problem point to which technique).
-- Content tests extend to the question bank: every question has every required part; coding questions' solutions pass their tests; complexity statements are present for every solution.
+- The topic "Interview problem-solving strategies", with its lessons, the last topic without lessons.
+- The interview bank, mock interviews, the revision queue, search, the glossary, progress export and import.
+- An end-to-end audit (accessibility, responsiveness, performance, content, honesty, robustness) and the release.
 
-Part 2 · Timed mock interviews (was step 23):
+Out of scope:
 
-- `/interview/mock`: set up a session by topics, level, number of questions and duration; presets such as "30 minutes, arrays and hashing".
-- Session: a visible timer with warnings, one question at a time, coding questions run against tests in the sandbox, objective questions scored automatically, open questions self-rated against the model answer after the session.
-- A session survives a page reload. Leaving early ends it and records what was done.
-- Report: score, time per question, results by topic and by question type, the model answers, and suggested lessons to revisit.
-- History of past sessions with trends drawn only from recorded sessions. Results feed weak-topic detection.
+- Accounts, a server, or syncing between devices other than by an exported file.
 
-Part 3 · Revision queue and weak-topic practice (was step 24):
+#### Implementation tasks
 
-- Weak-topic model combining quiz scores, exercise attempts, interview ratings and mock results, with the reasoning shown to the learner ("you missed 3 of 5 questions on binary search").
-- Revision queue at `/review`: items become due on a spaced schedule; a review is a short set of questions from that lesson; the result moves the item forward or back.
-- "Due today" and weak topics on the dashboard.
-- Bookmarks management, global search across lessons, terms and interview questions, and a glossary page built from every lesson's terms.
-- Export and import of all progress as a file.
+Interview mode and question bank:
 
-Part 4 · Accessibility, responsiveness and release polish (was step 25):
+- [ ] `/interview`: questions drawn from every lesson's interview data plus cross-topic questions, with filters for topic, level (beginner, intermediate, advanced) and type (concept, coding, predict the output, debugging, scenario, complexity analysis); the filters' state in the URL.
+- [ ] Each question shows, in order and behind deliberate reveals: progressive hints, what the interviewer expects, how to approach it, the step-by-step solution, why it works, time complexity, space complexity, alternative approaches, follow-up questions.
+- [ ] Coding questions open in the playground runner with tests.
+- [ ] A guided worksheet for the seven-step method: understand the problem, identify inputs and outputs, consider edge cases, think of a brute-force solution, optimise, explain the complexity, test.
+- [ ] Self-rating after each question (solid, shaky, missed) stored as interview performance in a Pinia store, with per-topic summaries on the dashboard.
+- [ ] Lessons, each with all 19 parts (module `interview-strategies`): `the-seven-steps`, `thinking-out-loud`, `edge-case-checklist`, `recognising-patterns` (which signs in a problem point to which technique).
+- [ ] Content tests extend to the question bank: every question has every required part; coding questions' solutions pass their tests; complexity statements are present for every solution.
 
-- Accessibility: automated checks with axe through Playwright on every route, a full keyboard pass, text alternatives for every visualizer, colour contrast, reduced motion.
-- Responsiveness: every page and visualizer from 320 px to wide desktop.
-- Performance: route-level code splitting checked, lessons and visualizers loaded on demand, bundle sizes reviewed against a stated budget.
-- Content: every lesson has all 19 parts; every code sample and solution runs; every internal link resolves.
-- Honesty pass: no control without a function, no statistic without a data source.
-- Robustness: error boundaries around visualizers and the playground, graceful behaviour when storage is unavailable.
-- Release: page metadata and social preview, final README, deployment configuration.
-- New dev dependencies: `@playwright/test` and `@axe-core/playwright`.
+Timed mock interviews:
+
+- [ ] `/interview/mock`: set up a session by topics, level, number of questions and duration; presets such as "30 minutes, arrays and hashing".
+- [ ] Session: a visible timer with warnings, one question at a time, coding questions run against tests in the sandbox, objective questions scored automatically, open questions self-rated against the model answer after the session.
+- [ ] A session survives a page reload. Leaving early ends it and records what was done.
+- [ ] Report: score, time per question, results by topic and by question type, the model answers, and suggested lessons to revisit.
+- [ ] History of past sessions, with trends drawn only from recorded sessions. Results feed weak-topic detection.
+
+Revision queue and weak-topic practice:
+
+- [ ] A weak-topic model combining quiz scores, exercise attempts, interview ratings and mock results, with the reasoning shown to the learner ("you missed 3 of 5 questions on binary search").
+- [ ] A revision queue at `/review`: items become due on a spaced schedule; a review is a short set of questions from that lesson; the result moves the item forward or back.
+- [ ] "Due today" and weak topics on the dashboard.
+- [ ] Bookmarks management, global search across lessons, terms and interview questions, and a glossary page built from every lesson's terms.
+- [ ] Export and import of all progress as a file.
+
+Accessibility, responsiveness and release polish:
+
+- [ ] Accessibility: automated checks with axe through Playwright on every route, a full keyboard pass, text alternatives for every visualizer, colour contrast, reduced motion.
+- [ ] Responsiveness: every page and visualizer from 320 px to wide desktop.
+- [ ] Performance: route-level code splitting checked, lessons and visualizers loaded on demand, bundle sizes reviewed against a stated budget.
+- [ ] Content: every lesson has all 19 parts; every code sample and solution runs; every internal link resolves.
+- [ ] Honesty pass: no control without a function, no statistic without a data source.
+- [ ] Robustness: error boundaries around visualizers and the playground, graceful behaviour when storage is unavailable.
+- [ ] Release: page metadata and social preview, final README, deployment configuration.
+- [ ] New dev dependencies: `@playwright/test` and `@axe-core/playwright` (until now the browser checks borrowed them from another project).
+
+Words and order, which the validator will hold this step to:
+
+- [ ] In the curriculum, `interview-strategies` comes after the advanced algorithm patterns and **before** competitive programming fundamentals (step 14). Its lessons must not use that topic's terms ("time limit", "greatest common divisor", "GCD", "Euclidean algorithm", "prime number", "sieve of Eratosthenes", "modular arithmetic", "fast exponentiation", "stress testing").
+- [ ] "Edge case", "pattern", "brute force" and "constraint" are already used or taught; a lesson may not share its id with a topic.
 
 #### Acceptance criteria
 
@@ -3337,7 +3452,7 @@ Part 4 · Accessibility, responsiveness and release polish (was step 25):
 - [ ] Exported progress can be imported on another device and restores the same state; a bad file is rejected safely.
 - [ ] No axe violations at WCAG 2.1 AA on any route; every feature is operable by keyboard alone.
 - [ ] No horizontal scrolling at 320 px outside deliberately scrollable visualizer stages.
-- [ ] Every route in section 4 works on direct load and through navigation; every lesson passes the full content validation.
+- [ ] Every route works on direct load and through navigation; every lesson passes the full content validation; every topic has lessons.
 - [ ] `npm test`, the end-to-end suite and `npm run build` pass.
 
 #### Testing requirements
@@ -3346,3 +3461,8 @@ Part 4 · Accessibility, responsiveness and release polish (was step 25):
 - Mock timer logic with fake time, including pause across reload and expiry; question selection (respects filters, no repeats, handles too few matching questions); scoring and report aggregation; session persistence and recovery.
 - Weak-topic scoring on constructed histories; scheduling with an injected clock; search indexing and ranking; export and import round trip, invalid and outdated files.
 - End-to-end suite: route smoke tests, axe on every route, one full learner journey (open a lesson, run the experiment, pass the quiz, solve an exercise, see it on the dashboard); a link checker over all content; the complete unit and content suites.
+
+#### Dependencies
+
+- Steps 1–14: every lesson, visualizer and store the interview bank, revision and audit draw on.
+<!-- issue-15:end -->

@@ -26,6 +26,9 @@ const RECURSIVE = {
   power: [0, 1, 5, 12].flatMap((exponent) => ['recursive', 'loop', 'halving'].map((method) => ({ base: 3, exponent, method }))),
   maze: definition('maze').presets.map((preset) => preset.input),
   subsets: [[], [4], [1, 2, 3], [1, 2, 3, 4], [2, 2]].map((items) => ({ items })),
+  // Step 14: counting inversions by merge sort. (The segment tree makes a fresh top-level call for
+  // each command, which the one-top-call checks here do not allow; patterns.test.js checks its calls.)
+  inversions: definition('inversions').presets.map((preset) => preset.input),
   permutations: [[7], [1, 2], [1, 2, 3], [4, 4, 5]].map((items) => ({ items })),
   'n-queens': [1, 2, 3, 4].flatMap((n) => ['all', 'first'].map((mode) => ({ n, mode }))),
 }
