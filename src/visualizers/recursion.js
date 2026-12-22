@@ -89,6 +89,11 @@ export function createCallTracker({ maxCalls = MAX_CALLS } = {}) {
       resume(top())
     },
 
+    /** Marks a call in the tree as answered from a memo: made, but looked up instead of worked out. */
+    remember(id) {
+      nodeOf(id).remembered = true
+    },
+
     /** Marks a call in the tree, such as a dead end found before it finishes. */
     mark(id, state) {
       nodeOf(id).state = state

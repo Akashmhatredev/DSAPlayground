@@ -38,7 +38,7 @@ const description = computed(() => {
     })
     parts.push(`The queue ${name} uses a row of ${capacity} places, and ${filled} ${filled === 1 ? 'is' : 'are'} filled: ${places.join('; ')}. After place ${capacity - 1} comes place 0 again.`)
   }
-  if (removed) parts.push(`${removed.name}: ${formatValue(removed.value)}, just left the front.`)
+  if (removed) parts.push(`${removed.name}: ${formatValue(removed.value)}, just left the ${removed.from ?? 'front'}.`)
   const named = props.queue.pointers.map((pointer) => pointer.name)
   if (ring && named.length === 0) parts.push('No positions are marked.')
   else if (!ring && named.length > 0) parts.push(`Marked: ${listInWords(named)}.`)
@@ -75,7 +75,7 @@ onBeforeUnmount(() => {
         </div>
 
         <div class="queue-row">
-          <p v-if="!queue.ring" class="queue-end label" aria-hidden="true">front: leave here</p>
+          <p v-if="!queue.ring" class="queue-end label" aria-hidden="true">{{ queue.bothEnds ? 'front' : 'front: leave here' }}</p>
           <p v-if="queue.slots.length === 0" class="queue-empty mono">empty: nobody waiting</p>
           <ol v-else class="slots">
             <li v-for="slot in queue.slots" :key="slot.index" class="slot" :class="[`is-${slot.state}`, { 'is-free': !slot.filled }]">
@@ -86,7 +86,7 @@ onBeforeUnmount(() => {
               </span>
             </li>
           </ol>
-          <p v-if="!queue.ring" class="queue-end label" aria-hidden="true">back: join here</p>
+          <p v-if="!queue.ring" class="queue-end label" aria-hidden="true">{{ queue.bothEnds ? 'back' : 'back: join here' }}</p>
         </div>
 
         <div v-if="queue.ring && queue.slots.length > 1" class="wrap" aria-hidden="true"></div>

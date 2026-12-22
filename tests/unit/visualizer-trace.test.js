@@ -49,6 +49,10 @@ describe('createRecorder', () => {
       distances: null,
       pq: null,
       forest: null,
+      dp: null,
+      bits: null,
+      match: null,
+      intervals: null,
       printed: [],
     })
   })

@@ -141,6 +141,22 @@ describe('the lessons as a whole', () => {
     expect(ids.indexOf('priority-queues')).toBeLessThan(ids.indexOf('dijkstra'))
   })
 
+  it('teaches greedy algorithms and bits before the graph topics after them, and the rest of step 14 after', () => {
+    const order = (id) => modules.find((module) => module.id === id).lessons.map((lesson) => lesson.id)
+
+    expect(order('greedy')).toEqual(['greedy-intro', 'interval-scheduling', 'jump-game', 'when-greedy-fails'])
+    expect(order('bit-manipulation')).toEqual(['binary-numbers', 'bitwise-operators', 'bit-tricks', 'xor-patterns', 'bitmasks-for-subsets'])
+    expect(order('dynamic-programming')).toEqual(['dp-intro', 'memoization-vs-tabulation', 'climbing-stairs', 'house-robber', 'coin-change', 'knapsack', 'longest-common-subsequence', 'longest-increasing-subsequence', 'edit-distance', 'grid-paths'])
+    expect(order('monotonic-structures')).toEqual(['monotonic-stack', 'largest-rectangle-in-histogram', 'monotonic-queue'])
+    expect(order('advanced-strings')).toEqual(['pattern-matching-intro', 'kmp', 'rabin-karp', 'z-algorithm'])
+    expect(order('advanced-patterns')).toEqual(['merge-intervals', 'divide-and-conquer', 'line-sweep', 'matrix-patterns', 'fenwick-trees', 'segment-trees'])
+    expect(order('competitive-programming')).toEqual(['reading-constraints', 'number-theory-basics', 'contest-habits'])
+    const ids = inOrder.map((lesson) => lesson.id)
+    // The bits lessons come before the Fenwick tree, which moves by the lowest set bit.
+    expect(ids.indexOf('bit-tricks')).toBeLessThan(ids.indexOf('fenwick-trees'))
+    expect(ids.indexOf('grid-traversal')).toBeLessThan(ids.indexOf('greedy-intro'))
+  })
+
   it('carries each module’s everyday picture through its lessons', () => {
     const pictures = {
       'linked-lists': ['treasure', 'clue'],
@@ -154,6 +170,13 @@ describe('the lessons as a whole', () => {
       'shortest-paths': ['map', 'route', 'home'],
       'union-find': ['party', 'friend', 'group'],
       'minimum-spanning-trees': ['village', 'cable', 'house'],
+      greedy: ['coin', 'change'],
+      'bit-manipulation': ['switch', 'light'],
+      'dynamic-programming': ['writ', 'note', 'twice'],
+      'monotonic-structures': ['crowd', 'tall'],
+      'advanced-strings': ['book', 'phrase', 'page'],
+      'advanced-patterns': ['tool'],
+      'competitive-programming': ['chess', 'timer', 'clock'],
     }
     for (const [moduleId, words] of Object.entries(pictures)) {
       for (const { id } of modules.find((module) => module.id === moduleId).lessons) {
