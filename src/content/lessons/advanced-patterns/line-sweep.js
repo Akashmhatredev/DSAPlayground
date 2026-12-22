@@ -268,7 +268,8 @@ console.log(most)
       id: 'line-sweep-rooms',
       level: 'intermediate',
       type: 'coding',
-      question: 'Given meetings as [start, end] pairs, where a meeting is over at its end time, return the fewest rooms needed so that no two meetings share a room at the same time.',
+      question:
+        'Given meetings as [start, end] pairs, where a meeting is over at its end time, return the fewest rooms needed so that no two meetings share a room at the same time. Write it as a function `roomsNeeded(meetings)`.',
       expects:
         'Make a +1 point at each start and a -1 point at each end, sort by time with ends before starts on a tie, sweep while keeping a running count, and return the biggest count. O(n log n) time, O(n) memory.',
       approach: 'Ask what changes the number of meetings on, and when.',
@@ -308,12 +309,31 @@ console.log(roomsNeeded([[0, 30], [5, 10], [15, 20]]))
       complexity: { time: 'O(n log n) for the sort.', space: 'O(n) for the points.' },
       alternatives: ['Sort starts and ends as two lists and walk them with two pointers.', 'Sort meetings by start and keep the end times of meetings in progress in a min-heap; its size at the end is the answer.'],
       hints: ['When does the number of meetings on change?', 'What should happen when one meeting ends just as another starts?'],
+      run: {
+        kind: 'function',
+        functionName: 'roomsNeeded',
+        starter: {
+          javascript: `function roomsNeeded(meetings) {
+  // Return the fewest rooms so that no two meetings [start, end] share a room at the same time
+  return 0
+}
+`,
+        },
+        tests: [
+          { args: [[[0, 30], [5, 10], [15, 20]]], returns: 2 },
+          { args: [[]], returns: 0 },
+          { args: [[[1, 3], [3, 5]]], returns: 1 },
+          { args: [[[1, 5], [2, 6], [3, 7]]], returns: 3 },
+          { args: [[[2, 2], [1, 3]]], returns: 1 },
+          { args: [[[0, 10], [0, 10], [10, 20]]], returns: 2 },
+        ],
+      },
       followUps: ['How would you also say which room each meeting gets?'],
     },
     {
       id: 'line-sweep-trace',
       level: 'beginner',
-      type: 'trace',
+      type: 'output',
       question: 'What does this program print, and at which time is the most first reached?',
       snippet: {
         javascript: `const meetings = [[0, 5], [1, 2], [2, 3], [4, 6]]
@@ -346,7 +366,7 @@ console.log(most)
       ],
       why: 'The long meeting 0-5 overlaps each short one in turn, but the short ones never overlap each other, because 1-2 ends as 2-3 starts.',
       alternatives: [],
-      hints: ['Which point comes first at time 2?'],
+      hints: ['Write the eight points in sorted order, then keep a running count.', 'Which point comes first at time 2?'],
       followUps: ['What would it print if starts were swept first on a tie?'],
     },
   ],

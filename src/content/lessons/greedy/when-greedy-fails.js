@@ -373,12 +373,32 @@ console.log(isCanonical([1, 2, 5, 10, 20, 50]))
       complexity: { time: 'O(L² × k) for k coins and L, the two largest coins added together.', space: 'O(L) for the search’s Set and queue.' },
       alternatives: ['Faster tests exist that avoid trying every amount, but this one is short and easy to trust.'],
       hints: ['Which amounts do you need to check?', 'How do you get the fewest coins for one amount for sure?'],
+      run: {
+        kind: 'function',
+        functionName: 'isCanonical',
+        starter: {
+          javascript: `function isCanonical(coins) {
+  // Return true if largest first gives the fewest coins for every amount.
+  return true
+}
+`,
+        },
+        tests: [
+          { args: [[1, 5, 10, 25]], returns: true },
+          { args: [[1, 3, 4]], returns: false },
+          { args: [[1, 2, 5, 10, 20, 50]], returns: true },
+          { args: [[1]], returns: true },
+          { args: [[1, 5, 6, 9]], returns: false },
+          { args: [[1, 2]], returns: true },
+          { args: [[25, 10, 1]], returns: false },
+        ],
+      },
       followUps: ['What changes if the set might not include a 1?'],
     },
     {
       id: 'when-greedy-fails-trace',
       level: 'beginner',
-      type: 'trace',
+      type: 'output',
       question: 'What does this print, and is it the fewest coins that make 30?',
       snippet: {
         javascript: `const sorted = [25, 10, 1]
@@ -400,6 +420,56 @@ console.log(taken.join(' + '))
       alternatives: [],
       hints: ['What is left after the 25?', 'Can one coin value alone make 30?'],
       followUps: ['Is the set 1, 10, 25 canonical?', 'What is the smallest amount where it fails?'],
+    },
+    {
+      id: 'when-greedy-fails-slow-pick',
+      level: 'intermediate',
+      type: 'complexity',
+      question:
+        'This keeps the most meetings with the right greedy choice, the meeting that ends first, but it finds that meeting by reading every meeting in each round instead of sorting once. How do its time and its memory grow with n, the number of meetings?',
+      snippet: {
+        javascript: `function mostMeetings(meetings) {
+  const used = []
+  for (let i = 0; i < meetings.length; i++) {
+    used.push(false)
+  }
+  let lastEnd = -Infinity
+  let kept = 0
+  for (let round = 0; round < meetings.length; round++) {
+    let first = -1
+    for (let i = 0; i < meetings.length; i++) {
+      if (!used[i] && (first === -1 || meetings[i][1] < meetings[first][1])) {
+        first = i
+      }
+    }
+    used[first] = true
+    if (meetings[first][0] >= lastEnd) {
+      kept++
+      lastEnd = meetings[first][1]
+    }
+  }
+  return kept
+}
+
+console.log(mostMeetings([[1, 3], [2, 5], [4, 7], [1, 8], [5, 9], [8, 10]]))
+`,
+      },
+      expects:
+        'Quadratic time and linear memory. There are n rounds, and each round reads all n meetings to find the unused one that ends first: n × n reads, whatever the meetings are. The `used` list holds n flags. Sorting by end time once, O(n log n), then one pass, O(n), gives the same answer faster, which is why the lesson sorts.',
+      approach: 'Count the rounds, then the reads in one round, and multiply.',
+      steps: [
+        'The outer loop runs n rounds, one for each meeting.',
+        'In each round the inner loop reads all n meetings, used or not, to find the unused one with the earliest end.',
+        'So the reads add up to n × n: quadratic. No input is lucky, because every round reads every meeting.',
+        'Memory: the `used` list has one flag per meeting, O(n), plus a few numbers.',
+        'The rounds pick the meetings in order of end time, which is exactly the order one sort gives. Sorting once costs O(n log n), and the pass after it O(n).',
+      ],
+      why: 'Finding the earliest end again in every round repeats the same comparisons over and over. A sort puts every meeting in end order once, so each choice after it is simply the next meeting in the list.',
+      complexity: { time: 'O(n²): n rounds of n reads. Sorting once instead makes it O(n log n).', space: 'O(n) for the list of used flags.' },
+      answer: { time: 'quadratic', space: 'linear' },
+      alternatives: ['Put the meetings in a min-heap ordered by end time and take the top in each round: O(log n) per take, O(n log n) in all, like the sort.'],
+      hints: ['How many rounds are there, and how many meetings does each round read?', 'Can any round stop early?', 'n rounds of n reads each.'],
+      followUps: ['Why does the sorted version keep exactly the same meetings?', 'What would this version cost if the meetings already came sorted by end time?'],
     },
   ],
 

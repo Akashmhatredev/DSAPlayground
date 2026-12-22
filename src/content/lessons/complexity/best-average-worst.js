@@ -314,9 +314,30 @@ console.log(firstNegative([4, -9, 2]))
       },
       why: 'The function can stop at the first negative number, because the question is only about the first. It cannot say -1 until it has checked every number.',
       complexity: { time: 'Θ(1) in the best case and Θ(n) in the worst case.', space: 'Θ(1): one counter.' },
-      alternatives: [],
+      alternatives: [
+        'A `for...of` loop with a separate counter for the position works the same way, with the same best and worst case.',
+      ],
       hints: ['When can the function stop early?', 'What must be true before it may return -1?'],
       followUps: ['What is the average case if a negative number is equally likely to be anywhere?', 'How would you return the last negative number instead?'],
+      run: {
+        kind: 'function',
+        functionName: 'firstNegative',
+        starter: {
+          javascript: `function firstNegative(numbers) {
+  // Return the position of the first negative number, or -1 if there is none.
+  return -1
+}
+`,
+        },
+        tests: [
+          { args: [[4, -9, 2]], returns: 1 },
+          { args: [[-1, 5]], returns: 0 },
+          { args: [[3, 7, 2]], returns: -1 },
+          { args: [[]], returns: -1 },
+          { args: [[0, 5, -2]], returns: 2 },
+          { args: [[2, -3, -8]], returns: 1 },
+        ],
+      },
     },
   ],
 

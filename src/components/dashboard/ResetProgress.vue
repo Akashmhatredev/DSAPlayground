@@ -2,10 +2,19 @@
 import { computed, nextTick, ref, watch } from 'vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseDialog from '@/components/ui/BaseDialog.vue'
+import { useInterviewStore } from '@/stores/interview'
+import { useMockStore } from '@/stores/mock'
 import { useProgressStore } from '@/stores/progress'
+import { useRevisionStore } from '@/stores/revision'
 import { count, listInWords } from '@/utils/words'
 
+// Progress, interview ratings, mock interviews and revision are erased
+// together: they are all records of what the learner did. The code they wrote
+// in the playground is their work, not a record, and is kept.
 const progress = useProgressStore()
+const interview = useInterviewStore()
+const mocks = useMockStore()
+const revision = useRevisionStore()
 
 const confirming = ref(false)
 const erased = ref(false)
@@ -22,6 +31,9 @@ const storedItems = computed(() => {
     [stored.quizzesTaken, count(stored.quizzesTaken, 'quiz result')],
     [stored.bookmarks, count(stored.bookmarks, 'bookmark')],
     [stored.activeDays, count(stored.activeDays, 'active day')],
+    [Object.keys(interview.ratings).length, count(Object.keys(interview.ratings).length, 'interview rating')],
+    [mocks.history.length + (mocks.active ? 1 : 0), count(mocks.history.length + (mocks.active ? 1 : 0), 'mock interview')],
+    [Object.keys(revision.snapshot().items).length, count(Object.keys(revision.snapshot().items).length, 'revised lesson')],
   ]
     .filter(([number]) => number > 0)
     .map(([, words]) => words)
@@ -29,10 +41,16 @@ const storedItems = computed(() => {
 
 // Saved progress that could not be read is still sitting on the device, so it
 // can be erased too, even though nothing from it is shown.
-const canErase = computed(() => !progress.isEmpty || progress.loadFailed)
+const othersEmpty = computed(
+  () => Object.keys(interview.ratings).length === 0 && Object.keys(interview.snapshot().notes).length === 0 && !mocks.active && mocks.history.length === 0 && Object.keys(revision.snapshot().items).length === 0,
+)
+const canErase = computed(() => !progress.isEmpty || progress.loadFailed || !othersEmpty.value)
 
 async function erase() {
   progress.reset()
+  interview.reset()
+  mocks.reset()
+  revision.reset()
   confirming.value = false
   erased.value = true
 
@@ -44,7 +62,7 @@ async function erase() {
 
 // Once something new is recorded, "your progress was erased" is no longer news.
 watch(
-  () => progress.isEmpty,
+  () => progress.isEmpty && othersEmpty.value,
   (empty) => {
     if (!empty) erased.value = false
   },

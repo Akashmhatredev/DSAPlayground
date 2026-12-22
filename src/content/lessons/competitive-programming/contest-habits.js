@@ -316,6 +316,7 @@ console.log(sumOfSquares([1000000006, 2]))
 `,
       },
       why: 'BigInt keeps the product exact, and its remainder is below MOD, so it is safe as an ordinary number again.',
+      complexity: { time: 'O(n): one pass over the numbers, a fixed amount of work for each.', space: 'O(1): a running total.' },
       alternatives: ['Multiply by doubling, adding and taking the remainder each step, so that nothing passes 2 × MOD.'],
       hints: ['How big can x * x get?', 'What is 2⁵³ roughly?'],
       followUps: ['Why is total + square safe without BigInt?'],
@@ -323,7 +324,7 @@ console.log(sumOfSquares([1000000006, 2]))
     {
       id: 'contest-habits-checklist',
       level: 'beginner',
-      type: 'steps',
+      type: 'scenario',
       question: 'What do you check in the last few minutes before you submit a solution?',
       expects:
         'A short routine: the output format exactly, the edge cases by hand, the largest input for time, values that can pass 2⁵³, and a stress test against brute force if there is time; then remove any extra printing.',
@@ -336,9 +337,69 @@ console.log(sumOfSquares([1000000006, 2]))
         'Remove anything printed for debugging.',
       ],
       why: 'Each check costs seconds or minutes, while a wrong submission costs a penalty and the time to find the bug afterwards.',
-      alternatives: [],
-      hints: ['What does a hidden test try that the examples do not?'],
+      complexity: {
+        time: 'Minutes, not hours: one run on the largest input checks the growth rate against the time limit, and a stress test keeps its inputs tiny so that the brute force stays quick.',
+        space: 'The run on the largest input checks the memory too: what the solution keeps at its fullest moment must fit the limit.',
+      },
+      alternatives: ['Write the routine down once as your own list and follow the same list before every submission, so that nothing depends on memory under pressure.'],
+      hints: [
+        'What does a hidden test try that the examples do not?',
+        'Think of the ways an answer goes wrong: the format, an edge case, the time, a number too big to be exact. Which quick check catches each one?',
+      ],
       followUps: ['Which of these would you skip with two minutes left?'],
+    },
+    {
+      id: 'contest-habits-all-divisors',
+      level: 'advanced',
+      type: 'complexity',
+      question:
+        'A problem needs the number of divisors of every whole number from 1 to n, with n up to 10⁶ and a 1 second limit. This code adds 1 to every multiple of every d. How do its time and its memory grow with n, and is it fast enough?',
+      snippet: {
+        javascript: `function divisorCounts(n) {
+  const count = []
+  for (let i = 0; i <= n; i++) {
+    count.push(0)
+  }
+  for (let d = 1; d <= n; d++) {
+    for (let multiple = d; multiple <= n; multiple += d) {
+      count[multiple]++
+    }
+  }
+  return count
+}
+
+console.log(divisorCounts(12).slice(1).join(' '))
+`,
+      },
+      expects:
+        'O(n log n) time: d = 1 visits n multiples, d = 2 about n ÷ 2, d = 3 about n ÷ 3, and so on, n × (1 + 1/2 + 1/3 + … + 1/n) in all, and that sum grows like log n. For 10⁶ that is about 14 million steps, far inside a budget of about 10⁸. O(n) memory for the counts. The trap is to call it O(n²) because of the loop inside a loop.',
+      approach: 'Do not multiply the two loop lengths. Count how many times the inner loop runs for each d, then add those counts up.',
+      steps: [
+        'For a given d, the inner loop visits d, 2d, 3d, … up to n: about n ÷ d times.',
+        'So the total is n ÷ 1 + n ÷ 2 + n ÷ 3 + … + n ÷ n, which is n × (1 + 1/2 + 1/3 + … + 1/n).',
+        'The sum 1 + 1/2 + … + 1/n grows like log n: doubling n adds only about 0.7 to it. So the total is O(n log n).',
+        'For n = 10⁶ the sum is about 14, so about 14 million steps: fast enough.',
+        'The only array is `count`, n + 1 numbers: O(n) memory.',
+      ],
+      why: 'The inner loop is long only for small d and short for most d, so the loop inside a loop costs far less than n × n. Adding up the real lengths, not the largest one, gives the true count.',
+      complexity: {
+        time: 'O(n log n): about n × (1 + 1/2 + … + 1/n) steps.',
+        space: 'O(n) for the counts.',
+      },
+      answer: { time: 'linearithmic', space: 'linear' },
+      alternatives: [
+        'Count the divisors of each number on its own, trying d up to its square root: about 7 × 10⁸ steps for n = 10⁶, several times the budget.',
+      ],
+      hints: [
+        'How many times does the inner loop run when d is 1? When d is 2? When d is n?',
+        'Add those up: n ÷ 1 + n ÷ 2 + … + n ÷ n. Take n out as a factor.',
+        '1 + 1/2 + 1/3 + … + 1/n grows like log n, so the total is n log n, not n².',
+      ],
+      followUps: [
+        'What does this program print?',
+        'How would you change it to add up the divisors of every number instead of counting them?',
+        'The sieve of Eratosthenes has the same shape, but runs the inner loop only for primes. Why does that make it cheaper still?',
+      ],
     },
   ],
 

@@ -295,6 +295,25 @@ console.log(countDigits(5072))
       complexity: { time: 'O(d) for d digits.', space: 'O(1).' },
       alternatives: ['String(n).length gives the digits of a whole number of 0 or more directly.'],
       hints: ['What is the answer for a one-digit number?', 'What changes from one call to the next?'],
+      run: {
+        kind: 'function',
+        functionName: 'countDigits',
+        starter: {
+          javascript: `function countDigits(n) {
+  // Return how many digits n has, using a loop instead of a recursive call.
+  let digits = 0
+  return digits
+}
+`,
+        },
+        tests: [
+          { args: [5072], returns: 4 },
+          { args: [0], returns: 1 },
+          { args: [9], returns: 1 },
+          { args: [10], returns: 2 },
+          { args: [1000000], returns: 7 },
+        ],
+      },
       followUps: ['Which version would you keep, and why?', 'How would you handle negative numbers?'],
     },
     {
@@ -315,6 +334,38 @@ console.log(countDigits(5072))
       alternatives: ['An iterative version reads the exponent’s binary digits from the lowest, squaring the base each time.'],
       hints: ['How is 2 to the 10 related to 2 to the 5?', 'How many times can you halve 1,000 before reaching 0?'],
       followUps: ['Why must the half be stored in a variable?', 'How many frames does it use?'],
+    },
+    {
+      id: 'recursion-vs-loops-memory',
+      level: 'intermediate',
+      type: 'complexity',
+      question: 'How do the time and the memory this function takes grow with n, the length of the array? How would a loop that does the same job compare?',
+      snippet: {
+        javascript: `function total(items, index) {
+  if (index === items.length) {
+    return 0
+  }
+  return items[index] + total(items, index + 1)
+}
+
+console.log(total([4, 1, 7], 0))
+`,
+      },
+      expects:
+        'Time grows in step with n: one call for each item, each doing a fixed amount of work. Memory grows in step with n too, because every call waits for the one after it, so n + 1 frames are on the call stack at the deepest point. A loop with a running total takes the same O(n) time with O(1) memory.',
+      approach: 'Count the calls and the work in each one for the time. For the memory, ask how many calls are still unfinished at the deepest moment.',
+      steps: [
+        'Each call looks at one item and makes one more call, so there are n + 1 calls: O(n) time.',
+        'No call can finish until the call after it has returned its total.',
+        'So when index reaches the end, all n + 1 calls are on the call stack, each with its own frame: O(n) memory.',
+        'A loop keeps one running total and one index whatever the length: O(n) time and O(1) memory.',
+      ],
+      why: 'The memory of a recursive function is set by the deepest the call stack gets. Here that is one frame for each item, so the memory grows with n even though nothing is copied.',
+      complexity: { time: 'O(n): one call for each item.', space: 'O(n): n + 1 frames on the call stack at the deepest point.' },
+      answer: { time: 'linear', space: 'linear' },
+      alternatives: ['A loop with a running total does the same job in O(n) time and O(1) memory.'],
+      hints: ['How many calls are made for an array of 3 items?', 'When the last call starts, how many calls are still waiting for an answer?'],
+      followUps: ['What happens to this function for an array of a million items?', 'If each call passed items.slice(1) instead of an index, how would the time change?'],
     },
   ],
 

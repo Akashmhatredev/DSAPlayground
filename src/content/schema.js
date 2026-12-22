@@ -82,18 +82,41 @@
 //
 //   id            unique in the whole curriculum; starts with the lesson id
 //   level         beginner | intermediate | advanced
-//   type          concept | steps | trace | coding | debugging
+//   type          concept      explain an idea
+//                 coding       write code, run against tests
+//                 output       predict what some code prints
+//                 debugging    find and fix the fault in some code
+//                 scenario     plan the approach to a problem set in a situation
+//                 complexity   work out how the cost of something grows
 //   question      TEXT
-//   snippet?      CODE  code the question is about (required for trace and debugging)
+//   snippet?      CODE  code the question is about (required for output and debugging)
 //   expects       TEXT  what the interviewer is looking for
 //   approach      TEXT  how to start thinking about it
 //   steps         [TEXT]  the solution, step by step
 //   code?         CODE  the model solution (required for coding and debugging)
 //   why           TEXT  why the solution works
-//   complexity?   { time: TEXT, space: TEXT }  (required for coding)
-//   alternatives  [TEXT]  other ways to solve it; may be empty
-//   hints         [TEXT]  at least one, from gentle to direct
+//   complexity?   { time: TEXT, space: TEXT }  what the solution costs
+//                 (required for coding, debugging, scenario and complexity)
+//   alternatives  [TEXT]  other ways to solve it; at least one for coding,
+//                 debugging and scenario, and may be empty for the others
+//   hints         [TEXT]  at least two, from gentle to direct
 //   followUps     [TEXT]  what the interviewer may ask next
+//   run?          for coding, and only coding: how the answer is run, in the
+//                 shape of a program or function exercise (below):
+//                 { kind: 'program' | 'function', functionName?, given?, starter: CODE, tests }
+//                 The model answer `code` must pass every test and the
+//                 starter must fail at least one.
+//   answer?       for complexity, and only complexity: the growth rates of the
+//                 answer, { time?: growth id, space?: growth id }, so that a
+//                 mock interview can mark a choice among them. Allowed only
+//                 from the lesson that teaches "Big O" onwards.
+//
+//   An output question's answer is what its snippet really prints: the
+//   content tests and the mock interview both run it.
+//
+// Questions that span several topics are kept apart from the lessons, in
+// src/content/interview/crossTopic.js: the same format, with `topics` (two or
+// more module ids, in teaching order) and an id that starts with "cross-".
 //
 // An EXERCISE:
 //
@@ -121,7 +144,7 @@ export const LANGUAGES = Object.freeze([DEFAULT_LANGUAGE])
 
 export const LEVELS = Object.freeze(['beginner', 'intermediate', 'advanced'])
 export const CALLOUT_KINDS = Object.freeze(['note', 'analogy', 'warning', 'mistake'])
-export const INTERVIEW_TYPES = Object.freeze(['concept', 'steps', 'trace', 'coding', 'debugging'])
+export const INTERVIEW_TYPES = Object.freeze(['concept', 'coding', 'output', 'debugging', 'scenario', 'complexity'])
 export const EXERCISE_KINDS = Object.freeze(['steps', 'program', 'function'])
 
 /** How fast a careful reader gets through lesson text, in words a minute. */
@@ -165,8 +188,9 @@ const NOT_PROSE = new Set([
   'prints',
   'fixedPrints',
   'growth',
-  // Lesson ids a table links to.
+  // Lesson ids a table links to, and the topics a question across topics names.
   'links',
+  'topics',
 ])
 
 /**

@@ -394,7 +394,7 @@ console.log(insertionPoint([2, 4, 6], 9))
     {
       id: 'binary-search-variations-insert',
       level: 'intermediate',
-      type: 'trace',
+      type: 'output',
       question: 'What does this program print?',
       snippet: {
         javascript: `function insertionPoint(numbers, target) {
@@ -432,7 +432,7 @@ console.log(insertionPoint([2, 4, 6], 9))
       id: 'binary-search-variations-rotated',
       level: 'advanced',
       type: 'coding',
-      question: 'A sorted array of different numbers has been turned round at an unknown point, such as [6, 8, 9, 1, 3, 4]. Return the position of a target, or -1, in O(log n).',
+      question: 'A sorted array of different numbers has been turned round at an unknown point, such as [6, 8, 9, 1, 3, 4]. Return the position of a target, or -1, in O(log n). Write it as `search(numbers, target)`.',
       expects:
         'A binary search that, at each middle, works out which half is in order by comparing numbers[low] with numbers[middle], then keeps the ordered half if the target lies within its end values, and the other half if not. O(log n) looks, O(1) space. Mentions that repeated values break the check.',
       approach: 'Cut a range of the array in half and ask which half can contain the drop. The other half is in order, and an ordered half is easy to test.',
@@ -477,6 +477,25 @@ console.log(search([6, 8, 9, 1, 3, 4], 5))
       complexity: { time: 'O(log n): each look keeps one half of the range.', space: 'O(1).' },
       alternatives: ['First find the position of the smallest value by halving, then run plain binary search on the correct side of it. Also O(log n), in two searches.'],
       hints: ['Cut [6, 8, 9, 1, 3, 4] at its middle. Which half has no drop in it?', 'Compare numbers[low] with numbers[middle] to tell which half is in order.'],
+      run: {
+        kind: 'function',
+        functionName: 'search',
+        starter: {
+          javascript: `function search(numbers, target) {
+  // Return the position of target in the turned array, or -1 if it is not there.
+  return -1
+}
+`,
+        },
+        tests: [
+          { args: [[6, 8, 9, 1, 3, 4], 3], returns: 4 },
+          { args: [[6, 8, 9, 1, 3, 4], 8], returns: 1 },
+          { args: [[6, 8, 9, 1, 3, 4], 5], returns: -1 },
+          { args: [[1, 3, 4, 6, 8, 9], 9], returns: 5 },
+          { args: [[7], 7], returns: 0 },
+          { args: [[4, 5, 1, 2, 3], 4], returns: 0 },
+        ],
+      },
       followUps: ['What goes wrong if the values can repeat?', 'How would you find how far the array was turned?'],
     },
   ],

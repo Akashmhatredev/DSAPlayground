@@ -330,7 +330,7 @@ console.log(index)
     {
       id: 'collisions-open-addressing-trace',
       level: 'beginner',
-      type: 'trace',
+      type: 'output',
       question: 'Whole numbers are put into a table of 5 places with linear probing, using key % 5 as the hash function. What does it print?',
       snippet: {
         javascript: `const size = 5
@@ -420,8 +420,9 @@ console.log(find('eat'))
 `,
       },
       why: 'A search may only stop at a place that has never held a key. The tombstone tells it a key used to be there, so keys placed beyond it are still reached.',
-      alternatives: [],
-      hints: ['Where does the search for eat start, and what does it see there?'],
+      complexity: { time: 'O(1) on average for find and remove; O(n) when the places are crowded and a search runs a long way.', space: 'O(1): one marker shared by every removed place.' },
+      alternatives: ['After emptying a place, take out the keys in the run of full places that follows it and put each one back in again, so that no search stops too early. No tombstones are needed, but one removal can move many keys.'],
+      hints: ['Where does the search for eat start, and what does it see there?', 'An empty place tells find that the key was never put in. Mark a removed place differently, so that find walks on past it.'],
       followUps: ['What happens if a table collects many tombstones?'],
     },
   ],

@@ -291,11 +291,30 @@ console.log(secondLargest([4, 9, 2, 7]))
       alternatives: ['Two traversals: one for the largest, a second for the largest value below it. Still O(n), but twice the visits.'],
       hints: ['What has to happen to the largest so far when a bigger value turns up?', 'What should repeated values do?'],
       followUps: ['How would you find the k largest values?', 'What should it return if every element is the same?'],
+      run: {
+        kind: 'function',
+        functionName: 'secondLargest',
+        starter: {
+          javascript: `function secondLargest(items) {
+  // Return the second largest different value: for [9, 4, 9] it is 4.
+  return 0
+}
+`,
+        },
+        tests: [
+          { args: [[4, 9, 2, 7]], returns: 7 },
+          { args: [[9, 4, 9]], returns: 4 },
+          { args: [[5, 2]], returns: 2 },
+          { args: [[1, 2, 3, 4]], returns: 3 },
+          { args: [[-3, -8, -1]], returns: -3 },
+          { args: [[7, 7, 3, 7]], returns: 3 },
+        ],
+      },
     },
     {
       id: 'array-traversal-early-stop',
       level: 'beginner',
-      type: 'trace',
+      type: 'output',
       question: 'How many times does the loop body run, and what does the program print?',
       snippet: {
         javascript: `const items = [3, 8, 5, 8, 1]

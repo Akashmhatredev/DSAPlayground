@@ -287,7 +287,8 @@ console.log(till.join(' '))
       id: 'greedy-intro-change',
       level: 'beginner',
       type: 'coding',
-      question: 'Given coin values in any order and an amount, return the coins that largest coin first hands out, as a list, largest first. Return null if the rule gets stuck before the amount is paid.',
+      question:
+        'Given coin values in any order and an amount, return the coins that largest coin first hands out, as a list, largest first. Return null if the rule gets stuck before the amount is paid. Write it as `largestFirst(coins, amount)`.',
       expects: 'Sort a copy largest first, then push each coin while it fits, subtracting it. Return null if anything is left, otherwise the list. O(k log k + A) time for k values and amount A.',
       approach: 'Sort first, so that the largest coin is tried first, then use a while loop inside a for loop.',
       steps: [
@@ -319,13 +320,32 @@ console.log(largestFirst([5, 10], 7))
       why: 'What is left only goes down, so once a coin stops fitting it never fits again: one pass over the sorted coins is enough.',
       complexity: { time: 'O(k log k + A) for k coin values and an amount A.', space: 'O(k + A): the sorted copy and the coins taken.' },
       alternatives: ['Math.floor(left / coin) takes every copy of a coin at once, which removes A from the time.'],
-      hints: ['Which coin should be tried first?'],
+      hints: ['Which coin should be tried first?', 'Sort a copy from largest to smallest, and keep taking a coin while it still fits in what is left.'],
+      run: {
+        kind: 'function',
+        functionName: 'largestFirst',
+        starter: {
+          javascript: `function largestFirst(coins, amount) {
+  // Return the coins handed out, largest first, or null if the rule gets stuck.
+  return []
+}
+`,
+        },
+        tests: [
+          { args: [[5, 1, 10], 17], returns: [10, 5, 1, 1] },
+          { args: [[5, 10], 7], returns: null },
+          { args: [[1, 2, 5], 0], returns: [] },
+          { args: [[25, 10, 5, 1], 30], returns: [25, 5] },
+          { args: [[3], 9], returns: [3, 3, 3] },
+          { args: [[4, 3], 6], returns: null },
+        ],
+      },
       followUps: ['Is the list it returns always the fewest coins?'],
     },
     {
       id: 'greedy-intro-trace',
       level: 'intermediate',
-      type: 'trace',
+      type: 'output',
       question: 'What does this print? Is it the fewest coins that can make 12?',
       snippet: {
         javascript: `const sorted = [10, 6, 1]

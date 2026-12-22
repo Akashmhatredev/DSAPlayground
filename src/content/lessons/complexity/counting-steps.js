@@ -288,7 +288,7 @@ console.log(steps)
     {
       id: 'counting-steps-every-second',
       level: 'beginner',
-      type: 'trace',
+      type: 'output',
       question: 'How many times does the line `steps = steps + 1` run, and what does the program print?',
       snippet: {
         javascript: `const n = 6
@@ -354,6 +354,23 @@ console.log(stepsToAddUp([3, 5, 2]))
       ],
       hints: ['Where must the counter go so that every number is counted?', 'What does the function return for an empty list?'],
       followUps: ['How many steps for a list twice as long?', 'What is the step count of reading `numbers.length`?'],
+      run: {
+        kind: 'function',
+        functionName: 'stepsToAddUp',
+        starter: {
+          javascript: `function stepsToAddUp(numbers) {
+  // Add up the numbers, and return how many times the loop body ran.
+  return 0
+}
+`,
+        },
+        tests: [
+          { args: [[3, 5, 2]], returns: 3 },
+          { args: [[]], returns: 0 },
+          { args: [[7]], returns: 1 },
+          { args: [[1, 1, 1, 1, 1]], returns: 5 },
+        ],
+      },
     },
   ],
 

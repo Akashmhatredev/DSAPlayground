@@ -2,7 +2,7 @@
 
 An interactive platform for learning data structures and algorithms from zero: plain-language explanations, everyday comparisons, animations that run the real algorithm one step at a time, a coding playground and interview practice.
 
-**Status:** under construction. The project is built in 15 reviewed steps (25 until the remaining ones were combined). So far there is the project foundation (step 1), the design system (step 2), the landing page, navigation and curriculum map (step 3), progress tracking with its dashboard (step 4), the lesson engine with the first six lessons, "Programming foundations" (step 5), the three-phase lesson (Learn, Experiment, Understand) with its visualizer engine and quiz engine (step 6), the second topic, "Time and space complexity", with six lessons, a step counter, a growth chart, a bounds explorer and a memory meter (step 7), "Arrays" and "Strings", with nine lessons, the array lab, grid and string views, and a live example on the landing page (step 8), "Searching" and "Sorting", with nine lessons, six sorts drawn as bars and counted as they run, and a side-by-side comparison of two sorts (step 9), and the coding playground, where every coding exercise runs against its tests, with "Recursion" and "Backtracking", nine lessons drawn as calls in progress, trees of calls and boards (step 10), and seven more topics with 23 lessons: "Linked lists", "Stacks and queues", "Hash maps and hash sets", "Two pointers", "Sliding window", "Prefix sums" and "Binary search patterns", with labs for the linked list, the stack, the queue and the hash table (step 11), and "Trees and binary trees", "Binary search trees", "Heaps and priority queues" and "Tries", 18 lessons with a tree builder and a heap lab (step 12), and "Graphs and graph traversal", "Topological sorting", "Shortest path algorithms", "Disjoint Set Union" and "Minimum spanning trees", 16 lessons with a graph lab (step 13), and "Greedy algorithms", "Bit manipulation", "Dynamic programming", "Monotonic stacks and queues", "Advanced string algorithms", "Advanced algorithm patterns" and "Competitive programming fundamentals", 35 lessons (step 14). Only "Interview problem-solving strategies" has no lessons yet. [IMPLEMENT.md](IMPLEMENT.md) tracks every step and its current state.
+**Status:** complete. The project was built in 15 reviewed steps (25 until the last ones were combined), and every one of them is in: the foundation, the design system, the landing page and curriculum map, progress tracking, the lesson engine, the three-phase lesson with its visualizer and quiz engines, the coding playground, and all 32 topics with 135 lessons, from what an algorithm is to segment trees, dynamic programming and contest habits. Step 15 added interview practice (451 questions, every one with hints and a model answer, and 128 coding questions that run against tests), timed mock interviews with a report, revision on a spaced schedule with weak topics picked out from the learner's own results, search, a glossary, moving progress to another device, and the release audit: an end-to-end suite in Chrome, axe on every route, a bundle budget and link previews. [IMPLEMENT.md](IMPLEMENT.md) records every step.
 
 ## Requirements
 
@@ -16,7 +16,7 @@ npm install
 npm run dev
 ```
 
-The dev server runs at <http://localhost:5190>. The curriculum map is at `/learn`, a lesson at `/learn/<lesson id>` (for example `/learn/loops`, then `/learn/loops/experiment` and `/learn/loops/understand`), the dashboard at `/dashboard`, and the design system is documented live at `/styleguide`.
+The dev server runs at <http://localhost:5190>. The curriculum map is at `/learn`, a lesson at `/learn/<lesson id>` (for example `/learn/loops`, then `/learn/loops/experiment` and `/learn/loops/understand`), the playground at `/playground`, interview practice at `/interview` (one question at `/interview/<question id>`, mock interviews at `/interview/mock`), revision at `/review`, search at `/search`, the glossary at `/glossary`, the dashboard at `/dashboard`, and the design system is documented live at `/styleguide`.
 
 ## Scripts
 
@@ -27,6 +27,9 @@ The dev server runs at <http://localhost:5190>. The curriculum map is at `/learn
 | `npm run preview` | Serves the production build on port 5191. |
 | `npm test` | Runs the unit tests once. |
 | `npm run test:watch` | Runs the unit tests in watch mode. |
+| `npm run test:e2e` | Builds the site, serves it on port 5191 and runs the end-to-end suite in Chrome (Playwright and axe). It uses the Chrome installed on the machine; without one, run `npx playwright install chromium` and set `PW_CHANNEL=` (empty). |
+| `npm run budget` | Checks the last build against the size budget below. |
+| `npm run social-preview` | Draws `public/social-preview.png`, the picture link previews show, again (its numbers come from the curriculum). |
 
 Both ports are fixed. If one is taken, the command fails instead of picking another port.
 
@@ -40,9 +43,14 @@ GSAP is free to use under its own licence, the [GSAP standard licence](https://g
 
 ```
 index.html             page shell
-public/                files served as they are (favicon)
+public/                files served as they are (favicon, the link-preview picture)
 plugins/
   exercise-index.js    lists every exercise for the playground, read from the lesson files at build time
+  content-index.js     lists every interview question, every taught word and every lesson summary, the same way
+scripts/
+  check-budget.mjs     checks the build against the size budget
+  social-preview.mjs   draws the link-preview picture
+playwright.config.js   the end-to-end suite: Chrome against the production build
 src/
   main.js              creates the app with Pinia and the router
   App.vue              app shell: skip link, header, main landmark, footer
@@ -53,6 +61,8 @@ src/
     validate.js        the rules every lesson must pass
     lessons.js         finds lessons and fetches one when it is opened
     lessons/           one folder per topic, one file per lesson: pure data
+    interview/
+      crossTopic.js    interview questions that draw on several topics: pure data
   router/
     routes.js          route table, with a title and description per page
     navigation.js      the one list the header, menu and footer are built from
@@ -91,6 +101,17 @@ src/
     LessonVisualizer.vue  puts those together for a lesson
   quiz/
     check.js           marks an answer and scores a quiz: pure functions
+  interview/
+    types.js           the six types of interview question, and how each is marked
+    bank.js            every question, its filters, and loading one whole
+    performance.js     the learner's ratings and the seven-step worksheet: shape and sums
+    mock.js            mock interviews: choosing questions, the clock, marking, the report
+    checks.js          checks a predicted output by running the code, and a chosen growth rate
+  revision/
+    schedule.js        the spaced revision schedule
+    weakness.js        weak topics from quizzes, exercises, interview ratings and mock interviews
+  search/
+    search.js          the search index and its ranking
   playground/
     javascript/        the runner core, the sandbox worker and its guard, the editor’s grammar
     runner.js          runs a job in a fresh worker, with a time limit
@@ -99,10 +120,14 @@ src/
     languages.js       the languages the playground runs: JavaScript
     problems.js        every runnable exercise, in teaching order
   stores/
-    progress.js        what the learner did: the only place activity is recorded
+    progress.js        what the learner did: lessons, exercises, quizzes, bookmarks
     playground.js      the learner’s code and own tests, kept on the device
+    interview.js       the learner's ratings of their interview answers, and their worksheets
+    mock.js            the mock interview under way, and the reports of past ones
+    revision.js        the revision queue and the weak topics
   services/
     storage.js         the one place the app touches the browser's storage
+    transfer.js        everything recorded, saved to a file and read back
   pages/               one component per route
     styleguide/        the sections of the styleguide page
   components/
@@ -117,6 +142,8 @@ src/
     home/              the live array example on the landing page
     quiz/              a quiz question of each kind, and the quiz itself
     dashboard/         the parts of the dashboard page
+    interview/         the model answer, hints, worksheet, answers and the mock interview screens
+    review/            the weak topics, shared by the dashboard and the revision page
   styles/
     tokens.css         every colour, size, spacing, border and shadow
     base.css           how plain HTML looks
@@ -127,6 +154,7 @@ src/
   utils/               pure helpers (tokens, contrast, code tokenizer, days,
                        streaks, progress figures, lesson text markings,
                        growth rates, chart scales, bounds)
+tests/e2e/             Playwright suites: every route, axe, small screens, journeys, links, storage switched off
 tests/unit/            Vitest suites
   content.test.js      runs every lesson's code and checks every lesson's rules
   visualizer-tracers.test.js  checks every visualizer against answers worked out directly
@@ -140,6 +168,12 @@ tests/unit/            Vitest suites
   graphs.test.js       graph visualizers checked against each other on random graphs, the graph views, the graph lab
   cases/               step 14's tracer test cases, one file per group, merged into visualizer-tracers.test.js
   step14-views.test.js the dynamic programming table, binary digits, pattern and interval views
+  cross-topic.test.js  the questions across topics: their format, their words and their code
+  interview-bank.test.js  the bank, its filters, loading a question, the interview store
+  mock.test.js         mock interviews with the clock in the test's hands: pauses, reloads, marking, the report
+  revision.test.js     the spaced schedule over many days, weak topics on histories built by hand
+  search.test.js, transfer.test.js  search ranking; a progress file round trip, and every bad file refused
+  interview-pages.test.js, step15-pages.test.js  the new pages, a whole mock interview, the error boundary
   fixtures/            a stand-in curriculum and a stand-in lesson for tests
 CONTENT_GUIDE.md       how to write a lesson
 IMPLEMENT.md           roadmap, issue descriptions and status for all 15 steps
@@ -247,13 +281,60 @@ Progress is kept in the browser, on the learner's own device. There is no accoun
 - **Storage goes through one service.** `src/services/storage.js` prefixes every key with `dsa:`, saves data with a version number, and never throws. Progress saved by an older version of the site is upgraded when it is read, not thrown away. Damaged data is reported and can be erased from the dashboard. When the browser refuses to store anything, the app keeps working for the session and the dashboard says that nothing is being saved.
 - **Tabs stay in step.** A change saved in one tab shows up in every other open tab.
 - **What counts as a streak day.** Finishing a lesson, solving an exercise or taking a quiz. Opening a page does not count. A streak is still alive the day after the last active day.
-- **What counts as a weak topic.** One whose latest quiz scores average below 70%.
+- **What counts as a weak topic.** See "Revision and weak topics" below: since step 15 every kind of result counts, not only quizzes.
+
+## Interview practice
+
+- **One bank of every question.** `/interview` lists every interview question in the lessons, 435, and 16 that draw on several topics, filtered by topic, level and type (concept, coding, predict the output, debugging, scenario, complexity analysis). The filters are in the address, so a filtered list can be bookmarked and shared. The list comes from an index built from the lesson files (`plugins/content-index.js`); a question's full answer is fetched with its lesson when it is opened.
+- **Every topic, every level.** Each of the 32 topics has questions at beginner, intermediate and advanced level; a test checks it.
+- **Deliberate reveals.** A question's page gives the hints one at a time, then the model answer part by part, in the order an interviewer would want to hear it: what they are looking for, how to approach it, the solution step by step, why it works, the time and the space it costs, other approaches and follow-up questions. Only the next part can be opened.
+- **Answers that can be checked are checked for real.** A coding question opens in the playground's editor with its own tests (each coding question's model answer passes them and its starter fails one, which the content tests run). A predicted output is checked by running the code in the sandbox. A complexity question that names its answer checks the growth rates chosen.
+- **The seven-step worksheet.** Every question has a box for each step of the method its lesson teaches, kept on the device.
+- **The learner's own rating.** After comparing with the model answer, the learner rates their answer solid, shaky or missed (`dsa:interview`). The dashboard sums the ratings topic by topic.
+
+## Mock interviews
+
+- **Against the clock.** `/interview/mock` sets up an interview from ready-made ones or from chosen topics, level, number of questions and time. Questions are chosen at random from those that match, never twice, mixing types; if fewer match than were asked for, the learner is told.
+- **A clock that cannot drift.** Time left is worked out from when the session began and how long it was paused, never from a timer that counts, so a tab in the background or a reload cannot make it wrong. The session is saved after every change and survives a reload; a session left running ends at its limit, and only time up to the limit counts. It can be paused.
+- **Marked when it ends.** Coding answers by the share of the question's tests their last run passed; predicted outputs by running the code; complexity answers against the growth rates the question names; everything else by the learner, against the model answers, as solid (1), shaky (½) or missed (0).
+- **A report from the session alone.** Score, time on each question, results by topic and by type, the model answers and the lessons to go back to. Past reports are kept (`dsa:mock`, the latest 40), with a chart of the scores once there are two.
+
+## Revision and weak topics
+
+- **Spaced revision.** A lesson joins the queue at `/review` when its quiz is first taken, and is due the next day. A review is three of its quiz questions, the same three if the page is reloaded. All right moves it a box on, and the gaps grow: 1, 2, 4, 7, 15 and 30 days. Anything wrong sends it back to the first box. Days are calendar days on the learner's device (`dsa:revision`).
+- **Weak topics, with the reasons.** A topic's score is the average of every result about it: latest quiz scores, exercises tried (1 solved, 0 not yet), interview ratings and the last ten mock interviews. It is listed when that is below 70% over at least two results, and the reasons are shown in words ("Interview questions: you missed 2 and were shaky on 1 of the 4 questions you rated").
+- **On the dashboard.** What is due today, the weak topics, and interview practice topic by topic.
+
+## Search, the glossary and moving progress
+
+- **Search** (`/search`) looks through every lesson, every taught word and every interview question; every word of the query must match the start of a word. The query is in the address.
+- **The glossary** (`/glossary`) lists every word the lessons teach, A to Z, with its meaning and the lesson that teaches it.
+- **Moving progress.** The dashboard saves everything recorded (progress, ratings, worksheets, mock interviews, reviews and the code written in the playground) to a file, and loads one. Loading shows what the file holds and asks first; a file that is damaged, from a newer version or not this site's is refused and nothing changes. Older files are upgraded the way saved data is.
+
+## Reliability and accessibility
+
+- **A failure stays in its box.** Every visualizer and every code editor sits in an error boundary (`src/components/ui/ErrorBoundary.vue`): if one throws, it says so, offers to try again, and the rest of the page goes on working.
+- **Storage switched off.** Every page works without storage and says that nothing is being saved; the end-to-end suite checks it.
+- **Checked in a real browser.** `npm run test:e2e` opens every route directly and through the navigation with no console error, warning or failed request; runs axe (WCAG 2.1 A and AA) on every route and on the states a learner meets (a lesson in each phase, a whole answer open, a mock interview running and in review, the dashboard with activity); checks that no page scrolls sideways at 320 and 1280 pixels; follows a learner from a lesson through its quiz, an exercise and an interview question to the dashboard, and through a mock interview with a reload; and checks every link in the content.
+
+## Performance budget
+
+Gzip sizes, as a browser downloads them, checked by `npm run budget` after a build:
+
+| What | Budget | At release |
+| --- | --- | --- |
+| First load, JavaScript (every page needs it) | 60 kB | 45.6 kB |
+| First load, CSS | 10 kB | 5.1 kB |
+| Any one chunk fetched later | 100 kB | 84.4 kB (the code editor's grammar tables) |
+| Any one lesson | 16 kB | 10.9 kB |
+
+Pages, lessons, illustrations, visualizers, the editor, the sandbox and GSAP are each fetched only when they are needed.
 
 ## Architecture in brief
 
 - **Routing.** `src/router/routes.js` is the route table; pages are loaded on demand. `createAppRouter()` in `src/router/index.js` takes the history as a parameter, so the app runs on the browser's address bar and the tests run on an in-memory history. The router sets the tab title and the page description after each navigation.
 - **App shell.** `src/App.vue` provides the skip link, the header, the `<main>` landmark and the footer. After an in-app navigation it moves keyboard focus to `<main>`, so keyboard and screen-reader users start at the top of the new page.
-- **State.** Pinia holds the progress store and the playground store. Further stores arrive with the features that need them.
+- **State.** Pinia holds five stores: progress, the playground, interview ratings, mock interviews and revision. Each saves through the storage service under its own versioned key, cleans what it reads, and can be emptied or replaced from a file.
 - **Imports.** `@` is an alias for `src`.
 
 The rules that later steps follow (curriculum content as pure data, visualizers as players of recorded algorithm steps, sandboxed code execution, progress built only from real activity) are set out in [IMPLEMENT.md](IMPLEMENT.md).
@@ -264,4 +345,6 @@ One GitHub issue, one feature branch, one implementation, one review. Every bran
 
 ## Deployment
 
-The app is a static single-page application. `vercel.json` rewrites every path to `index.html` so deep links work with history-mode routing, and gives the playground’s sandbox worker a content security policy that allows no network at all.
+The app is a static single-page application, ready for Vercel. `vercel.json` rewrites every path to `index.html` so deep links work with history-mode routing, gives the playground’s sandbox worker a content security policy that allows no network at all, caches the built assets for a year (their names change with their content), and sends `X-Content-Type-Options`, `Referrer-Policy` and `Permissions-Policy` with every page.
+
+Link previews use `public/social-preview.png`. Previews need an absolute address for the picture: set `VITE_SITE_URL` to the site's address (for example `https://dsa-playground.vercel.app`) in the build environment, and the build writes the absolute address, the canonical link and `og:url` into the page. Without it the page still works, with a relative picture address that some previews cannot follow.

@@ -340,12 +340,31 @@ console.log(subsetsOfSize(['a', 'b', 'c', 'd'], 3).join(' '))
       complexity: { time: 'O(n × 2ⁿ).', space: 'O(n) besides the answer.' },
       alternatives: ['Backtracking that stops taking items once it has k, which skips most of the subsets that are too big.'],
       hints: ['How do you know how many items a mask takes?', 'Count the set bits while you build the text.'],
+      run: {
+        kind: 'function',
+        functionName: 'subsetsOfSize',
+        starter: {
+          javascript: `function subsetsOfSize(items, k) {
+  // Return each subset of exactly k items as one text, in the order of the masks.
+  return []
+}
+`,
+        },
+        tests: [
+          { args: [['a', 'b', 'c'], 2], returns: ['ab', 'ac', 'bc'] },
+          { args: [['a', 'b', 'c', 'd'], 3], returns: ['abc', 'abd', 'acd', 'bcd'] },
+          { args: [['a', 'b'], 0], returns: [''] },
+          { args: [['x'], 1], returns: ['x'] },
+          { args: [['a', 'b'], 3], returns: [] },
+          { args: [['a', 'b', 'c'], 1], returns: ['a', 'b', 'c'] },
+        ],
+      },
       followUps: ['How many subsets of size k are there?', 'Could you skip masks with the wrong number of set bits without testing them?'],
     },
     {
       id: 'bitmasks-for-subsets-decode',
       level: 'beginner',
-      type: 'trace',
+      type: 'output',
       question: 'What does this program print?',
       snippet: {
         javascript: `const items = ['w', 'x', 'y', 'z']
@@ -371,6 +390,45 @@ console.log(chosen.join(' '))
       alternatives: [],
       hints: ['What is 11 in binary?', 'Which item goes with the rightmost bit?'],
       followUps: ['Which mask would take only x and y?', 'What would mask 15 print?'],
+    },
+    {
+      id: 'bitmasks-for-subsets-all-totals',
+      level: 'advanced',
+      type: 'complexity',
+      question:
+        'This works out the total of every subset of n numbers, keeping the total of the subset with mask m at index m. How do its time and its memory grow with n, and how does that compare with adding up each mask’s numbers from scratch?',
+      snippet: {
+        javascript: `function allTotals(numbers) {
+  const totals = [0]
+  for (const number of numbers) {
+    const size = totals.length
+    for (let mask = 0; mask < size; mask++) {
+      totals.push(totals[mask] + number)
+    }
+  }
+  return totals
+}
+
+console.log(allTotals([3, 5, 10]).join(' '))
+`,
+      },
+      expects:
+        'Exponential time and exponential memory, O(2ⁿ) for both. Each number doubles the list, 1, 2, 4, …, 2ⁿ totals, and each new total costs one addition, so the work is 1 + 2 + … + 2ⁿ⁻¹ = 2ⁿ − 1 additions. The list keeps all 2ⁿ totals. Adding up each mask’s numbers from scratch reads n bits for each of the 2ⁿ masks, O(n × 2ⁿ): building each total from one already in the list saves the factor n.',
+      approach: 'Follow the length of the list as each number is handled, and count one addition for each new total.',
+      steps: [
+        'Before the first number the list holds one total, 0, for the empty subset.',
+        'Each number adds itself to every total so far and pushes the results, so the list doubles: 1, 2, 4, …, 2ⁿ totals.',
+        'Each new total is one addition, so the work is 1 + 2 + 4 + … + 2ⁿ⁻¹ = 2ⁿ − 1 additions: O(2ⁿ).',
+        'The list ends with 2ⁿ totals, so the memory is O(2ⁿ) as well.',
+        'The totals made for the number at position i land at indexes 2ⁱ to 2ⁱ⁺¹ − 1. Those are exactly the masks whose highest set bit is bit i, so the total of mask m sits at index m.',
+        'From scratch, each of the 2ⁿ masks needs its n bits read: O(n × 2ⁿ). Here each total reuses a smaller subset’s total, so the n goes.',
+      ],
+      why: 'Every subset is a smaller subset plus one more number, and the smaller subset’s total is already in the list. So each of the 2ⁿ totals costs one addition, but all 2ⁿ of them must be kept.',
+      complexity: { time: 'O(2ⁿ): 2ⁿ − 1 additions in all. Adding up each mask from scratch is O(n × 2ⁿ).', space: 'O(2ⁿ) for the list of totals.' },
+      answer: { time: 'exponential', space: 'exponential' },
+      alternatives: ['Loop over the masks and add up the numbers at the set bits of each one: O(n × 2ⁿ) time, but only O(1) extra memory if each total is used at once and not kept.'],
+      hints: ['How long is the list after the first number? After the second?', 'How many additions does one more number cost, when the list already holds k totals?', '1 + 2 + 4 + … + 2ⁿ⁻¹ = 2ⁿ − 1.'],
+      followUps: ['Why does the total of mask m end up at index m?', 'For n = 30, how many totals would the list hold, and is that practical?'],
     },
   ],
 

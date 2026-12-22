@@ -272,7 +272,7 @@ console.log(node.left === null && node.right === null)
     {
       id: 'binary-trees-trace',
       level: 'beginner',
-      type: 'trace',
+      type: 'output',
       question: 'What does this program print?',
       snippet: {
         javascript: `function sumLeaves(node) {
@@ -311,7 +311,8 @@ console.log(sumLeaves(root))
       id: 'binary-trees-mirror',
       level: 'intermediate',
       type: 'coding',
-      question: 'Write a function that mirrors a binary tree: it swaps the left child and the right child of every node.',
+      question:
+        'Write a function that mirrors a binary tree: it swaps the left child and the right child of every node. Write it as `mirror(node)`; the tests give the tree as its values in level order, with `null` for an empty place, and read the answer back the same way.',
       expects: 'A recursive function that mirrors both subtrees and then swaps them. O(n) time, and a call stack as deep as the tree.',
       approach: 'The mirror of a tree is its root node with the mirror of its right subtree on the left and the mirror of its left subtree on the right.',
       steps: [
@@ -332,19 +333,113 @@ console.log(sumLeaves(root))
   return node
 }
 
-const root = {
-  value: 8,
-  left: { value: 3, left: null, right: null },
-  right: { value: 10, left: null, right: { value: 14, left: null, right: null } },
+// Helpers: build the tree from its values, and read it back.
+function makeTree(values) {
+  const nodes = []
+  for (const value of values) {
+    if (value === null) {
+      nodes.push(null)
+    } else {
+      nodes.push({ value: value, left: null, right: null })
+    }
+  }
+  for (let i = 0; i < nodes.length; i++) {
+    if (nodes[i] !== null && 2 * i + 1 < nodes.length) {
+      nodes[i].left = nodes[2 * i + 1]
+    }
+    if (nodes[i] !== null && 2 * i + 2 < nodes.length) {
+      nodes[i].right = nodes[2 * i + 2]
+    }
+  }
+  if (nodes.length === 0) {
+    return null
+  }
+  return nodes[0]
 }
-mirror(root)
-console.log(root.left.value + ' ' + root.left.left.value + ' ' + root.right.value)
+
+function toValues(node, i, values) {
+  if (node === null) {
+    return values
+  }
+  while (values.length <= i) {
+    values.push(null)
+  }
+  values[i] = node.value
+  toValues(node.left, 2 * i + 1, values)
+  toValues(node.right, 2 * i + 2, values)
+  return values
+}
+
+function mirrorOf(values) {
+  return toValues(mirror(makeTree(values)), 0, [])
+}
+
+console.log(mirrorOf([8, 3, 10, null, null, null, 14]))
 `,
       },
       why: 'Every node is visited once and has its two pointers swapped, so every left-right choice in the tree is turned round.',
       complexity: { time: 'O(n): one call for each node and each empty place.', space: 'O(n) in the worst case, for the call stack on a long thin tree.' },
       alternatives: ['Swap the two pointers first and then mirror both subtrees; the order does not matter here.'],
       hints: ['What is the mirror of an empty tree?', 'Each node only needs its own two pointers swapped.'],
+      run: {
+        kind: 'function',
+        functionName: 'mirrorOf',
+        starter: {
+          javascript: `function mirror(node) {
+  // Swap the left child and the right child of every node, and return node.
+  return node
+}
+
+// Helpers: do not change these.
+function makeTree(values) {
+  const nodes = []
+  for (const value of values) {
+    if (value === null) {
+      nodes.push(null)
+    } else {
+      nodes.push({ value: value, left: null, right: null })
+    }
+  }
+  for (let i = 0; i < nodes.length; i++) {
+    if (nodes[i] !== null && 2 * i + 1 < nodes.length) {
+      nodes[i].left = nodes[2 * i + 1]
+    }
+    if (nodes[i] !== null && 2 * i + 2 < nodes.length) {
+      nodes[i].right = nodes[2 * i + 2]
+    }
+  }
+  if (nodes.length === 0) {
+    return null
+  }
+  return nodes[0]
+}
+
+function toValues(node, i, values) {
+  if (node === null) {
+    return values
+  }
+  while (values.length <= i) {
+    values.push(null)
+  }
+  values[i] = node.value
+  toValues(node.left, 2 * i + 1, values)
+  toValues(node.right, 2 * i + 2, values)
+  return values
+}
+
+function mirrorOf(values) {
+  return toValues(mirror(makeTree(values)), 0, [])
+}
+`,
+        },
+        tests: [
+          { args: [[8, 3, 10, 1, 6, null, 14]], returns: [8, 10, 3, 14, null, 6, 1] },
+          { args: [[]], returns: [] },
+          { args: [[5]], returns: [5] },
+          { args: [[1, 2, null, 3]], returns: [1, null, 2, null, null, null, 3] },
+          { args: [[4, 2, 7, 1, 3, 6, 9]], returns: [4, 7, 2, 9, 6, 3, 1] },
+        ],
+      },
       followUps: ['How would you check whether a tree is the mirror of itself?', 'Can you do it without recursion?'],
     },
   ],

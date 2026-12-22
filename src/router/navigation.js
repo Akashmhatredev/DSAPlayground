@@ -12,7 +12,11 @@ export const navigation = Object.freeze([
   { route: 'home', label: 'Home', header: true, footer: true },
   { route: 'learn', label: 'Curriculum', header: true, footer: true },
   { route: 'playground', label: 'Playground', header: true, footer: true },
+  { route: 'interview', label: 'Interview', header: true, footer: true },
+  { route: 'review', label: 'Revision', header: true, footer: true },
   { route: 'dashboard', label: 'Dashboard', header: true, footer: true },
+  { route: 'search', label: 'Search', header: true, footer: true },
+  { route: 'glossary', label: 'Glossary', header: false, footer: true },
   { route: 'styleguide', label: 'Styleguide', header: false, footer: true },
 ])
 

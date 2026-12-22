@@ -88,17 +88,10 @@ export function termPattern(term) {
 // ---------------------------------------------------------------------------
 
 /**
- * Checks one lesson. `figures` and `visualizers` are the figure keys and the
- * visualizer ids that exist; leave either out to skip that check.
+ * The small checkers every part of the format is checked with. Each reports a
+ * problem under the path it is given, through `report(where, message)`.
  */
-export function validateLesson(lesson, { figures = null, visualizers = null } = {}) {
-  const problems = []
-  const report = (where, message) => problems.push(`${where}: ${message}`)
-
-  if (!isRecord(lesson)) return ['lesson: is not an object']
-
-  // --- small checkers, each reporting under the path it is given ----------
-
+function makeCheckers(report) {
   function text(value, where, { min = 1, sentence = false } = {}) {
     if (!isText(value)) return report(where, 'is missing or empty')
     const marking = inlineProblem(value)
@@ -124,6 +117,140 @@ export function validateLesson(lesson, { figures = null, visualizers = null } = 
     const problem = syntaxProblem(sample[DEFAULT_LANGUAGE])
     if (problem) report(where, `does not parse (${problem})`)
   }
+
+  function level(value, where) {
+    if (!LEVELS.includes(value)) report(where, `"${value}" is not a level`)
+  }
+
+  function cost(value, where) {
+    if (!isRecord(value)) return report(where, 'is missing')
+    text(value.time, `${where}.time`, { min: 5 })
+    text(value.space, `${where}.space`, { min: 5 })
+  }
+
+  function growthRate(value, where) {
+    if (!GROWTH_IDS.includes(value)) report(where, `must be one of the growth rates: ${GROWTH_IDS.join(', ')}`)
+  }
+
+  return { report, text, list, texts, code, level, cost, growthRate }
+}
+
+/**
+ * Something a learner writes and runs against tests: a program or function
+ * exercise, or the `run` of a coding interview question. Both have a kind, a
+ * starter and tests, in the same shape.
+ */
+function runnable(spec, where, { report, list, code }) {
+  code(spec.starter, `${where}.starter`)
+
+  if (spec.kind === 'program') {
+    const given = spec.given
+    if (!Array.isArray(given) || given.some((name) => !IDENTIFIER.test(name))) {
+      report(`${where}.given`, 'must list the names of the values that are set for the learner')
+    }
+    list(spec.tests, `${where}.tests`, {
+      min: 2,
+      each(test, path) {
+        const names = isRecord(test?.given) ? Object.keys(test.given).sort().join() : null
+        if (names === null || (Array.isArray(given) && names !== [...given].sort().join())) {
+          report(`${path}.given`, 'must set exactly the values named in `given`')
+        }
+        if (!Array.isArray(test?.prints) || test.prints.some((line) => typeof line !== 'string')) {
+          report(`${path}.prints`, 'must list the lines the program should print')
+        }
+      },
+    })
+  }
+
+  if (spec.kind === 'function') {
+    if (typeof spec.functionName !== 'string' || !IDENTIFIER.test(spec.functionName)) {
+      report(`${where}.functionName`, 'is not a name a function can have')
+    }
+    list(spec.tests, `${where}.tests`, {
+      min: 3,
+      each(test, path) {
+        if (!Array.isArray(test?.args)) report(`${path}.args`, 'must be the list of arguments to call with')
+        if (!isRecord(test) || !('returns' in test)) report(`${path}.returns`, 'is missing')
+      },
+    })
+  }
+}
+
+// What each type of interview question must have beyond the parts every
+// question has. A coding question runs against tests; a question about code
+// shows it; a question with a solution to weigh says what it costs and what
+// else could be done.
+const NEEDS_SNIPPET = new Set(['output', 'debugging'])
+const NEEDS_CODE = new Set(['coding', 'debugging'])
+const NEEDS_COST = new Set(['coding', 'debugging', 'scenario', 'complexity'])
+const NEEDS_ALTERNATIVES = new Set(['coding', 'debugging', 'scenario'])
+const RUN_KINDS = Object.freeze(['program', 'function'])
+
+/**
+ * Checks one interview question (its id is checked by the caller, which knows
+ * what it must start with). Used for the questions in lessons and for the
+ * questions that span several topics.
+ */
+function interviewQuestion(question, where, checks) {
+  const { report, text, texts, code, level, cost, growthRate } = checks
+
+  level(question.level, `${where}.level`)
+  const type = question.type
+  if (!INTERVIEW_TYPES.includes(type)) report(`${where}.type`, `"${type}" is not a type of question`)
+  text(question.question, `${where}.question`, { min: 15 })
+  text(question.expects, `${where}.expects`, { min: 40 })
+  text(question.approach, `${where}.approach`, { min: 40 })
+  texts(question.steps, `${where}.steps`, { min: 2 })
+  text(question.why, `${where}.why`, { min: 40 })
+  // Hints are given one at a time, from gentle to direct: one is not a ladder.
+  texts(question.hints, `${where}.hints`, { min: 2 })
+  texts(question.followUps, `${where}.followUps`)
+  if (!Array.isArray(question.alternatives)) report(`${where}.alternatives`, 'is missing (use an empty list when there are none)')
+  else texts(question.alternatives, `${where}.alternatives`, { min: NEEDS_ALTERNATIVES.has(type) ? 1 : 0 })
+
+  if (question.snippet !== undefined || NEEDS_SNIPPET.has(type)) code(question.snippet, `${where}.snippet`)
+  if (question.code !== undefined || NEEDS_CODE.has(type)) code(question.code, `${where}.code`)
+  if (question.complexity !== undefined || NEEDS_COST.has(type)) cost(question.complexity, `${where}.complexity`)
+
+  // A coding question is written and run against tests, like an exercise.
+  if (type === 'coding') {
+    const run = question.run
+    if (!isRecord(run)) report(`${where}.run`, 'is missing: a coding question needs a starter and tests')
+    else if (!RUN_KINDS.includes(run.kind)) report(`${where}.run.kind`, `must be ${RUN_KINDS.join(' or ')}`)
+    else runnable(run, `${where}.run`, checks)
+  } else if (question.run !== undefined) {
+    report(`${where}.run`, 'only a coding question is run against tests')
+  }
+
+  // A complexity question may name the growth rates of its answer, so that a
+  // mock interview can mark a choice among them.
+  if (question.answer !== undefined) {
+    const answer = question.answer
+    if (type !== 'complexity') report(`${where}.answer`, 'only a complexity question names its answer as growth rates')
+    else if (!isRecord(answer)) report(`${where}.answer`, 'must name the growth rate of the time, the space, or both')
+    else {
+      for (const key of Object.keys(answer)) if (!['time', 'space'].includes(key)) report(`${where}.answer.${key}`, 'is not time or space')
+      if (answer.time === undefined && answer.space === undefined) report(`${where}.answer`, 'must name the growth rate of the time, the space, or both')
+      if (answer.time !== undefined) growthRate(answer.time, `${where}.answer.time`)
+      if (answer.space !== undefined) growthRate(answer.space, `${where}.answer.space`)
+    }
+  }
+}
+
+/**
+ * Checks one lesson. `figures` and `visualizers` are the figure keys and the
+ * visualizer ids that exist; leave either out to skip that check.
+ */
+export function validateLesson(lesson, { figures = null, visualizers = null } = {}) {
+  const problems = []
+  const report = (where, message) => problems.push(`${where}: ${message}`)
+
+  if (!isRecord(lesson)) return ['lesson: is not an object']
+
+  // --- small checkers, each reporting under the path it is given ----------
+
+  const checks = makeCheckers(report)
+  const { text, list, texts, code, level, cost, growthRate } = checks
 
   function block(value, where) {
     if (typeof value === 'string') return text(value, where, { min: 10 })
@@ -178,19 +305,9 @@ export function validateLesson(lesson, { figures = null, visualizers = null } = 
     text(value.caption, `${where}.caption`, { min: 20 })
   }
 
-  function level(value, where) {
-    if (!LEVELS.includes(value)) report(where, `"${value}" is not a level`)
-  }
-
   function ownId(value, where) {
     if (typeof value !== 'string' || !ID.test(value)) return report(where, 'is not an id (lowercase words joined by hyphens)')
     if (isText(lesson.id) && !value.startsWith(`${lesson.id}-`)) report(where, `must start with "${lesson.id}-"`)
-  }
-
-  function cost(value, where) {
-    if (!isRecord(value)) return report(where, 'is missing')
-    text(value.time, `${where}.time`, { min: 5 })
-    text(value.space, `${where}.space`, { min: 5 })
   }
 
   function printed(value, where) {
@@ -204,10 +321,6 @@ export function validateLesson(lesson, { figures = null, visualizers = null } = 
   function visualizer(value, where) {
     if (!isText(value)) return report(where, 'is missing')
     if (visualizers && !visualizers.includes(value)) report(where, `there is no visualizer called "${value}"`)
-  }
-
-  function growthRate(value, where) {
-    if (!GROWTH_IDS.includes(value)) report(where, `must be one of the growth rates: ${GROWTH_IDS.join(', ')}`)
   }
 
   // --- the parts, in the order of schema.js -------------------------------
@@ -338,23 +451,7 @@ export function validateLesson(lesson, { figures = null, visualizers = null } = 
     each(question, where) {
       if (!isRecord(question)) return report(where, 'is not a question')
       ownId(question.id, `${where}.id`)
-      level(question.level, `${where}.level`)
-      if (!INTERVIEW_TYPES.includes(question.type)) report(`${where}.type`, `"${question.type}" is not a type of question`)
-      text(question.question, `${where}.question`, { min: 15 })
-      text(question.expects, `${where}.expects`, { min: 40 })
-      text(question.approach, `${where}.approach`, { min: 40 })
-      texts(question.steps, `${where}.steps`, { min: 2 })
-      text(question.why, `${where}.why`, { min: 40 })
-      texts(question.hints, `${where}.hints`)
-      texts(question.followUps, `${where}.followUps`)
-      if (!Array.isArray(question.alternatives)) report(`${where}.alternatives`, 'is missing (use an empty list when there are none)')
-      else texts(question.alternatives, `${where}.alternatives`, { min: 0 })
-
-      const needsSnippet = ['trace', 'debugging'].includes(question.type)
-      const needsCode = ['coding', 'debugging'].includes(question.type)
-      if (question.snippet !== undefined || needsSnippet) code(question.snippet, `${where}.snippet`)
-      if (question.code !== undefined || needsCode) code(question.code, `${where}.code`)
-      if (question.complexity !== undefined || question.type === 'coding') cost(question.complexity, `${where}.complexity`)
+      interviewQuestion(question, where, checks)
     },
   })
 
@@ -391,39 +488,7 @@ export function validateLesson(lesson, { figures = null, visualizers = null } = 
       })
 
       if (kind === 'steps') return
-      code(exercise.starter, `${where}.starter`)
-
-      if (kind === 'program') {
-        const given = exercise.given
-        if (!Array.isArray(given) || given.some((name) => !IDENTIFIER.test(name))) {
-          report(`${where}.given`, 'must list the names of the values that are set for the learner')
-        }
-        list(exercise.tests, `${where}.tests`, {
-          min: 2,
-          each(test, path) {
-            const names = isRecord(test?.given) ? Object.keys(test.given).sort().join() : null
-            if (names === null || (Array.isArray(given) && names !== [...given].sort().join())) {
-              report(`${path}.given`, 'must set exactly the values named in `given`')
-            }
-            if (!Array.isArray(test?.prints) || test.prints.some((line) => typeof line !== 'string')) {
-              report(`${path}.prints`, 'must list the lines the program should print')
-            }
-          },
-        })
-      }
-
-      if (kind === 'function') {
-        if (typeof exercise.functionName !== 'string' || !IDENTIFIER.test(exercise.functionName)) {
-          report(`${where}.functionName`, 'is not a name a function can have')
-        }
-        list(exercise.tests, `${where}.tests`, {
-          min: 3,
-          each(test, path) {
-            if (!Array.isArray(test?.args)) report(`${path}.args`, 'must be the list of arguments to call with')
-            if (!isRecord(test) || !('returns' in test)) report(`${path}.returns`, 'is missing')
-          },
-        })
-      }
+      runnable(exercise, where, checks)
     },
   })
 
@@ -622,11 +687,14 @@ export function validateCurriculum({ modules, lessons }) {
 
   // A growth rate is named with its notation, so a lesson may name one only
   // once the notation has been taught.
-  const namesGrowth = (lesson) => lesson.complexity?.time?.growth !== undefined || lesson.complexity?.space?.growth !== undefined
+  const namesGrowth = (lesson) =>
+    lesson.complexity?.time?.growth !== undefined ||
+    lesson.complexity?.space?.growth !== undefined ||
+    asList(lesson.interview).some((question) => question?.answer !== undefined)
   const notationAt = ordered.findIndex((lesson) => (lesson.terms ?? []).some((entry) => NOTATION_TERM.test(String(entry?.term ?? ''))))
   ordered.forEach((lesson, position) => {
     if (namesGrowth(lesson) && (notationAt === -1 || position < notationAt)) {
-      report(lesson.id, 'names a growth rate in its complexity, but no lesson up to this one teaches "Big O"')
+      report(lesson.id, 'names a growth rate (in its complexity or an interview answer), but no lesson up to this one teaches "Big O"')
     }
   })
 
@@ -656,6 +724,88 @@ export function validateCurriculum({ modules, lessons }) {
           report(lesson.id, `uses "${entry.term}" before "${later.id}" teaches it: "...${excerpt}..."`)
         }
       }
+    }
+  })
+
+  return problems
+}
+
+/** Ids of questions that span several topics start with this, which no lesson id does. */
+export const CROSS_TOPIC_PREFIX = 'cross-'
+
+/**
+ * Checks the interview questions that span several topics
+ * (src/content/interview/crossTopic.js), against the curriculum.
+ *
+ *   questions  the list of questions
+ *   modules    the curriculum's modules
+ *   lessons    every lesson file found, as for validateCurriculum
+ *
+ * Each question is complete for its type, as a lesson's questions are; names
+ * two or more topics that have lessons, in teaching order; has an id that
+ * starts with "cross-" and is used nowhere else; and uses no word before the
+ * lesson that teaches it. A question may use every word taught up to the last
+ * lesson of the latest topic it names, and no word taught after that.
+ */
+export function validateCrossTopic(questions, { modules, lessons }) {
+  const problems = []
+  const report = (where, message) => problems.push(`${where}: ${message}`)
+  const checks = makeCheckers(report)
+  if (!Array.isArray(questions)) return ['questions: is not a list']
+
+  const files = new Map(lessons.map((file) => [file.id, file.lesson]))
+  const ordered = modules.flatMap((module) => module.lessons.map((entry) => files.get(entry.id))).filter(isRecord)
+  const position = new Map(ordered.map((lesson, index) => [lesson.id, index]))
+  const lastLessonOf = new Map(
+    modules.filter((module) => module.lessons.length > 0).map((module) => [module.id, position.get(module.lessons.at(-1).id)]),
+  )
+  const moduleOrder = modules.map((module) => module.id)
+
+  const taken = new Set(ordered.flatMap((lesson) => [lesson.interview, lesson.exercises, lesson.quiz].flatMap((items) => (Array.isArray(items) ? items.map((item) => item?.id) : []))))
+  const taughtIn = new Map()
+  for (const lesson of ordered) {
+    for (const entry of lesson.terms ?? []) {
+      const term = String(entry?.term ?? '').toLowerCase()
+      if (term && !taughtIn.has(term)) taughtIn.set(term, { lesson: lesson.id, term: entry.term })
+    }
+  }
+
+  questions.forEach((question, index) => {
+    const where = `cross-topic[${index}]${isRecord(question) && isText(question.id) ? ` (${question.id})` : ''}`
+    if (!isRecord(question)) return report(where, 'is not a question')
+
+    if (typeof question.id !== 'string' || !ID.test(question.id) || !question.id.startsWith(CROSS_TOPIC_PREFIX)) {
+      report(`${where}.id`, `must be an id that starts with "${CROSS_TOPIC_PREFIX}"`)
+    } else if (taken.has(question.id)) {
+      report(`${where}.id`, 'is already used')
+    } else {
+      taken.add(question.id)
+    }
+
+    const topics = question.topics
+    if (!Array.isArray(topics) || topics.length < 2) return report(`${where}.topics`, 'must name at least two topics')
+    for (const topic of topics) {
+      if (!lastLessonOf.has(topic)) report(`${where}.topics`, `"${topic}" is not a topic with lessons`)
+    }
+    if (new Set(topics).size !== topics.length) report(`${where}.topics`, 'names a topic twice')
+    const inOrder = [...topics].sort((a, b) => moduleOrder.indexOf(a) - moduleOrder.indexOf(b))
+    if (inOrder.join() !== topics.join()) report(`${where}.topics`, 'must be in teaching order')
+
+    interviewQuestion(question, where, checks)
+
+    // Words: everything taught after the latest topic's last lesson is still to come.
+    const reach = Math.max(...topics.map((topic) => lastLessonOf.get(topic) ?? -1))
+    if (reach < 0) return
+    const words = proseOf(question).map(plainText)
+    for (const { lesson, term } of taughtIn.values()) {
+      if (position.get(lesson) <= reach) continue
+      const pattern = termPattern(term)
+      const found = words.find((line) => pattern.test(line))
+      if (found) report(where, `uses "${term}", which "${lesson}" teaches after its topics`)
+    }
+    if (question.answer !== undefined) {
+      const notation = ordered.findIndex((lesson) => (lesson.terms ?? []).some((entry) => NOTATION_TERM.test(String(entry?.term ?? ''))))
+      if (notation === -1 || notation > reach) report(`${where}.answer`, 'names a growth rate before "Big O" is taught')
     }
   })
 

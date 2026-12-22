@@ -275,7 +275,7 @@ console.log(heap.join(' '))
     {
       id: 'building-a-heap-steps',
       level: 'beginner',
-      type: 'steps',
+      type: 'concept',
       question: 'Describe, step by step, how to turn an array into a max-heap where it is.',
       expects: 'Find the last position with children, Math.floor(n / 2) − 1. From there down to 0, sift down each position: swap it with its larger child while that child is larger. The array is then a max-heap.',
       approach: 'Say where to start, which way to go, and what each step does.',
@@ -294,7 +294,7 @@ console.log(heap.join(' '))
       id: 'building-a-heap-merge',
       level: 'intermediate',
       type: 'coding',
-      question: 'Given two min-heaps as arrays, return one min-heap holding all their values.',
+      question: 'Given two min-heaps as arrays, return one min-heap holding all their values. Write it as `mergeHeaps(a, b)`; any correct min-heap of all the values passes the tests.',
       expects: 'Join the arrays, then heapify the result: O(n + m). Inserting the values of one into the other also works but costs O(m log(n + m)).',
       approach: 'The joined array is a complete tree in no particular order. What turns that into a heap?',
       steps: ['Join the two arrays into one.', 'Heapify it: sift down every parent from the last back to 0.', 'Return it.'],
@@ -325,13 +325,56 @@ function siftDown(heap, i) {
   }
 }
 
+// Helper: checks the answer, so that any correct min-heap passes.
+function checkMerge(a, b) {
+  const heap = mergeHeaps(a, b)
+  let isHeap = true
+  for (let i = 1; i < heap.length; i++) {
+    if (heap[Math.floor((i - 1) / 2)] > heap[i]) {
+      isHeap = false
+    }
+  }
+  return { isHeap: isHeap, values: heap.slice().sort((x, y) => x - y) }
+}
+
 console.log(mergeHeaps([1, 4, 6], [2, 3, 5, 9]).join(' '))
 `,
       },
       why: 'Heapify does not need its input to be in any order, so two heaps joined end to end are as good as any array.',
       complexity: { time: 'O(n + m).', space: 'O(n + m) for the joined array.' },
       alternatives: ['Insert each value of the smaller heap into the larger one.'],
-      hints: ['Does heapify care what order the values start in?'],
+      hints: ['Does heapify care what order the values start in?', 'Join the two arrays, then sift down every position that has children, from the last one back to 0.'],
+      run: {
+        kind: 'function',
+        functionName: 'checkMerge',
+        starter: {
+          javascript: `function mergeHeaps(a, b) {
+  // Return one min-heap, as an array, holding every value of a and of b.
+  return a.concat(b)
+}
+
+// Helper: do not change this.
+function checkMerge(a, b) {
+  const heap = mergeHeaps(a, b)
+  let isHeap = true
+  for (let i = 1; i < heap.length; i++) {
+    if (heap[Math.floor((i - 1) / 2)] > heap[i]) {
+      isHeap = false
+    }
+  }
+  return { isHeap: isHeap, values: heap.slice().sort((x, y) => x - y) }
+}
+`,
+        },
+        tests: [
+          { args: [[1, 4, 6], [2, 3, 5, 9]], returns: { isHeap: true, values: [1, 2, 3, 4, 5, 6, 9] } },
+          { args: [[], [3, 5]], returns: { isHeap: true, values: [3, 5] } },
+          { args: [[], []], returns: { isHeap: true, values: [] } },
+          { args: [[7], [1]], returns: { isHeap: true, values: [1, 7] } },
+          { args: [[2, 2], [2]], returns: { isHeap: true, values: [2, 2, 2] } },
+          { args: [[5, 8, 6], [1, 9, 2]], returns: { isHeap: true, values: [1, 2, 5, 6, 8, 9] } },
+        ],
+      },
       followUps: ['When would inserting be the better choice?'],
     },
   ],

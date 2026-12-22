@@ -256,7 +256,7 @@ console.log(words.join(', '))
     {
       id: 'building-strings-join-trace',
       level: 'beginner',
-      type: 'trace',
+      type: 'output',
       question: 'What does this code print?',
       snippet: {
         javascript: `const parts = ['a', 'b', 'c']
@@ -304,6 +304,78 @@ console.log(toLine([4, 9, 2]))
       alternatives: ['A loop that pushes a comma before every element except the first, then joins the pieces with the empty string.'],
       hints: ['Which method puts something between elements?', 'What should an empty array give?'],
       followUps: ['How would you put a space after each comma?', 'How would you join the lines of a two-dimensional array?'],
+      run: {
+        kind: 'function',
+        functionName: 'toLine',
+        starter: {
+          javascript: `function toLine(numbers) {
+  // Return the numbers as one string, with a comma between each.
+  return ''
+}
+`,
+        },
+        tests: [
+          { args: [[4, 9, 2]], returns: '4,9,2' },
+          { args: [[]], returns: '' },
+          { args: [[7]], returns: '7' },
+          { args: [[-1, 0, 10]], returns: '-1,0,10' },
+        ],
+      },
+    },
+    {
+      id: 'building-strings-remove-spaces',
+      level: 'advanced',
+      type: 'complexity',
+      question:
+        'This function removes the spaces from a string of n characters. How does the time it takes grow with n in the worst case, and how much memory does it need? How would you make it faster?',
+      snippet: {
+        javascript: `function removeSpaces(text) {
+  let result = text
+  let i = 0
+
+  while (i < result.length) {
+    if (result[i] === ' ') {
+      result = result.slice(0, i) + result.slice(i + 1)
+    } else {
+      i = i + 1
+    }
+  }
+
+  return result
+}
+
+console.log(removeSpaces('a b c'))
+`,
+      },
+      expects:
+        'O(n²) time in the worst case, when many of the characters are spaces, and O(n) memory. Each removal builds a whole new string, copying everything except one character, so removing about n spaces copies about n characters each time. The fix is to collect the characters that are not spaces and join them once: O(n).',
+      approach:
+        'Look for hidden copying. Ask what each removal really costs, then which input makes the most removals.',
+      steps: [
+        'Strings are immutable, so `result.slice(0, i) + result.slice(i + 1)` cannot cut a character out. It builds a new string from everything else.',
+        'That copies the whole rest of the string: up to n characters for one removal.',
+        'The worst case is a string where most characters are spaces. With about n removals of up to n characters each, the copying adds up to about n²: O(n²).',
+        'Memory: at the fullest moment, the current `result`, its two slices and the new string made from them are all held at once. That is a few times n characters: O(n).',
+        'The faster way: visit each character once, push those that are not spaces onto an array, and join it once at the end. Every character is copied at most twice: O(n) time.',
+      ],
+      why: 'A removal looks like one small step, but on an immutable string it is a copy of nearly everything. Doing it inside a loop over the string makes a nested loop that no line of the code shows.',
+      complexity: {
+        time: 'O(n²) in the worst case, when most characters are spaces; O(n) when there are none.',
+        space: 'O(n): the strings made along the way, a few times n characters at the fullest moment.',
+      },
+      answer: { time: 'quadratic', space: 'linear' },
+      alternatives: [
+        '`text.split(\' \').join(\'\')` removes every space in O(n), by the same idea: cut into pieces, then join once.',
+      ],
+      hints: [
+        'What does the line with `slice` really do to make the new string?',
+        'How many characters does one removal copy, and how many removals can there be?',
+        'Try a string of n spaces: count the characters copied by each removal and add them up.',
+      ],
+      followUps: [
+        'What is the best case, and why?',
+        'Some engines can delay copying when strings are joined with +. Does that let you rely on this code being fast?',
+      ],
     },
   ],
 

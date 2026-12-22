@@ -237,7 +237,7 @@ console.log(largest)
     {
       id: 'what-is-an-algorithm-smallest',
       level: 'beginner',
-      type: 'steps',
+      type: 'scenario',
       question: 'Describe, in plain steps, how to find the smallest number in a list.',
       expects:
         'Exact steps that look at every number once, keep hold of the smallest seen so far, and say what the answer is at the end. Strong answers also mention what should happen if the list is empty.',

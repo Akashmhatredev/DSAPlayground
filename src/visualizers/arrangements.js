@@ -10,7 +10,7 @@ export const ARRANGEMENTS = Object.freeze([
   { value: 'random', label: 'Random' },
   { value: 'sorted', label: 'Already sorted' },
   { value: 'reversed', label: 'Reversed' },
-  { value: 'nearly', label: 'Nearly sorted' },
+  { value: 'nearly', label: 'Almost in order' },
   { value: 'duplicates', label: 'Many duplicates' },
 ])
 

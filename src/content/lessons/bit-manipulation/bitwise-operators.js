@@ -326,7 +326,7 @@ console.log(Math.floor(big / 2))
     {
       id: 'bitwise-operators-negative',
       level: 'intermediate',
-      type: 'trace',
+      type: 'output',
       question: 'What does this program print, and why?',
       snippet: {
         javascript: `console.log(~5)
@@ -376,6 +376,25 @@ console.log(timesTen(12345))
       complexity: { time: 'O(1): two shifts and an addition.', space: 'O(1).' },
       alternatives: ['(n << 2) + n gives 5n, and shifting that left once gives 10n.'],
       hints: ['What is 10 in binary?', 'What does n << 3 multiply by?'],
+      run: {
+        kind: 'function',
+        functionName: 'timesTen',
+        starter: {
+          javascript: `function timesTen(n) {
+  // Return n × 10, using shifts and addition, not *.
+  return n
+}
+`,
+        },
+        tests: [
+          { args: [7], returns: 70 },
+          { args: [0], returns: 0 },
+          { args: [12345], returns: 123450 },
+          { args: [1], returns: 10 },
+          { args: [100000], returns: 1000000 },
+          { args: [3], returns: 30 },
+        ],
+      },
       followUps: ['What goes wrong when n is about 300 million?', 'How would you multiply by 7 the same way?'],
     },
   ],

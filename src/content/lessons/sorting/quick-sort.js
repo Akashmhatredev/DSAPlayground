@@ -273,7 +273,7 @@ console.log(items)
       id: 'quick-sort-partition',
       level: 'intermediate',
       type: 'coding',
-      question: 'Rearrange an array so that every number below a given limit comes before every other number, and return how many are below it.',
+      question: 'Rearrange an array so that every number below a given limit comes before every other number, and return how many are below it. Write it as `splitBelow(items, limit)`; the tests call it through `splitCheck`, which looks at both groups.',
       expects:
         'One partition pass: a boundary starting at 0; for each item below the limit, swap it to the boundary and move the boundary on. Return the boundary. O(n) time, O(1) space. The order within each group does not matter.',
       approach: 'This is the partition step of quick sort, with the limit playing the part of the pivot.',
@@ -297,6 +297,16 @@ console.log(items)
   return boundary
 }
 
+// The tests call this: it runs splitBelow on a copy and gives back the count
+// and both groups, each put in order, so any order within a group is accepted.
+function splitCheck(items, limit) {
+  const copy = items.slice()
+  const count = splitBelow(copy, limit)
+  const front = copy.slice(0, count).sort((a, b) => a - b)
+  const back = copy.slice(count).sort((a, b) => a - b)
+  return [count, front, back]
+}
+
 const marks = [72, 45, 88, 30, 64]
 console.log(splitBelow(marks, 50))
 console.log(marks)
@@ -307,11 +317,40 @@ console.log(marks)
       alternatives: ['Build two new arrays, one for each group, and join them: simpler to read, and stable, but O(n) extra memory.'],
       hints: ['Which step of quick sort does this?', 'What should the boundary mean at every moment?'],
       followUps: ['Can you split into three groups: below, equal and above?', 'Does this keep the order within each group?'],
+      run: {
+        kind: 'function',
+        functionName: 'splitCheck',
+        starter: {
+          javascript: `function splitBelow(items, limit) {
+  // Move every number below limit to the front, and return how many there are.
+  return 0
+}
+
+// The tests call this: it runs splitBelow on a copy and gives back the count
+// and both groups, each put in order, so any order within a group is accepted.
+function splitCheck(items, limit) {
+  const copy = items.slice()
+  const count = splitBelow(copy, limit)
+  const front = copy.slice(0, count).sort((a, b) => a - b)
+  const back = copy.slice(count).sort((a, b) => a - b)
+  return [count, front, back]
+}
+`,
+        },
+        tests: [
+          { args: [[72, 45, 88, 30, 64], 50], returns: [2, [30, 45], [64, 72, 88]] },
+          { args: [[], 5], returns: [0, [], []] },
+          { args: [[1, 2, 3], 10], returns: [3, [1, 2, 3], []] },
+          { args: [[7, 8], 5], returns: [0, [], [7, 8]] },
+          { args: [[5, 5, 4], 5], returns: [1, [4], [5, 5]] },
+          { args: [[9, 1, 8, 2], 5], returns: [2, [1, 2], [8, 9]] },
+        ],
+      },
     },
     {
       id: 'quick-sort-trace',
       level: 'beginner',
-      type: 'trace',
+      type: 'output',
       question: 'How many comparisons does this one partition make, and where does the pivot end up?',
       snippet: {
         javascript: `const items = [4, 8, 1, 9, 6]

@@ -278,7 +278,7 @@ console.log(sorted[0].join(' '))
     {
       id: 'kruskal-steps',
       level: 'beginner',
-      type: 'steps',
+      type: 'concept',
       question: 'Describe Kruskal’s algorithm and its running time.',
       expects: 'Sort the links by weight; start a union-find with every node apart; for each link, keep it and union if its ends have different tops, otherwise skip; stop at n − 1 links. O(m log m), dominated by the sort.',
       approach: 'Say what is sorted, what is checked for each link, and when it stops.',
@@ -335,9 +335,9 @@ function find(parent, x) {
 console.log(kruskal(['A', 'B', 'C', 'D', 'E'], [['A', 'B', 7], ['A', 'C', 2], ['B', 'C', 3], ['B', 'D', 1], ['C', 'D', 8], ['D', 'E', 4], ['C', 'E', 9]]))
 `,
       },
-      expects: 'The sort has no comparator, so it compares links as text ("A,B,7"), which sorts them by name. The links are taken in the order typed, and the tree is A-B 7, A-C 2, B-D 1 and C-E 9: 19. Sort with `(x, y) => x[2] - y[2]`.',
+      expects: 'The sort has no comparator, so it compares links as text ("A,B,7"), which puts them in order of their names, not their weights. C-E then comes before D-E, so the tree is A-B 7, A-C 2, B-D 1 and C-E 9: 19. Sort with `(x, y) => x[2] - y[2]`.',
       approach: 'Print the sorted links and check that the weights go up.',
-      steps: ['The union-find part is right: it skips links inside one group.', 'The order is wrong: `sort()` with no comparator compares text.', 'The village links happen to be typed in alphabetical order, so nothing moves.', 'Add the comparator on the weight.'],
+      steps: ['The union-find part is right: it skips links inside one group.', 'The order is wrong: `sort()` with no comparator compares text.', 'As text, the links come out in order of their names: A-B, A-C, B-C, B-D, C-D, C-E, D-E. The weights play no part, so C-E 9 is taken before D-E 4 can join E.', 'Add the comparator on the weight.'],
       code: {
         javascript: `function kruskal(nodes, links) {
   const sorted = links.slice().sort((x, y) => x[2] - y[2])
@@ -368,7 +368,14 @@ console.log(kruskal(['A', 'B', 'C', 'D', 'E'], [['A', 'B', 7], ['A', 'C', 2], ['
 `,
       },
       why: 'The cut property only covers the cheapest link across a split. Taken in any other order, the links kept are still a spanning tree, but not the cheapest.',
-      alternatives: [],
+      complexity: {
+        time: 'O(m log m) for the sort. These plain finds have no union by size, so one can climb up to n − 1 steps, and the loop can cost O(m × n) in the worst case.',
+        space: 'O(n + m): the sorted copy of the links and a parent for each node.',
+      },
+      alternatives: [
+        'Keep the comparator and add union by size and path compression, as the lesson does, so that the loop is as good as constant per link.',
+        'When the weights are small whole numbers, a counting sort on the weight puts the links in order without comparing them.',
+      ],
       hints: ['Is anything wrong with how cycles are found?', 'What does `sort()` compare when it is given no function?'],
       followUps: ['Would sorting numbers alone with `sort()` work?'],
     },

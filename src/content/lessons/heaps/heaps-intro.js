@@ -273,7 +273,8 @@ console.log(Math.min(heap.left.value, heap.right.value))
       id: 'heaps-intro-largest',
       level: 'intermediate',
       type: 'coding',
-      question: 'Given the root node of a min-heap made of nodes `{ value, left, right }`, write `largest(node)`, which returns the largest value. The heap has at least one value.',
+      question:
+        'Given the root node of a min-heap made of nodes `{ value, left, right }`, write `largest(node)`, which returns the largest value. The heap has at least one value. The tests give the heap as its values in level order.',
       expects: 'A recursive walk that returns the biggest value in a leaf node. It must reach every leaf node, so it is O(n): a heap gives no shortcut to its largest value.',
       approach: 'Decide what a leaf node returns, and what a node with children returns.',
       steps: [
@@ -297,18 +298,87 @@ console.log(Math.min(heap.left.value, heap.right.value))
   return best
 }
 
-function makeNode(value, left, right) {
-  return { value: value, left: left, right: right }
+// Helpers: build the heap's nodes from its values.
+function makeTree(values) {
+  const nodes = []
+  for (const value of values) {
+    if (value === null) {
+      nodes.push(null)
+    } else {
+      nodes.push({ value: value, left: null, right: null })
+    }
+  }
+  for (let i = 0; i < nodes.length; i++) {
+    if (nodes[i] !== null && 2 * i + 1 < nodes.length) {
+      nodes[i].left = nodes[2 * i + 1]
+    }
+    if (nodes[i] !== null && 2 * i + 2 < nodes.length) {
+      nodes[i].right = nodes[2 * i + 2]
+    }
+  }
+  if (nodes.length === 0) {
+    return null
+  }
+  return nodes[0]
 }
 
-const heap = makeNode(1, makeNode(3, makeNode(7, null, null), makeNode(5, null, null)), makeNode(9, null, null))
-console.log(largest(heap))
+function largestOf(values) {
+  return largest(makeTree(values))
+}
+
+console.log(largestOf([1, 3, 9, 7, 5]))
 `,
       },
       why: 'A value with children is never bigger than them, so the largest is at a leaf node, and the walk reaches them all.',
       complexity: { time: 'O(n): every node is visited.', space: 'O(h) frames on the call stack, for a heap of height h.' },
       alternatives: ['Keep the biggest value of every node: the same O(n), without using the rule.'],
-      hints: ['Can a value with children be the largest in a min-heap?'],
+      hints: ['Can a value with children be the largest in a min-heap?', 'So the largest value is at a leaf node. Visit every leaf node and keep the biggest.'],
+      run: {
+        kind: 'function',
+        functionName: 'largestOf',
+        starter: {
+          javascript: `function largest(node) {
+  // Return the largest value in the min-heap under node.
+  return node.value
+}
+
+// Helpers: do not change these.
+function makeTree(values) {
+  const nodes = []
+  for (const value of values) {
+    if (value === null) {
+      nodes.push(null)
+    } else {
+      nodes.push({ value: value, left: null, right: null })
+    }
+  }
+  for (let i = 0; i < nodes.length; i++) {
+    if (nodes[i] !== null && 2 * i + 1 < nodes.length) {
+      nodes[i].left = nodes[2 * i + 1]
+    }
+    if (nodes[i] !== null && 2 * i + 2 < nodes.length) {
+      nodes[i].right = nodes[2 * i + 2]
+    }
+  }
+  if (nodes.length === 0) {
+    return null
+  }
+  return nodes[0]
+}
+
+function largestOf(values) {
+  return largest(makeTree(values))
+}
+`,
+        },
+        tests: [
+          { args: [[1, 3, 9, 7, 5]], returns: 9 },
+          { args: [[4]], returns: 4 },
+          { args: [[1, 1, 1]], returns: 1 },
+          { args: [[2, 5, 3, 6, 8, 4]], returns: 8 },
+          { args: [[-5, -3, -4]], returns: -3 },
+        ],
+      },
       followUps: ['If you need both the smallest and the largest quickly, what would you keep?'],
     },
   ],

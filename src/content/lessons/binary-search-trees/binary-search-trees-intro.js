@@ -319,7 +319,8 @@ console.log(contains(tree, 10))
       id: 'binary-search-trees-intro-validate',
       level: 'intermediate',
       type: 'coding',
-      question: 'Write a function that says whether a binary tree is a valid binary search tree. Each node is an object `{ value, left, right }`.',
+      question:
+        'Write a function that says whether a binary tree is a valid binary search tree. Each node is an object `{ value, left, right }`. Write it as `isValid(root)`, with equal values counting as not valid; the tests give the tree as its values in level order, with `null` for an empty place.',
       expects: 'A recursive check that carries the allowed range down, refuses equal values, and runs in O(n) time.',
       approach: 'Ask which values a node may hold, given everything above it. That is a lower and an upper limit, and one of them changes at each step down.',
       steps: [
@@ -343,20 +344,95 @@ function isValid(root) {
   return isBST(root, -Infinity, Infinity)
 }
 
-const tree = { value: 5, left: { value: 2, left: null, right: null }, right: { value: 8, left: null, right: null } }
-console.log(isValid(tree))
+// Helpers: build the tree from its values.
+function makeTree(values) {
+  const nodes = []
+  for (const value of values) {
+    if (value === null) {
+      nodes.push(null)
+    } else {
+      nodes.push({ value: value, left: null, right: null })
+    }
+  }
+  for (let i = 0; i < nodes.length; i++) {
+    if (nodes[i] !== null && 2 * i + 1 < nodes.length) {
+      nodes[i].left = nodes[2 * i + 1]
+    }
+    if (nodes[i] !== null && 2 * i + 2 < nodes.length) {
+      nodes[i].right = nodes[2 * i + 2]
+    }
+  }
+  if (nodes.length === 0) {
+    return null
+  }
+  return nodes[0]
+}
+
+function isValidOf(values) {
+  return isValid(makeTree(values))
+}
+
+console.log(isValidOf([8, 3, 10, 1, 9]))
 `,
       },
       why: 'Each node above sent the search left, which sets an upper limit, or right, which sets a lower one. A node passes exactly when it is where a search would look for it.',
       complexity: { time: 'O(n): each node is checked once.', space: 'O(h) waiting calls for height h: up to O(n) for one long line.' },
       alternatives: ['An in-order traversal that checks each value is bigger than the one before. Also O(n) time.'],
       hints: ['What range of values may the root node hold?', 'Going left from 8, what is the most the child may hold?', 'Pass low and high into the recursive call, and change one of them.'],
+      run: {
+        kind: 'function',
+        functionName: 'isValidOf',
+        starter: {
+          javascript: `function isValid(root) {
+  // Return true if the tree under root is a binary search tree, false if not.
+  return true
+}
+
+// Helpers: do not change these.
+function makeTree(values) {
+  const nodes = []
+  for (const value of values) {
+    if (value === null) {
+      nodes.push(null)
+    } else {
+      nodes.push({ value: value, left: null, right: null })
+    }
+  }
+  for (let i = 0; i < nodes.length; i++) {
+    if (nodes[i] !== null && 2 * i + 1 < nodes.length) {
+      nodes[i].left = nodes[2 * i + 1]
+    }
+    if (nodes[i] !== null && 2 * i + 2 < nodes.length) {
+      nodes[i].right = nodes[2 * i + 2]
+    }
+  }
+  if (nodes.length === 0) {
+    return null
+  }
+  return nodes[0]
+}
+
+function isValidOf(values) {
+  return isValid(makeTree(values))
+}
+`,
+        },
+        tests: [
+          { args: [[5, 2, 8]], returns: true },
+          { args: [[8, 3, 10, 1, 9]], returns: false },
+          { args: [[]], returns: true },
+          { args: [[7]], returns: true },
+          { args: [[5, 5]], returns: false },
+          { args: [[10, 5, 15, null, null, 6, 20]], returns: false },
+          { args: [[8, 3, 10, 1, 6, null, 14]], returns: true },
+        ],
+      },
       followUps: ['How would you allow equal values on the right?', 'Can you do it without recursion?'],
     },
     {
       id: 'binary-search-trees-intro-trace',
       level: 'beginner',
-      type: 'trace',
+      type: 'output',
       question: 'Which nodes does this search look at, and what does it print?',
       snippet: {
         javascript: `function leaf(value) {

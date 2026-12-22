@@ -5,6 +5,7 @@ import ExerciseSolution from '@/components/lesson/ExerciseSolution.vue'
 import ExerciseStatement from '@/components/lesson/ExerciseStatement.vue'
 import RichText from '@/components/lesson/RichText.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
+import ErrorBoundary from '@/components/ui/ErrorBoundary.vue'
 import BaseIcon from '@/components/ui/BaseIcon.vue'
 import BaseTag from '@/components/ui/BaseTag.vue'
 import RevealBox from '@/components/ui/RevealBox.vue'
@@ -98,7 +99,9 @@ const solved = computed(() => Boolean(exercise.value && lesson.value && progress
 
         <section class="problem-work" aria-labelledby="work-title">
           <h2 id="work-title" class="problem-sub">Your code</h2>
-          <ExerciseWorkspace :key="exercise.id" :exercise="exercise" :lesson-id="lesson.id" :title="exercise.title" />
+          <ErrorBoundary what="The code editor">
+            <ExerciseWorkspace :key="exercise.id" :exercise="exercise" :lesson-id="lesson.id" :title="exercise.title" />
+          </ErrorBoundary>
         </section>
       </div>
 

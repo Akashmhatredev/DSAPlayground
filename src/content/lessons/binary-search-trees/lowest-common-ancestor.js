@@ -296,7 +296,8 @@ console.log(lca(tree, 3, 6))
       id: 'lowest-common-ancestor-bst',
       level: 'intermediate',
       type: 'coding',
-      question: 'Given a binary search tree and two values that are both in it, return their lowest common ancestor.',
+      question:
+        'Given a binary search tree and two values that are both in it, return their lowest common ancestor. Write it as `lowestCommonAncestor(root, a, b)`, returning the ancestor’s value; the tests build the tree by inserting a list of values in turn.',
       expects: 'A walk from the root node: go left while both values are smaller, right while both are bigger, and return the first node where that fails. O(h) time and O(1) memory, using the order rule rather than searching both sides.',
       approach: 'Compare both values with the root node. Ask what it means when they go the same way, and when they do not.',
       steps: [
@@ -319,20 +320,89 @@ console.log(lca(tree, 3, 6))
   return null
 }
 
-const tree = { value: 5, left: { value: 2, left: null, right: null }, right: { value: 8, left: null, right: null } }
-console.log(lowestCommonAncestor(tree, 2, 8))
+// Helpers: build the tree by inserting the values in turn.
+function makeBST(values) {
+  let root = null
+  for (const value of values) {
+    root = place(root, value)
+  }
+  return root
+}
+
+function place(node, value) {
+  if (node === null) {
+    return { value: value, left: null, right: null }
+  }
+  if (value < node.value) {
+    node.left = place(node.left, value)
+  } else if (value > node.value) {
+    node.right = place(node.right, value)
+  }
+  return node
+}
+
+function ancestorIn(values, a, b) {
+  return lowestCommonAncestor(makeBST(values), a, b)
+}
+
+console.log(ancestorIn([8, 3, 10, 1, 6, 14, 4, 7], 4, 7))
 `,
       },
       why: 'While both values are on one side, every common ancestor below the node is on that side too. Once they split, no deeper node has both below it.',
       complexity: { time: 'O(h): one path down.', space: 'O(1).' },
       alternatives: ['Store the path to each value and return the last value the two paths share. Also O(h) time, but O(h) memory.'],
       hints: ['Where is a common ancestor if both values are smaller than the node?', 'What does it mean when one value is smaller and the other bigger?'],
+      run: {
+        kind: 'function',
+        functionName: 'ancestorIn',
+        starter: {
+          javascript: `function lowestCommonAncestor(root, a, b) {
+  // Return the value of the lowest node that has both a and b at or below it.
+  return root.value
+}
+
+// Helpers: do not change these.
+function makeBST(values) {
+  let root = null
+  for (const value of values) {
+    root = place(root, value)
+  }
+  return root
+}
+
+function place(node, value) {
+  if (node === null) {
+    return { value: value, left: null, right: null }
+  }
+  if (value < node.value) {
+    node.left = place(node.left, value)
+  } else if (value > node.value) {
+    node.right = place(node.right, value)
+  }
+  return node
+}
+
+function ancestorIn(values, a, b) {
+  return lowestCommonAncestor(makeBST(values), a, b)
+}
+`,
+        },
+        tests: [
+          { args: [[8, 3, 10, 1, 6, 14, 4, 7], 4, 7], returns: 6 },
+          { args: [[8, 3, 10, 1, 6, 14, 4, 7], 1, 14], returns: 8 },
+          { args: [[8, 3, 10, 1, 6, 14, 4, 7], 3, 7], returns: 3 },
+          { args: [[8, 3, 10, 1, 6, 14, 4, 7], 6, 6], returns: 6 },
+          { args: [[8, 3, 10, 1, 6, 14, 4, 7], 14, 10], returns: 10 },
+          { args: [[8, 3, 10, 1, 6, 14, 4, 7], 1, 4], returns: 3 },
+          { args: [[5], 5, 5], returns: 5 },
+        ],
+      },
       followUps: ['What if one value might be missing?', 'How would you do it in a binary tree that is not sorted?'],
     },
     {
       id: 'lowest-common-ancestor-any',
       level: 'advanced',
-      type: 'steps',
+      type: 'scenario',
       question: 'How would you find the lowest common ancestor of two values in a binary tree that is not a binary search tree?',
       expects: 'A recursive search that returns the node holding a or b, or null. A node whose two subtrees both return something is the answer; otherwise it passes up whichever side found something. O(n) time, O(h) waiting calls.',
       approach: 'Without an order rule you cannot choose a side, so ask both subtrees what they found.',
@@ -344,6 +414,7 @@ console.log(lowestCommonAncestor(tree, 2, 8))
         'Otherwise return whichever side found something, or null.',
       ],
       why: 'The first node, on the way back up, that hears from both sides is the deepest node with a and b below it on different sides. If one value is above the other, it returns itself and is passed all the way up.',
+      complexity: { time: 'O(n): in the worst case every node is visited once.', space: 'O(h) waiting calls for a tree of height h: up to O(n) for a long thin tree.' },
       alternatives: ['Find the path from the root node to each value, then compare the two paths from the start; the last value they share is the answer.'],
       hints: ['What should a node return if it holds one of the values?', 'What does it mean when both subtrees return something?'],
       followUps: ['What does the code return if only one value is in the tree?', 'How would it change if each node stored its parent node?'],
@@ -351,7 +422,7 @@ console.log(lowestCommonAncestor(tree, 2, 8))
     {
       id: 'lowest-common-ancestor-trace',
       level: 'beginner',
-      type: 'trace',
+      type: 'output',
       question: 'What does this program print?',
       snippet: {
         javascript: `function lca(node, a, b) {
@@ -383,6 +454,60 @@ console.log(lca(tree, 12, 5))
       alternatives: [],
       hints: ['Is 12 smaller than 20? Is 5?', 'At 10, do they go the same way?'],
       followUps: ['What would lca(tree, 12, 15) print?', 'How many looks does it take in the worst case?'],
+    },
+    {
+      id: 'lowest-common-ancestor-cost',
+      level: 'intermediate',
+      type: 'complexity',
+      question:
+        'This tree is built from sorted values with the middle value at every root, so its height is as small as it can be. How do the time and the memory of one call to `lowestCommonAncestor` grow with n, the number of values, in the worst case?',
+      snippet: {
+        javascript: `function fromSorted(values, low, high) {
+  if (low > high) {
+    return null
+  }
+  const middle = Math.floor((low + high) / 2)
+  return { value: values[middle], left: fromSorted(values, low, middle - 1), right: fromSorted(values, middle + 1, high) }
+}
+
+function lowestCommonAncestor(root, a, b) {
+  let node = root
+  while (node !== null) {
+    if (a < node.value && b < node.value) {
+      node = node.left
+    } else if (a > node.value && b > node.value) {
+      node = node.right
+    } else {
+      return node.value
+    }
+  }
+  return null
+}
+
+const values = []
+for (let i = 1; i <= 15; i++) {
+  values.push(i)
+}
+const root = fromSorted(values, 0, values.length - 1)
+console.log(lowestCommonAncestor(root, 13, 15))
+`,
+      },
+      expects:
+        'Logarithmic time and constant memory. The walk moves one level down at each step and never goes back up, so it takes at most one step per level. A tree built with the middle value at every root has a height of about log₂ n, so one call is O(log n). It keeps one variable, so its memory is O(1). Building the tree is a separate O(n) cost, paid once.',
+      approach: 'Count the rounds of the loop: ask how far down the walk can go, then how tall this tree is.',
+      steps: [
+        'Each round of the loop either moves `node` one level down or returns.',
+        'So one call takes at most h + 1 rounds, for a tree of height h.',
+        'Taking the middle value as the root halves the values at every level, so h is about log₂ n: these 15 values give a tree of height 3.',
+        'The time is O(log n) in the worst case. The best case is O(1), when the two values split at the root node.',
+        'The only extra memory is the variable `node`: O(1).',
+      ],
+      why: 'The cost of the walk is the height of the tree, not the number of values. A tree that is as short as possible has a height that grows like log n, so doubling the values adds only one more step.',
+      complexity: { time: 'O(log n) in the worst case, one step per level; O(1) when the values split at the root node.', space: 'O(1): one variable.' },
+      answer: { time: 'logarithmic', space: 'constant' },
+      alternatives: ['The recursive version of the same walk takes the same O(log n) time, but keeps one waiting call per level, so it needs O(log n) memory.'],
+      hints: ['How far down can the walk go, at most?', 'What is the height of a tree built with the middle value at every root?', 'That height is about log₂ n.'],
+      followUps: ['What would the time be if the tree had been built by inserting 1 to n in increasing order?', 'If you answer many questions on the same tree, how much does building it add to each one?'],
     },
   ],
 

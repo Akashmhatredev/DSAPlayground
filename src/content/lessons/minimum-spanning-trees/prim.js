@@ -366,7 +366,7 @@ console.log(total)
     {
       id: 'prim-trace',
       level: 'beginner',
-      type: 'trace',
+      type: 'output',
       question: 'In what order do the houses join the tree when this runs from D, and what does it print?',
       snippet: {
         javascript: `function makeGraph(nodes, links) {
@@ -425,6 +425,77 @@ console.log('total ' + total)
       alternatives: [],
       hints: ['Which links leave D?', 'After B joins, which waiting link is cheapest?'],
       followUps: ['Why is D-E 4 not taken before C-A 2?'],
+    },
+    {
+      id: 'prim-every-pair',
+      level: 'advanced',
+      type: 'complexity',
+      question:
+        'Here every pair of the n nodes is linked, and the weights come as an n × n table. This version of Prim’s algorithm keeps no heap: for each node outside the tree it keeps the cheapest link from the tree to it, in a plain array. How do its time and its memory grow with n? Is it better or worse than the heap version on this graph?',
+      snippet: {
+        javascript: `function primTable(cost) {
+  const n = cost.length
+  const inTree = []
+  const best = []
+  for (let i = 0; i < n; i++) {
+    inTree.push(false)
+    best.push(Infinity)
+  }
+  best[0] = 0
+  let total = 0
+  for (let round = 0; round < n; round++) {
+    let next = -1
+    for (let i = 0; i < n; i++) {
+      if (!inTree[i] && (next === -1 || best[i] < best[next])) {
+        next = i
+      }
+    }
+    inTree[next] = true
+    total += best[next]
+    for (let i = 0; i < n; i++) {
+      if (!inTree[i] && cost[next][i] < best[i]) {
+        best[i] = cost[next][i]
+      }
+    }
+  }
+  return total
+}
+
+const cost = [
+  [0, 7, 2, 5],
+  [7, 0, 3, 1],
+  [2, 3, 0, 8],
+  [5, 1, 8, 0],
+]
+console.log(primTable(cost))
+`,
+      },
+      expects:
+        'O(n²) time: n rounds, each scanning all n nodes to pick the cheapest and all n again to update. O(n) memory beyond the table: two arrays of n. Better than the heap version here: with every pair linked there are m = n(n − 1)/2 links, so O(m log m) is O(n² log n).',
+      approach: 'Count the rounds, then the work inside one round. Then write m in terms of n for this graph and put it into the heap version’s cost.',
+      steps: [
+        'The outer loop adds one node a round: n rounds.',
+        'Each round scans all n nodes for the cheapest `best`, then all n again to lower `best` through the new node: about 2n steps.',
+        'n rounds of 2n steps is O(n²), whatever the weights: there is no lucky table.',
+        'Memory: `inTree` and `best` hold one entry per node, O(n). The table is the input, so it is not counted.',
+        'With every pair linked, m = n(n − 1)/2. The heap version costs O(m log m), which is O(n² log n): a factor of log n worse.',
+      ],
+      why: 'Keeping one cheapest link per node, instead of every waiting link, caps the work of a round at n steps however many links there are. When nearly every pair is linked, that beats paying log m for each of about n² links.',
+      complexity: {
+        time: 'O(n²): n rounds of two scans over n nodes.',
+        space: 'O(n): two arrays of n, beyond the table itself.',
+      },
+      answer: { time: 'quadratic', space: 'linear' },
+      alternatives: [
+        'The heap version, O(m log m), is the better choice when there are few links: with m close to n, that is about n log n.',
+        'Kruskal’s algorithm would first sort about n²/2 links: O(n² log n) on this graph, like the heap version.',
+      ],
+      hints: [
+        'How many rounds does the outer loop make, and how many steps does each round take?',
+        'Does the number of links change the work of a round in this version?',
+        'With every pair linked, how many links are there? Put that number into O(m log m) and compare with n × n.',
+      ],
+      followUps: ['What does this program print?', 'Which version would you choose for a road map, where each place links to only a few others?'],
     },
   ],
 

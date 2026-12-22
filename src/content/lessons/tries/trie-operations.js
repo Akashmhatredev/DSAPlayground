@@ -362,7 +362,8 @@ console.log(root.children.c.children.a.children.r.children.d.end)
       id: 'trie-operations-autocomplete',
       level: 'intermediate',
       type: 'coding',
-      question: 'Given a trie, return every stored word that starts with a given prefix, in alphabetical order.',
+      question:
+        'Given a trie, return every stored word that starts with a given prefix, in alphabetical order. Write it as `complete(root, start)`; the tests build the trie from a list of words first.',
       expects: 'Walk to the prefix node (empty list if missing), then a depth-first traversal that carries the spelled word, adds it when the node is marked, and visits children in sorted letter order. O(m + size of the subtree).',
       approach: 'Split it in two: find the node for the prefix, then collect everything under it.',
       steps: [
@@ -407,23 +408,71 @@ function complete(root, start) {
   return found
 }
 
-const root = makeNode()
-for (const word of ['tea', 'ten', 'to', 'tea', 'inn']) {
-  insert(root, word)
+// Helper: build a trie of the words, then complete start.
+function completeFrom(words, start) {
+  const root = makeNode()
+  for (const word of words) {
+    insert(root, word)
+  }
+  return complete(root, start)
 }
-console.log(complete(root, 'te'))
+
+console.log(completeFrom(['tea', 'ten', 'to', 'tea', 'inn'], 'te'))
 `,
       },
       why: 'Every word with the prefix is a marked node below the prefix node, and a pre-order traversal with sorted children meets them in alphabetical order.',
       complexity: { time: 'O(m + s) for s nodes below the prefix, plus sorting each node’s few letters.', space: 'O(depth) for the calls, plus the answer.' },
       alternatives: ['Keep children in an array of 26 places, which is already in letter order and needs no sort.', 'Store the words in a sorted array and use binary search to find where the prefix starts.'],
       hints: ['What are the two separate jobs?', 'How does each call know the word spelled so far?'],
+      run: {
+        kind: 'function',
+        functionName: 'completeFrom',
+        starter: {
+          javascript: `function complete(root, start) {
+  // Return every stored word that starts with start, in alphabetical order.
+  return []
+}
+
+// Helpers: do not change these.
+function makeNode() {
+  return { children: {}, end: false }
+}
+
+function insert(root, word) {
+  let node = root
+  for (const char of word) {
+    if (node.children[char] === undefined) {
+      node.children[char] = makeNode()
+    }
+    node = node.children[char]
+  }
+  node.end = true
+}
+
+function completeFrom(words, start) {
+  const root = makeNode()
+  for (const word of words) {
+    insert(root, word)
+  }
+  return complete(root, start)
+}
+`,
+        },
+        tests: [
+          { args: [['tea', 'ten', 'to', 'tea', 'inn'], 'te'], returns: ['tea', 'ten'] },
+          { args: [['tea', 'ten', 'to', 'tea', 'inn'], 'x'], returns: [] },
+          { args: [['tea', 'ten', 'to', 'tea', 'inn'], ''], returns: ['inn', 'tea', 'ten', 'to'] },
+          { args: [['car', 'card', 'care'], 'car'], returns: ['car', 'card', 'care'] },
+          { args: [['b', 'a', 'ab'], 'a'], returns: ['a', 'ab'] },
+          { args: [['tea'], 'teas'], returns: [] },
+        ],
+      },
       followUps: ['How would you return only the first 3 suggestions?', 'How would you rank suggestions by how often each word is used?'],
     },
     {
       id: 'trie-operations-remove',
       level: 'intermediate',
-      type: 'steps',
+      type: 'scenario',
       question: 'How do you remove a word from a trie without breaking other words and without leaving unused nodes behind?',
       expects: 'Walk the word, keeping the path. If it is not stored, stop. Unmark the last node. Then go back up the path deleting each node that is unmarked and childless, stopping at the first that is marked or has another child.',
       approach: 'Think about the three cases: the word is inside a longer word, a longer word’s beginning is inside it, or it shares only part of its path.',
@@ -434,9 +483,72 @@ console.log(complete(root, 'te'))
         'From the last node upwards, delete a node from its parent’s children if it is unmarked and has no children; stop at the first node that is needed.',
       ],
       why: 'A node is needed exactly when it ends a word or leads to one, so deleting only the unneeded ones at the bottom of the path keeps every other word whole.',
+      complexity: { time: 'O(m) for a word of m letters: one walk down, and at most m nodes tidied on the way back up.', space: 'O(m) for the saved path.' },
       alternatives: ['A recursive function that removes on the way back up, returning whether its node can be deleted.', 'Lazy removal: only unmark, and accept the unused nodes.'],
       hints: ['Which nodes might other words still use?', 'Why go back up the path, not down?'],
       followUps: ['What does removing car do when card is stored?', 'How would you count the words below each node and keep the counts right on removal?'],
+    },
+    {
+      id: 'trie-operations-endings',
+      level: 'advanced',
+      type: 'complexity',
+      question:
+        'This builds a trie of every ending of a text of n letters (`abcd`, `bcd`, `cd`, `d`), so that afterwards any substring of the text can be found by walking down from the root node. How do the time to build it and the memory it takes grow with n, in the worst case?',
+      snippet: {
+        javascript: `function makeNode() {
+  return { children: {}, end: false }
+}
+
+function insert(root, word) {
+  let node = root
+  for (const char of word) {
+    if (node.children[char] === undefined) {
+      node.children[char] = makeNode()
+    }
+    node = node.children[char]
+  }
+  node.end = true
+}
+
+function countNodes(node) {
+  let total = 1
+  for (const char of Object.keys(node.children)) {
+    total = total + countNodes(node.children[char])
+  }
+  return total
+}
+
+const root = makeNode()
+const text = 'abcd'
+for (let i = 0; i < text.length; i++) {
+  insert(root, text.slice(i))
+}
+console.log(countNodes(root))
+`,
+      },
+      expects:
+        'Quadratic time and, in the worst case, quadratic memory. The endings have n, n − 1, …, 1 letters, about n²/2 in all, and each letter is copied by `slice` and walked by insert. When no piece of the text repeats, as in `abcd`, every one of those letters makes a new node: 4 + 3 + 2 + 1 = 10 nodes plus the root node, so it prints 11. A strong answer also says what this buys: afterwards, checking whether a word of m letters appears in the text takes O(m), however long the text is.',
+      approach: 'Add up the letters of all the endings, then ask how many of those letters can make a new node.',
+      steps: [
+        'The ending that starts at position i has n − i letters, so the endings have n, n − 1, …, 1 letters.',
+        'Those add up to n(n + 1)/2 letters. `slice` copies each of them once and insert walks each of them once: quadratic time, whatever the text.',
+        'Each letter walked makes at most one new node. When no piece of the text repeats, every letter makes one, so the trie holds about n²/2 nodes: quadratic memory.',
+        'When the text repeats a lot, the endings share their paths. `aaaa` gives only 5 nodes, so memory can be as low as linear, but that is the best case, not the worst.',
+        'Once built, a search for a word of m letters walks at most m nodes: O(m), with no n in it.',
+      ],
+      why: 'Every ending is inserted letter by letter, so the work is the total length of all the endings. Nodes are saved only where endings begin with the same letters, which a text with no repeats never allows.',
+      complexity: {
+        time: 'O(n²): the endings hold n(n + 1)/2 letters in all, and each is copied and walked once.',
+        space: 'O(n²) nodes in the worst case, when no piece of the text repeats; as few as n + 1 for a text of one repeated letter.',
+      },
+      answer: { time: 'quadratic', space: 'quadratic' },
+      alternatives: ['If you only ever search for words of at most L letters, insert only the first L letters of each ending: O(n × L) time and memory.'],
+      hints: [
+        'How many letters do all the endings hold together?',
+        'How many new nodes can one ending make, and when does it make them all?',
+        'n + (n − 1) + … + 1 = n(n + 1)/2.',
+      ],
+      followUps: ['How many nodes does the text aaaa give, and why?', 'Once it is built, how long does it take to check whether a word appears in the text?'],
     },
   ],
 

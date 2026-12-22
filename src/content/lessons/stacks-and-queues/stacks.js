@@ -298,7 +298,7 @@ if (stack.length === 0) {
     {
       id: 'stacks-trace',
       level: 'beginner',
-      type: 'trace',
+      type: 'output',
       question: 'What does this program print?',
       snippet: {
         javascript: `const stack = []
@@ -323,14 +323,14 @@ console.log(stack.length)
       ],
       why: 'Every pop takes the most recent value still on the stack, which is why 4 comes out before 3.',
       alternatives: [],
-      hints: ['Does line 9 change the stack?'],
+      hints: ['Write the stack down after each line, with the top on the right.', 'Does line 9 change the stack?'],
       followUps: ['What would one more pop print, and one after that?'],
     },
     {
       id: 'stacks-smallest',
       level: 'advanced',
       type: 'coding',
-      question: 'Build a stack that can also give its smallest value. Push, pop and the smallest value must each take one step.',
+      question: 'Build a stack that can also give its smallest value. Push, pop and the smallest value must each take one step. Write it as `makeStack()`, `push(stack, value)`, `pop(stack)` and `smallest(stack)`: each test is a list of actions that the starter’s `play` carries out.',
       expects:
         'A second stack that records, for every push, the smallest value on the stack at that moment. Pop pops both; the smallest is the top of the second stack. All constant time, with O(n) extra memory.',
       approach: 'Searching the stack takes a step per value. Instead, keep the answer after each push, so that a pop can bring back the answer from before.',
@@ -363,6 +363,22 @@ function smallest(stack) {
   return stack.smallest[stack.smallest.length - 1]
 }
 
+// Helper: do not change this. It carries out a test's actions and collects what pop and smallest give.
+function play(actions) {
+  const stack = makeStack()
+  const answers = []
+  for (const action of actions) {
+    if (action[0] === 'push') {
+      push(stack, action[1])
+    } else if (action[0] === 'pop') {
+      answers.push(pop(stack))
+    } else {
+      answers.push(smallest(stack))
+    }
+  }
+  return answers
+}
+
 const stack = makeStack()
 push(stack, 5)
 push(stack, 2)
@@ -375,8 +391,58 @@ console.log(smallest(stack))
       },
       why: 'The smallest value only changes when a value is pushed or popped. With the answer recorded at every height, a pop returns to the answer from before, with no search. The program prints 2, then 5.',
       complexity: { time: 'O(1) for push, pop and smallest.', space: 'O(n): a second array as long as the stack.' },
-      alternatives: [],
+      alternatives: [
+        'Keep one array of pairs, each value beside the smallest value at the moment it was pushed.',
+        'Push onto the second array only when the new value is smaller than or equal to its top, and pop it only when the value popped equals its top. It saves memory when the smallest value rarely changes.',
+      ],
       hints: ['What changes the smallest value?', 'Keep a second stack beside the first.'],
+      run: {
+        kind: 'function',
+        functionName: 'play',
+        starter: {
+          javascript: `function makeStack() {
+  // Return a new, empty stack.
+  return { values: [] }
+}
+
+function push(stack, value) {
+  stack.values.push(value)
+}
+
+function pop(stack) {
+  return stack.values.pop()
+}
+
+function smallest(stack) {
+  // Return the smallest value on the stack, in one step.
+  return stack.values[0]
+}
+
+// Helper: do not change this. It carries out a test's actions and collects what pop and smallest give.
+function play(actions) {
+  const stack = makeStack()
+  const answers = []
+  for (const action of actions) {
+    if (action[0] === 'push') {
+      push(stack, action[1])
+    } else if (action[0] === 'pop') {
+      answers.push(pop(stack))
+    } else {
+      answers.push(smallest(stack))
+    }
+  }
+  return answers
+}
+`,
+        },
+        tests: [
+          { args: [[['push', 5], ['push', 2], ['push', 8], ['smallest'], ['pop'], ['pop'], ['smallest']]], returns: [2, 8, 2, 5] },
+          { args: [[['push', 3], ['smallest']]], returns: [3] },
+          { args: [[['push', 4], ['push', 4], ['pop'], ['smallest']]], returns: [4, 4] },
+          { args: [[['push', -1], ['push', -7], ['push', 0], ['smallest'], ['pop'], ['pop'], ['smallest']]], returns: [-7, 0, -7, -1] },
+          { args: [[['push', 1], ['push', 2], ['push', 3], ['smallest']]], returns: [1] },
+        ],
+      },
       followUps: ['How would you also give the largest value?', 'What should smallest return on an empty stack?'],
     },
   ],

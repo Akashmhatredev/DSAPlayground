@@ -443,7 +443,7 @@ console.log(numbers)
     {
       id: 'heap-sort-steps',
       level: 'beginner',
-      type: 'steps',
+      type: 'concept',
       question: 'Describe heap sort step by step. Why does it build a max-heap to sort smallest first?',
       expects:
         'Heapify into a max-heap in O(n). Then for end from n − 1 down to 1: swap positions 0 and end, and sift the new top down within the first end positions. A max-heap, because each round fills the back with the largest value left, in the place that round has just freed.',
@@ -482,7 +482,7 @@ console.log(numbers)
       id: 'heap-sort-code',
       level: 'intermediate',
       type: 'coding',
-      question: 'Write heap sort for an array of numbers, sorting it in place, smallest first.',
+      question: 'Write heap sort for an array of numbers, sorting it in place, smallest first. Write it as `heapSort(items)`, returning the array.',
       expects: 'A siftDown that takes a size, a heapify loop from Math.floor(n / 2) − 1 down to 0, and rounds that swap the top to position end and sift down within end.',
       approach: 'Write siftDown first, with the size of the heap part as a parameter. Then the two loops are short.',
       steps: [
@@ -532,6 +532,25 @@ console.log(heapSort([5, -2, 9, 0, 5, 1]))
       complexity: { time: 'O(n log n) in every case.', space: 'O(1) extra.' },
       alternatives: ['siftDown can be written as a recursive function, at the cost of O(log n) frames on the call stack.'],
       hints: ['What does siftDown need to know so that it leaves the sorted part alone?', 'Where does heapify start?'],
+      run: {
+        kind: 'function',
+        functionName: 'heapSort',
+        starter: {
+          javascript: `function heapSort(items) {
+  // Sort items in place, smallest first, with a max-heap, and return the array.
+  return items
+}
+`,
+        },
+        tests: [
+          { args: [[5, -2, 9, 0, 5, 1]], returns: [-2, 0, 1, 5, 5, 9] },
+          { args: [[]], returns: [] },
+          { args: [[1]], returns: [1] },
+          { args: [[3, 3, 3]], returns: [3, 3, 3] },
+          { args: [[9, 8, 7, 6, 5, 4, 3, 2, 1]], returns: [1, 2, 3, 4, 5, 6, 7, 8, 9] },
+          { args: [[1, 2, 3]], returns: [1, 2, 3] },
+        ],
+      },
       followUps: ['How would you sort largest first?', 'How would you sort objects by one of their fields?'],
     },
   ],

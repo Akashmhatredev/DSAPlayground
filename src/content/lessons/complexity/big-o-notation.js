@@ -270,7 +270,7 @@ console.log(steps)
     {
       id: 'big-o-notation-drop',
       level: 'beginner',
-      type: 'steps',
+      type: 'complexity',
       question: 'A method takes 3n + 5 steps. What is its Big O, and why is it fair to drop the 3 and the 5?',
       expects:
         'O(n), with a reason for each thing dropped: the 5 stops mattering as n grows, and the 3 does not change how the count grows. The best answers show a constant and a starting point that make the claim true.',
@@ -282,6 +282,11 @@ console.log(steps)
         'To check it against the exact meaning, choose the constant 4. From n = 5 on, 3n + 5 is never more than 4 × n.',
       ],
       why: 'Big O names the growth rate. A fixed extra and a fixed multiplier change the numbers but not the way they grow.',
+      complexity: {
+        time: 'O(n): 3n + 5 steps grow in step with n.',
+        space: 'Not asked: the question gives only the step count.',
+      },
+      answer: { time: 'linear' },
       alternatives: ['Any constant bigger than 3 works, each with its own starting point. With the constant 8 the claim already holds from n = 1.'],
       hints: ['Which part of 3n + 5 gets bigger when n does?', 'Try n = 5 in both 3n + 5 and 4 × n.'],
       followUps: ['Is 3n + 5 also O(n²)?', 'Why can no constant make 3n + 5 stay under a flat ceiling?'],
@@ -289,7 +294,7 @@ console.log(steps)
     {
       id: 'big-o-notation-two-loops',
       level: 'beginner',
-      type: 'trace',
+      type: 'output',
       question: 'What does this code print, and what is its Big O?',
       snippet: {
         javascript: `const n = 4

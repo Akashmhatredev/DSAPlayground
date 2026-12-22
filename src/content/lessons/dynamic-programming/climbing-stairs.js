@@ -261,7 +261,7 @@ console.log(ways[5])
     {
       id: 'climbing-stairs-derive',
       level: 'beginner',
-      type: 'steps',
+      type: 'scenario',
       question: 'You climb n stairs taking 1 or 2 at a time. How would you work out the number of different ways, and why is it right?',
       expects:
         'Split the ways by their last step: from n − 1 or from n − 2. The groups never overlap and cover every way, so ways[n] = ways[n − 1] + ways[n − 2], with ways[0] = ways[1] = 1. Fill a table from 0 up, or keep two variables. O(n) time.',
@@ -273,6 +273,7 @@ console.log(ways[5])
         'Fill ways[2] to ways[n] in order and return ways[n].',
       ],
       why: 'Grouping by the last step splits the climbs into groups with no overlap, each the same size as a smaller problem.',
+      complexity: { time: 'O(n): one addition for each stair from 2 to n.', space: 'O(n) for the table, or O(1) keeping only the last two counts.' },
       alternatives: ['A memo on the recursive version gives the same O(n) time, with n calls deep.'],
       hints: ['Where could your last step have started?', 'What should ways[0] be so that ways[2] comes out as 2?'],
       followUps: ['What if you could also take 3 stairs at a time?', 'What if some stairs were broken?'],
@@ -318,12 +319,31 @@ console.log(readings('06'))
       complexity: { time: 'O(n) for n digits.', space: 'O(n), or O(1) keeping only the last two counts.' },
       alternatives: ['Top-down with a memo keyed by the position reached.'],
       hints: ['How is this like climbing stairs?', 'Which steps are not allowed? Think about 0.'],
+      run: {
+        kind: 'function',
+        functionName: 'readings',
+        starter: {
+          javascript: `function readings(digits) {
+  // Return how many ways the string of digits can be read back as letters (A = 1 ... Z = 26)
+  return 0
+}
+`,
+        },
+        tests: [
+          { args: ['226'], returns: 3 },
+          { args: ['06'], returns: 0 },
+          { args: ['10'], returns: 1 },
+          { args: ['27'], returns: 1 },
+          { args: ['100'], returns: 0 },
+          { args: ['11106'], returns: 2 },
+        ],
+      },
       followUps: ['What does "06" give, and why?', 'How would you list the readings, not just count them?'],
     },
     {
       id: 'climbing-stairs-odd-steps',
       level: 'beginner',
-      type: 'trace',
+      type: 'output',
       question: 'Here the steps may be 1 or 3 stairs. What does this print?',
       snippet: {
         javascript: `const ways = [1]

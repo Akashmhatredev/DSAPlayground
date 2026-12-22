@@ -309,16 +309,30 @@ console.log(graph.get('D').length)
       id: 'graphs-intro-mutual',
       level: 'intermediate',
       type: 'coding',
-      question: 'You are given who follows whom, as one-way links. Print every pair of people who follow each other, each pair once.',
-      expects: 'Lists for a directed graph, a check of each link’s reverse, and a rule that prints each pair once.',
+      question:
+        'You are given who follows whom, as one-way links. List every pair of people who follow each other, each pair once. Write it as `mutual(graph)`, where the graph is a Map from each person to the people they follow, returning each pair as one text such as `A and B`, with the name that sorts first written first.',
+      expects: 'Lists for a directed graph, a check of each link’s reverse, and a rule that lists each pair once.',
       approach: 'A mutual follow is two links, one each way, so check each link’s reverse.',
       steps: [
         'Build each person’s list of the people they follow.',
         'For the link from a to b, look for a in b’s list.',
-        'If it is there, they follow each other. Print the pair only when a comes before b.',
+        'If it is there, they follow each other. Keep the pair only when a comes before b.',
       ],
       code: {
-        javascript: `function makeGraph(nodes, links) {
+        javascript: `function mutual(graph) {
+  const pairs = []
+  for (const [a, list] of graph) {
+    for (const b of list) {
+      if (a < b && graph.get(b).includes(a)) {
+        pairs.push(a + ' and ' + b)
+      }
+    }
+  }
+  return pairs
+}
+
+// Helpers: build the lists from one-way links, and sort the answer.
+function makeGraph(nodes, links) {
   const graph = new Map()
   for (const node of nodes) {
     graph.set(node, [])
@@ -329,19 +343,53 @@ console.log(graph.get('D').length)
   return graph
 }
 
-const links = [['A', 'B'], ['B', 'A'], ['B', 'C'], ['C', 'D'], ['D', 'C'], ['D', 'A']]
-const graph = makeGraph(['A', 'B', 'C', 'D'], links)
-for (const [a, b] of links) {
-  if (a < b && graph.get(b).includes(a)) {
-    console.log(a + ' and ' + b)
-  }
+function mutualOf(nodes, links) {
+  return mutual(makeGraph(nodes, links)).sort()
 }
+
+console.log(mutualOf(['A', 'B', 'C', 'D'], [['A', 'B'], ['B', 'A'], ['B', 'C'], ['C', 'D'], ['D', 'C'], ['D', 'A']]))
 `,
       },
       why: 'Each mutual pair is found twice, once from each of its links, and the a < b test keeps one.',
       complexity: { time: 'O(n + m × d), where d is the longest list, because includes reads a list.', space: 'O(n + m) for the lists.' },
       alternatives: ['Put every link into a Set as a string such as "A>B" and look for "B>A": each check is then about one step, O(n + m) in all.'],
-      hints: ['What two links make a mutual follow?', 'How do you avoid printing A and B, then B and A?'],
+      hints: ['What two links make a mutual follow?', 'How do you avoid listing A and B, then B and A?'],
+      run: {
+        kind: 'function',
+        functionName: 'mutualOf',
+        starter: {
+          javascript: `function mutual(graph) {
+  const pairs = []
+  // Add 'a and b' for each pair who follow each other, a before b, each pair once.
+  return pairs
+}
+
+// Helpers: do not change these.
+function makeGraph(nodes, links) {
+  const graph = new Map()
+  for (const node of nodes) {
+    graph.set(node, [])
+  }
+  for (const [a, b] of links) {
+    graph.get(a).push(b)
+  }
+  return graph
+}
+
+function mutualOf(nodes, links) {
+  return mutual(makeGraph(nodes, links)).sort()
+}
+`,
+        },
+        tests: [
+          { args: [['A', 'B', 'C', 'D'], [['A', 'B'], ['B', 'A'], ['B', 'C'], ['C', 'D'], ['D', 'C'], ['D', 'A']]], returns: ['A and B', 'C and D'] },
+          { args: [['A', 'B'], []], returns: [] },
+          { args: [['A', 'B'], [['A', 'B']]], returns: [] },
+          { args: [['A', 'B', 'C'], [['A', 'B'], ['B', 'A'], ['A', 'C'], ['C', 'A'], ['B', 'C'], ['C', 'B']]], returns: ['A and B', 'A and C', 'B and C'] },
+          { args: [['X'], []], returns: [] },
+          { args: [['P', 'Q', 'R'], [['R', 'P'], ['P', 'R'], ['Q', 'P']]], returns: ['P and R'] },
+        ],
+      },
       followUps: ['How would you count how many people follow each person?', 'How would you build an undirected graph of the mutual follows only?'],
     },
   ],

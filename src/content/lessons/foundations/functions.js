@@ -306,7 +306,7 @@ console.log(sum + 1)
     {
       id: 'functions-missing-return',
       level: 'beginner',
-      type: 'trace',
+      type: 'output',
       question: 'What does this code print, and why?',
       snippet: {
         javascript: `function double(n) {
@@ -388,6 +388,24 @@ console.log(average([]))
         'What does your function return for a list with one number?',
         'How would you change it to ignore negative numbers?',
       ],
+      run: {
+        kind: 'function',
+        functionName: 'average',
+        starter: {
+          javascript: `function average(numbers) {
+  // Return the average of the numbers, or 0 for an empty list.
+  return 0
+}
+`,
+        },
+        tests: [
+          { args: [[4, 8, 6]], returns: 6 },
+          { args: [[]], returns: 0 },
+          { args: [[5]], returns: 5 },
+          { args: [[1, 2]], returns: 1.5 },
+          { args: [[-4, 10]], returns: 3 },
+        ],
+      },
     },
   ],
 

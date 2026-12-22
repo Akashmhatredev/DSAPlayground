@@ -131,12 +131,26 @@ describe('validateLesson: each rule', () => {
     ['a question of an unknown type', (l) => (l.interview[0].type = 'riddle'), '"riddle" is not a type of question'],
     ['a question of an unknown level', (l) => (l.interview[0].level = 'easy'), '"easy" is not a level'],
     ['a question without what the interviewer expects', (l) => delete l.interview[0].expects, 'interview[0].expects: is missing or empty'],
-    ['a question without hints', (l) => (l.interview[0].hints = []), 'interview[0].hints: needs at least 1'],
+    ['a question without hints', (l) => (l.interview[0].hints = []), 'interview[0].hints: needs at least 2'],
+    ['a question with a single hint', (l) => (l.interview[0].hints = l.interview[0].hints.slice(0, 1)), 'interview[0].hints: needs at least 2, has 1'],
     ['a question without follow-ups', (l) => (l.interview[0].followUps = []), 'interview[0].followUps: needs at least 1'],
     ['a question without its list of alternatives', (l) => delete l.interview[0].alternatives, 'interview[0].alternatives: is missing'],
     ['a coding question without code', (l) => delete l.interview[1].code, 'interview[1].code: is missing its javascript code'],
     ['a coding question without its cost', (l) => delete l.interview[1].complexity, 'interview[1].complexity: is missing'],
-    ['a trace question without the code to trace', (l) => (l.interview[0].type = 'trace'), 'interview[0].snippet: is missing its javascript code'],
+    ['an output question without the code that prints', (l) => (l.interview[0].type = 'output'), 'interview[0].snippet: is missing its javascript code'],
+    ['a question of a type that was renamed', (l) => (l.interview[0].type = 'trace'), '"trace" is not a type of question'],
+    ['a coding question with no alternatives', (l) => (l.interview[1].alternatives = []), 'interview[1].alternatives: needs at least 1'],
+    ['a scenario question without its cost', (l) => (l.interview[0].type = 'scenario'), 'interview[0].complexity: is missing'],
+    ['a coding question that cannot be run', (l) => delete l.interview[1].run, 'interview[1].run: is missing: a coding question needs a starter and tests'],
+    ['a coding question of an unknown run kind', (l) => (l.interview[1].run.kind = 'steps'), 'interview[1].run.kind: must be program or function'],
+    ['a coding question with one test', (l) => (l.interview[1].run.tests = l.interview[1].run.tests.slice(0, 1)), 'interview[1].run.tests: needs at least 2'],
+    ['a coding question whose test sets the wrong values', (l) => (l.interview[1].run.tests[0].given = { other: 1 }), 'interview[1].run.tests[0].given: must set exactly the values named'],
+    ['a coding question without a starter', (l) => delete l.interview[1].run.starter, 'interview[1].run.starter: is missing its javascript code'],
+    ['a run on a question that is not coding', (l) => (l.interview[0].run = l.interview[1].run), 'interview[0].run: only a coding question is run against tests'],
+    ['an answer on a question that is not about cost', (l) => (l.interview[0].answer = { time: 'linear' }), 'interview[0].answer: only a complexity question names its answer'],
+    ['a complexity answer that names no growth rate', (l) => Object.assign(l.interview[0], { type: 'complexity', complexity: { time: 'One step.', space: 'Nothing extra.' }, answer: {} }), 'interview[0].answer: must name the growth rate of the time, the space, or both'],
+    ['a complexity answer that is not a growth rate', (l) => Object.assign(l.interview[0], { type: 'complexity', complexity: { time: 'One step.', space: 'Nothing extra.' }, answer: { time: 'O(1)' } }), 'interview[0].answer.time: must be one of the growth rates'],
+    ['a complexity answer about something else', (l) => Object.assign(l.interview[0], { type: 'complexity', complexity: { time: 'One step.', space: 'Nothing extra.' }, answer: { memory: 'constant' } }), 'interview[0].answer.memory: is not time or space'],
 
     // --- exercises
     ['an exercise of an unknown kind', (l) => (l.exercises[0].kind = 'essay'), '"essay" is not a kind of exercise'],
@@ -501,7 +515,7 @@ describe('validateCurriculum', () => {
 
     it('catches a lesson that names a growth rate before Big O has been taught', () => {
       expect(check([file(naming(structuredClone(fixtureLesson))), file(teachesNotation())])).toContain(
-        'arrays-intro: names a growth rate in its complexity, but no lesson up to this one teaches "Big O"',
+        'arrays-intro: names a growth rate (in its complexity or an interview answer), but no lesson up to this one teaches "Big O"',
       )
     })
 
@@ -518,7 +532,7 @@ describe('validateCurriculum', () => {
 
     it('catches growth rates named when no lesson teaches Big O at all', () => {
       expect(check([file(fixtureLesson), file(naming(second()))])).toContain(
-        'array-reading: names a growth rate in its complexity, but no lesson up to this one teaches "Big O"',
+        'array-reading: names a growth rate (in its complexity or an interview answer), but no lesson up to this one teaches "Big O"',
       )
     })
 

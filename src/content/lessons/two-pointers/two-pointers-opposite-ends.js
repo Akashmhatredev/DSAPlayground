@@ -317,7 +317,7 @@ console.log(answer)
       id: 'two-pointers-opposite-ends-triple',
       level: 'advanced',
       type: 'coding',
-      question: 'Given a sorted array and a target, return true if three different elements add up to the target, and false if not. Do better than trying every three.',
+      question: 'Given a sorted array and a target, return true if three different elements add up to the target, and false if not. Do better than trying every three. Write it as `hasTriple(numbers, target)`.',
       expects:
         'Fix the first number with a loop, then run two pointers from opposite ends on the numbers after it, looking for the rest of the target. O(n²) time instead of O(n³), and O(1) memory.',
       approach: 'Turn the three-number question into many two-number questions, which two pointers already answer in one pass each.',
@@ -354,12 +354,31 @@ console.log(hasTriple([1, 2, 4, 7, 11], 30))
       complexity: { time: 'O(n²).', space: 'O(1).' },
       alternatives: ['Brute force over every three: O(n³).'],
       hints: ['What if one of the three numbers were already chosen?', 'The rest is the pair problem on the numbers after it.'],
+      run: {
+        kind: 'function',
+        functionName: 'hasTriple',
+        starter: {
+          javascript: `function hasTriple(numbers, target) {
+  // Return true if three different elements of the sorted array add up to target.
+  return false
+}
+`,
+        },
+        tests: [
+          { args: [[1, 2, 4, 7, 11], 13], returns: true },
+          { args: [[1, 2, 4, 7, 11], 30], returns: false },
+          { args: [[], 0], returns: false },
+          { args: [[5, 5], 10], returns: false },
+          { args: [[3, 3, 3], 9], returns: true },
+          { args: [[-4, -1, 0, 2, 5], 0], returns: true },
+        ],
+      },
       followUps: ['How would you list every such triple once each?'],
     },
     {
       id: 'two-pointers-opposite-ends-trace',
       level: 'beginner',
-      type: 'trace',
+      type: 'output',
       question: 'What does this print, and why is the letter c never moved?',
       snippet: {
         javascript: `const letters = ['a', 'b', 'c', 'd', 'e']

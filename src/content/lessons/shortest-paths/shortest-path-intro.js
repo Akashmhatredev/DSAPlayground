@@ -344,7 +344,8 @@ console.log(from.get('D'))
       id: 'shortest-path-intro-grid',
       level: 'intermediate',
       type: 'coding',
-      question: 'A maze is a grid of 0s (open) and 1s (walls). Return the fewest moves from the top-left square to the bottom-right one, moving up, down, left or right, or -1 if it cannot be done.',
+      question:
+        'A maze is a grid of 0s (open) and 1s (walls). Return the fewest moves from the top-left square to the bottom-right one, moving up, down, left or right, or -1 if it cannot be done. Write it as a function `fewestMoves(maze)`.',
       expects:
         'A breadth-first search on the grid graph from the top-left square, keeping each square’s number of moves in a grid of the same size, -1 meaning not reached. O(rows × columns) time and memory.',
       approach: 'Each open square is a node and each move to a next-door open square is a link of cost 1: this is the fewest links.',
@@ -392,12 +393,31 @@ console.log(fewestMoves([[0, 1], [1, 0]]))
       complexity: { time: 'O(rows × columns): each square is queued once and looks at four neighbours.', space: 'O(rows × columns) for the moves grid and the queue.' },
       alternatives: ['Search from both ends at once and stop when the searches meet; it looks at fewer squares on big open grids.'],
       hints: ['What are the nodes and the links here?', 'Which search reaches squares in order of their number of moves?'],
+      run: {
+        kind: 'function',
+        functionName: 'fewestMoves',
+        starter: {
+          javascript: `function fewestMoves(maze) {
+  // Return the fewest moves from the top-left square to the bottom-right one, or -1
+  return 0
+}
+`,
+        },
+        tests: [
+          { args: [[[0, 0, 1], [1, 0, 1], [1, 0, 0]]], returns: 4 },
+          { args: [[[0, 1], [1, 0]]], returns: -1 },
+          { args: [[[0]]], returns: 0 },
+          { args: [[[1]]], returns: -1 },
+          { args: [[[0, 1, 0, 0], [0, 1, 0, 1], [0, 0, 0, 0]]], returns: 5 },
+          { args: [[[0, 0], [0, 1]]], returns: -1 },
+        ],
+      },
       followUps: ['What if some squares cost more to cross than others?'],
     },
     {
       id: 'shortest-path-intro-trace',
       level: 'intermediate',
-      type: 'trace',
+      type: 'output',
       question: 'The links of this graph go one way only. What does the program print?',
       snippet: {
         javascript: `const graph = new Map([['A', ['B', 'C']], ['B', ['D']], ['C', ['B']], ['D', []]])

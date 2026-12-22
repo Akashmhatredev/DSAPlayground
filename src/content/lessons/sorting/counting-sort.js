@@ -307,11 +307,29 @@ console.log(sortThree([2, 0, 1, 2, 0, 1, 1]))
       alternatives: ['A single pass that swaps 0s to the front and 2s to the back also works in O(n), without a second pass.'],
       hints: ['How many counters do you need?', 'In what order should the values be written back?'],
       followUps: ['Can you do it in a single pass?', 'What if the values were 0 to 9?'],
+      run: {
+        kind: 'function',
+        functionName: 'sortThree',
+        starter: {
+          javascript: `function sortThree(items) {
+  // Put the 0s, then the 1s, then the 2s in order without comparing items, and return the array.
+  return items
+}
+`,
+        },
+        tests: [
+          { args: [[2, 0, 1, 2, 0, 1, 1]], returns: [0, 0, 1, 1, 1, 2, 2] },
+          { args: [[]], returns: [] },
+          { args: [[1]], returns: [1] },
+          { args: [[2, 2, 2]], returns: [2, 2, 2] },
+          { args: [[2, 1, 0]], returns: [0, 1, 2] },
+        ],
+      },
     },
     {
       id: 'counting-sort-trace',
       level: 'beginner',
-      type: 'trace',
+      type: 'output',
       question: 'What does this print?',
       snippet: {
         javascript: `const items = [2, 0, 2, 1, 2]
@@ -329,7 +347,7 @@ console.log(counts)
       steps: ['2: counts becomes [0, 0, 1].', '0: [1, 0, 1].', '2: [1, 0, 2].', '1: [1, 1, 2].', '2: [1, 1, 3]. It prints [1, 1, 3].'],
       why: 'The value of each item is used as the index of its counter, so the counters end up holding how many times each value appears.',
       alternatives: [],
-      hints: ['Which counter does each item add to?'],
+      hints: ['Which counter does each item add to?', 'Start from [0, 0, 0]. The first item is 2, so add 1 to the counter at index 2, then go on to the next item.'],
       followUps: ['What would the sorted array be?', 'What if an item were 3?'],
     },
   ],

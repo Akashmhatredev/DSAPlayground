@@ -289,6 +289,25 @@ console.log(isSafe([1, 3], 2, 0))
       complexity: { time: 'O(row).', space: 'O(1).' },
       alternatives: ['Keep marks for used columns and for the values row − column and row + column, and check in O(1).'],
       hints: ['Why do rows never need checking?', 'When are two squares on the same diagonal?'],
+      run: {
+        kind: 'function',
+        functionName: 'isSafe',
+        starter: {
+          javascript: `function isSafe(queens, row, column) {
+  // Return true if no queen in the rows above shares this column or a diagonal.
+  return !queens.includes(column)
+}
+`,
+        },
+        tests: [
+          { args: [[1, 3], 2, 0], returns: true },
+          { args: [[1, 3], 2, 2], returns: false },
+          { args: [[], 0, 3], returns: true },
+          { args: [[0], 1, 0], returns: false },
+          { args: [[0], 1, 1], returns: false },
+          { args: [[1, 3, 0], 3, 2], returns: true },
+        ],
+      },
       followUps: ['How would you check in one step?', 'What changes if pieces only attack diagonally?'],
     },
     {
@@ -360,9 +379,66 @@ console.log(queens)
 `,
       },
       why: 'Success has to travel back up through every call; each call that hears it must stop and keep its queen.',
+      complexity: { time: 'O(n!) at most, like the full search, but it stops at the first answer, usually long before the end.', space: 'O(n): the queens list and one call per row on the call stack.' },
       alternatives: ['Save a copy of queens when row equals n, and stop searching with a flag.'],
       hints: ['What does the call that placed the last queen do after place(row + 1) returns?', 'Is the value returned by the recursive call used anywhere?'],
       followUps: ['How would you collect every answer instead?', 'How would you print the board as rows of dots and Qs?'],
+    },
+    {
+      id: 'n-queens-growth',
+      level: 'intermediate',
+      type: 'complexity',
+      question: 'This counts every way to place n queens. How do the time and the memory it takes grow with n, in the worst case?',
+      snippet: {
+        javascript: `function countBoards(n) {
+  const queens = []
+  let count = 0
+
+  function isSafe(row, column) {
+    for (let r = 0; r < row; r++) {
+      if (queens[r] === column || Math.abs(queens[r] - column) === row - r) {
+        return false
+      }
+    }
+    return true
+  }
+
+  function place(row) {
+    if (row === n) {
+      count++
+      return
+    }
+    for (let column = 0; column < n; column++) {
+      if (isSafe(row, column)) {
+        queens.push(column)
+        place(row + 1)
+        queens.pop()
+      }
+    }
+  }
+
+  place(0)
+  return count
+}
+
+console.log(countBoards(6))
+`,
+      },
+      expects:
+        'Time: n columns to try in the first row, at most n − 1 safe ones in the second, and so on, so at most n! full boards, cut down hugely by pruning but factorial at worst. Memory: queens holds at most n columns and the call stack at most n + 1 calls, so O(n), however many boards are tried. A good answer points out that the time explodes while the memory stays small.',
+      approach: 'For the time, count the choices row by row. For the memory, ask what is kept at the deepest moment, not over the whole run.',
+      steps: [
+        'Row 0 has n columns to try. Each queen placed rules out its own column below, so row 1 has at most n − 1 safe columns, row 2 at most n − 2, and so on.',
+        'So at most n × (n − 1) × … × 1 = n! full boards are reached: factorial time at worst, with each check costing up to n steps.',
+        'At any moment, queens holds one column for each row filled so far: at most n numbers.',
+        'The call stack holds one call of place for each of those rows, plus one. Nothing else grows, so the memory is O(n).',
+      ],
+      why: 'Backtracking keeps only the current path and undoes each choice before trying the next. The time counts every path tried, but the memory only ever holds one path, so it grows with the depth, n.',
+      complexity: { time: 'O(n!) at most: n choices in the first row and fewer in each row below, cut down by pruning. Each check costs up to n steps.', space: 'O(n): the queens list and one call per row on the call stack.' },
+      answer: { time: 'factorial', space: 'linear' },
+      alternatives: ['Keep marks for used columns and for both diagonals, so that each check is one step. That saves a factor of n, but the search still grows factorially.'],
+      hints: ['Once the first queen is placed, how many columns can the second row still use?', 'For the memory, how many queens and how many calls exist at the deepest moment of the search?'],
+      followUps: ['Why does the time grow so much faster than the memory?', 'What would the memory be if every board found were saved in a list?'],
     },
   ],
 

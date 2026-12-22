@@ -306,7 +306,7 @@ console.log(found.join(', '))
     {
       id: 'rabin-karp-roll',
       level: 'beginner',
-      type: 'trace',
+      type: 'output',
       question: 'This rolls a window of four digits along a list, the way a rolling hash rolls along a text. What does it print?',
       snippet: {
         javascript: `const digits = [4, 7, 2, 1, 3, 8]
@@ -337,7 +337,8 @@ for (let shift = 1; shift + 4 <= digits.length; shift++) {
       id: 'rabin-karp-repeat',
       level: 'advanced',
       type: 'coding',
-      question: 'Given a string s and a length k, return the first window of k letters, from the left, that equals some earlier window, or an empty string if there is none. For banana and 3 it is ana.',
+      question:
+        'Given a string s and a length k, return the first window of k letters, from the left, that equals some earlier window, or an empty string if there is none. For banana and 3 it is ana. Write it as a function `firstRepeat(s, k)`; s holds small letters and spaces only.',
       expects:
         'Roll a hash along s. Keep a Map from each hash to the starts that had it. For each window, compare its letters only with the earlier windows that share its hash; if one is equal, return it. With a large q collisions are rare, so it takes about O(n + k) time; O(n) memory.',
       approach: 'Comparing every pair of windows is O(n² × k). Hashes let you compare a window only with the few that share its number.',
@@ -394,6 +395,25 @@ console.log(firstRepeat('mississippi', 4))
       complexity: { time: 'About O(n + k) when hashes rarely collide; more when many windows share a hash.', space: 'O(n) for the Map.' },
       alternatives: ['Put every window’s text in a Set: simpler, but each window costs k to copy and hash, so O(n × k).'],
       hints: ['Which windows could possibly equal this one?', 'Store starts, not copies of windows.', 'A Map from hash to a list of starts.'],
+      run: {
+        kind: 'function',
+        functionName: 'firstRepeat',
+        starter: {
+          javascript: `function firstRepeat(s, k) {
+  // Return the first window of k letters that equals an earlier window, or '' if there is none
+  return ''
+}
+`,
+        },
+        tests: [
+          { args: ['banana', 3], returns: 'ana' },
+          { args: ['mississippi', 4], returns: 'issi' },
+          { args: ['abc', 4], returns: '' },
+          { args: ['abcd', 2], returns: '' },
+          { args: ['aaaa', 1], returns: 'a' },
+          { args: ['the cat the', 3], returns: 'the' },
+        ],
+      },
       followUps: ['How would you find the longest piece that appears twice?', 'Why is q so much larger here than 101?'],
     },
   ],

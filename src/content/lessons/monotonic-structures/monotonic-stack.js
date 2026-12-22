@@ -285,7 +285,8 @@ console.log(answer.join(', '))
       id: 'monotonic-stack-warmer',
       level: 'intermediate',
       type: 'coding',
-      question: 'Given a list of daily temperatures, return for each day how many days you must wait for a warmer one, or 0 if none comes.',
+      question:
+        'Given a list of daily temperatures, return for each day how many days you must wait for a warmer one, or 0 if none comes. Write it as a function `daysToWait(temps)`.',
       expects:
         'A stack of the days still waiting, whose temperatures never rise from the bottom to the top. Each new day pops every colder day on top and writes the gap. O(n) time and memory, where the double loop is O(n²).',
       approach: 'Start from the double loop and ask what it reads again and again. Keep only the days still waiting.',
@@ -317,12 +318,31 @@ console.log(daysToWait([13, 14, 15, 11, 9, 12, 16, 13]).join(', '))
       complexity: { time: 'O(n): each day is pushed once and popped at most once.', space: 'O(n) for the stack and the answers.' },
       alternatives: ['Walk from the last day to the first, popping every later day that is not warmer than today; the top is then the answer. O(n) too.'],
       hints: ['Which days are still waiting for an answer?', 'Keep their positions on a stack and pop them when a warmer day comes.'],
+      run: {
+        kind: 'function',
+        functionName: 'daysToWait',
+        starter: {
+          javascript: `function daysToWait(temps) {
+  // Return a list: for each day, the number of days until a warmer one, or 0 if none comes
+  return []
+}
+`,
+        },
+        tests: [
+          { args: [[13, 14, 15, 11, 9, 12, 16, 13]], returns: [1, 1, 4, 2, 1, 1, 0, 0] },
+          { args: [[]], returns: [] },
+          { args: [[5]], returns: [0] },
+          { args: [[3, 3, 3]], returns: [0, 0, 0] },
+          { args: [[5, 4, 3, 2, 1]], returns: [0, 0, 0, 0, 0] },
+          { args: [[2, 1, 3]], returns: [2, 1, 0] },
+        ],
+      },
       followUps: ['How would you answer "the next day at least as warm"?', 'What if the list goes round, so the first day comes after the last?'],
     },
     {
       id: 'monotonic-stack-trace',
       level: 'beginner',
-      type: 'trace',
+      type: 'output',
       question: 'This code prints the numbers at the positions on the stack after each push. What does it print?',
       snippet: {
         javascript: `const numbers = [4, 6, 3, 5]

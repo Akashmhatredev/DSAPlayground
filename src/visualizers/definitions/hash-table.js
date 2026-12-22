@@ -49,7 +49,7 @@ export default {
   inputs: [METHOD, HASHING, SIZE, COMMANDS],
   presets: [
     { label: 'The example', input: { method: 'chaining', hashing: 'letters', size: 7, commands: [set('cat', 3), set('dog', 5), set('ant', 1), get('dog'), get('owl')] } },
-    { label: 'A collision', input: { method: 'chaining', hashing: 'letters', size: 7, commands: [set('tea', 1), set('eat', 2), get('eat')] } },
+    { label: 'Two keys, one bucket', input: { method: 'chaining', hashing: 'letters', size: 7, commands: [set('tea', 1), set('eat', 2), get('eat')] } },
     { label: 'Same first letter', input: { method: 'chaining', hashing: 'first', size: 5, commands: [set('cat', 1), set('cow', 2), set('cod', 3), get('cod')] } },
     { label: 'Probing past a key', input: { method: 'probing', hashing: 'letters', size: 7, commands: [set('tea', 1), set('eat', 2), set('ate', 3), get('ate')] } },
     { label: 'Removing with probing', input: { method: 'probing', hashing: 'letters', size: 7, commands: [set('tea', 1), set('eat', 2), remove('tea'), get('eat'), set('ate', 3)] } },

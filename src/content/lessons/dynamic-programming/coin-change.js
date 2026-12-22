@@ -338,12 +338,31 @@ console.log(fewestSquares(13))
       complexity: { time: 'O(n × √n): about √n squares tried at each amount.', space: 'O(n).' },
       alternatives: ['Largest square first fails: 12 would be 9 + 1 + 1 + 1, four squares.', 'A breadth-first search from n, subtracting squares, also works.'],
       hints: ['What are the coins here?', 'Is taking the largest square first safe? Try 12.'],
+      run: {
+        kind: 'function',
+        functionName: 'fewestSquares',
+        starter: {
+          javascript: `function fewestSquares(n) {
+  // Return the fewest square numbers (1, 4, 9, 16, ...) that add up to n
+  return 0
+}
+`,
+        },
+        tests: [
+          { args: [12], returns: 3 },
+          { args: [13], returns: 2 },
+          { args: [1], returns: 1 },
+          { args: [7], returns: 4 },
+          { args: [16], returns: 1 },
+          { args: [0], returns: 0 },
+        ],
+      },
       followUps: ['How would you return the squares themselves?'],
     },
     {
       id: 'coin-change-loops',
       level: 'intermediate',
-      type: 'trace',
+      type: 'output',
       question: 'Both functions count ways to make 3 from coins of 1 and 2. What does the program print, and why do the answers differ?',
       snippet: {
         javascript: `function coinsOutside(coins, amount) {

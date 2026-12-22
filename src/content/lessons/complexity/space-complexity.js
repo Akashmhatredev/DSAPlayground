@@ -303,6 +303,24 @@ console.log(turnRound([1, 2, 3, 4, 5]))
       alternatives: ['Build a second list by reading the first one backwards. It is simpler to write and keeps the original, at the cost of O(n) auxiliary space.'],
       hints: ['Which two items should swap first?', 'What do you need in order to swap two values without losing one?'],
       followUps: ['What does your function do to the list that was passed in?', 'How would you keep the original list as it was?'],
+      run: {
+        kind: 'function',
+        functionName: 'turnRound',
+        starter: {
+          javascript: `function turnRound(numbers) {
+  // Turn the list round in place, then return it.
+  return numbers
+}
+`,
+        },
+        tests: [
+          { args: [[1, 2, 3, 4, 5]], returns: [5, 4, 3, 2, 1] },
+          { args: [[1, 2, 3, 4]], returns: [4, 3, 2, 1] },
+          { args: [[]], returns: [] },
+          { args: [[7]], returns: [7] },
+          { args: [[2, 2, 1]], returns: [1, 2, 2] },
+        ],
+      },
     },
     {
       id: 'space-complexity-trade',

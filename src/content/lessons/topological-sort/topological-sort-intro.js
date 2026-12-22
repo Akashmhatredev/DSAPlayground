@@ -412,12 +412,31 @@ console.log(canFinish(3, [[0, 1], [1, 2], [2, 0]]))
       complexity: { time: 'O(n + m) for n courses and m pairs.', space: 'O(n + m) for the lists, the counts and the queue.' },
       alternatives: ['The three-state depth-first search: the courses can be finished exactly when it finds no link to an open course.'],
       hints: ['What does a course with in-degree 0 need first?', 'How do you know at the end whether a cycle held some courses up?'],
+      run: {
+        kind: 'function',
+        functionName: 'canFinish',
+        starter: {
+          javascript: `function canFinish(count, pairs) {
+  // Return true when every course can be passed, false when a cycle holds some up
+  return true
+}
+`,
+        },
+        tests: [
+          { args: [4, [[0, 1], [1, 2], [0, 3]]], returns: true },
+          { args: [3, [[0, 1], [1, 2], [2, 0]]], returns: false },
+          { args: [0, []], returns: true },
+          { args: [2, [[1, 1]]], returns: false },
+          { args: [5, [[0, 1], [2, 3], [3, 4], [4, 2]]], returns: false },
+          { args: [3, [[0, 2], [1, 2]]], returns: true },
+        ],
+      },
       followUps: ['How would you return an order to take them in?', 'What if two courses can be taken in the same term?'],
     },
     {
       id: 'topological-sort-intro-trace',
       level: 'intermediate',
-      type: 'trace',
+      type: 'output',
       question: 'What does this program print? Why does B, the first node A leads to, come last?',
       snippet: {
         javascript: `function topoOrder(graph) {
@@ -459,6 +478,79 @@ console.log(topoOrder(graph).join(' '))
       alternatives: ['Kahn’s algorithm gives the same order here: A has in-degree 0, then C, then B.'],
       hints: ['Which node is the first to finish?', 'Which links lead into B?'],
       followUps: ['What would this code do with a cycle?', 'Why is the order reversed at the end?'],
+    },
+    {
+      id: 'topological-sort-intro-first-order',
+      level: 'advanced',
+      type: 'complexity',
+      question:
+        'This version of Kahn’s algorithm returns the order that comes first alphabetically. It keeps the ready tasks in a plain array and, each time, searches it for the smallest name. How does its time grow, for n tasks and m rules, and how much memory does it use?',
+      snippet: {
+        javascript: `function firstOrder(tasks, rules) {
+  const after = new Map()
+  const inDegree = new Map()
+  for (const task of tasks) {
+    after.set(task, [])
+    inDegree.set(task, 0)
+  }
+  for (const [first, second] of rules) {
+    after.get(first).push(second)
+    inDegree.set(second, inDegree.get(second) + 1)
+  }
+  const ready = []
+  for (const task of tasks) {
+    if (inDegree.get(task) === 0) {
+      ready.push(task)
+    }
+  }
+  const order = []
+  while (ready.length > 0) {
+    let best = 0
+    for (let i = 1; i < ready.length; i++) {
+      if (ready[i] < ready[best]) {
+        best = i
+      }
+    }
+    const task = ready[best]
+    ready.splice(best, 1)
+    order.push(task)
+    for (const next of after.get(task)) {
+      inDegree.set(next, inDegree.get(next) - 1)
+      if (inDegree.get(next) === 0) {
+        ready.push(next)
+      }
+    }
+  }
+  return order
+}
+
+console.log(firstOrder(['D', 'C', 'B', 'A'], [['C', 'A'], ['D', 'B']]).join(' '))
+`,
+      },
+      expects:
+        'O(n² + m) time: each of the n picks scans and splices a ready array that can hold nearly every task, and each rule is read twice. O(n + m) memory for the lists of rules, the counts, the ready array and the order. A strong answer names the case that makes the scans long, and the fix: a min-heap.',
+      approach: 'Count the rounds of the `while` loop, then ask how long the `ready` array can be in one round. Count the work on the rules separately.',
+      steps: [
+        'Building `after` and the in-degrees reads every task and every rule once: O(n + m).',
+        'The `while` loop places one task a round, so it runs n times when there is no cycle.',
+        'Each round scans `ready` for the smallest name and splices it out: up to n steps each. With no rules at all, every task is ready from the start, and the scans take n, n − 1, … 1 steps: about n²/2.',
+        'Across all the rounds, each rule lowers one count once: O(m).',
+        'Total time O(n² + m). Memory O(n + m): `after` holds every rule, and the counts, `ready` and `order` hold at most n tasks each.',
+      ],
+      why: 'Plain Kahn’s algorithm takes any ready task in one step. Asking for the smallest one turns each pick into a search, and the number of ready tasks is what that search costs.',
+      complexity: {
+        time: 'O(n² + m): n picks, each scanning up to n ready tasks, plus one look at each rule to count and one to lower a count.',
+        space: 'O(n + m): the lists of rules, the in-degrees, the ready tasks and the order.',
+      },
+      alternatives: [
+        'Keep the ready tasks in a min-heap ordered by name: each pick and each insert is O(log n), so the total is O(n log n + m).',
+      ],
+      hints: [
+        'How many times does the `while` loop run, and how long can `ready` be in one of those rounds?',
+        'Try a graph with no rules at all: every task is ready at the start. How many names does the first scan read, and the second?',
+        'n rounds of up to n steps is O(n²); the rules add O(m) on top. Which structure from the heaps lessons gives the smallest item in O(log n)?',
+      ],
+      followUps: ['What does this code print, and why is it not the order plain Kahn’s algorithm would give?', 'How would you return the order that comes last alphabetically instead?'],
     },
   ],
 

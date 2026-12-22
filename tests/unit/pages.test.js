@@ -121,18 +121,13 @@ describe('HomePage (landing)', () => {
     expect(wrapper.findAll('#different .difference')).toHaveLength(3)
   })
 
-  it('marks every feature that is not live yet as being built', async () => {
+  it('marks nothing as being built once every topic has its lessons', async () => {
     const { wrapper } = await mountPage(HomePage, '/')
-    const beingBuilt = (selector) =>
-      wrapper.findAll(`${selector} .tag`).filter((tag) => tag.text() === 'Being built')
+    const beingBuilt = wrapper.findAll('.tag').filter((tag) => tag.text() === 'Being built')
 
-    // All three phases are live in the first lessons. Interview practice is not.
-    expect(beingBuilt('.hero')).toHaveLength(1)
-    expect(beingBuilt('#how .phase')).toHaveLength(0)
-    expect(beingBuilt('#different .difference')).toHaveLength(1)
-    expect(beingBuilt('#different .difference')[0].element.closest('.difference').querySelector('h3').textContent).toBe(
-      'It gets you ready for the interview.',
-    )
+    expect(totals.builtModules).toBe(totals.modules)
+    expect(beingBuilt).toHaveLength(0)
+    expect(wrapper.find('.hero-building .tag').text()).toBe('Complete')
   })
 
   it('marks as ready only what a learner can really use today', async () => {
@@ -140,11 +135,11 @@ describe('HomePage (landing)', () => {
     const ready = (selector) =>
       wrapper
         .findAll(selector)
-        .filter((item) => item.findAll('.tag').some((tag) => tag.text() === 'Ready in the first lessons'))
+        .filter((item) => item.findAll('.tag').some((tag) => tag.text() === 'Ready in every lesson'))
         .map((item) => item.find('h3').text())
 
     expect(ready('#how .phase')).toEqual(['Learn', 'Experiment', 'Understand'])
-    expect(ready('#different .difference')).toEqual(['The animations are real.', 'No word goes unexplained.'])
+    expect(ready('#different .difference')).toEqual(['The animations are real.', 'No word goes unexplained.', 'It gets you ready for the interview.'])
   })
 
   it('offers the first lesson as the main action', async () => {
@@ -159,20 +154,22 @@ describe('HomePage (landing)', () => {
 
   it('says plainly what is ready and what is not', async () => {
     const { wrapper } = await mountPage(HomePage, '/')
-    const [ready, notBuilt] = wrapper.findAll('#status .status-list')
+    const lists = wrapper.findAll('#status .status-list')
 
-    expect(ready.findAll('li').map((item) => item.text())).toEqual([
+    expect(wrapper.find('#status-title').text()).toBe('What is here.')
+    expect(lists).toHaveLength(1)
+    expect(lists[0].findAll('li').map((item) => item.text())).toEqual([
       'This page',
       'The curriculum map',
-      `The first ${totals.lessons} lessons, each with something to run and a quiz: programming foundations, time and space complexity, arrays, strings, searching, sorting, recursion, linked lists, stacks and queues, hash maps and hash sets, two pointers, sliding window, prefix sums, binary search patterns, backtracking, trees and binary trees, binary search trees, heaps and priority queues, tries, graphs and graph traversal, greedy algorithms, bit manipulation, topological sorting, shortest path algorithms, disjoint set union, minimum spanning trees, dynamic programming, monotonic stacks and queues, advanced string algorithms, advanced algorithm patterns and competitive programming fundamentals`,
+      `All ${totals.lessons} lessons, each with something to run and a quiz: programming foundations, time and space complexity, arrays, strings, searching, sorting, recursion, linked lists, stacks and queues, hash maps and hash sets, two pointers, sliding window, prefix sums, binary search patterns, backtracking, trees and binary trees, binary search trees, heaps and priority queues, tries, graphs and graph traversal, greedy algorithms, bit manipulation, topological sorting, shortest path algorithms, disjoint set union, minimum spanning trees, dynamic programming, monotonic stacks and queues, advanced string algorithms, advanced algorithm patterns, interview problem-solving strategies and competitive programming fundamentals`,
       'The playground, where you write JavaScript, run it and check it against tests',
-      'The dashboard, which keeps track of what you finish',
+      'Interview practice: every question with hints and a model answer, and timed mock interviews',
+      'Revision on a spaced schedule, and the topics your own results say need practice',
+      'The dashboard, which keeps track of what you finish, and can move it to another device',
+      'Search, and a glossary of every word the lessons teach',
       'The design system',
     ])
-    expect(notBuilt.findAll('li').map((item) => item.text())).toEqual([
-      `Lessons for the other ${totals.modules - totals.builtModules} topics`,
-      'Interview practice',
-    ])
+    expect(wrapper.find('#status').text()).not.toContain('Not built yet')
   })
 
   it('keeps a space between words that sit side by side, so they are never read as one word', async () => {
@@ -180,7 +177,7 @@ describe('HomePage (landing)', () => {
     const [picture] = wrapper.findAll('#path .picture')
 
     expect(accessibleText(wrapper.find('.hero-building').element)).toBe(
-      `Being built The first ${totals.lessons} lessons are ready: read them, run their animations, take their quizzes and solve their exercises. The other ${totals.modules - totals.builtModules} topics are not, yet.`,
+      `Complete All ${totals.lessons} lessons in ${totals.modules} topics are ready: read them, run their animations, take their quizzes, solve their exercises, and practise for interviews.`,
     )
     expect(accessibleText(picture.element)).toBe(
       `${picture.find('.picture-analogy').text()} ${picture.find('.picture-name').text()}`,

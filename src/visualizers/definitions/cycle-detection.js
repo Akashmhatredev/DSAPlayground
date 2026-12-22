@@ -137,7 +137,7 @@ export default {
   },
   complexity: {
     time: 'Without a loop, fast reaches the end in about n ÷ 2 rounds. With one, fast gains one node a round, so it catches slow within about n more rounds: the work grows in step with the length.',
-    space: 'Two pointers, whatever the length. Remembering every node seen would need memory for each of them.',
+    space: 'Just slow and fast, whatever the length. Remembering every node seen would need memory for each of them.',
   },
   trace,
 }

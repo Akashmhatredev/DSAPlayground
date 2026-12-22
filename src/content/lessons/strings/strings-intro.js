@@ -249,7 +249,7 @@ console.log(changed)
     {
       id: 'strings-intro-trace',
       level: 'beginner',
-      type: 'trace',
+      type: 'output',
       question: 'What does this code print?',
       snippet: {
         javascript: `const word = 'hello'
@@ -299,9 +299,29 @@ console.log(capitalise('lockers'))
       },
       why: 'The original cannot be changed, so the function returns a new string made of the changed first letter and a copy of the rest.',
       complexity: { time: 'O(n): the new string has n characters.', space: 'O(n): the new string.' },
-      alternatives: [],
+      alternatives: [
+        '`word.slice(0, 1).toUpperCase() + word.slice(1)` needs no check for the empty string, because slicing the empty string gives the empty string. It costs the same.',
+      ],
       hints: ['What is `\'\'[0]`?', 'Which method gives the rest of a string after its first character?'],
       followUps: ['How would you capitalise every word of a sentence?', 'Why is this O(n) and not O(1)?'],
+      run: {
+        kind: 'function',
+        functionName: 'capitalise',
+        starter: {
+          javascript: `function capitalise(word) {
+  // Return a new string with the first letter made a capital.
+  return word
+}
+`,
+        },
+        tests: [
+          { args: ['lockers'], returns: 'Lockers' },
+          { args: [''], returns: '' },
+          { args: ['a'], returns: 'A' },
+          { args: ['Hello'], returns: 'Hello' },
+          { args: ['hello world'], returns: 'Hello world' },
+        ],
+      },
     },
   ],
 

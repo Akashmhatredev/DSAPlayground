@@ -233,6 +233,21 @@ export const useProgressStore = defineStore('progress', () => {
     clock()
   }
 
+  /**
+   * Puts imported progress in place of what is here. The data must already be
+   * in the current shape (the import migrates older files); it is cleaned
+   * like anything read from storage.
+   */
+  function replace(raw) {
+    clock()
+    data.value = cleanProgress(raw)
+    loadFailed.value = false
+    save()
+  }
+
+  /** Everything recorded, as it is saved. For working things out from it, and for moving it to another device. */
+  const snapshot = () => data.value
+
   // ---------------------------------------------------------------- getters
 
   /** How many lessons exist, and how many were opened and finished. */
@@ -308,6 +323,9 @@ export const useProgressStore = defineStore('progress', () => {
     completePhase,
     reset,
     refreshToday,
+    replace,
+    reload: load,
+    snapshot,
 
     lessonTotals,
     moduleProgress,

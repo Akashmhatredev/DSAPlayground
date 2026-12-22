@@ -302,7 +302,8 @@ console.log(result.join(', '))
       id: 'monotonic-queue-code',
       level: 'advanced',
       type: 'coding',
-      question: 'Given a list of numbers and a window size k, return the largest number in every window of k numbers in a row.',
+      question:
+        'Given a list of numbers and a window size k, return the largest number in every window of k numbers in a row. Write it as a function `windowMax(numbers, k)`.',
       expects:
         'A queue of positions whose numbers fall from the front to the back: pop smaller or equal numbers off the back, push, drop a front that has left the window, and record the front once the window is full. O(n) time, O(k) memory, and a word about shift.',
       approach: 'Ask which numbers can never be the largest again once a new number arrives, and keep only the others.',
@@ -342,6 +343,25 @@ console.log(windowMax([1, 3, 0, 2, 5, 3, 6, 7], 3).join(', '))
         'Split the list into blocks of k and keep running largest values from both ends of each block; each window then needs two of them: O(n) too.',
       ],
       hints: ['When a 5 arrives, can an earlier 2 ever be the largest again?', 'Store positions so you know when the front has left the window.'],
+      run: {
+        kind: 'function',
+        functionName: 'windowMax',
+        starter: {
+          javascript: `function windowMax(numbers, k) {
+  // Return a list of the largest number in each window of k numbers in a row, from left to right
+  return []
+}
+`,
+        },
+        tests: [
+          { args: [[1, 3, 0, 2, 5, 3, 6, 7], 3], returns: [3, 3, 5, 5, 6, 7] },
+          { args: [[5, 5, 1], 2], returns: [5, 5] },
+          { args: [[4], 1], returns: [4] },
+          { args: [[1, 2, 3], 3], returns: [3] },
+          { args: [[9, 8, 7, 6], 2], returns: [9, 8, 7] },
+          { args: [[1, 3, -1, -3, 5, 3, 6, 7], 3], returns: [3, 3, 5, 5, 6, 7] },
+        ],
+      },
       followUps: ['How would you find the smallest in every window as well?', 'What if the numbers arrive one at a time and you must answer after each one?'],
     },
     {
@@ -420,9 +440,66 @@ console.log(windowMax([5, 5, 1], 2).join(', '))
 `,
       },
       why: 'A number does not say where it came from, so two equal numbers cannot be told apart. A position does, and the window is defined by positions.',
+      complexity: {
+        time: 'O(n) pushes and pops in all, but each `shift` moves up to k positions, so O(n × k) at worst. A front position instead of `shift` makes it O(n).',
+        space: 'O(k) for the queue, which only holds positions inside the window.',
+      },
       alternatives: ['Keep numbers but pop with `<`, so equal numbers all stay and the leaving one really is at the front. It works, but positions are clearer.'],
       hints: ['Which 5 is in the queue after position 1?', 'Which 5 does the check think is leaving?'],
       followUps: ['Does the bug ever show up when all the numbers are different?', 'Why does the position version never need to compare numbers to drop the front?'],
+    },
+    {
+      id: 'monotonic-queue-growth',
+      level: 'intermediate',
+      type: 'complexity',
+      question:
+        'This finds the largest number in every window of k numbers. It keeps a front position instead of using `shift`. Whatever k is, how do its time and its memory grow with n, the length of the list?',
+      snippet: {
+        javascript: `function windowMax(numbers, k) {
+  const result = []
+  const queue = []
+  let front = 0
+  for (let i = 0; i < numbers.length; i++) {
+    while (queue.length > front && numbers[queue[queue.length - 1]] <= numbers[i]) {
+      queue.pop()
+    }
+    queue.push(i)
+    if (queue[front] <= i - k) {
+      front++
+    }
+    if (i >= k - 1) {
+      result.push(numbers[queue[front]])
+    }
+  }
+  return result
+}
+
+console.log(windowMax([9, 7, 5, 3, 1], 2).join(', '))
+`,
+      },
+      expects:
+        'O(n) time: each position is pushed once and leaves at most once, popped from the back or passed by `front`, so the body of the `while` loop runs at most n times in all, not n × k. O(n) memory: `queue` never shrinks at the front, so on falling numbers, which pop nothing, it keeps all n positions; the result adds n − k + 1 more.',
+      approach: 'Count what happens to each position over the whole run instead of bounding one turn of the `for` loop. For the memory, try numbers that only fall.',
+      steps: [
+        'The `for` loop runs n times, and each turn pushes one position.',
+        'A position is popped from the back at most once, so the `while` loop’s pops add up to at most n over the whole run.',
+        'Each turn moves `front` at most once and does a few more steps: O(n) time in all, whatever k is.',
+        'On falling numbers such as 9, 7, 5, 3, 1 nothing is popped, and `front` only moves past positions, so the array ends with all n of them.',
+        'With the result list too, the memory is O(n).',
+      ],
+      why: 'The total number of pops is limited by the total number of pushes, which is n. A front position avoids the cost of `shift`, but pays for it by leaving old positions in the array.',
+      complexity: {
+        time: 'O(n): at most n pushes, n pops and n moves of the front.',
+        space: 'O(n): the array keeps up to n positions, and the result holds n − k + 1 numbers.',
+      },
+      answer: { time: 'linear', space: 'linear' },
+      alternatives: ['A circular deque of k places keeps the candidates in O(k) memory with no `shift`; the result list is still n − k + 1 long.'],
+      hints: [
+        'How many times can one position be pushed, and how many times can it leave?',
+        'Add up the pops over the whole run, not turn by turn.',
+        'For the memory, run it on 9, 7, 5, 3, 1: is anything ever popped, and does the array ever get shorter?',
+      ],
+      followUps: ['What does this program print?', 'How would the time change if `front++` were replaced by `queue.shift()`?'],
     },
   ],
 

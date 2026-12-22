@@ -266,14 +266,14 @@ console.log(counts.get(2))
       ],
       why: 'The inner loop of brute force is a search, and a hash table turns a search into one step, at the cost of storing what it searches.',
       alternatives: ['Sort a copy of the list, then walk in from both ends: O(n log n) time, and no hash table.'],
-      hints: ['What does the inner loop of brute force do?'],
+      hints: ['What does the inner loop of brute force do?', 'One pass keeps every number it has passed in a Map: up to n entries of memory, in exchange for one look-up instead of an inner loop.'],
       followUps: ['How would you find every pair, not just one?'],
     },
     {
       id: 'hashing-patterns-unique',
       level: 'intermediate',
       type: 'coding',
-      question: 'Write a function that returns the first letter of a word that appears in it only once, or an empty string if every letter repeats.',
+      question: 'Write a function that returns the first letter of a word that appears in it only once, or an empty string if every letter repeats. Write it as `firstUnique(word)`.',
       expects:
         'Two passes: a frequency count of the letters in a Map, then the word again, in order, returning the first letter whose count is 1. O(n) time and O(k) space.',
       approach: '"Only once" is about counts, so count first; "first" is about the word’s order, so then go through the word again.',
@@ -304,7 +304,26 @@ console.log(firstUnique('aabb'))
       why: 'The counts are only known once the whole word has been read, so one pass counts and a second chooses; both are linear.',
       complexity: { time: 'O(n) on average.', space: 'O(k) for k different letters.' },
       alternatives: ['For each letter, count it by going through the whole word: O(n²) time and O(1) space.'],
-      hints: ['What do you need to know about each letter?'],
+      hints: ['What do you need to know about each letter?', 'Count every letter in a Map first, then go through the word again and return the first letter with a count of 1.'],
+      run: {
+        kind: 'function',
+        functionName: 'firstUnique',
+        starter: {
+          javascript: `function firstUnique(word) {
+  // Return the first letter that appears only once in word, or '' if there is none.
+  return ''
+}
+`,
+        },
+        tests: [
+          { args: ['swiss'], returns: 'w' },
+          { args: ['aabb'], returns: '' },
+          { args: [''], returns: '' },
+          { args: ['z'], returns: 'z' },
+          { args: ['abcab'], returns: 'c' },
+          { args: ['loveleetcode'], returns: 'v' },
+        ],
+      },
       followUps: ['What if the word were too long to read twice?'],
     },
     {
@@ -353,8 +372,9 @@ console.log(twoSum([5, 1], 10))
 `,
       },
       why: 'The Map must answer "has my partner gone by?", so at the moment of the look-up it may only hold the numbers before this one.',
-      alternatives: [],
-      hints: ['What is in the Map when 5 looks for its partner?'],
+      complexity: { time: 'O(n) on average: one pass, with a look-up and a set for each number.', space: 'O(n): the Map may hold every number.' },
+      alternatives: ['Two passes: first put every number in the Map with its position, then look up each number’s partner and skip it when its position is i. Still O(n), but one pass that looks up before setting is simpler.'],
+      hints: ['What is in the Map when 5 looks for its partner?', 'Look for the partner before you put the current number in the Map.'],
       followUps: ['Does the fixed version still find [5, 5] with a target of 10?'],
     },
   ],

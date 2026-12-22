@@ -351,7 +351,7 @@ if (score >= 90) {
     {
       id: 'conditions-unreachable',
       level: 'beginner',
-      type: 'trace',
+      type: 'output',
       question: 'What does this code print? Is there anything wrong with it?',
       snippet: {
         javascript: `const temperature = 35
@@ -400,7 +400,7 @@ if (temperature > 30) {
       level: 'beginner',
       type: 'coding',
       question:
-        'Given a whole number, print `Fizz` if it divides exactly by 3, `Buzz` if it divides exactly by 5, `FizzBuzz` if it divides exactly by both, and the number itself otherwise.',
+        'Given a whole number, print `Fizz` if it divides exactly by 3, `Buzz` if it divides exactly by 5, `FizzBuzz` if it divides exactly by both, and the number itself otherwise. The number is already set for you in the variable `number`.',
       expects:
         'A correct chain of conditions with the “both” case asked first, and an explanation of why the order matters. The interviewer is watching for whether you test your answer with a number such as 15.',
       approach:
@@ -413,9 +413,7 @@ if (temperature > 30) {
         'Check with 15, 9, 10 and 7, one for each branch.',
       ],
       code: {
-        javascript: `const number = 15
-
-if (number % 3 === 0 && number % 5 === 0) {
+        javascript: `if (number % 3 === 0 && number % 5 === 0) {
   console.log('FizzBuzz')
 } else if (number % 3 === 0) {
   console.log('Fizz')
@@ -437,6 +435,23 @@ if (number % 3 === 0 && number % 5 === 0) {
         'What does your code print for 0?',
         'How would you add a rule that prints `Bazz` for numbers that divide by 7?',
       ],
+      run: {
+        kind: 'program',
+        given: ['number'],
+        starter: {
+          javascript: `// number is already set for you.
+// Print FizzBuzz, Fizz, Buzz or the number itself.
+console.log(number)
+`,
+        },
+        tests: [
+          { given: { number: 15 }, prints: ['FizzBuzz'] },
+          { given: { number: 9 }, prints: ['Fizz'] },
+          { given: { number: 10 }, prints: ['Buzz'] },
+          { given: { number: 7 }, prints: ['7'] },
+          { given: { number: 30 }, prints: ['FizzBuzz'] },
+        ],
+      },
     },
   ],
 

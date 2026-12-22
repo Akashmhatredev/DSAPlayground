@@ -15,6 +15,12 @@ const props = defineProps({
   lessonId: { type: String, required: true },
   /** The lesson's quiz questions. See schema.js. */
   questions: { type: Array, required: true },
+  /**
+   * A revision review: a few of the quiz's questions, answered the same way,
+   * but nothing is recorded as a quiz score; whoever shows it records the
+   * review from `finished`.
+   */
+  review: { type: Boolean, default: false },
 })
 
 const emit = defineEmits([
@@ -75,11 +81,13 @@ function advance() {
 
   done.value = true
   const { correct, total, passed } = score.value
-  progress.recordQuiz(props.lessonId, { correct, total })
-  // Passing the quiz is what finishes a lesson.
-  if (passed) {
-    progress.completePhase(props.lessonId, 'understand')
-    progress.completeLesson(props.lessonId)
+  if (!props.review) {
+    progress.recordQuiz(props.lessonId, { correct, total })
+    // Passing the quiz is what finishes a lesson.
+    if (passed) {
+      progress.completePhase(props.lessonId, 'understand')
+      progress.completeLesson(props.lessonId)
+    }
   }
   emit('finished', score.value)
   return focusHeading()
@@ -170,7 +178,8 @@ const feedback = computed(() => {
 
     <!-- -------------------------------------------------------- The score -->
     <div v-else class="quiz-result">
-      <h3 ref="heading" class="quiz-result-title" tabindex="-1">{{ score.passed ? 'You passed.' : 'Not a pass yet.' }}</h3>
+      <h3 v-if="review" ref="heading" class="quiz-result-title" tabindex="-1">{{ score.correct === score.total ? 'All right.' : 'Not all right this time.' }}</h3>
+      <h3 v-else ref="heading" class="quiz-result-title" tabindex="-1">{{ score.passed ? 'You passed.' : 'Not a pass yet.' }}</h3>
 
       <p class="quiz-score">
         <span class="quiz-score-number display">{{ score.correct }}</span>
@@ -178,7 +187,8 @@ const feedback = computed(() => {
         <span class="quiz-score-words">of {{ score.total }} right, which is {{ score.percent }}%</span>
       </p>
 
-      <p v-if="score.passed" class="prose">
+      <template v-if="review" />
+      <p v-else-if="score.passed" class="prose">
         {{ PASS_MARK }}% or more is a pass, so this lesson is now marked as finished. You can still take the quiz again
         to improve your score.
       </p>
@@ -195,7 +205,7 @@ const feedback = computed(() => {
         </li>
       </ol>
 
-      <div>
+      <div v-if="!review">
         <BaseButton @click="restart">
           <BaseIcon name="reset" size="sm" />
           Take the quiz again
@@ -203,7 +213,7 @@ const feedback = computed(() => {
       </div>
     </div>
 
-    <p v-if="best" class="quiz-best mono">
+    <p v-if="best && !review" class="quiz-best mono">
       Your best so far: {{ best.best.correct }} of {{ best.best.total }} ({{ best.best.percent }}%), from
       {{ count(best.attempts, 'try', 'tries') }}.
     </p>

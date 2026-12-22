@@ -343,7 +343,7 @@ console.log(best)
       id: 'longest-increasing-subsequence-sum',
       level: 'intermediate',
       type: 'coding',
-      question: 'Return the largest sum of an increasing subsequence of a list of positive numbers.',
+      question: 'Return the largest sum of an increasing subsequence of a list of positive numbers. Write it as a function `largestSum(numbers)`.',
       expects: 'The same pattern with sums instead of lengths: best[i] = numbers[i] + the largest best[j] over earlier smaller numbers, or numbers[i] alone. The answer is the largest best[i]. O(n²) time, O(n) memory.',
       approach: 'Keep the shape of the LIS table, and change what each place remembers.',
       steps: [
@@ -372,14 +372,36 @@ console.log(largestSum([1, 101, 2, 3, 100]))
       },
       why: 'A run ending at i is numbers[i] alone or a run ending at a smaller earlier number, plus numbers[i]; the best of those is the best sum.',
       complexity: { time: 'O(n²).', space: 'O(n).' },
-      alternatives: [],
+      alternatives: [
+        'The same rule top-down: a function for the best sum of a run ending at i, with a memo keyed by i.',
+        'Try every subsequence and keep the best increasing one: right, but there are 2ⁿ of them.',
+      ],
       hints: ['What should each place remember instead of a length?', 'For 1, 101, 2, 3, 100 the answer is 106, not 102.'],
+      run: {
+        kind: 'function',
+        functionName: 'largestSum',
+        starter: {
+          javascript: `function largestSum(numbers) {
+  // Return the largest sum of an increasing subsequence of numbers (0 for an empty list)
+  return 0
+}
+`,
+        },
+        tests: [
+          { args: [[1, 101, 2, 3, 100]], returns: 106 },
+          { args: [[]], returns: 0 },
+          { args: [[5]], returns: 5 },
+          { args: [[3, 2, 1]], returns: 3 },
+          { args: [[4, 4, 4]], returns: 4 },
+          { args: [[1, 2, 3]], returns: 6 },
+        ],
+      },
       followUps: ['Can the faster O(n log n) idea work for sums?'],
     },
     {
       id: 'longest-increasing-subsequence-faster',
       level: 'advanced',
-      type: 'steps',
+      type: 'scenario',
       question: 'Describe a way to find the length of the LIS in O(n log n).',
       expects: 'Keep tails[k], the smallest last number of an increasing run of length k + 1. For each number, binary search for the first tail not smaller than it and replace it, or append. The length of tails is the answer.',
       approach: 'Ask which runs are worth remembering: of two runs of the same length, the one with the smaller last number is always at least as useful.',
@@ -390,6 +412,7 @@ console.log(largestSum([1, 101, 2, 3, 100]))
         'tails stays in increasing order; at the end its length is the length of the LIS.',
       ],
       why: 'A smaller last number can be extended by more later numbers, so keeping only the smallest tail for each length loses nothing, and the tails stay sorted, which allows binary search.',
+      complexity: { time: 'O(n log n): one binary search over at most n tails for each number.', space: 'O(n) for tails.' },
       alternatives: ['The O(n²) table, simpler and enough for a few thousand numbers.'],
       hints: ['Of runs 1, 4 and 3, 4, which matters? Of 1, 4 and 1, 2?', 'Why is tails always increasing?'],
       followUps: ['Is tails itself an increasing subsequence of the list?'],

@@ -239,7 +239,7 @@ console.log(isMinHeap([1, 3, 2, 7, 0, 9]))
     {
       id: 'heap-as-an-array-family',
       level: 'beginner',
-      type: 'trace',
+      type: 'output',
       question: 'What does this program print?',
       snippet: {
         javascript: `const heap = [2, 4, 3, 8, 5, 6, 7, 9]
@@ -254,14 +254,14 @@ console.log(heap[2 * i + 2])
       steps: ['Parent: Math.floor(2 / 2) = 1, which holds 4.', 'Left child: 2 × 3 + 1 = 7, which holds 9.', 'Right child: 2 × 3 + 2 = 8, but the array ends at 7: undefined.'],
       why: 'Reading past the end of an array gives undefined, which is why real code checks a child position against the length first.',
       alternatives: [],
-      hints: ['How many values does the array hold?'],
+      hints: ['How many values does the array hold?', 'The array holds 8 values, at positions 0 to 7. What does reading position 8 give?'],
       followUps: ['Which positions of this heap are leaf nodes?'],
     },
     {
       id: 'heap-as-an-array-level',
       level: 'intermediate',
       type: 'coding',
-      question: 'A heap is stored in an array. Write `levelOf(heap, d)`, which returns the values on level d, where the root node is level 0.',
+      question: 'A heap is stored in an array. Write `levelOf(heap, d)`, which returns the values on level d, where the root node is level 0, as an array.',
       expects: 'Level d starts at position 2^d − 1 and holds up to 2^d values. Work out the start with a loop, then slice. The last level may be shorter, and a level past the end gives an empty array.',
       approach: 'List the first position of each level: 0, 1, 3, 7, 15. How does each come from the one before?',
       steps: [
@@ -287,7 +287,29 @@ console.log(levelOf([1, 3, 2, 7, 5, 9], 2))
       why: 'Each level of a complete tree holds twice as many places as the one above it, and the levels follow one another in the array.',
       complexity: { time: 'O(d + w) for a level of w values.', space: 'O(w) for the values returned.' },
       alternatives: ['Walk down the left children from position 0, d times, to find the start: 2i + 1 each time.'],
-      hints: ['How many places do levels 0 to d − 1 hold together?'],
+      hints: [
+        'How many places do levels 0 to d − 1 hold together?',
+        'Level d starts after 1 + 2 + 4 + … places, and holds twice as many places as the level above it. `slice` stops at the end of the array for you.',
+      ],
+      run: {
+        kind: 'function',
+        functionName: 'levelOf',
+        starter: {
+          javascript: `function levelOf(heap, d) {
+  // Return the values on level d as an array; the root node is level 0.
+  return []
+}
+`,
+        },
+        tests: [
+          { args: [[1, 3, 2, 7, 5, 9], 0], returns: [1] },
+          { args: [[1, 3, 2, 7, 5, 9], 1], returns: [3, 2] },
+          { args: [[1, 3, 2, 7, 5, 9], 2], returns: [7, 5, 9] },
+          { args: [[1, 3, 2, 7, 5, 9], 3], returns: [] },
+          { args: [[], 0], returns: [] },
+          { args: [[1, 2, 3, 4, 5, 6, 7, 8], 3], returns: [8] },
+        ],
+      },
       followUps: ['Which level is position 100 on?'],
     },
   ],

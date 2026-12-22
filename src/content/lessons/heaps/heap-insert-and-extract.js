@@ -284,13 +284,13 @@ console.log(heap.length)
       ],
       why: 'Choosing the smallest of the three keeps the rule at this level, and only the swapped branch can still be broken.',
       alternatives: [],
-      hints: ['After the swap, who is the parent of the other child?'],
+      hints: ['After the swap, who is the parent of the other child?', 'If the bigger child moved up, it would sit above its smaller sibling. Does a min-heap allow that?'],
       followUps: ['Which child do you choose in a max-heap?'],
     },
     {
       id: 'heap-insert-and-extract-trace',
       level: 'intermediate',
-      type: 'trace',
+      type: 'output',
       question: 'What does this program print?',
       snippet: {
         javascript: `function insert(heap, value) {
@@ -349,14 +349,18 @@ console.log(heap.join(' '))
       ],
       why: 'Each operation repairs one line of the tree, and the swaps can be followed level by level.',
       alternatives: [],
-      hints: ['Where is position 5 in the tree, and who is its parent?'],
+      hints: [
+        'Where is position 5 in the tree, and who is its parent?',
+        'The parent of position 5 is position 2. When the top is taken, the last value moves to position 0 and swaps with its smaller child.',
+      ],
       followUps: ['Why does the heap end exactly as it started?'],
     },
     {
       id: 'heap-insert-and-extract-replace',
       level: 'intermediate',
       type: 'coding',
-      question: 'Write `replaceTop(heap, value)` for a min-heap kept in an array: return the top, and put `value` in its place, in one sift instead of a take and an insert. The heap is not empty.',
+      question:
+        'Write `replaceTop(heap, value)` for a min-heap kept in an array: return the top, and put `value` in its place, in one sift instead of a take and an insert. The heap is not empty. The tests call it through `afterReplacing(heap, value)`, which gives back the top and the heap afterwards.',
       expects: 'Keep heap[0], write the new value at position 0, and sift down from 0. One sift down: O(log n), and the array never changes length.',
       approach: 'The new value sits where the last value would have gone in a take. What repair does that need?',
       steps: ['Keep heap[0] to return.', 'Put the new value at position 0.', 'Sift down from 0, then return the kept value.'],
@@ -382,15 +386,46 @@ console.log(heap.join(' '))
   }
 }
 
-const heap = [1, 3, 8, 7, 5, 9]
-console.log(replaceTop(heap, 6))
-console.log(heap.join(' '))
+// Helper: gives back the top and the heap afterwards.
+function afterReplacing(heap, value) {
+  const top = replaceTop(heap, value)
+  return { top: top, heap: heap }
+}
+
+console.log(afterReplacing([1, 3, 8, 7, 5, 9], 6))
 `,
       },
       why: 'Only the top changed, so only the top can break the rule, and sifting down repairs it.',
       complexity: { time: 'O(log n).', space: 'O(1).' },
       alternatives: ['Take the top, then insert the value: right, but two repairs instead of one.'],
-      hints: ['Which of the two repairs does a changed top need?'],
+      hints: ['Which of the two repairs does a changed top need?', 'Put the value at position 0, then swap it with its smaller child until neither child is smaller.'],
+      run: {
+        kind: 'function',
+        functionName: 'afterReplacing',
+        starter: {
+          javascript: `function replaceTop(heap, value) {
+  // Return the old top, and leave value sifted down into its right place.
+  const top = heap[0]
+  heap[0] = value
+  return top
+}
+
+// Helper: do not change this.
+function afterReplacing(heap, value) {
+  const top = replaceTop(heap, value)
+  return { top: top, heap: heap }
+}
+`,
+        },
+        tests: [
+          { args: [[1, 3, 8, 7, 5, 9], 6], returns: { top: 1, heap: [3, 5, 8, 7, 6, 9] } },
+          { args: [[2, 4, 5], 1], returns: { top: 2, heap: [1, 4, 5] } },
+          { args: [[1, 2, 3, 4, 5, 6, 7], 10], returns: { top: 1, heap: [2, 4, 3, 10, 5, 6, 7] } },
+          { args: [[5], 9], returns: { top: 5, heap: [9] } },
+          { args: [[1, 3, 8], 1], returns: { top: 1, heap: [1, 3, 8] } },
+          { args: [[1, 3, 8, 7, 5, 9], 4], returns: { top: 1, heap: [3, 4, 8, 7, 5, 9] } },
+        ],
+      },
       followUps: ['How would you change the value at any position, not only the top?'],
     },
   ],

@@ -261,7 +261,7 @@ console.log(longest('abcbd'))
       id: 'sliding-window-variable-shortest',
       level: 'intermediate',
       type: 'coding',
-      question: 'Given an array of positive numbers and a target, return the length of the shortest stretch of numbers in a row whose sum is at least the target, or 0 if there is none.',
+      question: 'Given an array of positive numbers and a target, return the length of the shortest stretch of numbers in a row whose sum is at least the target, or 0 if there is none. Write it as `shortestStretch(numbers, target)`.',
       expects:
         'A variable-size window: add `numbers[end]`, then while the sum reaches the target, record the length and shrink from the start. O(n) time, O(1) memory. A good answer says why positive numbers matter.',
       approach: 'Grow until the goal is met, then shrink while it is still met, recording each length.',
@@ -297,12 +297,31 @@ console.log(shortestStretch([2, 3, 1, 2, 4, 3], 7))
       complexity: { time: 'O(n).', space: 'O(1).' },
       alternatives: ['Brute force: from every start, add numbers until the target is reached. O(n²) time.'],
       hints: ['When should the window shrink?', 'Where do you record the length: before or after shrinking?'],
+      run: {
+        kind: 'function',
+        functionName: 'shortestStretch',
+        starter: {
+          javascript: `function shortestStretch(numbers, target) {
+  // Return the length of the shortest run of numbers in a row with a sum of at least target, or 0.
+  return 0
+}
+`,
+        },
+        tests: [
+          { args: [[2, 3, 1, 2, 4, 3], 7], returns: 2 },
+          { args: [[], 5], returns: 0 },
+          { args: [[1, 1, 1], 5], returns: 0 },
+          { args: [[8], 5], returns: 1 },
+          { args: [[1, 2, 3, 4, 5], 11], returns: 3 },
+          { args: [[1, 4, 4], 4], returns: 1 },
+        ],
+      },
       followUps: ['What breaks if the numbers can be negative?'],
     },
     {
       id: 'sliding-window-variable-at-most-two',
       level: 'intermediate',
-      type: 'steps',
+      type: 'scenario',
       question: 'Describe, in steps, how to find the longest substring that uses at most two different characters.',
       expects:
         'A variable-size window with a hash map counting each character inside it. Grow at the end; while the map holds more than two characters, shrink from the start, deleting a character from the map when its count reaches 0. Record the length after shrinking.',
@@ -314,9 +333,59 @@ console.log(shortestStretch([2, 3, 1, 2, 4, 3], 7))
         'Record `end - start + 1` if it is the longest so far.',
       ],
       why: 'The map’s size is the number of different characters in the window, so the rule can be checked in one step after every move.',
+      complexity: { time: 'O(n): each character joins the window once and leaves it at most once.', space: 'O(1): the map never holds more than three characters.' },
       alternatives: ['Brute force: from every start, read on with a Set until a third character appears. O(n²).'],
-      hints: ['A Set is not enough: when a character leaves, another copy of it may still be inside.'],
+      hints: [
+        'What must the window remember to know how many different characters it holds?',
+        'A Set is not enough: when a character leaves, another copy of it may still be inside.',
+        'Keep a Map from each character to its count in the window, and shrink from the start while the Map has more than two keys.',
+      ],
       followUps: ['How would you change it for at most k different characters?'],
+    },
+    {
+      id: 'sliding-window-variable-hidden-cost',
+      level: 'advanced',
+      type: 'complexity',
+      question: 'This finds the length of the longest stretch of positive numbers whose sum is at most `limit`. `start` only moves forward, as in a sliding window. How do the time and the extra memory grow with n, the length of the array, in the worst case?',
+      snippet: {
+        javascript: `function sumOf(numbers, from, to) {
+  let sum = 0
+  for (let i = from; i <= to; i++) {
+    sum = sum + numbers[i]
+  }
+  return sum
+}
+
+function longestWithin(numbers, limit) {
+  let start = 0
+  let longest = 0
+  for (let end = 0; end < numbers.length; end++) {
+    while (sumOf(numbers, start, end) > limit) {
+      start++
+    }
+    longest = Math.max(longest, end - start + 1)
+  }
+  return longest
+}
+
+console.log(longestWithin([2, 1, 3, 1, 1, 4], 5))
+`,
+      },
+      expects:
+        'The pointers move at most 2n times in all, but every check of the while loop calls sumOf, which adds up the whole window again. When the numbers are small and the window grows to most of the array, the checks cost up to n steps each: O(n²) time. The extra memory is a few variables: O(1). A running sum, changed by one number each time a pointer moves, makes it O(n).',
+      approach: 'Count two things apart: how many times the while condition is checked, and what one check costs.',
+      steps: [
+        '`start` and `end` each move at most n times, so the while condition is checked at most about 2n times.',
+        'Each check calls sumOf, which loops over every number from `start` to `end`.',
+        'If every number is small, say all 1s with a big limit, the window grows to the whole array, and the checks cost 1 + 2 + … + n steps, about n² ÷ 2.',
+        'So the time is O(n²). The variables sum, i, start, end and longest are O(1) memory.',
+      ],
+      why: 'A sliding window is only O(n) when each move costs O(1). Here the moves are linear, but each check pays for the whole window again, which multiplies the cost by the size of the window.',
+      complexity: { time: 'O(n²) in the worst case: about 2n checks, each adding up a window of up to n numbers.', space: 'O(1): a few variables.' },
+      answer: { time: 'quadratic', space: 'constant' },
+      alternatives: ['Keep the window’s sum in a variable: add `numbers[end]` when `end` moves on, and take away `numbers[start]` before `start` moves on. Each check is then one comparison, and the whole run is O(n).'],
+      hints: ['How many times can the while condition be checked in the whole run?', 'What does one call of sumOf cost when the window holds most of the array?'],
+      followUps: ['Rewrite it with a running sum. What changes inside the while loop?', 'Which input makes this code fastest, and how fast is it then?'],
     },
   ],
 

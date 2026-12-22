@@ -306,7 +306,8 @@ preOrder({ value: 1, left: null, right: null })
       id: 'tree-traversals-depth-first-loop',
       level: 'intermediate',
       type: 'coding',
-      question: 'Write an in-order traversal of a binary tree with a loop and your own stack, without recursion.',
+      question:
+        'Write an in-order traversal of a binary tree with a loop and your own stack, without recursion. Write it as `inOrder(root)`, returning the values in an array; the tests give the tree as its values in level order, with `null` for an empty place.',
       expects:
         'Go left as far as possible, putting each node on the stack. Then take the top node off, visit it, and move to its right child, repeating until the node is null and the stack is empty. O(n) time, O(height) memory.',
       approach: 'Copy what the call stack does: every node waits until its whole left subtree is finished.',
@@ -333,24 +334,96 @@ preOrder({ value: 1, left: null, right: null })
   return values
 }
 
-const root = {
-  value: 8,
-  left: { value: 3, left: { value: 1, left: null, right: null }, right: { value: 6, left: null, right: null } },
-  right: { value: 10, left: null, right: { value: 14, left: null, right: null } },
+// Helpers: build the tree from its values.
+function makeTree(values) {
+  const nodes = []
+  for (const value of values) {
+    if (value === null) {
+      nodes.push(null)
+    } else {
+      nodes.push({ value: value, left: null, right: null })
+    }
+  }
+  for (let i = 0; i < nodes.length; i++) {
+    if (nodes[i] !== null && 2 * i + 1 < nodes.length) {
+      nodes[i].left = nodes[2 * i + 1]
+    }
+    if (nodes[i] !== null && 2 * i + 2 < nodes.length) {
+      nodes[i].right = nodes[2 * i + 2]
+    }
+  }
+  if (nodes.length === 0) {
+    return null
+  }
+  return nodes[0]
 }
-console.log(inOrder(root).join(' '))
+
+function inOrderOf(values) {
+  return inOrder(makeTree(values))
+}
+
+console.log(inOrderOf([8, 3, 10, 1, 6, null, 14]).join(' '))
 `,
       },
       why: 'The stack holds exactly the nodes whose left subtree is being walked, the same nodes the call stack would hold, so each is visited just after its left subtree.',
       complexity: { time: 'O(n): every node goes on the stack once and comes off once.', space: 'O(n) in the worst case: the stack holds one path down.' },
       alternatives: ['Pre-order with a stack is simpler: take a node off, visit it, put on its right child and then its left child.'],
       hints: ['Which node is visited first in in-order?', 'When can a node on the stack be visited?'],
+      run: {
+        kind: 'function',
+        functionName: 'inOrderOf',
+        starter: {
+          javascript: `function inOrder(root) {
+  const values = []
+  const stack = []
+  // Return the values in in-order, using a loop and stack instead of recursion.
+  return values
+}
+
+// Helpers: do not change these.
+function makeTree(values) {
+  const nodes = []
+  for (const value of values) {
+    if (value === null) {
+      nodes.push(null)
+    } else {
+      nodes.push({ value: value, left: null, right: null })
+    }
+  }
+  for (let i = 0; i < nodes.length; i++) {
+    if (nodes[i] !== null && 2 * i + 1 < nodes.length) {
+      nodes[i].left = nodes[2 * i + 1]
+    }
+    if (nodes[i] !== null && 2 * i + 2 < nodes.length) {
+      nodes[i].right = nodes[2 * i + 2]
+    }
+  }
+  if (nodes.length === 0) {
+    return null
+  }
+  return nodes[0]
+}
+
+function inOrderOf(values) {
+  return inOrder(makeTree(values))
+}
+`,
+        },
+        tests: [
+          { args: [[8, 3, 10, 1, 6, null, 14]], returns: [1, 3, 6, 8, 10, 14] },
+          { args: [[]], returns: [] },
+          { args: [[5]], returns: [5] },
+          { args: [[3, 2, null, 1]], returns: [1, 2, 3] },
+          { args: [[1, null, 2, null, null, null, 3]], returns: [1, 2, 3] },
+          { args: [[4, 2, 6, 1, 3, 5, 7]], returns: [1, 2, 3, 4, 5, 6, 7] },
+        ],
+      },
       followUps: ['How would you do post-order with a stack?', 'Why might a loop be better than recursion here?'],
     },
     {
       id: 'tree-traversals-depth-first-brackets',
       level: 'intermediate',
-      type: 'trace',
+      type: 'output',
       question: 'What does this program print?',
       snippet: {
         javascript: `function show(node) {

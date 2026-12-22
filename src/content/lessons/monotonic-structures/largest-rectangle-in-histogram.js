@@ -316,7 +316,8 @@ console.log(best)
       id: 'largest-rectangle-in-histogram-code',
       level: 'advanced',
       type: 'coding',
-      question: 'Given the heights of bars that are each 1 wide and stand side by side, return the area of the largest rectangle in the histogram.',
+      question:
+        'Given the heights of bars that are each 1 wide and stand side by side, return the area of the largest rectangle in the histogram. Write it as a function `largestRectangle(heights)`.',
       expects:
         'The best rectangle is as tall as its lowest bar; then a stack of positions with rising heights, where a lower bar pops and measures each taller one with width i − left − 1, and a height of 0 past the end pops the rest. O(n) time and memory.',
       approach: 'Ask how far a rectangle as tall as each bar can reach, then find both walls for every bar in one walk.',
@@ -357,6 +358,25 @@ console.log(largestRectangle([2, 1, 5, 6, 2, 3]))
         'Divide and conquer around the lowest bar: O(n log n) on typical bars, O(n²) on sorted ones.',
       ],
       hints: ['What decides the height of a rectangle?', 'For a bar used as the lowest, where must its rectangle stop?'],
+      run: {
+        kind: 'function',
+        functionName: 'largestRectangle',
+        starter: {
+          javascript: `function largestRectangle(heights) {
+  // Return the area of the largest rectangle that fits under the bars
+  return 0
+}
+`,
+        },
+        tests: [
+          { args: [[2, 1, 5, 6, 2, 3]], returns: 10 },
+          { args: [[]], returns: 0 },
+          { args: [[4]], returns: 4 },
+          { args: [[3, 3, 3]], returns: 9 },
+          { args: [[1, 2, 3, 4, 5]], returns: 9 },
+          { args: [[6, 2, 5, 4, 5, 1, 6]], returns: 12 },
+        ],
+      },
       followUps: ['How would you find the largest rectangle of 1s in a grid?', 'What changes if the bars have different widths?'],
     },
     {
@@ -380,7 +400,7 @@ console.log(largestRectangle([2, 1, 5, 6, 2, 3]))
     {
       id: 'largest-rectangle-in-histogram-grid',
       level: 'advanced',
-      type: 'steps',
+      type: 'scenario',
       question: 'Describe how to find the area of the largest rectangle made only of 1s in a grid of 0s and 1s.',
       expects:
         'A histogram for each row: for each column, the run of 1s straight up from that row, reset to 0 by a 0. Run the largest rectangle walk on each and keep the best. O(rows × columns) time, O(columns) memory.',
@@ -391,6 +411,7 @@ console.log(largestRectangle([2, 1, 5, 6, 2, 3]))
         'Run the largest rectangle walk on those heights, and keep the largest area over all the rows.',
       ],
       why: 'Every all-1 rectangle has a bottom row, and on that row it fits under the histogram of runs of 1s.',
+      complexity: { time: 'O(rows × columns): updating the heights and one O(columns) walk for each row.', space: 'O(columns) for the heights and the stack.' },
       alternatives: ['For each pair of top and bottom rows, mark the columns that are all 1s between them and find the longest run of marked columns: O(rows² × columns).'],
       hints: ['Every rectangle has a bottom edge on some row.', 'Count the 1s going up from each square of that row.'],
       followUps: ['How would you find the largest square of 1s instead?', 'How much memory does it need if the grid is read one row at a time?'],

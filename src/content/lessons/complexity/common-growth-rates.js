@@ -309,7 +309,7 @@ console.log(steps)
     {
       id: 'common-growth-rates-doubling-loop',
       level: 'intermediate',
-      type: 'trace',
+      type: 'output',
       question: 'What does this code print, and what is its Big O?',
       snippet: {
         javascript: `const n = 1000

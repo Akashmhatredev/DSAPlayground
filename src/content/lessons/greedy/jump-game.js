@@ -316,7 +316,7 @@ console.log(answer)
       id: 'jump-game-fewest',
       level: 'advanced',
       type: 'coding',
-      question: 'The end of the list can be reached. Return the fewest jumps needed to reach it.',
+      question: 'The end of the list can be reached. Return the fewest jumps needed to reach it. Write it as `fewestJumps(jumps)`.',
       expects:
         'A greedy pass in layers: the positions reachable with j jumps form a stretch ending at end; while walking through it, keep the farthest reach; when i reaches end, one more jump is needed and the next stretch ends at farthest. O(n) time, O(1) memory.',
       approach: 'Think of breadth-first search on positions: the first layer is what one jump reaches, the next is what one more jump reaches.',
@@ -350,12 +350,32 @@ console.log(fewestJumps([0]))
       complexity: { time: 'O(n): one look at each position.', space: 'O(1): three numbers.' },
       alternatives: ['A breadth-first search over positions, with a queue and a Set: O(n × k) for jumps up to k.'],
       hints: ['Which positions can be reached with exactly one jump?', 'When must you take another jump?'],
+      run: {
+        kind: 'function',
+        functionName: 'fewestJumps',
+        starter: {
+          javascript: `function fewestJumps(jumps) {
+  // Return the fewest jumps from position 0 to the last position.
+  return 0
+}
+`,
+        },
+        tests: [
+          { args: [[2, 3, 1, 1, 4]], returns: 2 },
+          { args: [[1, 1, 1, 1]], returns: 3 },
+          { args: [[0]], returns: 0 },
+          { args: [[2, 1]], returns: 1 },
+          { args: [[3, 2, 1]], returns: 1 },
+          { args: [[1, 2, 1, 1, 1]], returns: 3 },
+          { args: [[5, 9, 3, 2, 1, 0, 2, 3, 3, 1, 0, 0]], returns: 3 },
+        ],
+      },
       followUps: ['Can you also return the positions you land on?'],
     },
     {
       id: 'jump-game-trace',
       level: 'beginner',
-      type: 'trace',
+      type: 'output',
       question: 'What does this program print?',
       snippet: {
         javascript: `const jumps = [1, 2, 0, 1]
@@ -375,7 +395,7 @@ for (let i = 0; i < jumps.length; i++) {
       steps: ['i = 0: 0 + 1 = 1, farthest 1.', 'i = 1: 1 + 2 = 3, farthest 3.', 'i = 2: 2 + 0 = 2, farthest stays 3.', 'i = 3: 3 + 1 = 4, farthest 4. No position was past farthest.'],
       why: 'farthest only grows, and each position is checked against it before it is used.',
       alternatives: [],
-      hints: ['Is position 2 past farthest when the loop reaches it?'],
+      hints: ['Is position 2 past farthest when the loop reaches it?', 'Keep a table: at each position, farthest becomes the bigger of its old value and i + jumps[i], and then it is printed.'],
       followUps: ['What would it print for [1, 0, 2, 1]?'],
     },
   ],

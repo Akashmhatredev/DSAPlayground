@@ -320,7 +320,7 @@ console.log(squareRoot(1))
     {
       id: 'searching-on-the-answer-hundred',
       level: 'intermediate',
-      type: 'trace',
+      type: 'output',
       question: 'What does this program print?',
       snippet: {
         javascript: `const n = 100
@@ -359,7 +359,7 @@ console.log(guesses)
       id: 'searching-on-the-answer-first-bad',
       level: 'intermediate',
       type: 'coding',
-      question: 'Versions 1 to n of a program were released in order. From some version on, every version is broken. Given n and a function isBroken(version), return the first broken version, calling isBroken as few times as possible. Version n is known to be broken.',
+      question: 'Versions 1 to n of a program were released in order. From some version on, every version is broken. Given n and a function isBroken(version), return the first broken version, calling isBroken as few times as possible. Version n is known to be broken. Write it as `firstBroken(n, isBroken)`: the starter’s `check` breaks every version from a given one on, and fails a test that calls isBroken far more often than needed.',
       expects:
         'isBroken is monotonic over 1 to n: no, no, …, yes, yes. Binary search for the smallest yes: on a yes, record the middle and look left; on a no, look right. About log₂ n calls, O(1) space.',
       approach: 'Write out isBroken for every version: it is false, then true. You want the first true.',
@@ -387,13 +387,30 @@ console.log(guesses)
   return answer
 }
 
+// Helpers: do not change these.
 let calls = 0
+let firstBad = 1
+
 function isBroken(version) {
   calls = calls + 1
-  return version >= 37
+  return version >= firstBad
 }
 
-console.log(firstBroken(100, isBroken))
+function check(n, bad) {
+  calls = 0
+  firstBad = bad
+  const answer = firstBroken(n, isBroken)
+  let allowed = 2
+  for (let size = n; size > 1; size = Math.floor(size / 2)) {
+    allowed = allowed + 2
+  }
+  if (calls > allowed) {
+    return 'too many calls: ' + calls
+  }
+  return answer
+}
+
+console.log(check(100, 37))
 console.log(calls)
 `,
       },
@@ -401,7 +418,99 @@ console.log(calls)
       complexity: { time: 'O(log n) calls to isBroken.', space: 'O(1).' },
       alternatives: ['Test versions 1, 2, 3, … in turn: O(n) calls, which is what bisecting avoids.'],
       hints: ['Write out isBroken for each version: what does the row of answers look like?', 'Is this the first yes or the last yes?'],
+      run: {
+        kind: 'function',
+        functionName: 'check',
+        starter: {
+          javascript: `function firstBroken(n, isBroken) {
+  // Return the first broken version, calling isBroken as few times as possible.
+  return n
+}
+
+// Helpers: do not change these.
+let calls = 0
+let firstBad = 1
+
+function isBroken(version) {
+  calls = calls + 1
+  return version >= firstBad
+}
+
+function check(n, bad) {
+  calls = 0
+  firstBad = bad
+  const answer = firstBroken(n, isBroken)
+  let allowed = 2
+  for (let size = n; size > 1; size = Math.floor(size / 2)) {
+    allowed = allowed + 2
+  }
+  if (calls > allowed) {
+    return 'too many calls: ' + calls
+  }
+  return answer
+}
+`,
+        },
+        tests: [
+          { args: [100, 37], returns: 37 },
+          { args: [1, 1], returns: 1 },
+          { args: [5, 1], returns: 1 },
+          { args: [5, 5], returns: 5 },
+          { args: [2, 2], returns: 2 },
+          { args: [1000000, 654321], returns: 654321 },
+        ],
+      },
       followUps: ['What if testing one version takes an hour?', 'What if some versions cannot be tested at all?'],
+    },
+    {
+      id: 'searching-on-the-answer-walk-out',
+      level: 'intermediate',
+      type: 'complexity',
+      question: 'This counts the copies of a target in a sorted array: a binary search finds one copy, then two loops walk out to the ends of the run of copies. How do the time and the extra memory grow with n, the length of the array, in the worst case?',
+      snippet: {
+        javascript: `function countCopies(numbers, target) {
+  let low = 0
+  let high = numbers.length - 1
+  while (low <= high) {
+    const middle = Math.floor((low + high) / 2)
+    if (numbers[middle] === target) {
+      let left = middle
+      while (left > 0 && numbers[left - 1] === target) {
+        left--
+      }
+      let right = middle
+      while (right < numbers.length - 1 && numbers[right + 1] === target) {
+        right++
+      }
+      return right - left + 1
+    }
+    if (numbers[middle] < target) {
+      low = middle + 1
+    } else {
+      high = middle - 1
+    }
+  }
+  return 0
+}
+
+console.log(countCopies([1, 3, 3, 3, 5], 3))
+`,
+      },
+      expects:
+        'The binary search part is O(log n), but the walk out visits every copy. In the worst case almost every number is the target, so the walks visit about n places: O(n) time. The extra memory is a few variables: O(1). Two binary searches, one for the first copy and one for the first value after the copies, count them in O(log n) whatever the input.',
+      approach: 'Cost the two parts apart, then pick the input that makes the bigger part as big as it can be.',
+      steps: [
+        'The halving loop runs at most about log₂ n times before it finds a copy or gives up.',
+        'The two walks then take one step for each copy of the target beside the one found.',
+        'If the array is all copies, such as n 3s, the walks take n − 1 steps in all: O(n), which outgrows the O(log n) search.',
+        'Only low, high, middle, left and right are kept: O(1) extra memory.',
+      ],
+      why: 'A walk costs one step per item it passes, so a binary search followed by a walk is only as fast as the walk. The cost depends on the number of copies, and in the worst case that is nearly all of n.',
+      complexity: { time: 'O(n) in the worst case: the walks pass every copy of the target. O(log n) when there are few copies.', space: 'O(1): a few variables.' },
+      answer: { time: 'linear', space: 'constant' },
+      alternatives: ['Binary search twice: once for the first position holding the target, once for the first position holding something bigger. The count is the difference, in O(log n) time and O(1) memory.'],
+      hints: ['Which input makes the two inner loops run for longest?', 'With every number equal to the target, how many places do the walks visit?'],
+      followUps: ['Write the version with two binary searches. Why is it O(log n) even when every number is the target?', 'What is the best case for the code above?'],
     },
   ],
 

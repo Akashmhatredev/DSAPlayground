@@ -371,7 +371,7 @@ console.log(found)
     {
       id: 'kmp-table-trace',
       level: 'intermediate',
-      type: 'trace',
+      type: 'output',
       question: 'What does this code print?',
       snippet: {
         javascript: `function buildTable(pattern) {
@@ -412,7 +412,8 @@ console.log(buildTable('aabaab').join(', '))
       id: 'kmp-repeat',
       level: 'advanced',
       type: 'coding',
-      question: 'Given a string s, return the length of the shortest piece that, written again and again, makes exactly s. For abcabcabc it is 3. For abcab it is 5: only the whole string works.',
+      question:
+        'Given a string s, return the length of the shortest piece that, written again and again, makes exactly s. For abcabcabc it is 3. For abcab it is 5: only the whole string works. Write it as a function `repeatLength(s)`.',
       expects:
         'Use the failure function. If its last value is t, the shortest possible piece has n − t letters. If n − t divides n exactly, s is that piece repeated; otherwise the answer is n. O(n) time and memory.',
       approach: 'If s is a piece of length p repeated, s without its first p letters equals s without its last p: a long start that is also an ending.',
@@ -460,6 +461,25 @@ console.log(repeatLength('aaaa'))
       complexity: { time: 'O(n) to build the table.', space: 'O(n) for the table.' },
       alternatives: ['Try every length p that divides n and compare s with its first p letters repeated: O(n) per length.'],
       hints: ['What is the last value of the table of abcabcabc?', 'abcabcabc moved 3 places lines up with itself.', 'Return n − table[n − 1] when it divides n.'],
+      run: {
+        kind: 'function',
+        functionName: 'repeatLength',
+        starter: {
+          javascript: `function repeatLength(s) {
+  // Return the length of the shortest piece that, written again and again, makes exactly s
+  return 0
+}
+`,
+        },
+        tests: [
+          { args: ['abcabcabc'], returns: 3 },
+          { args: ['abcab'], returns: 5 },
+          { args: ['aaaa'], returns: 1 },
+          { args: ['a'], returns: 1 },
+          { args: ['abab'], returns: 2 },
+          { args: ['abaaba'], returns: 3 },
+        ],
+      },
       followUps: ['What does the table of abcab end with, and why is the answer 5?', 'How many times is the piece repeated?'],
     },
   ],

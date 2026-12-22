@@ -281,14 +281,14 @@ console.log(queue.slots.length)
       ],
       why: 'Wrapping around turns the row into a ring, so the queue only needs as many places as values waiting at once.',
       alternatives: ['Leave one place always empty, so that full means the back is just behind the front.'],
-      hints: ['What happens to the places before front in a plain queue?'],
+      hints: ['What happens to the places before front in a plain queue?', 'Keep a count of the values: a count of 0 is empty, and a count equal to the capacity is full.'],
       followUps: ['How would you grow a full circular queue?'],
     },
     {
       id: 'circular-queues-and-deques-ring',
       level: 'intermediate',
       type: 'coding',
-      question: 'Write a circular queue with a fixed capacity: enqueue, which refuses a value when the queue is full, dequeue and peek, each in one step.',
+      question: 'Write a circular queue with a fixed capacity: enqueue, which refuses a value when the queue is full, dequeue and peek, each in one step. Write it as `makeQueue(capacity)`, `enqueue(queue, value)`, which returns true or false, and `dequeue(queue)` and `peek(queue)`, which give `\'empty\'` when there is nothing: each test is a capacity and a list of actions that the starter’s `play` carries out.',
       expects:
         'A row of capacity places, front and size. enqueue checks for full, writes at (front + size) % capacity and adds 1 to size. dequeue checks for empty, reads front, moves it on with % and takes 1 from size. All O(1).',
       approach: 'Decide what to store first: the row, front and size. Then write each operation from those, and test the moment the back wraps around.',
@@ -329,6 +329,22 @@ function peek(queue) {
   return queue.slots[queue.front]
 }
 
+// Helper: do not change this. It carries out a test's actions and collects what each one gives.
+function play(capacity, actions) {
+  const queue = makeQueue(capacity)
+  const answers = []
+  for (const action of actions) {
+    if (action[0] === 'enqueue') {
+      answers.push(enqueue(queue, action[1]))
+    } else if (action[0] === 'dequeue') {
+      answers.push(dequeue(queue))
+    } else {
+      answers.push(peek(queue))
+    }
+  }
+  return answers
+}
+
 const queue = makeQueue(2)
 console.log(enqueue(queue, 'a'))
 console.log(enqueue(queue, 'b'))
@@ -340,14 +356,61 @@ console.log(peek(queue))
       },
       why: 'The row is never longer than the capacity, and % keeps every position inside it. size settles full and empty. The program prints true, true, false, a, true, b.',
       complexity: { time: 'O(1) for every operation.', space: 'O(k) for a capacity of k.' },
-      alternatives: [],
-      hints: ['Where is the back, if you know front and size?'],
+      alternatives: ['Keep a back position instead of size, and leave one place always empty, so that front equal to back means empty and back just behind front means full.'],
+      hints: ['Where is the back, if you know front and size?', 'The back is (front + size) % capacity: past the last place, it wraps round to place 0.'],
+      run: {
+        kind: 'function',
+        functionName: 'play',
+        starter: {
+          javascript: `function makeQueue(capacity) {
+  return { slots: new Array(capacity), front: 0, size: 0 }
+}
+
+function enqueue(queue, value) {
+  // Put value at the back and return true, or return false when the queue is full.
+  return false
+}
+
+function dequeue(queue) {
+  // Take the value at the front and return it, or return 'empty'.
+  return 'empty'
+}
+
+function peek(queue) {
+  // Return the value at the front without taking it, or 'empty'.
+  return 'empty'
+}
+
+// Helper: do not change this. It carries out a test's actions and collects what each one gives.
+function play(capacity, actions) {
+  const queue = makeQueue(capacity)
+  const answers = []
+  for (const action of actions) {
+    if (action[0] === 'enqueue') {
+      answers.push(enqueue(queue, action[1]))
+    } else if (action[0] === 'dequeue') {
+      answers.push(dequeue(queue))
+    } else {
+      answers.push(peek(queue))
+    }
+  }
+  return answers
+}
+`,
+        },
+        tests: [
+          { args: [2, [['enqueue', 'a'], ['enqueue', 'b'], ['enqueue', 'c'], ['dequeue'], ['enqueue', 'c'], ['peek']]], returns: [true, true, false, 'a', true, 'b'] },
+          { args: [1, [['dequeue'], ['peek']]], returns: ['empty', 'empty'] },
+          { args: [3, [['enqueue', 1], ['dequeue'], ['enqueue', 2], ['enqueue', 3], ['enqueue', 4], ['enqueue', 5], ['dequeue'], ['dequeue'], ['dequeue'], ['dequeue']]], returns: [true, 1, true, true, true, false, 2, 3, 4, 'empty'] },
+          { args: [1, [['enqueue', 7], ['peek'], ['enqueue', 8], ['dequeue'], ['enqueue', 9], ['peek']]], returns: [true, 7, false, 7, true, 9] },
+        ],
+      },
       followUps: ['How would you make enqueue overwrite the oldest value instead of refusing?'],
     },
     {
       id: 'circular-queues-and-deques-trace',
       level: 'beginner',
-      type: 'trace',
+      type: 'output',
       question: 'This uses an ordinary array as a deque. What does it print, and why would a circular deque be faster on a long one?',
       snippet: {
         javascript: `const deque = []
@@ -369,8 +432,45 @@ console.log(deque)
       ],
       why: 'An array keeps its values from position 0 with no gaps, so changing the front moves everything. A ring has no fixed start, so either end can change without moving anything.',
       alternatives: [],
-      hints: ['Which end does each of the four methods use?'],
+      hints: ['Which end does each of the four methods use?', 'push and pop use the back; unshift and shift use the front, where every other value has to move.'],
       followUps: ['Which two of these methods would make the array a stack?'],
+    },
+    {
+      id: 'circular-queues-and-deques-shift-cost',
+      level: 'intermediate',
+      type: 'complexity',
+      question: 'This empties a queue kept in an ordinary array by taking values from the front with shift. How do the time and the extra memory grow with n, the number of values waiting?',
+      snippet: {
+        javascript: `function serveAll(queue) {
+  let total = 0
+  while (queue.length > 0) {
+    total = total + queue.shift()
+  }
+  return total
+}
+
+const queue = []
+for (let i = 1; i <= 5; i++) {
+  queue.push(i)
+}
+console.log(serveAll(queue))
+`,
+      },
+      expects:
+        'Each shift moves every value still waiting one place towards the front, so the moves add up to (n − 1) + (n − 2) + … + 1 + 0, about n² ÷ 2: O(n²) time. The extra memory is one total: O(1). With a front position or a circular queue, each dequeue is one step, so emptying the queue is O(n).',
+      approach: 'Ask what one shift costs when k values are left, then add that up as k goes from n down to 1.',
+      steps: [
+        'shift takes the value at position 0, then moves every other value one place down so that the array starts at 0 again.',
+        'With k values left, that is k − 1 moves.',
+        'Over the whole loop the moves add up to n × (n − 1) ÷ 2, which grows with n²: O(n²) time.',
+        'Only total is kept besides the queue itself: O(1) extra memory.',
+      ],
+      why: 'The loop runs n times, which looks linear, but each round hides a cost that grows with the values left. A circular queue only moves its front position, so each dequeue is one step and the whole job is O(n).',
+      complexity: { time: 'O(n²): each shift moves every value still waiting.', space: 'O(1): one total.' },
+      answer: { time: 'quadratic', space: 'constant' },
+      alternatives: ['Keep a front position and move it on instead of calling shift, or use a circular queue: each dequeue is one step, so emptying the queue is O(n).'],
+      hints: ['What does shift have to do to the values behind the one it takes?', 'With k values left, one shift moves k − 1 of them. Add that up for k from n down to 1.'],
+      followUps: ['How would you empty the queue in O(n) with an ordinary array?', 'Why is push at the back not slow in the same way?'],
     },
   ],
 

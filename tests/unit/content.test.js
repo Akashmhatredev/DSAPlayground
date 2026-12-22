@@ -157,6 +157,23 @@ describe('the lessons as a whole', () => {
     expect(ids.indexOf('grid-traversal')).toBeLessThan(ids.indexOf('greedy-intro'))
   })
 
+  it('teaches the interview strategies in four lessons, between the advanced patterns and competitive programming', () => {
+    const order = (id) => modules.find((module) => module.id === id).lessons.map((lesson) => lesson.id)
+    const topics = modules.map((module) => module.id)
+
+    expect(order('interview-strategies')).toEqual(['the-seven-steps', 'thinking-out-loud', 'edge-case-checklist', 'recognising-patterns'])
+    expect(topics.indexOf('advanced-patterns')).toBeLessThan(topics.indexOf('interview-strategies'))
+    expect(topics.indexOf('interview-strategies')).toBeLessThan(topics.indexOf('competitive-programming'))
+  })
+
+  it('has interview questions at all three levels in every topic', () => {
+    // The interview bank filters by topic and level: every topic must have something at every level.
+    for (const module of modules) {
+      const levels = new Set(module.lessons.flatMap(({ id }) => byId.get(id)?.interview ?? []).map((question) => question.level))
+      expect([...levels].sort(), module.id).toEqual(['advanced', 'beginner', 'intermediate'])
+    }
+  })
+
   it('carries each module’s everyday picture through its lessons', () => {
     const pictures = {
       'linked-lists': ['treasure', 'clue'],
@@ -176,6 +193,7 @@ describe('the lessons as a whole', () => {
       'monotonic-structures': ['crowd', 'tall'],
       'advanced-strings': ['book', 'phrase', 'page'],
       'advanced-patterns': ['tool'],
+      'interview-strategies': ['pilot', 'checklist'],
       'competitive-programming': ['chess', 'timer', 'clock'],
     }
     for (const [moduleId, words] of Object.entries(pictures)) {
@@ -379,7 +397,40 @@ describe.each(inOrder.map((lesson) => [lesson.id, lesson]))('lesson "%s"', (id, 
   it('has interview answers whose code runs', () => {
     for (const question of lesson.interview) {
       if (question.snippet) expect(runProgram(pickCode(question.snippet)).error, `${question.id} snippet`).toBeNull()
-      if (question.code) expect(runProgram(pickCode(question.code)).error, `${question.id} answer`).toBeNull()
+      // A coding question's answer is run against its own tests, below.
+      if (question.code && question.type !== 'coding') expect(runProgram(pickCode(question.code)).error, `${question.id} answer`).toBeNull()
+    }
+  })
+
+  it('has output questions whose code prints, and prints the same every time', () => {
+    // A mock interview marks a prediction by running the code: it must print something, and always the same.
+    for (const question of lesson.interview.filter((candidate) => candidate.type === 'output')) {
+      const first = runProgram(pickCode(question.snippet))
+      expect(first.printed.length, `${question.id} prints nothing`).toBeGreaterThan(0)
+      expect(runProgram(pickCode(question.snippet)).printed, question.id).toEqual(first.printed)
+    }
+  })
+
+  const coding = lesson.interview.filter((question) => question.type === 'coding' && question.run)
+
+  // Coding questions run in the playground like exercises, through the same runner core.
+  it.each(coding.map((question) => [question.id, question]))('interview question "%s": the model answer passes every test', (questionId, question) => {
+    const reply = runExerciseTests(pickCode(question.code), question.run)
+
+    expect(reply.error).toBeNull()
+    for (const result of reply.results) {
+      const why = result.difference || result.error?.message || ''
+      expect(result.status, `${result.call} ${why}`).toBe('passed')
+    }
+  })
+
+  it.each(coding.map((question) => [question.id, question]))('interview question "%s": the starter runs, and fails at least one test', (questionId, question) => {
+    const reply = runExerciseTests(pickCode(question.run.starter), question.run)
+
+    expect(reply.error).toBeNull()
+    expect(reply.results.filter((result) => result.status !== 'passed').length).toBeGreaterThan(0)
+    if (question.run.kind === 'program') {
+      for (const result of reply.results) expect(result.error, result.call).toBeNull()
     }
   })
 

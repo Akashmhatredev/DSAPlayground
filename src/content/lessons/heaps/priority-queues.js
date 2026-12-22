@@ -379,7 +379,7 @@ console.log(topK([4, 9, 2, 7], 2).sort((a, b) => b - a).join(' '))
       id: 'priority-queues-kth',
       level: 'intermediate',
       type: 'coding',
-      question: 'Return the k-th largest value of an array of n numbers, without sorting the whole array.',
+      question: 'Return the k-th largest value of an array of n numbers, without sorting the whole array. Write it as `kthLargest(numbers, k)`; the starter gives you a min-heap’s insert and sift down.',
       expects: 'A min-heap of size k: insert the first k numbers, then replace the top whenever a number is bigger. The top is then the k-th largest. O(n log k) time, O(k) memory.',
       approach: 'If you kept the k largest values seen so far, which one of them would be the answer?',
       steps: [
@@ -445,12 +445,68 @@ console.log(kthLargest([5, 12, 3, 8, 20, 7, 15, 1], 3))
       complexity: { time: 'O(n log k).', space: 'O(k).' },
       alternatives: ['Sort a copy, largest first, and take position k − 1: O(n log n).', 'Quickselect, a cousin of quick sort, is O(n) on average.'],
       hints: ['Which kind of heap has the k-th largest on top?', 'What should happen to a number smaller than the top?'],
+      run: {
+        kind: 'function',
+        functionName: 'kthLargest',
+        starter: {
+          javascript: `function kthLargest(numbers, k) {
+  // Return the k-th largest number, keeping a min-heap of the k largest so far.
+  return numbers[0]
+}
+
+// Helpers for a min-heap of numbers: use them as they are.
+function insert(heap, value) {
+  heap.push(value)
+  let i = heap.length - 1
+  while (i > 0) {
+    const parent = Math.floor((i - 1) / 2)
+    if (heap[parent] <= heap[i]) {
+      return
+    }
+    const held = heap[i]
+    heap[i] = heap[parent]
+    heap[parent] = held
+    i = parent
+  }
+}
+
+function siftDown(heap, i) {
+  while (true) {
+    const left = 2 * i + 1
+    const right = 2 * i + 2
+    let smallest = i
+    if (left < heap.length && heap[left] < heap[smallest]) {
+      smallest = left
+    }
+    if (right < heap.length && heap[right] < heap[smallest]) {
+      smallest = right
+    }
+    if (smallest === i) {
+      return
+    }
+    const held = heap[i]
+    heap[i] = heap[smallest]
+    heap[smallest] = held
+    i = smallest
+  }
+}
+`,
+        },
+        tests: [
+          { args: [[5, 12, 3, 8, 20, 7, 15, 1], 3], returns: 12 },
+          { args: [[4], 1], returns: 4 },
+          { args: [[3, 3, 3], 2], returns: 3 },
+          { args: [[1, 2, 3, 4, 5], 5], returns: 1 },
+          { args: [[-1, -5, -3], 1], returns: -1 },
+          { args: [[7, 7, 9, 2], 2], returns: 7 },
+        ],
+      },
       followUps: ['What if the numbers arrive as a stream that never ends?', 'How would you find the k-th smallest?'],
     },
     {
       id: 'priority-queues-merge',
       level: 'intermediate',
-      type: 'steps',
+      type: 'scenario',
       question: 'How do you merge k sorted lists with N values in all into one sorted list, and what does it cost?',
       expects: 'Put the front of each non-empty list in a min-heap, with its list and position. Take the smallest, append it, and insert the next value from its list. O(N log k) time, O(k) extra memory.',
       approach: 'Where can the smallest remaining value be? Only at the front of some list.',
@@ -461,6 +517,7 @@ console.log(kthLargest([5, 12, 3, 8, 20, 7, 15, 1], 3))
         'Repeat until the heap is empty.',
       ],
       why: 'The heap holds the smallest remaining value of each list, so its top is the smallest remaining overall.',
+      complexity: { time: 'O(N log k): each of the N values enters and leaves a heap of at most k entries once.', space: 'O(k) for the heap, besides the N values of the answer.' },
       alternatives: ['Merge the lists in pairs, like the levels of merge sort: also O(N log k).', 'Join everything and sort: O(N log N).'],
       hints: ['How many candidates for the next value are there?', 'What must each heap entry remember?'],
       followUps: ['Why not merge the lists one by one into a growing result?'],
@@ -483,6 +540,58 @@ console.log(kthLargest([5, 12, 3, 8, 20, 7, 15, 1], 3))
       alternatives: ['Keep a sorted array and insert with binary search: O(n) per number because of shifting.'],
       hints: ['Split the numbers into a lower half and an upper half.', 'Which value of the lower half do you need?'],
       followUps: ['How would you keep the median of the last 100 numbers only?'],
+    },
+    {
+      id: 'priority-queues-unsorted',
+      level: 'intermediate',
+      type: 'complexity',
+      question:
+        'This priority queue is a plain array: adding pushes to the end, and taking reads the whole array to find the smallest. It is used to sort n numbers. How do the time and the memory grow with n?',
+      snippet: {
+        javascript: `function takeSmallest(queue) {
+  let best = 0
+  for (let i = 1; i < queue.length; i++) {
+    if (queue[i] < queue[best]) {
+      best = i
+    }
+  }
+  const smallest = queue[best]
+  queue[best] = queue[queue.length - 1]
+  queue.pop()
+  return smallest
+}
+
+function sortWithQueue(numbers) {
+  const queue = []
+  for (const number of numbers) {
+    queue.push(number)
+  }
+  const sorted = []
+  while (queue.length > 0) {
+    sorted.push(takeSmallest(queue))
+  }
+  return sorted
+}
+
+console.log(sortWithQueue([5, 1, 4, 2, 3]).join(' '))
+`,
+      },
+      expects:
+        'Quadratic time and linear memory. Adding is O(1), but every take reads every number still waiting: n + (n − 1) + … + 1 reads, about n²/2. The queue and the answer hold n numbers. A strong answer adds that a min-heap makes each take O(log n), so the same job costs O(n log n), which is heap sort.',
+      approach: 'Cost the two operations separately, then multiply each by the number of times it runs.',
+      steps: [
+        'The n pushes cost O(1) each: O(n) in all.',
+        'Each take reads every number still waiting, so the takes read n numbers, then n − 1, and so on down to 1.',
+        'That adds up to about n²/2 reads: quadratic. There is no lucky input, because every take reads the whole array.',
+        'Memory: the queue holds up to n numbers and the answer n more, so O(n).',
+        'With a min-heap, adding and taking are both O(log n), so n of each cost O(n log n).',
+      ],
+      why: 'A priority queue built on an unsorted array makes adding cheap and taking dear. Taking n times multiplies the dear part by n. A heap shares the cost out, at O(log n) for each operation.',
+      complexity: { time: 'O(n²): every take reads the whole array. With a heap it would be O(n log n).', space: 'O(n) for the queue and the sorted answer.' },
+      answer: { time: 'quadratic', space: 'linear' },
+      alternatives: ['Keep the array sorted instead: taking is then cheap, but each add must shift values along to make room, O(n), so sorting this way is still O(n²).'],
+      hints: ['What does one take cost when k numbers are waiting?', 'Add up those costs, from n waiting down to 1.', 'n + (n − 1) + … + 1 is about n²/2.'],
+      followUps: ['Which sort is this, in disguise?', 'How would a min-heap change the cost of each take, and of the whole job?'],
     },
   ],
 

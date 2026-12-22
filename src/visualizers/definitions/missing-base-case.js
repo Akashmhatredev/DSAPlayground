@@ -114,7 +114,7 @@ countDown(${start})
   return recorder.finish(
     {
       answer: [...printed],
-      text: `It printed ${printed.join(', ')} and never stopped by itself. Run for real, it ends with RangeError: Maximum call stack size exceeded.`,
+      text: `It printed ${printed.join(', ')} and never stopped by itself. Run for real, JavaScript runs out of room for the calls and stops it with a RangeError.`,
     },
     { counted: `${MAX_SHOWN} calls shown, and none of them finished. A real run makes thousands before JavaScript stops it.` },
   )

@@ -317,11 +317,28 @@ console.log(columnTotals([[1, 2, 3], [4, 5, 6]]))
       alternatives: ['Keep a totals array of zeros, then one row-by-row pass that adds `grid[row][column]` into `totals[column]`.'],
       hints: ['How many columns are there?', 'Which loop should be outside so that each column’s total is finished in one go?'],
       followUps: ['What if the grid could have no rows?', 'How would you find the row with the biggest total?'],
+      run: {
+        kind: 'function',
+        functionName: 'columnTotals',
+        starter: {
+          javascript: `function columnTotals(grid) {
+  // Return an array with the total of each column.
+  return []
+}
+`,
+        },
+        tests: [
+          { args: [[[1, 2, 3], [4, 5, 6]]], returns: [5, 7, 9] },
+          { args: [[[7]]], returns: [7] },
+          { args: [[[1, 2], [3, 4], [5, 6]]], returns: [9, 12] },
+          { args: [[[-1, 0, 4]]], returns: [-1, 0, 4] },
+        ],
+      },
     },
     {
       id: 'two-dimensional-arrays-neighbours',
       level: 'intermediate',
-      type: 'steps',
+      type: 'scenario',
       question: 'How would you count how many of the four neighbours of a square in a grid are walls, without reading outside the grid?',
       expects: 'The four neighbour positions as offsets of the row and column, each checked to be in range before it is read. O(1) per square.',
       approach: 'List the four positions, then the check each one needs.',
@@ -333,9 +350,94 @@ console.log(columnTotals([[1, 2, 3], [4, 5, 6]]))
         'Four checks and at most four reads: O(1), however big the grid is.',
       ],
       why: 'Squares at the edges and corners have fewer than four neighbours; the checks skip the positions that do not exist.',
+      complexity: { time: 'O(1) per square: four checks and at most four reads.', space: 'O(1): one count.' },
       alternatives: ['Keep the four offsets in an array, `[[-1, 0], [1, 0], [0, -1], [0, 1]]`, and loop over it, so the check is written once.'],
       hints: ['What are the row and column of the square above?', 'What is special about a square in the corner?'],
       followUps: ['How would you include the four diagonal neighbours?', 'What does it cost to do this for every square?'],
+    },
+    {
+      id: 'two-dimensional-arrays-rotate',
+      level: 'advanced',
+      type: 'coding',
+      question:
+        'Turn a square grid a quarter turn clockwise, in place, using O(1) extra memory: the first row becomes the last column, the second row the column before it, and so on. Write it as a function `rotate(grid)` that returns the grid.',
+      expects:
+        'Two simple moves that together make the turn: swap every value across the diagonal from the top left to the bottom right, so that rows become columns, then turn each row round. Both are made of swaps, so the extra memory is one spare variable. O(n²) time for an n by n grid, which is one visit per value.',
+      approach:
+        'Work out on a 3 by 3 example where the value at row r, column c has to go. Then look for simpler moves that add up to that one.',
+      steps: [
+        'In a quarter turn clockwise, the value at row r, column c moves to row c, column n − 1 − r.',
+        'Swapping across the diagonal moves the value at row r, column c to row c, column r. Each pair must be swapped once only, so only the values above the diagonal, where the column is bigger than the row, start a swap.',
+        'Then turn each row round, with two indexes moving in from its ends. That moves column r to column n − 1 − r.',
+        'Together the two moves take every value from row r, column c to row c, column n − 1 − r: the quarter turn.',
+        'Every swap needs only one spare variable, so the extra memory is O(1).',
+      ],
+      code: {
+        javascript: `function rotate(grid) {
+  const n = grid.length
+
+  for (let r = 0; r < n; r++) {
+    for (let c = r + 1; c < n; c++) {
+      const held = grid[r][c]
+      grid[r][c] = grid[c][r]
+      grid[c][r] = held
+    }
+  }
+
+  for (const row of grid) {
+    let left = 0
+    let right = n - 1
+    while (left < right) {
+      const held = row[left]
+      row[left] = row[right]
+      row[right] = held
+      left = left + 1
+      right = right - 1
+    }
+  }
+
+  return grid
+}
+
+console.log(rotate([[1, 2], [3, 4]]))
+`,
+      },
+      why: 'Each move is a set of swaps, and a swap never loses a value. The diagonal swap turns rows into columns, and turning each row round puts the columns in the order a clockwise turn needs.',
+      complexity: {
+        time: 'O(n²) for an n by n grid: each value is moved at most twice, so the work is linear in the number of values.',
+        space: 'O(1): one spare variable and a few indexes.',
+      },
+      alternatives: [
+        'Build a new grid: row r of the answer is column r of the old grid, read from the bottom up. It is easier to get right, but it needs O(n²) extra memory.',
+        'Move four values at a time, round each ring of the grid from the outside in. It is one move instead of two, but the index sums are easy to get wrong.',
+      ],
+      hints: [
+        'On a 3 by 3 grid, where does the value in the top left corner end up? And the one in the top right corner?',
+        'Can you get there in two simpler moves, each made only of swaps?',
+        'Swap across the diagonal from the top left to the bottom right, then turn each row round.',
+      ],
+      followUps: ['How would you turn it anticlockwise instead?', 'What changes if the grid is not square?'],
+      run: {
+        kind: 'function',
+        functionName: 'rotate',
+        starter: {
+          javascript: `function rotate(grid) {
+  // Turn the square grid a quarter turn clockwise, in place, then return it.
+  return grid
+}
+`,
+        },
+        tests: [
+          { args: [[[1, 2], [3, 4]]], returns: [[3, 1], [4, 2]] },
+          { args: [[[1, 2, 3], [4, 5, 6], [7, 8, 9]]], returns: [[7, 4, 1], [8, 5, 2], [9, 6, 3]] },
+          { args: [[[5]]], returns: [[5]] },
+          { args: [[]], returns: [] },
+          {
+            args: [[[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12], [13, 14, 15, 16]]],
+            returns: [[13, 9, 5, 1], [14, 10, 6, 2], [15, 11, 7, 3], [16, 12, 8, 4]],
+          },
+        ],
+      },
     },
   ],
 

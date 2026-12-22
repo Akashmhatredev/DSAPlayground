@@ -259,7 +259,7 @@ console.log(total)
     {
       id: 'the-call-stack-depth',
       level: 'intermediate',
-      type: 'trace',
+      type: 'output',
       question: 'What is on the call stack at the deepest point of this program, and what does it print?',
       snippet: {
         javascript: `function sum(n) {

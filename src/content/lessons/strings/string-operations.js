@@ -260,6 +260,25 @@ console.log(isPalindrome('racecar'))
       alternatives: ['Compare the string with a reversed copy: shorter to write, but O(n) extra memory.'],
       hints: ['Which character should the first one match?', 'When can you stop?'],
       followUps: ['How would you ignore capitals and spaces?', 'Why does the loop stop when left is no longer less than right?'],
+      run: {
+        kind: 'function',
+        functionName: 'isPalindrome',
+        starter: {
+          javascript: `function isPalindrome(text) {
+  // Return true if text reads the same both ways, and false if not.
+  return false
+}
+`,
+        },
+        tests: [
+          { args: ['racecar'], returns: true },
+          { args: ['abba'], returns: true },
+          { args: ['abca'], returns: false },
+          { args: [''], returns: true },
+          { args: ['a'], returns: true },
+          { args: ['Noon'], returns: false },
+        ],
+      },
     },
     {
       id: 'string-operations-reverse-cost',
@@ -282,7 +301,7 @@ console.log(isPalindrome('racecar'))
     {
       id: 'string-operations-count-trace',
       level: 'beginner',
-      type: 'trace',
+      type: 'output',
       question: 'What does this code print?',
       snippet: {
         javascript: `const text = 'Mississippi'

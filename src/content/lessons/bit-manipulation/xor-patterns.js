@@ -325,12 +325,31 @@ console.log(missingNumber([1]))
       complexity: { time: 'O(n): one pass.', space: 'O(1): one number.' },
       alternatives: ['Add 0 to n with the formula n(n + 1) / 2 and take away the sum of the list.'],
       hints: ['Which numbers would appear twice if you XORed 0 to n with the list?', 'The positions of the list are 0 to n − 1.'],
+      run: {
+        kind: 'function',
+        functionName: 'missingNumber',
+        starter: {
+          javascript: `function missingNumber(numbers) {
+  // Return the one number from 0 to numbers.length that is not in the list.
+  return 0
+}
+`,
+        },
+        tests: [
+          { args: [[3, 0, 1]], returns: 2 },
+          { args: [[0, 1]], returns: 2 },
+          { args: [[1]], returns: 0 },
+          { args: [[0]], returns: 1 },
+          { args: [[]], returns: 0 },
+          { args: [[9, 6, 4, 2, 3, 5, 7, 0, 1]], returns: 8 },
+        ],
+      },
       followUps: ['Why might the sum method go wrong for very large lists?', 'What if two numbers were missing?'],
     },
     {
       id: 'xor-patterns-swap',
       level: 'intermediate',
-      type: 'trace',
+      type: 'output',
       question: 'What does this program print, and why?',
       snippet: {
         javascript: `let a = 6

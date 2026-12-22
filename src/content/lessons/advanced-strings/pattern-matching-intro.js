@@ -331,7 +331,8 @@ console.log(text.toLowerCase().indexOf(pattern.toLowerCase()))
       id: 'pattern-matching-intro-index',
       level: 'beginner',
       type: 'coding',
-      question: 'Write your own `indexOf`: return the first position where `pattern` appears in `text`, or -1 if it does not. Do not use `indexOf` or `includes`.',
+      question:
+        'Write your own `indexOf`: return the first position where `pattern` appears in `text`, or -1 if it does not. Do not use `indexOf` or `includes`. Write it as a function `firstMatch(text, pattern)`.',
       expects:
         'Naive pattern matching that returns at the first full match. Correct loop bounds (shift + m <= n), -1 when nothing matches, including when the pattern is longer than the text. O(n × m) time at worst, O(1) memory.',
       approach: 'Try every shift where the pattern fits, compare letter by letter, and return as soon as one shift matches completely.',
@@ -363,12 +364,31 @@ console.log(firstMatch('abc', 'abcd'))
       complexity: { time: 'O(n × m) at worst.', space: 'O(1).' },
       alternatives: ['Compare `text.slice(shift, shift + m) === pattern` at each shift: shorter to write, but each slice makes a new string of m letters.'],
       hints: ['How many shifts are there?', 'Return as soon as one shift matches completely.'],
+      run: {
+        kind: 'function',
+        functionName: 'firstMatch',
+        starter: {
+          javascript: `function firstMatch(text, pattern) {
+  // Return the first position where pattern appears in text, or -1
+  return -1
+}
+`,
+        },
+        tests: [
+          { args: ['abracadabra', 'cad'], returns: 4 },
+          { args: ['abc', 'abcd'], returns: -1 },
+          { args: ['hello', 'hello'], returns: 0 },
+          { args: ['aaaab', 'aab'], returns: 2 },
+          { args: ['abcabc', 'c'], returns: 2 },
+          { args: ['abc', 'x'], returns: -1 },
+        ],
+      },
       followUps: ['What should an empty pattern return?', 'How would you return every place instead of the first?'],
     },
     {
       id: 'pattern-matching-intro-count',
       level: 'intermediate',
-      type: 'trace',
+      type: 'output',
       question: 'How many letter comparisons does this program make, and what does it print?',
       snippet: {
         javascript: `function search(text, pattern) {

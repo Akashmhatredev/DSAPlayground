@@ -314,7 +314,8 @@ console.log(kept)
       id: 'interval-scheduling-remove',
       level: 'intermediate',
       type: 'coding',
-      question: 'Given a list of meetings [start, end], return the fewest meetings to cancel so that no two of the rest overlap. Meetings that only touch do not overlap.',
+      question:
+        'Given a list of meetings [start, end], return the fewest meetings to cancel so that no two of the rest overlap. Meetings that only touch do not overlap. Write it as `fewestToCancel(meetings)`.',
       expects: 'The fewest to cancel is n minus the most that can be kept, so run the ends-first rule and count. O(n log n) time, O(n) memory.',
       approach: 'Turn it round: cancelling the fewest is the same as keeping the most.',
       steps: [
@@ -350,13 +351,32 @@ console.log(fewestToCancel([[1, 2], [2, 3]]))
       why: 'Whatever is not kept must be cancelled, and the rule keeps as many as possible, so it cancels as few as possible.',
       complexity: { time: 'O(n log n) for the sort.', space: 'O(n) for the sorted copy.' },
       alternatives: ['Sort by start and, when two overlap, cancel the one that ends later; it gives the same count.'],
-      hints: ['How is "cancel the fewest" related to "keep the most"?'],
+      hints: ['How is "cancel the fewest" related to "keep the most"?', 'Keep as many as you can by always keeping the meeting that ends first; the answer is all the others.'],
+      run: {
+        kind: 'function',
+        functionName: 'fewestToCancel',
+        starter: {
+          javascript: `function fewestToCancel(meetings) {
+  // Return the fewest meetings to cancel so that none of the rest overlap.
+  return 0
+}
+`,
+        },
+        tests: [
+          { args: [[[1, 3], [2, 5], [4, 7], [1, 8], [5, 9], [8, 10]]], returns: 3 },
+          { args: [[[1, 2], [2, 3]]], returns: 0 },
+          { args: [[]], returns: 0 },
+          { args: [[[1, 5], [1, 5], [1, 5]]], returns: 2 },
+          { args: [[[1, 10], [2, 3], [4, 5]]], returns: 1 },
+          { args: [[[5, 6]]], returns: 0 },
+        ],
+      },
       followUps: ['Can you return which meetings to cancel, not just how many?'],
     },
     {
       id: 'interval-scheduling-proof',
       level: 'advanced',
-      type: 'steps',
+      type: 'concept',
       question: 'Prove that keeping the meeting that ends first, again and again, keeps the most meetings possible.',
       expects:
         'An exchange argument: the earliest-ending meeting can replace the first meeting of any best answer without causing an overlap, so some best answer starts with it. The remaining meetings form a smaller problem of the same kind, so the argument repeats.',

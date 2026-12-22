@@ -270,7 +270,7 @@ console.log(hash('cat') === hash('cat'))
     {
       id: 'hash-functions-trace',
       level: 'intermediate',
-      type: 'trace',
+      type: 'output',
       question: 'What does this program print? The code of a is 97 and of b is 98.',
       snippet: {
         javascript: `const size = 7
@@ -315,7 +315,11 @@ function hash(key) {
 
 buckets[hash('cat')].push({ key: 'cat', value: 3 })
 const bucket = buckets[hash('cat')]
-console.log(bucket.length === 1 ? 'found' : 'lost')
+if (bucket.length === 1) {
+  console.log('found')
+} else {
+  console.log('lost')
+}
 `,
       },
       expects: 'The hash function is not deterministic: it picks a random bucket each time, so the bucket used to store cat is usually not the one looked in. Work the bucket out from the key alone.',
@@ -339,12 +343,17 @@ function hash(key) {
 
 buckets[hash('cat')].push({ key: 'cat', value: 3 })
 const bucket = buckets[hash('cat')]
-console.log(bucket.length === 1 ? 'found' : 'lost')
+if (bucket.length === 1) {
+  console.log('found')
+} else {
+  console.log('lost')
+}
 `,
       },
       why: 'A deterministic hash function sends cat to the same bucket when it is stored and when it is looked for.',
-      alternatives: [],
-      hints: ['Run hash(\'cat\') twice. Do you get the same number?'],
+      complexity: { time: 'O(k) for a key of k letters: one step for each letter.', space: 'O(1).' },
+      alternatives: ['Any rule that uses only the key works, such as adding up the letter codes and taking the remainder, though that sends words with the same letters, like tea and eat, to the same bucket.'],
+      hints: ['Run hash(\'cat\') twice. Do you get the same number?', 'The same key must give the same number every time, so work it out from the letters of the key alone.'],
       followUps: ['Can a hash function ever use a random number safely?'],
     },
   ],

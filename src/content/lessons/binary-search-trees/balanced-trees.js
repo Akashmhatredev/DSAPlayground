@@ -259,7 +259,8 @@ function rotateRight(top) {
       id: 'balanced-trees-build',
       level: 'intermediate',
       type: 'coding',
-      question: 'Given an array of values sorted from smallest to largest, build a binary search tree of the smallest possible height.',
+      question:
+        'Given an array of values sorted from smallest to largest, build a binary search tree of the smallest possible height. Write it as `fromSorted(values)`, returning the root node; the tests check the values the tree holds, in order, and its height.',
       expects: 'Recursion on index ranges: the middle value becomes the node, the left half its left subtree and the right half its right subtree. O(n) time, and O(log n) waiting calls besides the n new nodes.',
       approach: 'The root node should split the values into two halves of equal size, and each half is the same problem again.',
       steps: [
@@ -284,20 +285,82 @@ function fromSorted(values) {
   return build(values, 0, values.length - 1)
 }
 
-const root = fromSorted([1, 2, 3, 4, 5])
-console.log(root.value + ' ' + root.left.value + ' ' + root.right.value)
+// Helpers: read the tree back.
+function inOrder(node, values) {
+  if (node !== null) {
+    inOrder(node.left, values)
+    values.push(node.value)
+    inOrder(node.right, values)
+  }
+  return values
+}
+
+function height(node) {
+  if (node === null) {
+    return -1
+  }
+  return 1 + Math.max(height(node.left), height(node.right))
+}
+
+function shapeOf(values) {
+  const root = fromSorted(values)
+  return { values: inOrder(root, []), height: height(root) }
+}
+
+console.log(shapeOf([1, 2, 3, 4, 5]))
 `,
       },
       why: 'Each node has as many values below it on the left as on the right, give or take one, so every level fills before the next one starts, and the height is the smallest possible.',
       complexity: { time: 'O(n): one call per value, plus one per empty place.', space: 'O(log n) waiting calls, plus the n nodes of the tree.' },
       alternatives: ['Slice the array into halves instead of passing indexes: simpler to read, but copying makes it O(n log n).'],
       hints: ['Which value should be the root node?', 'What are the left and right halves?', 'Pass the range low to high instead of copying the array.'],
+      run: {
+        kind: 'function',
+        functionName: 'shapeOf',
+        starter: {
+          javascript: `function fromSorted(values) {
+  // Return the root node of a binary search tree of the smallest height holding values.
+  return null
+}
+
+// Helpers: do not change these.
+function inOrder(node, values) {
+  if (node !== null) {
+    inOrder(node.left, values)
+    values.push(node.value)
+    inOrder(node.right, values)
+  }
+  return values
+}
+
+function height(node) {
+  if (node === null) {
+    return -1
+  }
+  return 1 + Math.max(height(node.left), height(node.right))
+}
+
+function shapeOf(values) {
+  const root = fromSorted(values)
+  return { values: inOrder(root, []), height: height(root) }
+}
+`,
+        },
+        tests: [
+          { args: [[1, 2, 3, 4, 5, 6, 7]], returns: { values: [1, 2, 3, 4, 5, 6, 7], height: 2 } },
+          { args: [[]], returns: { values: [], height: -1 } },
+          { args: [[4]], returns: { values: [4], height: 0 } },
+          { args: [[1, 2, 3, 4, 5]], returns: { values: [1, 2, 3, 4, 5], height: 2 } },
+          { args: [[1, 2, 3, 4, 5, 6, 7, 8]], returns: { values: [1, 2, 3, 4, 5, 6, 7, 8], height: 3 } },
+          { args: [[-3, 0, 2, 9]], returns: { values: [-3, 0, 2, 9], height: 2 } },
+        ],
+      },
       followUps: ['How would you do it from a sorted linked list?', 'What is the height for n values?'],
     },
     {
       id: 'balanced-trees-rotate',
       level: 'intermediate',
-      type: 'steps',
+      type: 'concept',
       question: 'Describe a right rotation at a node, and explain why it keeps the tree a binary search tree.',
       expects: 'With t the node and l its left child: t.left = l.right, l.right = t, and the link that pointed at t points at l. The in-order is unchanged: l’s right subtree, all values between l and t, moves from right of l to left of t.',
       approach: 'Write the in-order before and after as a sequence of subtrees and nodes, and compare.',

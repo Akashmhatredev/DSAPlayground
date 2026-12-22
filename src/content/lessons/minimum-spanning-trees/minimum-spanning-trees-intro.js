@@ -311,7 +311,7 @@ console.log(isSpanningTree(['A', 'B', 'C', 'D'], [['A', 'B'], ['B', 'C'], ['C', 
     {
       id: 'minimum-spanning-trees-intro-cut',
       level: 'intermediate',
-      type: 'steps',
+      type: 'concept',
       question: 'State the cut property of minimum spanning trees and explain why it is true.',
       expects: 'For any split of the nodes into two sides, a cheapest link crossing the split is in some MST. Proof by swapping: add it to an MST that lacks it, which makes a cycle; the cycle crosses the split again by a link at least as heavy; remove that one.',
       approach: 'Take a cheapest tree that does not use the link, and repair it.',
@@ -330,7 +330,7 @@ console.log(isSpanningTree(['A', 'B', 'C', 'D'], [['A', 'B'], ['B', 'C'], ['C', 
     {
       id: 'minimum-spanning-trees-intro-search',
       level: 'beginner',
-      type: 'trace',
+      type: 'output',
       question: 'What does this program print? Is the tree it finds the cheapest?',
       snippet: {
         javascript: `function makeGraph(nodes, links) {

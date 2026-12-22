@@ -285,7 +285,8 @@ for (const row of transposed) {
       id: 'matrix-patterns-rotate',
       level: 'intermediate',
       type: 'coding',
-      question: 'Turn an n × n grid a quarter turn clockwise, in place, without making a second grid.',
+      question:
+        'Turn an n × n grid a quarter turn clockwise, in place, without making a second grid. Write it as a function `turnInPlace(grid)` that changes `grid` and returns nothing; the tests call `turned(grid)`, which runs it and hands the grid back.',
       expects:
         'Transpose in place by swapping grid[r][c] with grid[c][r] for c > r, then reverse each row. O(n²) time, O(1) extra memory. A candidate should say why c starts at r + 1.',
       approach: 'Write down where (r, c) must go, (c, n − 1 − r), and split it into two moves that are easy to do in place.',
@@ -309,6 +310,11 @@ for (const row of transposed) {
   }
 }
 
+function turned(grid) {
+  turnInPlace(grid)
+  return grid
+}
+
 const grid = [[1, 2], [3, 4]]
 turnInPlace(grid)
 console.log(grid[0].join(' ') + ' / ' + grid[1].join(' '))
@@ -318,6 +324,33 @@ console.log(grid[0].join(' ') + ' / ' + grid[1].join(' '))
       complexity: { time: 'O(n²): every value is moved twice.', space: 'O(1).' },
       alternatives: ['Turn the grid ring by ring, moving four values at a time round a cycle: the same cost, but harder to get right.'],
       hints: ['Where does the value at (r, c) end up?', 'Can you get there in two steps that are each easy in place?'],
+      run: {
+        kind: 'function',
+        functionName: 'turned',
+        starter: {
+          javascript: `function turnInPlace(grid) {
+  // Change grid itself: turn it a quarter turn clockwise. Return nothing.
+}
+
+// Helper: do not change this.
+function turned(grid) {
+  turnInPlace(grid)
+  return grid
+}
+`,
+        },
+        tests: [
+          { args: [[[1, 2], [3, 4]]], returns: [[3, 1], [4, 2]] },
+          { args: [[[1]]], returns: [[1]] },
+          { args: [[]], returns: [] },
+          { args: [[[1, 2, 3], [4, 5, 6], [7, 8, 9]]], returns: [[7, 4, 1], [8, 5, 2], [9, 6, 3]] },
+          {
+            args: [[[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12], [13, 14, 15, 16]]],
+            returns: [[13, 9, 5, 1], [14, 10, 6, 2], [15, 11, 7, 3], [16, 12, 8, 4]],
+          },
+          { args: [[[0, 0], [0, 1]]], returns: [[0, 0], [1, 0]] },
+        ],
+      },
       followUps: ['How would you turn it anticlockwise?', 'What about a grid that is not square?'],
     },
     {
@@ -334,7 +367,7 @@ console.log(grid[0].join(' ') + ' / ' + grid[1].join(' '))
       ],
       why: 'In place means writing only into places the grid already has, and a non-square transpose needs places it does not have.',
       alternatives: [],
-      hints: ['What shape is the transpose of 2 × 3?'],
+      hints: ['What shape is the transpose of 2 × 3?', 'The value at (0, 2) must go to (2, 0). Does a grid of 2 rows have a row 2?'],
       followUps: ['Is the same true of a half turn?'],
     },
     {
@@ -416,8 +449,11 @@ console.log(spiral([[1, 2, 3]]).join(' '))
 `,
       },
       why: 'The loop condition is only checked once per ring, but the edges cross in the middle of a ring. Each later side must check again that there is still something left to read.',
-      alternatives: [],
-      hints: ['After reading the top row, which rows are left?'],
+      complexity: { time: 'O(R × C): every value is read once.', space: 'O(R × C) for the list it returns, and a few variables besides.' },
+      alternatives: [
+        'Walk one step at a time, turning right whenever the next place is outside the grid or already read, with a grid of places read: no edges to guard, but R × C extra memory.',
+      ],
+      hints: ['After reading the top row, which rows are left?', 'The bottom row and the left column are read after `top` and `right` have moved. What should each check first?'],
       followUps: ['Which other shapes go wrong without the checks?'],
     },
   ],

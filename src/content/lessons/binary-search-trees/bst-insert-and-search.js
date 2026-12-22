@@ -266,7 +266,8 @@ function insert(node, value) {
       id: 'bst-insert-and-search-insert',
       level: 'beginner',
       type: 'coding',
-      question: 'Insert a value into a binary search tree and return the root node. Ignore a value that is already there.',
+      question:
+        'Insert a value into a binary search tree and return the root node. Ignore a value that is already there. Write it as `insert(root, value)`; the tests insert a list of values one by one into an empty tree and read the tree back in pre-order.',
       expects: 'Walk from the root node as a search would, and link a new node into the first empty place on the path. Handle the empty tree by returning the new node. O(h) time for height h.',
       approach: 'Inserting is searching until you fall off the tree. Where the search would find null, the new node goes.',
       steps: [
@@ -298,17 +299,70 @@ function insert(node, value) {
   return root
 }
 
-let root = null
-for (const value of [5, 3, 8, 3]) {
-  root = insert(root, value)
+// Helpers: insert values one by one, and read the tree back.
+function preOrder(node, values) {
+  if (node === null) {
+    return values
+  }
+  values.push(node.value)
+  preOrder(node.left, values)
+  preOrder(node.right, values)
+  return values
 }
-console.log(root.value + ' ' + root.left.value + ' ' + root.right.value)
+
+function insertAll(values) {
+  let root = null
+  for (const value of values) {
+    root = insert(root, value)
+  }
+  return preOrder(root, [])
+}
+
+console.log(insertAll([5, 3, 8, 3]))
 `,
       },
       why: 'The new value is placed where every comparison on its path sends it, so a later search for it takes the same turns and finds it. No other link changes, so the rest of the tree keeps the rule.',
       complexity: { time: 'O(h) for a tree of height h: O(log n) when bushy, O(n) when degenerate.', space: 'O(1).' },
       alternatives: ['The recursive version: return a new node for null, otherwise set node.left or node.right to the recursive call and return node. It uses O(h) waiting calls.'],
       hints: ['What would a search for the value do?', 'Where does the search end when the value is missing?', 'Link the new node at the place where the search would reach null.'],
+      run: {
+        kind: 'function',
+        functionName: 'insertAll',
+        starter: {
+          javascript: `function insert(root, value) {
+  // Return the root node, with value linked in where a search for it ends.
+  return root
+}
+
+// Helpers: do not change these.
+function preOrder(node, values) {
+  if (node === null) {
+    return values
+  }
+  values.push(node.value)
+  preOrder(node.left, values)
+  preOrder(node.right, values)
+  return values
+}
+
+function insertAll(values) {
+  let root = null
+  for (const value of values) {
+    root = insert(root, value)
+  }
+  return preOrder(root, [])
+}
+`,
+        },
+        tests: [
+          { args: [[8, 3, 10, 1, 6, 14, 7]], returns: [8, 3, 1, 6, 7, 10, 14] },
+          { args: [[]], returns: [] },
+          { args: [[5, 5, 5]], returns: [5] },
+          { args: [[1, 2, 3]], returns: [1, 2, 3] },
+          { args: [[3, 1, 3, 2, 1]], returns: [3, 1, 2] },
+          { args: [[5, 3, 8, 3]], returns: [5, 3, 8] },
+        ],
+      },
       followUps: ['What tree do you get from sorted input?', 'How would you keep a count of repeated values?'],
     },
     {
@@ -332,7 +386,7 @@ console.log(root.value + ' ' + root.left.value + ' ' + root.right.value)
     {
       id: 'bst-insert-and-search-trace',
       level: 'beginner',
-      type: 'trace',
+      type: 'output',
       question: 'What does this program print?',
       snippet: {
         javascript: `function insert(node, value) {
