@@ -272,14 +272,14 @@ console.log(best)
       ],
       why: 'Work that has already been done is kept instead of repeated, so the cost no longer depends on k.',
       alternatives: ['Running totals from the start of the array give the sum of any stretch with one subtraction, at the cost of O(n) memory.'],
-      hints: ['What do the window at 0 to 2 and the window at 1 to 3 have in common?'],
+      hints: ['What do the window at 0 to 2 and the window at 1 to 3 have in common?', 'Moving the window on by one adds the number that comes in and takes away the one that leaves: two steps, whatever k is.'],
       followUps: ['Which questions about a window cannot be updated this way?'],
     },
     {
       id: 'sliding-window-fixed-averages',
       level: 'intermediate',
       type: 'coding',
-      question: 'Return the average of every k numbers in a row of an array, in order. Return an empty array if k is bigger than the array.',
+      question: 'Return the average of every k numbers in a row of an array, in order. Return an empty array if k is bigger than the array. Write it as `windowAverages(numbers, k)`.',
       expects:
         'One loop that adds each new number, takes away `numbers[end - k]` once the window is past size k, and records sum ÷ k once the window is full. O(n) time and O(1) memory besides the output.',
       approach: 'Grow the window to size k, then slide it, recording the average after each move.',
@@ -312,12 +312,31 @@ console.log(windowAverages([1, 3, 2, 6, -1], 2))
       complexity: { time: 'O(n).', space: 'O(1) besides the n − k + 1 averages returned.' },
       alternatives: ['Add up each window from scratch: O(n × k) time.'],
       hints: ['When is the window first full?', 'Which index leaves when `end` moves on?'],
+      run: {
+        kind: 'function',
+        functionName: 'windowAverages',
+        starter: {
+          javascript: `function windowAverages(numbers, k) {
+  // Return the average of each run of k numbers in a row, in order.
+  return []
+}
+`,
+        },
+        tests: [
+          { args: [[1, 3, 2, 6, -1], 2], returns: [2, 2.5, 4, 2.5] },
+          { args: [[1, 2], 3], returns: [] },
+          { args: [[5], 1], returns: [5] },
+          { args: [[4, 4, 4], 3], returns: [4] },
+          { args: [[-2, 2, -2, 2], 2], returns: [0, 0, 0] },
+          { args: [[1, 2, 3, 4], 1], returns: [1, 2, 3, 4] },
+        ],
+      },
       followUps: ['How would you avoid the sum drifting with decimal numbers?'],
     },
     {
       id: 'sliding-window-fixed-trace',
       level: 'beginner',
-      type: 'trace',
+      type: 'output',
       question: 'What does this program print?',
       snippet: {
         javascript: `const numbers = [1, 5, 2, 6, 3]
@@ -340,7 +359,7 @@ for (let end = k; end < numbers.length; end++) {
       ],
       why: 'Each value of `end` is one move of the window, so there are n − k + 1 = 4 sums in all.',
       alternatives: [],
-      hints: ['What is `end - k` when `end` is 2?'],
+      hints: ['Write the window under the numbers and move it one place at a time.', 'What is `end - k` when `end` is 2?'],
       followUps: ['What would it print with k = 5?'],
     },
   ],

@@ -364,7 +364,7 @@ console.log(rangeSum(0, 2))
       id: 'prefix-sums-intro-queries',
       level: 'intermediate',
       type: 'coding',
-      question: 'You are given an array of numbers and a list of questions, each a pair [from, to]. Return the total of each stretch, both ends included. There may be as many questions as numbers.',
+      question: 'You are given an array of numbers and a list of questions, each a pair [from, to]. Return the total of each stretch, both ends included. There may be as many questions as numbers. Write it as `rangeTotals(numbers, questions)`.',
       expects:
         'Build the prefix sums once in O(n), then answer each question with prefix[to + 1] − prefix[from] in O(1): O(n + q) in all, with O(n) extra memory. Mention that adding each stretch would be O(n × q).',
       approach: 'Notice that the same array is asked about many times. Do the adding once, and keep every running total.',
@@ -396,6 +396,24 @@ console.log(rangeTotals([3, 1, 4, 1, 5, 9], [[1, 3], [0, 5], [2, 2]]))
       complexity: { time: 'O(n + q) for n numbers and q questions.', space: 'O(n) for the prefix array, plus the q answers.' },
       alternatives: ['Add up each stretch with a loop: no extra memory, but O(n × q) time, which is too slow when both are large.'],
       hints: ['Are the same numbers being added again and again?', 'What could you work out once, before the first question?'],
+      run: {
+        kind: 'function',
+        functionName: 'rangeTotals',
+        starter: {
+          javascript: `function rangeTotals(numbers, questions) {
+  // Return one total for each [from, to] question, both ends included, in the same order.
+  return []
+}
+`,
+        },
+        tests: [
+          { args: [[3, 1, 4, 1, 5, 9], [[1, 3], [0, 5], [2, 2]]], returns: [6, 23, 4] },
+          { args: [[5], [[0, 0]]], returns: [5] },
+          { args: [[4, -2, 7, -5], [[0, 3], [1, 2], [3, 3]]], returns: [4, 5, -5] },
+          { args: [[1, 2, 3], []], returns: [] },
+          { args: [[2, 2, 2, 2], [[0, 3], [0, 3], [1, 2]]], returns: [8, 8, 4] },
+        ],
+      },
       followUps: ['What if a number in the array can change between questions?', 'How would you count the negative numbers in each stretch instead?'],
     },
     {
@@ -445,9 +463,51 @@ console.log(rangeSum(0, 3))
 `,
       },
       why: 'The 0 in front is the total of the empty prefix, so the total before any stretch, even one starting at position 0, is always in the array.',
+      complexity: { time: 'O(n) to build the totals once, then O(1) for each stretch asked about.', space: 'O(n): the prefix array, one longer than the numbers.' },
       alternatives: ['Keep the code and add `if (from === 0) return totals[to]`. It works, but the 0 in front removes the special case altogether.'],
       hints: ['Which position does the second call look up?', 'What does JavaScript give for an array position that does not exist?'],
       followUps: ['Would a stretch ending at the last position ever go wrong?', 'Why does a stretch of one position make a good test?'],
+    },
+    {
+      id: 'prefix-sums-intro-every-stretch',
+      level: 'advanced',
+      type: 'complexity',
+      question: 'This counts the stretches of numbers in a row whose total is exactly k, using prefix sums. How do the time and the extra memory grow with n, the length of the array?',
+      snippet: {
+        javascript: `function countStretches(numbers, k) {
+  const prefix = [0]
+  for (let i = 0; i < numbers.length; i++) {
+    prefix.push(prefix[i] + numbers[i])
+  }
+  let count = 0
+  for (let from = 0; from < numbers.length; from++) {
+    for (let to = from; to < numbers.length; to++) {
+      if (prefix[to + 1] - prefix[from] === k) {
+        count++
+      }
+    }
+  }
+  return count
+}
+
+console.log(countStretches([1, 2, 3, -3, 3], 3))
+`,
+      },
+      expects:
+        'Building the prefix array is O(n) time and O(n) memory. But the two loops then try every pair of from and to, about n² ÷ 2 pairs, each in O(1): O(n²) time overall. Prefix sums made each stretch cheap, not the number of stretches small. A strong answer goes on: count the prefix totals seen so far in a Map, and for each new total look up how many earlier totals are exactly k smaller. That is O(n) on average.',
+      approach: 'Cost each part of the code apart, the building loop and then the pair of loops, and ask which part decides how it grows.',
+      steps: [
+        'The first loop makes n + 1 prefix totals: O(n) time and O(n) memory.',
+        'The pair of loops tries every from with every to at or after it: n + (n − 1) + … + 1, about n² ÷ 2 pairs.',
+        'Each pair costs one subtraction and one comparison, so the loops are O(n²), which outgrows the O(n) building.',
+        'Memory: the prefix array of n + 1 totals, O(n). The loops add only a few variables.',
+      ],
+      why: 'Prefix sums turn the total of any one stretch into one subtraction, but there are about n² ÷ 2 stretches, and this code still visits every one. Only a way of not visiting them all, such as the Map of totals, gets below n².',
+      complexity: { time: 'O(n²): about n² ÷ 2 pairs of from and to, each one subtraction.', space: 'O(n): the prefix array.' },
+      answer: { time: 'quadratic', space: 'linear' },
+      alternatives: ['Go through the prefix totals once, keeping a Map from each total to how many times it has appeared so far. At each new total, the stretches that end here with total k are as many as the earlier totals equal to it minus k. O(n) time on average and O(n) memory.'],
+      hints: ['What does each loop cost on its own?', 'How many pairs of from and to are there? Do the prefix sums make that number smaller, or only the cost of each pair?'],
+      followUps: ['Write the Map version. Why must the Map start with the total 0 counted once?', 'If each stretch were added up from scratch instead, what would the time be?'],
     },
   ],
 

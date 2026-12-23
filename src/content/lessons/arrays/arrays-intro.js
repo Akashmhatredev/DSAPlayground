@@ -243,7 +243,7 @@ console.log(items[items.length - 1])
     {
       id: 'arrays-intro-past-the-end',
       level: 'beginner',
-      type: 'trace',
+      type: 'output',
       question: 'What does this code print?',
       snippet: {
         javascript: `const marks = [5, 8, 1]

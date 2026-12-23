@@ -296,7 +296,8 @@ console.log(Object.keys(root.children.c.children.a.children).join(' '))
       id: 'tries-intro-insert',
       level: 'intermediate',
       type: 'coding',
-      question: 'Write insert and search for a trie of lower-case words.',
+      question:
+        'Write insert and search for a trie of lower-case words. Write them as `insert(root, word)` and `search(root, word)`; the tests insert some words into a new trie, then search for others.',
       expects: 'Nodes of { children, end }. Insert walks the letters, creating missing children, and sets end on the last node. Search walks the letters, returns false on a missing child, and returns the last node’s end flag. Both O(m) for a word of m letters.',
       approach: 'Write the node first, then a loop that moves one node down per letter.',
       steps: [
@@ -309,9 +310,7 @@ console.log(Object.keys(root.children.c.children.a.children).join(' '))
   return { children: {}, end: false }
 }
 
-const root = makeNode()
-
-function insert(word) {
+function insert(root, word) {
   let node = root
   for (const char of word) {
     if (node.children[char] === undefined) {
@@ -322,7 +321,7 @@ function insert(word) {
   node.end = true
 }
 
-function search(word) {
+function search(root, word) {
   let node = root
   for (const char of word) {
     if (node.children[char] === undefined) {
@@ -333,15 +332,65 @@ function search(word) {
   return node.end
 }
 
-insert('apple')
-insert('app')
-console.log(search('app'), search('ap'), search('apple'))
+// Helper: insert the words into a new trie, then search for each query.
+function checkWords(words, queries) {
+  const root = makeNode()
+  for (const word of words) {
+    insert(root, word)
+  }
+  const answers = []
+  for (const query of queries) {
+    answers.push(search(root, query))
+  }
+  return answers
+}
+
+console.log(checkWords(['apple', 'app'], ['app', 'ap', 'apple']))
 `,
       },
       why: 'Every word has exactly one path, so following its letters reaches its last node if and only if the path exists, and the flag says whether it was inserted.',
       complexity: { time: 'O(m) per insert or search.', space: 'O(m) new nodes per insert at most.' },
       alternatives: ['Use a Map for children, or an array of 26 places indexed by the letter.'],
       hints: ['What should happen when a letter has no child yet, in insert and in search?', 'What does search return once every letter is found?'],
+      run: {
+        kind: 'function',
+        functionName: 'checkWords',
+        starter: {
+          javascript: `function makeNode() {
+  return { children: {}, end: false }
+}
+
+function insert(root, word) {
+  // Add word below root, one node for each letter, and mark its last node.
+}
+
+function search(root, word) {
+  // Return true only if word was inserted as a whole word.
+  return false
+}
+
+// Helper: insert the words into a new trie, then search for each query.
+function checkWords(words, queries) {
+  const root = makeNode()
+  for (const word of words) {
+    insert(root, word)
+  }
+  const answers = []
+  for (const query of queries) {
+    answers.push(search(root, query))
+  }
+  return answers
+}
+`,
+        },
+        tests: [
+          { args: [['apple', 'app'], ['app', 'ap', 'apple', 'apples']], returns: [true, false, true, false] },
+          { args: [[], ['a', '']], returns: [false, false] },
+          { args: [['a'], ['a', 'b', '']], returns: [true, false, false] },
+          { args: [['car', 'cat', 'card'], ['ca', 'card', 'cart', 'cat']], returns: [false, true, false, true] },
+          { args: [['the', 'the'], ['the', 'th']], returns: [true, false] },
+        ],
+      },
       followUps: ['How would you check whether any word starts with a given beginning?', 'How would you count the words stored?'],
     },
     {

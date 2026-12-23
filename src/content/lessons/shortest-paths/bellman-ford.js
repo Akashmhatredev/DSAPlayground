@@ -340,6 +340,25 @@ console.log(hasNegativeCycle(['A', 'B', 'C'], [['A', 'B', -2], ['B', 'C', -1]]))
       complexity: { time: 'O(n × m).', space: 'O(n).' },
       alternatives: ['Run the usual method once from every node: right, but n times the work.'],
       hints: ['Why would the usual method miss some cycles?', 'What if every node were a start?'],
+      run: {
+        kind: 'function',
+        functionName: 'hasNegativeCycle',
+        starter: {
+          javascript: `function hasNegativeCycle(nodes, links) {
+  // Return true if any cycle of one-way links [a, b, weight] adds up to less than 0
+  return false
+}
+`,
+        },
+        tests: [
+          { args: [['A', 'B', 'C', 'D'], [['A', 'B', 1], ['C', 'D', -2], ['D', 'C', 1]]], returns: true },
+          { args: [['A', 'B', 'C'], [['A', 'B', -2], ['B', 'C', -1]]], returns: false },
+          { args: [['A'], []], returns: false },
+          { args: [['A'], [['A', 'A', -1]]], returns: true },
+          { args: [['A', 'B', 'C'], [['A', 'B', 1], ['B', 'C', -3], ['C', 'A', 2]]], returns: false },
+          { args: [['A', 'B', 'C'], [['A', 'B', 1], ['B', 'C', -3], ['C', 'A', 1]]], returns: true },
+        ],
+      },
       followUps: ['How would you list the nodes on the cycle?', 'Can Dijkstra’s algorithm find negative cycles?'],
     },
     {
@@ -397,7 +416,8 @@ console.log(cycle)
 `,
       },
       why: 'With final distances, links on shortest paths give an equal sum. A negative cycle is the only thing that leaves a strictly smaller sum after n − 1 rounds.',
-      alternatives: [],
+      complexity: { time: 'O(n × m): n − 1 rounds over the m links, then one more pass for the check.', space: 'O(n) for the distances.' },
+      alternatives: ['Run round n as an ordinary round with a `changed` flag: if it lowers any distance, there is a negative cycle. It is the same check, written as one more round.'],
       hints: ['What are the distances after the rounds?', 'Is 2 <= 2 true?'],
       followUps: ['Would the same bug matter in the rounds themselves?', 'How would you name the nodes on a real negative cycle?'],
     },

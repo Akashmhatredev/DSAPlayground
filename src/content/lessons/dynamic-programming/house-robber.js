@@ -308,6 +308,25 @@ console.log(robCircle([1, 2, 3, 1]))
       complexity: { time: 'O(n): two passes.', space: 'O(n) for the two copies made by slice; O(1) if the loop is given a start and an end instead.' },
       alternatives: ['Pass a start and an end to robLine instead of copying with slice.'],
       hints: ['Can the first and the last house both be taken?', 'Which two straight rows cover every allowed plan?'],
+      run: {
+        kind: 'function',
+        functionName: 'robCircle',
+        starter: {
+          javascript: `function robCircle(houses) {
+  // Return the most money from houses in a circle, never taking two neighbours: the first and last are neighbours too
+  return 0
+}
+`,
+        },
+        tests: [
+          { args: [[2, 3, 2]], returns: 3 },
+          { args: [[1, 2, 3, 1]], returns: 4 },
+          { args: [[5]], returns: 5 },
+          { args: [[1, 2]], returns: 2 },
+          { args: [[200, 3, 140, 20, 10]], returns: 340 },
+          { args: [[2, 7, 9, 3, 1]], returns: 11 },
+        ],
+      },
       followUps: ['What if houses formed a tree instead of a line?'],
     },
     {
@@ -353,6 +372,7 @@ console.log(rob([2, 7, 9, 3, 1]))
 `,
       },
       why: 'The take-it choice must use the best from two houses back. That value is only in before until before is overwritten.',
+      complexity: { time: 'O(n): one pass over the houses.', space: 'O(1): two variables, and a third in the fix.' },
       alternatives: ['Keep the full row best and index it, which makes the order of updates impossible to get wrong.'],
       hints: ['What does before hold when Math.max runs?', 'Which line should come first?'],
       followUps: ['What does the buggy version always return?'],

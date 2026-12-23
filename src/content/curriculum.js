@@ -517,7 +517,12 @@ const definitions = [
     summary: 'A calm, repeatable way to approach a problem you have never seen, out loud, with someone watching.',
     analogy: "A pilot's checklist: the same steps every time, whatever the weather.",
     topics: ['interview-problem-solving-strategies'],
-    lessons: [],
+    lessons: [
+      { id: 'the-seven-steps', title: 'The seven steps: a method for any problem' },
+      { id: 'thinking-out-loud', title: 'Thinking out loud: letting the interviewer follow you' },
+      { id: 'edge-case-checklist', title: 'The edge case checklist: inputs that break code' },
+      { id: 'recognising-patterns', title: 'Recognising patterns: which technique a problem wants' },
+    ],
   },
   {
     id: 'competitive-programming',

@@ -338,7 +338,7 @@ console.log(counts.get('constructor'))
     {
       id: 'maps-and-sets-in-javascript-keys',
       level: 'intermediate',
-      type: 'trace',
+      type: 'output',
       question: 'What does this program print, and why?',
       snippet: {
         javascript: `const m = new Map()
@@ -370,7 +370,7 @@ console.log(m.get([7]))
       id: 'maps-and-sets-in-javascript-common',
       level: 'intermediate',
       type: 'coding',
-      question: 'Write a function that returns the values found in both of two arrays, each once, in the order they appear in the first array.',
+      question: 'Write a function that returns the values found in both of two arrays, each once, in the order they appear in the first array. Write it as `inBoth(first, second)`.',
       expects:
         'Put the second array into a Set, then go through the first array keeping each value that the Set has and that has not been kept already. O(n + m) time instead of O(n × m).',
       approach: 'The slow part of checking every value against the other array is the search. A Set makes that search one step.',
@@ -403,6 +403,25 @@ console.log(inBoth([4, 1, 4, 3, 9], [3, 4, 4, 8]))
       complexity: { time: 'O(n + m) on average.', space: 'O(m) for the Set of the second array, plus the answer.' },
       alternatives: ['For each value of the first array, search the second with includes: O(n × m) time, no extra memory.'],
       hints: ['What question do you ask for every value of the first array?', 'Which structure answers that in one step?'],
+      run: {
+        kind: 'function',
+        functionName: 'inBoth',
+        starter: {
+          javascript: `function inBoth(first, second) {
+  // Return the values found in both arrays, each once, in the order of first.
+  return []
+}
+`,
+        },
+        tests: [
+          { args: [[4, 1, 4, 3, 9], [3, 4, 4, 8]], returns: [4, 3] },
+          { args: [[], [1, 2]], returns: [] },
+          { args: [[1, 2], []], returns: [] },
+          { args: [[5, 5, 5], [5]], returns: [5] },
+          { args: [['a', 'b', 'c'], ['c', 'a']], returns: ['a', 'c'] },
+          { args: [[1, '1', 2], ['1']], returns: ['1'] },
+        ],
+      },
       followUps: ['How would you keep the repeats, so that 4 appearing twice in both gives 4 twice?'],
     },
   ],

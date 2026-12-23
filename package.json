@@ -12,7 +12,10 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "budget": "node scripts/check-budget.mjs",
+    "social-preview": "node scripts/social-preview.mjs"
   },
   "dependencies": {
     "@codemirror/commands": "^6.11.2",
@@ -31,6 +34,8 @@
     "vue-router": "^5.6.1"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
     "@vitejs/plugin-vue": "^6.1.1",
     "@vue/test-utils": "^2.6.0",
     "jsdom": "^31.0.1",

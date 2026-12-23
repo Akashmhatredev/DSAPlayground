@@ -158,7 +158,7 @@ console.log(scores[0])
       ],
       why: 'Nothing has to be walked past, so the position of the value and the length of the array do not matter.',
       alternatives: [],
-      hints: ['Does the computer look at the values before the one you asked for?'],
+      hints: ['Does the computer look at the values before the one you asked for?', 'What does the computer need to know to find the place of an index?'],
       followUps: ['Is the same true of finding a value when you do not know its index?'],
     },
     {
@@ -170,14 +170,25 @@ console.log(scores[0])
       approach: 'Ask what the last index is for an array of three values, then write that in terms of the length.',
       steps: ['The length is the number of values.', 'Indexes start at 0, so the last index is the length minus one.'],
       code: {
-        javascript: `const scores = [7, 3, 9]
-console.log(scores[scores.length - 1])
+        javascript: `console.log(scores[scores.length - 1])
 `,
       },
       why: 'With three values the indexes are 0, 1 and 2, so the last one is always one less than the length.',
       complexity: { time: 'One step.', space: 'Nothing extra.' },
       alternatives: ['`scores.at(-1)` does the same in modern JavaScript.'],
-      hints: ['What is the last index of an array of three values?'],
+      hints: ['What is the last index of an array of three values?', 'Write that index using the length.'],
+      run: {
+        kind: 'program',
+        given: ['scores'],
+        starter: {
+          javascript: `console.log(scores[scores.length])
+`,
+        },
+        tests: [
+          { given: { scores: [7, 3, 9] }, prints: ['9'] },
+          { given: { scores: ['a'] }, prints: ['a'] },
+        ],
+      },
       followUps: ['What does your code print for an empty array?'],
     },
   ],

@@ -305,7 +305,7 @@ console.log(pet)
     {
       id: 'variables-and-values-copy',
       level: 'beginner',
-      type: 'trace',
+      type: 'output',
       question: 'What does this code print, and why?',
       snippet: {
         javascript: `let a = 5
@@ -340,7 +340,8 @@ console.log(b)
       id: 'variables-and-values-swap',
       level: 'beginner',
       type: 'coding',
-      question: 'Two variables hold two values. Swap them, so that each ends up holding what the other held.',
+      question:
+        'Two variables hold two values. Swap them, so that each ends up holding what the other held. They are already set for you as `left` and `right`: after the swap, print `left`, then `right`.',
       expects:
         'A third variable to keep one value safe, the three assignments in the right order, and an explanation of why two assignments are not enough.',
       approach:
@@ -351,10 +352,7 @@ console.log(b)
         "Assign the spare's value to the second variable.",
       ],
       code: {
-        javascript: `let left = 'tea'
-let right = 'milk'
-
-const spare = left
+        javascript: `const spare = left
 left = right
 right = spare
 
@@ -375,6 +373,22 @@ console.log(right)
         'Why does `left = right` followed by `right = left` not work?',
         'How would you rotate three values, so that each moves one place along?',
       ],
+      run: {
+        kind: 'program',
+        given: ['left', 'right'],
+        starter: {
+          javascript: `// left and right are already set for you.
+// Swap them, then print left and then right.
+console.log(left)
+console.log(right)
+`,
+        },
+        tests: [
+          { given: { left: 'tea', right: 'milk' }, prints: ['milk', 'tea'] },
+          { given: { left: 3, right: 8 }, prints: ['8', '3'] },
+          { given: { left: 5, right: 5 }, prints: ['5', '5'] },
+        ],
+      },
     },
   ],
 

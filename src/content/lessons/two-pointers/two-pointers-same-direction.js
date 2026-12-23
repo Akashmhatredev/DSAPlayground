@@ -301,7 +301,7 @@ console.log(numbers)
       id: 'two-pointers-same-direction-remove-value',
       level: 'intermediate',
       type: 'coding',
-      question: 'Remove every copy of a given value from an array, in place, and return how many elements are left. The other elements must keep their order.',
+      question: 'Remove every copy of a given value from an array, in place, and return how many elements are left. The other elements must keep their order. Write it as `removeValue(numbers, value)`: the starter’s `keptPart` returns the elements your count says are left, so the tests check both.',
       expects:
         'A read pointer over every element and a write pointer from 0: copy each element that is not the value to `write` and move it on. Return `write`. O(n) time, O(1) memory, and no splice.',
       approach: 'Decide what is kept, then use a write pointer to pack the kept elements at the front.',
@@ -322,15 +322,43 @@ console.log(numbers)
   return write
 }
 
-const numbers = [3, 2, 2, 3, 4]
-const count = removeValue(numbers, 3)
-console.log(numbers.slice(0, count))
+// Helper: do not change this. It returns the part of the array your count says is kept.
+function keptPart(numbers, value) {
+  const count = removeValue(numbers, value)
+  return numbers.slice(0, count)
+}
+
+console.log(keptPart([3, 2, 2, 3, 4], 3))
 `,
       },
       why: 'Every kept element is copied once, in order, to the next free place at the front, so the first `write` places are exactly the answer.',
       complexity: { time: 'O(n).', space: 'O(1).' },
       alternatives: ['`numbers.filter((number) => number !== value)` gives the kept elements in a new array: O(n) time, but O(n) memory.'],
       hints: ['Where does the first kept element go?', 'Which pointer moves only when something is kept?'],
+      run: {
+        kind: 'function',
+        functionName: 'keptPart',
+        starter: {
+          javascript: `function removeValue(numbers, value) {
+  // Move the elements that are not value to the front, in order, and return how many there are.
+  return numbers.length
+}
+
+// Helper: do not change this. It returns the part of the array your count says is kept.
+function keptPart(numbers, value) {
+  const count = removeValue(numbers, value)
+  return numbers.slice(0, count)
+}
+`,
+        },
+        tests: [
+          { args: [[3, 2, 2, 3, 4], 3], returns: [2, 2, 4] },
+          { args: [[], 1], returns: [] },
+          { args: [[5, 5, 5], 5], returns: [] },
+          { args: [[1, 2, 3], 9], returns: [1, 2, 3] },
+          { args: [[-1, 0, -1, 2], -1], returns: [0, 2] },
+        ],
+      },
       followUps: ['How would you do it if the order did not matter?'],
     },
     {
@@ -385,9 +413,49 @@ console.log(numbers.slice(0, removeDuplicates(numbers)))
 `,
       },
       why: 'Everything before `write` is the answer so far, so the last number kept is always at `write - 1`.',
+      complexity: { time: 'O(n): one pass with the read pointer.', space: 'O(1): two pointers and nothing else.' },
       alternatives: ['Comparing with `numbers[read - 1]` also works here, because that place still holds its original number.'],
       hints: ['Which place holds the last number kept?', 'What is stored at `write` before anything is copied there?'],
       followUps: ['How would you change it to keep each number at most twice?'],
+    },
+    {
+      id: 'two-pointers-same-direction-splice-cost',
+      level: 'intermediate',
+      type: 'complexity',
+      question: 'This removes the repeats from a sorted array with splice instead of a write pointer. How do the time and the extra memory grow with n, the length of the array, in the worst case?',
+      snippet: {
+        javascript: `function removeRepeats(numbers) {
+  let i = 1
+  while (i < numbers.length) {
+    if (numbers[i] === numbers[i - 1]) {
+      numbers.splice(i, 1)
+    } else {
+      i++
+    }
+  }
+  return numbers.length
+}
+
+const numbers = [4, 4, 4, 4, 7]
+console.log(removeRepeats(numbers))
+console.log(numbers)
+`,
+      },
+      expects:
+        'splice(i, 1) moves every element after i one place to the left. In the worst case, when almost every number is a repeat, each of the n − 1 splices shifts every element behind it: about n² ÷ 2 moves, O(n²) time. The extra memory is one index: O(1). The read and write pointers do the same job in O(n).',
+      approach: 'Find the worst input first, then ask what one splice costs and how many splices that input causes.',
+      steps: [
+        'The worst input is one where nearly every number repeats, such as n copies of 4.',
+        'Each splice near the front shifts every element behind it one place down: up to n − 1 moves.',
+        'There are n − 1 splices, and they move about (n − 2) + (n − 3) + … + 0 elements, which grows with n²: O(n²) time.',
+        'Only i is kept besides the array: O(1) extra memory.',
+      ],
+      why: 'The loop looks like one pass, but splice hides a loop of its own. Two pointers copy each kept number once and never shift the rest, which is what brings it down to O(n).',
+      complexity: { time: 'O(n²) in the worst case: each splice shifts the elements after it.', space: 'O(1): one index.' },
+      answer: { time: 'quadratic', space: 'constant' },
+      alternatives: ['A read pointer and a write pointer: copy each new number to `write`, then cut the array once at the end. O(n) time, O(1) memory.'],
+      hints: ['What does splice have to do to the elements after the one it removes?', 'With n copies of the same number, how many splices are there, and how far does each one shift?'],
+      followUps: ['What is the best case for this code, and what does it cost?', 'Why does the write pointer never need to shift anything?'],
     },
   ],
 

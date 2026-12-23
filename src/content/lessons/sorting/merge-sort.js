@@ -332,11 +332,30 @@ console.log(merge([1, 5, 9], [2, 3, 10, 11]))
       alternatives: ['Join the arrays and sort the result: correct, but O((n + m) log (n + m)), and it ignores the order you were given.'],
       hints: ['Where is the smallest item of both arrays?', 'What do you do when one array runs out?'],
       followUps: ['How would you merge three sorted arrays?', 'Can you merge without making a new array?'],
+      run: {
+        kind: 'function',
+        functionName: 'merge',
+        starter: {
+          javascript: `function merge(left, right) {
+  // Return one sorted array holding every item of left and right.
+  return []
+}
+`,
+        },
+        tests: [
+          { args: [[1, 5, 9], [2, 3, 10, 11]], returns: [1, 2, 3, 5, 9, 10, 11] },
+          { args: [[], []], returns: [] },
+          { args: [[], [4, 6]], returns: [4, 6] },
+          { args: [[1, 2], []], returns: [1, 2] },
+          { args: [[2, 2], [2]], returns: [2, 2, 2] },
+          { args: [[-3, 0], [-5, 7]], returns: [-5, -3, 0, 7] },
+        ],
+      },
     },
     {
       id: 'merge-sort-trace',
       level: 'beginner',
-      type: 'trace',
+      type: 'output',
       question: 'How many comparisons does this merge make, and what does it print?',
       snippet: {
         javascript: `const left = [1, 2, 3]

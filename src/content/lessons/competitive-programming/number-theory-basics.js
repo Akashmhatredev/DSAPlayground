@@ -319,7 +319,7 @@ console.log(product)
       id: 'number-theory-basics-divisors',
       level: 'intermediate',
       type: 'coding',
-      question: 'Write a function that returns how many divisors a whole number n has, for n up to 10¹². For 36 the answer is 9.',
+      question: 'Write a function that returns how many divisors a whole number n has, for n up to 10¹². For 36 the answer is 9. Call it `countDivisors(n)`.',
       expects:
         'Divisors come in pairs d and n ÷ d, one of them at most √n, so loop d while d × d ≤ n, counting 2 for each divisor and 1 when d × d = n: O(√n), about 10⁶ steps for 10¹².',
       approach: 'Trying every d up to n is 10¹² steps. Use the pairs of divisors to stop at √n.',
@@ -351,12 +351,31 @@ console.log(countDivisors(97))
       why: 'Every divisor bigger than √n is n ÷ d for some d below √n, so the loop meets each divisor through its partner.',
       alternatives: ['Split n into primes, n = pᵃ × qᵇ × …; the number of divisors is (a + 1) × (b + 1) × ….'],
       hints: ['If d divides n, what else does?', 'Which of d and n ÷ d is the smaller?'],
+      run: {
+        kind: 'function',
+        functionName: 'countDivisors',
+        starter: {
+          javascript: `function countDivisors(n) {
+  // Return how many whole numbers from 1 to n divide n exactly
+  return 0
+}
+`,
+        },
+        tests: [
+          { args: [36], returns: 9 },
+          { args: [97], returns: 2 },
+          { args: [1], returns: 1 },
+          { args: [12], returns: 6 },
+          { args: [49], returns: 3 },
+          { args: [1000000000000], returns: 169 },
+        ],
+      },
       followUps: ['How would you list the divisors in order?', 'How many divisors does a prime number have?'],
     },
     {
       id: 'number-theory-basics-swap',
       level: 'beginner',
-      type: 'trace',
+      type: 'output',
       question: 'What does this program print? The smaller number comes first.',
       snippet: {
         javascript: `function gcd(a, b) {
@@ -380,7 +399,7 @@ console.log(gcd(18, 48))
       ],
       why: 'A smaller number divided by a bigger one leaves itself as the remainder, so the first round swaps them.',
       alternatives: [],
-      hints: ['What is 18 % 48?'],
+      hints: ['What is 18 % 48?', 'After the first round the pair is (48, 18). Keep going, printing the pair each round, until b is 0.'],
       followUps: ['Would it be worth swapping them before the loop?'],
     },
   ],

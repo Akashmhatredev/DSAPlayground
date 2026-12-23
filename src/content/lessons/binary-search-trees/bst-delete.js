@@ -291,7 +291,7 @@ console.log(top.value + ' ' + top.right)
     {
       id: 'bst-delete-cases',
       level: 'intermediate',
-      type: 'steps',
+      type: 'concept',
       question: 'Describe how to delete a value from a binary search tree.',
       expects: 'Find the node; then the three cases. No children: remove it. One child: the child takes its place. Two children: copy in the in-order successor (the smallest value in the right subtree) and delete the successor from the right subtree. O(h) time.',
       approach: 'Sort the cases by the number of children, and ask for each one what can fill the gap without breaking the rule.',
@@ -311,7 +311,8 @@ console.log(top.value + ' ' + top.right)
       id: 'bst-delete-code',
       level: 'advanced',
       type: 'coding',
-      question: 'Write `remove(node, value)`, which deletes a value from a binary search tree and returns the top of the resulting tree.',
+      question:
+        'Write `remove(node, value)`, which deletes a value from a binary search tree and returns the top of the resulting tree. The tests build the tree by inserting a list of values, remove one, and read the values back with an in-order traversal.',
       expects: 'A recursive function that returns the new subtree at every level, so that parent nodes store it. It handles null, both directions, the two easy cases with `return node.right` and `return node.left`, and the successor copy.',
       approach: 'Let each call return the subtree after the delete; then the parent node never needs to know which case happened.',
       steps: [
@@ -348,14 +349,101 @@ console.log(top.value + ' ' + top.right)
   return node
 }
 
-const tree = { value: 2, left: { value: 1, left: null, right: null }, right: null }
-console.log(remove(tree, 2).value)
+// Helpers: build the tree, and read it back.
+function makeBST(values) {
+  let root = null
+  for (const value of values) {
+    root = place(root, value)
+  }
+  return root
+}
+
+function place(node, value) {
+  if (node === null) {
+    return { value: value, left: null, right: null }
+  }
+  if (value < node.value) {
+    node.left = place(node.left, value)
+  } else if (value > node.value) {
+    node.right = place(node.right, value)
+  }
+  return node
+}
+
+function inOrder(node, values) {
+  if (node !== null) {
+    inOrder(node.left, values)
+    values.push(node.value)
+    inOrder(node.right, values)
+  }
+  return values
+}
+
+function removeFrom(values, value) {
+  return inOrder(remove(makeBST(values), value), [])
+}
+
+console.log(removeFrom([8, 3, 10, 1, 6, 14, 4, 7], 3))
 `,
       },
       why: 'Returning the subtree means the same code works at every depth, including the root node: the caller always writes the answer back into the link it came from.',
       complexity: { time: 'O(h): one path down, plus the walk to the successor.', space: 'O(h) waiting calls.' },
       alternatives: ['A loop that keeps a pointer to the parent node and rewires its left or right link by hand. O(1) memory, but more cases to write.'],
       hints: ['What should remove(null, value) return?', 'If a node has no left child, what can replace it?', 'For two children, which node’s value can you copy in?'],
+      run: {
+        kind: 'function',
+        functionName: 'removeFrom',
+        starter: {
+          javascript: `function remove(node, value) {
+  // Return the top of the tree under node once value has been deleted from it.
+  return node
+}
+
+// Helpers: do not change these.
+function makeBST(values) {
+  let root = null
+  for (const value of values) {
+    root = place(root, value)
+  }
+  return root
+}
+
+function place(node, value) {
+  if (node === null) {
+    return { value: value, left: null, right: null }
+  }
+  if (value < node.value) {
+    node.left = place(node.left, value)
+  } else if (value > node.value) {
+    node.right = place(node.right, value)
+  }
+  return node
+}
+
+function inOrder(node, values) {
+  if (node !== null) {
+    inOrder(node.left, values)
+    values.push(node.value)
+    inOrder(node.right, values)
+  }
+  return values
+}
+
+function removeFrom(values, value) {
+  return inOrder(remove(makeBST(values), value), [])
+}
+`,
+        },
+        tests: [
+          { args: [[8, 3, 10, 1, 6, 14, 4, 7], 4], returns: [1, 3, 6, 7, 8, 10, 14] },
+          { args: [[8, 3, 10, 1, 6, 14, 4, 7], 10], returns: [1, 3, 4, 6, 7, 8, 14] },
+          { args: [[8, 3, 10, 1, 6, 14, 4, 7], 3], returns: [1, 4, 6, 7, 8, 10, 14] },
+          { args: [[8, 3, 10, 1, 6, 14, 4, 7], 8], returns: [1, 3, 4, 6, 7, 10, 14] },
+          { args: [[8, 3, 10, 1, 6, 14, 4, 7], 5], returns: [1, 3, 4, 6, 7, 8, 10, 14] },
+          { args: [[5], 5], returns: [] },
+          { args: [[5, 3], 5], returns: [3] },
+        ],
+      },
       followUps: ['Rewrite it with a loop and a parent pointer.', 'What happens when the value is in the tree twice?'],
     },
     {

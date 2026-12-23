@@ -296,7 +296,7 @@ console.log(getFrom(bucket, 'eat'))
     {
       id: 'collisions-chaining-get',
       level: 'beginner',
-      type: 'steps',
+      type: 'concept',
       question: 'Describe, step by step, how get works in a hash table that uses chaining, and what it costs.',
       expects: 'Hash the key, go to that bucket, walk its chain comparing keys, return the value on a match or not found at the end. Constant on average with short chains; linear if all keys are in one chain.',
       approach: 'Follow one key from hashing to the end of its chain.',
@@ -316,7 +316,7 @@ console.log(getFrom(bucket, 'eat'))
       id: 'collisions-chaining-remove',
       level: 'intermediate',
       type: 'coding',
-      question: 'The table is `buckets`, an array of chains of { key, value } entries, with a function `hash(key)`. Write `remove(key)`, which takes the key out of the table if it is there.',
+      question: 'The table is `buckets`, an array of chains of { key, value } entries, with a function `hash(key)`. Write `remove(key)`, which takes the key out of the table if it is there. The starter’s `afterRemove` builds the table from each test’s keys, calls your `remove` and lists the keys left.',
       expects: 'Hash the key, loop over that chain with an index, splice the entry out when its key matches, and stop. Do nothing if the key is missing.',
       approach: 'Find the entry in its chain, then take it out.',
       steps: [
@@ -325,18 +325,7 @@ console.log(getFrom(bucket, 'eat'))
         'When `chain[i].key === key`, splice out one entry at i and return.',
       ],
       code: {
-        javascript: `const size = 7
-const buckets = [[], [], [], [], [], [], []]
-
-function hash(key) {
-  let total = 0
-  for (const char of key) {
-    total = total + char.charCodeAt(0)
-  }
-  return total % size
-}
-
-function remove(key) {
+        javascript: `function remove(key) {
   const chain = buckets[hash(key)]
   for (let i = 0; i < chain.length; i++) {
     if (chain[i].key === key) {
@@ -346,15 +335,85 @@ function remove(key) {
   }
 }
 
-buckets[6].push({ key: 'tea', value: 1 }, { key: 'eat', value: 2 })
-remove('tea')
-console.log(buckets[6].length)
+// Helpers: do not change these.
+const size = 7
+let buckets = []
+
+function hash(key) {
+  let total = 0
+  for (const char of key) {
+    total = total + char.charCodeAt(0)
+  }
+  return total % size
+}
+
+function afterRemove(keys, key) {
+  buckets = [[], [], [], [], [], [], []]
+  for (let i = 0; i < keys.length; i++) {
+    buckets[hash(keys[i])].push({ key: keys[i], value: i })
+  }
+  remove(key)
+  const left = []
+  for (const chain of buckets) {
+    for (const entry of chain) {
+      left.push(entry.key)
+    }
+  }
+  return left
+}
+
+console.log(afterRemove(['tea', 'eat'], 'tea'))
 `,
       },
       why: 'The key can only be in its own chain, and each key is stored once, so taking out the first match removes it completely.',
       complexity: { time: 'O(1) on average; O(n) if every key is in one chain.', space: 'O(1).' },
       alternatives: ['Build a new chain holding every entry except the one with that key, and put it in the bucket.'],
       hints: ['You need the index of the entry to take it out.', '`splice(i, 1)` removes one item at index i.'],
+      run: {
+        kind: 'function',
+        functionName: 'afterRemove',
+        starter: {
+          javascript: `function remove(key) {
+  // Take the entry with this key out of its chain, if it is there. Nothing to return.
+}
+
+// Helpers: do not change these.
+const size = 7
+let buckets = []
+
+function hash(key) {
+  let total = 0
+  for (const char of key) {
+    total = total + char.charCodeAt(0)
+  }
+  return total % size
+}
+
+function afterRemove(keys, key) {
+  buckets = [[], [], [], [], [], [], []]
+  for (let i = 0; i < keys.length; i++) {
+    buckets[hash(keys[i])].push({ key: keys[i], value: i })
+  }
+  remove(key)
+  const left = []
+  for (const chain of buckets) {
+    for (const entry of chain) {
+      left.push(entry.key)
+    }
+  }
+  return left
+}
+`,
+        },
+        tests: [
+          { args: [['tea', 'eat'], 'tea'], returns: ['eat'] },
+          { args: [['tea', 'eat', 'ate'], 'eat'], returns: ['tea', 'ate'] },
+          { args: [['cat', 'dog'], 'owl'], returns: ['cat', 'dog'] },
+          { args: [[], 'cat'], returns: [] },
+          { args: [['tea'], 'eat'], returns: ['tea'] },
+          { args: [['cat', 'dog'], 'dog'], returns: ['cat'] },
+        ],
+      },
       followUps: ['Why does removing need no special care with chaining?'],
     },
   ],

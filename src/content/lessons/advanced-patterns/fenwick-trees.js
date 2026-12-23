@@ -274,13 +274,13 @@ console.log(tree.join(' '))
       ],
       why: 'Each tool is fast at one job and the Fenwick tree is reasonably fast at both, so the mix of jobs decides.',
       alternatives: ['If you need the smallest or largest of a stretch, neither fits; a tree of stretches, as in the next lesson, does.'],
-      hints: ['What does a change cost with prefix sums?'],
+      hints: ['What does a change cost with prefix sums?', 'Prefix sums: O(1) a question, O(n) a change. A Fenwick tree: O(log n) for both. Which suits a list that keeps changing?'],
       followUps: ['What does building a Fenwick tree cost?'],
     },
     {
       id: 'fenwick-trees-visits',
       level: 'intermediate',
-      type: 'trace',
+      type: 'output',
       question: 'What does this program print? Explain each list of places.',
       snippet: {
         javascript: `function totalPlaces(i) {
@@ -313,14 +313,14 @@ console.log(addPlaces(5, 16).join(' '))
       ],
       why: 'The total of the first 13 values is three stretches end to end: 13 alone, 9 to 12 and 1 to 8. Position 5 lies inside the stretches of places 5, 6, 8 and 16.',
       alternatives: [],
-      hints: ['Write 13 and 5 in binary.'],
+      hints: ['Write 13 and 5 in binary.', '`i & -i` is the lowest set bit of i: `totalPlaces` takes it away each time, `addPlaces` adds it.'],
       followUps: ['Which position needs the most steps to total, in a tree of 16?'],
     },
     {
       id: 'fenwick-trees-inversions',
       level: 'advanced',
       type: 'coding',
-      question: 'Count the inversions of a list of whole numbers from 0 to 1,000 using a Fenwick tree over the values.',
+      question: 'Count the inversions of a list of whole numbers from 0 to 1,000 using a Fenwick tree over the values. Write it as a function `countInversions(numbers)`.',
       expects:
         'Walk from the left, keeping counts of the values seen, indexed by value + 1. For each number, the seen values bigger than it are the count seen so far minus the total of counts up to its own value. Add that, then add 1 at its position. O(n log M) for values up to M.',
       approach: 'An inversion is an earlier number that is bigger. Ask, for each number, how many earlier ones are bigger.',
@@ -371,6 +371,25 @@ console.log(countInversions([5, 2, 8, 1, 9, 3]))
       complexity: { time: 'O(n log M) for n numbers with values up to M.', space: 'O(M) for the tree.' },
       alternatives: ['Merge sort with a counter, from the divide and conquer lesson: O(n log n) whatever the size of the values.'],
       hints: ['How many earlier numbers are bigger than this one?', 'Can a running total over the values tell you how many are smaller or equal?'],
+      run: {
+        kind: 'function',
+        functionName: 'countInversions',
+        starter: {
+          javascript: `function countInversions(numbers) {
+  // Return how many pairs i < j have numbers[i] bigger than numbers[j]; every number is from 0 to 1000
+  return 0
+}
+`,
+        },
+        tests: [
+          { args: [[5, 2, 8, 1, 9, 3]], returns: 7 },
+          { args: [[]], returns: 0 },
+          { args: [[3, 2, 1]], returns: 3 },
+          { args: [[4, 4, 4]], returns: 0 },
+          { args: [[1000, 0]], returns: 1 },
+          { args: [[2, 4, 1, 3, 5]], returns: 3 },
+        ],
+      },
       followUps: ['What if the values could be as large as a billion?'],
     },
   ],

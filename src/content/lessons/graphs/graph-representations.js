@@ -279,7 +279,7 @@ console.log('A to B: ' + table[a][b])
     {
       id: 'graph-representations-scale',
       level: 'intermediate',
-      type: 'steps',
+      type: 'scenario',
       question: 'A social network has a million people, each with about 200 friends. How much memory would an adjacency matrix need, and what would you use instead?',
       expects: 'The two counts worked out, 10¹² places against about 2 × 10⁸ entries, and the conclusion: the graph is sparse, so lists.',
       approach: 'Work out n × n, then the number of links and entries.',
@@ -290,6 +290,10 @@ console.log('A to B: ' + table[a][b])
         'That is about 5,000 times less, so use an adjacency list.',
       ],
       why: 'The matrix pays for every pair; the list pays only for links, and 200 out of a possible million per person is very sparse.',
+      complexity: {
+        time: 'Listing one person’s friends takes about 200 steps with lists, against a million, n, along a row of the matrix.',
+        space: 'O(n + m) for the lists, about 2 × 10⁸ entries, against O(n²), 10¹² places, for the matrix.',
+      },
       alternatives: ['An edge list of the 10⁸ friendships uses even less memory, but cannot list one person’s friends without reading them all.'],
       hints: ['How many pairs of people are there?', 'How many friendships, counting each once?'],
       followUps: ['Which questions would still be slow with the lists?', 'What changes if the friendships go one way, like following?'],
@@ -298,7 +302,8 @@ console.log('A to B: ' + table[a][b])
       id: 'graph-representations-reverse',
       level: 'intermediate',
       type: 'coding',
-      question: 'Given the adjacency list of a directed graph, build the adjacency list of the same graph with every link turned round.',
+      question:
+        'Given the adjacency list of a directed graph, build the adjacency list of the same graph with every link turned round. Write it as `turnRound(graph)`, returning a new Map; the tests build the graph from one-way links and read each list back in sorted order.',
       expects: 'A new Map with an empty list for every node, then, for each entry b in a’s list, a pushed onto b’s new list. O(n + m).',
       approach: 'A link from a to b becomes a link from b to a. Visit every link once.',
       steps: [
@@ -320,16 +325,72 @@ console.log('A to B: ' + table[a][b])
   return result
 }
 
-const graph = new Map([['A', ['B']], ['B', ['C']], ['C', ['A', 'D']], ['D', []]])
-for (const [node, list] of turnRound(graph)) {
-  console.log(node + ': ' + list.join(' '))
+// Helpers: build the lists from one-way links, and read the answer back.
+function makeGraph(nodes, links) {
+  const graph = new Map()
+  for (const node of nodes) {
+    graph.set(node, [])
+  }
+  for (const [a, b] of links) {
+    graph.get(a).push(b)
+  }
+  return graph
 }
+
+function turnRoundOf(nodes, links) {
+  const result = {}
+  for (const [node, list] of turnRound(makeGraph(nodes, links))) {
+    result[node] = list.slice().sort()
+  }
+  return result
+}
+
+console.log(turnRoundOf(['A', 'B', 'C', 'D'], [['A', 'B'], ['B', 'C'], ['C', 'A'], ['C', 'D']]))
 `,
       },
       why: 'Every link is read once and written once, the other way round, and every node gets a list first, so a node with no links is kept.',
       complexity: { time: 'O(n + m).', space: 'O(n + m) for the new lists.' },
       alternatives: ['With an adjacency matrix, turning every link round is flipping the table over its diagonal: O(n²).'],
       hints: ['What does a link from a to b become?', 'Why give every node an empty list first?'],
+      run: {
+        kind: 'function',
+        functionName: 'turnRoundOf',
+        starter: {
+          javascript: `function turnRound(graph) {
+  const result = new Map()
+  // Return a new Map in which each link from a to b becomes a link from b to a.
+  return result
+}
+
+// Helpers: do not change these.
+function makeGraph(nodes, links) {
+  const graph = new Map()
+  for (const node of nodes) {
+    graph.set(node, [])
+  }
+  for (const [a, b] of links) {
+    graph.get(a).push(b)
+  }
+  return graph
+}
+
+function turnRoundOf(nodes, links) {
+  const result = {}
+  for (const [node, list] of turnRound(makeGraph(nodes, links))) {
+    result[node] = list.slice().sort()
+  }
+  return result
+}
+`,
+        },
+        tests: [
+          { args: [['A', 'B', 'C', 'D'], [['A', 'B'], ['B', 'C'], ['C', 'A'], ['C', 'D']]], returns: { A: ['C'], B: ['A'], C: ['B'], D: ['C'] } },
+          { args: [['A'], []], returns: { A: [] } },
+          { args: [['A', 'B'], [['A', 'B'], ['B', 'A']]], returns: { A: ['B'], B: ['A'] } },
+          { args: [['A', 'B', 'C'], [['A', 'C'], ['B', 'C']]], returns: { A: [], B: [], C: ['A', 'B'] } },
+          { args: [['A', 'B', 'C'], [['A', 'B'], ['A', 'C']]], returns: { A: [], B: ['A'], C: ['A'] } },
+        ],
+      },
       followUps: ['What is this new graph useful for?', 'How would you do it with an edge list?'],
     },
   ],

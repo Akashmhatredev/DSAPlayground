@@ -292,23 +292,23 @@ describe('CodeWalkthrough', () => {
 describe('InterviewQuestion', () => {
   const [concept, coding] = fixtureLesson.interview
 
-  it('shows the question, what kind it is and its level', () => {
-    const wrapper = mount(InterviewQuestion, { props: { question: concept, number: 1 } })
+  it('shows the question, what kind it is and its level', async () => {
+    const wrapper = mount(InterviewQuestion, { props: { question: concept, number: 1 }, global: { plugins: [await routerAt('/')] } })
 
     expect(clean(wrapper.find('h3').text())).toBe('Why does reading scores[2] take the same time as reading scores[0]?')
     expect(wrapper.findAll('.question-tags .tag').map((tag) => tag.text())).toEqual(['Explain an idea', 'beginner'])
   })
 
-  it('keeps the hints and the model answer closed until they are asked for', () => {
-    const wrapper = mount(InterviewQuestion, { props: { question: concept, number: 1 } })
+  it('keeps the hints and the model answer closed until they are asked for', async () => {
+    const wrapper = mount(InterviewQuestion, { props: { question: concept, number: 1 }, global: { plugins: [await routerAt('/')] } })
     const boxes = wrapper.findAll('details')
 
     expect(boxes.map((box) => box.find('summary').text())).toEqual(['Show hints', 'Show the model answer'])
     for (const box of boxes) expect(box.element.open).toBe(false)
   })
 
-  it('gives the full model answer: what is expected, the approach, the steps, why it works and what comes next', () => {
-    const wrapper = mount(InterviewQuestion, { props: { question: coding, number: 2 } })
+  it('gives the full model answer: what is expected, the approach, the steps, why it works and what comes next', async () => {
+    const wrapper = mount(InterviewQuestion, { props: { question: coding, number: 2 }, global: { plugins: [await routerAt('/')] } })
     const answer = wrapper.find('.answer')
 
     expect(answer.findAll('h4').map((heading) => heading.text())).toEqual([
@@ -327,8 +327,8 @@ describe('InterviewQuestion', () => {
     expect(answer.findAll('.answer-cost dd').map((cost) => cost.text())).toEqual(['One step.', 'Nothing extra.'])
   })
 
-  it('leaves out the parts a question does not have', () => {
-    const wrapper = mount(InterviewQuestion, { props: { question: concept, number: 1 } })
+  it('leaves out the parts a question does not have', async () => {
+    const wrapper = mount(InterviewQuestion, { props: { question: concept, number: 1 }, global: { plugins: [await routerAt('/')] } })
     const headings = wrapper.findAll('.answer h4').map((heading) => heading.text())
 
     expect(headings).not.toContain('What it costs')
@@ -336,13 +336,18 @@ describe('InterviewQuestion', () => {
     expect(wrapper.find('.answer .code-block').exists()).toBe(false)
   })
 
-  it('shows the code a question is about, outside the answer', () => {
-    const question = { ...concept, type: 'trace', snippet: { javascript: 'console.log(1 + 1)\n' } }
-    const wrapper = mount(InterviewQuestion, { props: { question, number: 1 } })
+  it('links to the question in interview practice', async () => {
+    const wrapper = mount(InterviewQuestion, { props: { question: concept, number: 1 }, global: { plugins: [await routerAt('/')] } })
+    expect(wrapper.find('.question-practice a').attributes('href')).toBe(`/interview/${concept.id}`)
+  })
+
+  it('shows the code a question is about, outside the answer', async () => {
+    const question = { ...concept, type: 'output', snippet: { javascript: 'console.log(1 + 1)\n' } }
+    const wrapper = mount(InterviewQuestion, { props: { question, number: 1 }, global: { plugins: [await routerAt('/')] } })
     const snippet = wrapper.find('.question > .code-block')
 
     expect(snippet.text()).toContain('console.log(1 + 1)')
-    expect(wrapper.find('.question-tags .tag').text()).toBe('Read the code')
+    expect(wrapper.find('.question-tags .tag').text()).toBe('Predict the output')
   })
 })
 

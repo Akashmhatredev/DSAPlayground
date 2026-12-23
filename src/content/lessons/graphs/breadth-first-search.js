@@ -300,7 +300,8 @@ while (front < queue.length) {
       id: 'breadth-first-search-between',
       level: 'intermediate',
       type: 'coding',
-      question: 'Return the fewest links between two nodes of an undirected graph, or -1 if there is no way between them.',
+      question:
+        'Return the fewest links between two nodes of an undirected graph, or -1 if there is no way between them. Write it as `fewestLinks(graph, from, to)`; the tests build the graph from a list of nodes and a list of two-way links.',
       expects: 'A BFS from the first node with a Map of distances, stopping as soon as the second node is taken from the queue. O(n + m).',
       approach: 'BFS finds nodes nearest first, so the first time the target turns up, its distance is the answer.',
       steps: [
@@ -329,21 +330,72 @@ while (front < queue.length) {
   return -1
 }
 
-const graph = new Map([['A', ['B', 'C']], ['B', ['A', 'D']], ['C', ['A', 'D']], ['D', ['B', 'C', 'E']], ['E', ['D', 'F']], ['F', ['E']], ['G', []]])
-console.log(fewestLinks(graph, 'A', 'F'))
-console.log(fewestLinks(graph, 'A', 'G'))
+// Helpers: build the lists from two-way links.
+function makeGraph(nodes, links) {
+  const graph = new Map()
+  for (const node of nodes) {
+    graph.set(node, [])
+  }
+  for (const [a, b] of links) {
+    graph.get(a).push(b)
+    graph.get(b).push(a)
+  }
+  return graph
+}
+
+function fewestLinksOf(nodes, links, from, to) {
+  return fewestLinks(makeGraph(nodes, links), from, to)
+}
+
+console.log(fewestLinksOf(['A', 'B', 'C', 'D', 'E', 'F', 'G'], [['A', 'B'], ['A', 'C'], ['B', 'D'], ['C', 'D'], ['D', 'E'], ['E', 'F']], 'A', 'F'))
 `,
       },
       why: 'Nodes leave the queue nearest first, so when the target leaves it, no nearer way to it can turn up later.',
       complexity: { time: 'O(n + m), and often less, because it stops early.', space: 'O(n) for the Map and the queue.' },
       alternatives: ['Search from both ends at once and stop when the two searches meet, which often looks at far fewer nodes.'],
       hints: ['Which search finds nodes in order of distance?', 'When can you stop?'],
+      run: {
+        kind: 'function',
+        functionName: 'fewestLinksOf',
+        starter: {
+          javascript: `function fewestLinks(graph, from, to) {
+  // Return the fewest links between from and to, or -1 if to cannot be reached.
+  return -1
+}
+
+// Helpers: do not change these.
+function makeGraph(nodes, links) {
+  const graph = new Map()
+  for (const node of nodes) {
+    graph.set(node, [])
+  }
+  for (const [a, b] of links) {
+    graph.get(a).push(b)
+    graph.get(b).push(a)
+  }
+  return graph
+}
+
+function fewestLinksOf(nodes, links, from, to) {
+  return fewestLinks(makeGraph(nodes, links), from, to)
+}
+`,
+        },
+        tests: [
+          { args: [['A', 'B', 'C', 'D', 'E', 'F', 'G'], [['A', 'B'], ['A', 'C'], ['B', 'D'], ['C', 'D'], ['D', 'E'], ['E', 'F']], 'A', 'F'], returns: 4 },
+          { args: [['A', 'B', 'C', 'D', 'E', 'F', 'G'], [['A', 'B'], ['A', 'C'], ['B', 'D'], ['C', 'D'], ['D', 'E'], ['E', 'F']], 'A', 'G'], returns: -1 },
+          { args: [['A', 'B', 'C', 'D', 'E', 'F', 'G'], [['A', 'B'], ['A', 'C'], ['B', 'D'], ['C', 'D'], ['D', 'E'], ['E', 'F']], 'A', 'A'], returns: 0 },
+          { args: [['A', 'B', 'C', 'D', 'E', 'F', 'G'], [['A', 'B'], ['A', 'C'], ['B', 'D'], ['C', 'D'], ['D', 'E'], ['E', 'F']], 'D', 'A'], returns: 2 },
+          { args: [['A', 'B'], [], 'A', 'B'], returns: -1 },
+          { args: [['A', 'B', 'C'], [['A', 'B'], ['B', 'C'], ['A', 'C']], 'A', 'C'], returns: 1 },
+        ],
+      },
       followUps: ['How would you return the way itself, not just its length?', 'What if the links had weights?'],
     },
     {
       id: 'breadth-first-search-trace',
       level: 'intermediate',
-      type: 'trace',
+      type: 'output',
       question: 'What does this print? The links go one way.',
       snippet: {
         javascript: `const graph = new Map([['A', ['C', 'B']], ['B', ['D']], ['C', ['D', 'A']], ['D', []]])

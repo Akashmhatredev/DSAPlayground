@@ -183,7 +183,8 @@ watch(
   color: var(--text-inverse);
 }
 
-@media (max-width: 40rem) {
+/* Seven links need about 66rem beside the wordmark; below that they fold away. */
+@media (max-width: 66rem) {
   .menu-toggle {
     display: inline-flex;
   }

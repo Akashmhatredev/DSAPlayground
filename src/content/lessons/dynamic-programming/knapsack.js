@@ -368,7 +368,8 @@ console.log(best[4])
       id: 'knapsack-one-row',
       level: 'intermediate',
       type: 'coding',
-      question: 'Return the best value for a list of items [weight, value] and a capacity, using only one row of memory.',
+      question:
+        'Return the best value for a list of items [weight, value] and a capacity, using only one row of memory. Write it as a function `bestValue(items, capacity)`.',
       expects: 'One row of C + 1 zeros, updated for each item from room C down to its weight. O(n × C) time, O(C) memory, and a reason for going downwards.',
       approach: 'Start from the two-row formula and notice that each place only reads places to its left in the row before.',
       steps: [
@@ -397,12 +398,31 @@ console.log(bestValue([[2, 3], [3, 4], [4, 5]], 5))
       complexity: { time: 'O(n × C).', space: 'O(C): one row.' },
       alternatives: ['Keep two rows and swap them after each item; then the direction of the loop does not matter.'],
       hints: ['Which places does best[c] read?', 'Going up, has best[c − w] already been changed by this item?'],
+      run: {
+        kind: 'function',
+        functionName: 'bestValue',
+        starter: {
+          javascript: `function bestValue(items, capacity) {
+  // Return the most value that fits in the capacity, each item [weight, value] packed at most once
+  return 0
+}
+`,
+        },
+        tests: [
+          { args: [[[2, 3], [3, 4], [4, 5]], 5], returns: 7 },
+          { args: [[], 10], returns: 0 },
+          { args: [[[6, 10]], 5], returns: 0 },
+          { args: [[[1, 6], [2, 10], [3, 12]], 5], returns: 22 },
+          { args: [[[1, 2]], 3], returns: 2 },
+          { args: [[[3, 5], [3, 5]], 6], returns: 10 },
+        ],
+      },
       followUps: ['How would you also name the items?'],
     },
     {
       id: 'knapsack-row',
       level: 'intermediate',
-      type: 'trace',
+      type: 'output',
       question: 'What does this program print?',
       snippet: {
         javascript: `const items = [[1, 2], [2, 3]]
@@ -422,7 +442,7 @@ for (const [weight, value] of items) {
       steps: ['After [1, 2]: rooms 1 to 3 hold 2.', 'After [2, 3]: room 1 keeps 2, room 2 is max(2, 0 + 3) = 3, room 3 is max(2, 2 + 3) = 5.'],
       why: 'next is a copy, so every place read comes from the previous row, and each item is counted at most once.',
       alternatives: [],
-      hints: ['Which places does room 3 read in the second row?'],
+      hints: ['Each item prints one row. What is the row after the first item alone?', 'Which places does room 3 read in the second row?'],
       followUps: ['What would it print with the loop going up and no copy?'],
     },
   ],

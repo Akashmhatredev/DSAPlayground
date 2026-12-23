@@ -330,11 +330,30 @@ console.log(findWord(['apple', 'grape', 'kiwi', 'lemon', 'mango', 'pear'], 'mang
       alternatives: ['`words.indexOf(target)` would also work, as a linear search, in O(n).'],
       hints: ['Does `<` work on strings?', 'What changes from the number version?'],
       followUps: ['What happens with “Apple” and “apple” in the same array?', 'How would you search names sorted by surname?'],
+      run: {
+        kind: 'function',
+        functionName: 'findWord',
+        starter: {
+          javascript: `function findWord(words, target) {
+  // Return the position of target in the sorted words, or -1 if it is not there.
+  return -1
+}
+`,
+        },
+        tests: [
+          { args: [['apple', 'grape', 'kiwi', 'lemon', 'mango', 'pear'], 'mango'], returns: 4 },
+          { args: [['apple', 'grape', 'kiwi', 'lemon', 'mango', 'pear'], 'apple'], returns: 0 },
+          { args: [['apple', 'grape', 'kiwi', 'lemon', 'mango', 'pear'], 'pear'], returns: 5 },
+          { args: [['apple', 'grape', 'kiwi', 'lemon', 'mango', 'pear'], 'fig'], returns: -1 },
+          { args: [[], 'kiwi'], returns: -1 },
+          { args: [['kiwi'], 'kiwi'], returns: 0 },
+        ],
+      },
     },
     {
       id: 'binary-search-looks',
       level: 'beginner',
-      type: 'trace',
+      type: 'output',
       question: 'An array of 16 sorted numbers is searched for a value that is not in it. At most how many looks does binary search make?',
       snippet: {
         javascript: `const items = [1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23, 25, 27, 29, 31]
@@ -360,6 +379,59 @@ console.log(looks)
       alternatives: ['A linear search would make 16 looks to say the value is missing.'],
       hints: ['How many positions are left after each look?', 'Count the halvings of 16 down to 1, then add one.'],
       followUps: ['How many for 1,000 elements?', 'How many for 17 elements?'],
+    },
+    {
+      id: 'binary-search-one-step',
+      level: 'advanced',
+      type: 'complexity',
+      question:
+        'This search on a sorted array gives the right answer every time. How does the time it takes grow with n in the worst case, and how much memory does it need?',
+      snippet: {
+        javascript: `function search(items, target) {
+  let low = 0
+  let high = items.length - 1
+
+  while (low <= high) {
+    const middle = Math.floor((low + high) / 2)
+    if (items[middle] === target) {
+      return middle
+    } else if (items[middle] < target) {
+      low = low + 1
+    } else {
+      high = high - 1
+    }
+  }
+
+  return -1
+}
+
+console.log(search([1, 3, 5, 7, 9, 11, 13, 15], 15))
+`,
+      },
+      expects:
+        'O(n) time in the worst case, not O(log n), and O(1) memory. It looks at the middle, but it moves `low` or `high` by only one place, so the search range shrinks by one element per look instead of by half. A strong candidate also gives the fix: `low = middle + 1` and `high = middle - 1`.',
+      approach:
+        'Ignore which element each look lands on, and ask how much the search range shrinks after each look. That is what decides the number of looks.',
+      steps: [
+        'Binary search is fast because each look throws away half of the search range.',
+        'Here, after a look, `low` moves up by one or `high` moves down by one. The range shrinks by one element, whatever the middle held.',
+        'For a target bigger than every element, the range goes n, n − 1, n − 2 and so on down to empty: n looks. O(n), linear.',
+        'In the snippet, 15 is the last of 8 elements, and the search makes 8 looks before it finds it.',
+        'Memory: `low`, `high` and `middle`, whatever n is. O(1), constant.',
+        'The fix is `low = middle + 1` and `high = middle - 1`, which throw away the middle and everything on the wrong side of it.',
+      ],
+      why: 'The number of looks is decided by how fast the search range shrinks, not by where each look lands. Shrinking by one element per look is linear; shrinking by half is logarithmic.',
+      complexity: { time: 'O(n) in the worst case: the search range shrinks by one element per look.', space: 'O(1): three variables.' },
+      answer: { time: 'linear', space: 'constant' },
+      alternatives: [
+        'Count the looks instead: put a counter in the loop and search arrays of 8 and of 16 elements for a value bigger than all of them. The count doubles when n doubles, which is what linear time looks like.',
+      ],
+      hints: [
+        'How much smaller is the search range after one look?',
+        'What does real binary search set `low` to when the middle element is too small?',
+        'Search 8 elements for a value bigger than all of them and count the looks. Then try 16.',
+      ],
+      followUps: ['Fix it so that it takes O(log n) time.', 'Would it still be correct with `low = middle` instead of `low = low + 1`?'],
     },
   ],
 

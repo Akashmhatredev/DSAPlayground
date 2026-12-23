@@ -38,6 +38,13 @@ const props = defineProps({
   title: { type: String, default: 'Scratchpad' },
 })
 
+/**
+ * `tested` follows every run of the exercise's tests that finished or ran out
+ * of time: { status, passed, total, solved }, counting the exercise's own tests
+ * only. Interview pages keep it as the learner's result.
+ */
+const emit = defineEmits(['tested'])
+
 const store = usePlaygroundStore()
 const progress = useProgressStore()
 const runner = useRunner()
@@ -192,9 +199,12 @@ async function runTests() {
   live.value = []
 
   // Only a real attempt is recorded: a run that finished, or ran out of time.
-  if (props.lessonId && (outcome.status === 'done' || outcome.status === 'timeout')) {
-    if (outcome.status === 'done' && summary.solved) progress.completeExercise(props.lessonId, exercise.id)
-    else progress.attemptExercise(props.lessonId, exercise.id)
+  if (outcome.status === 'done' || outcome.status === 'timeout') {
+    if (props.lessonId) {
+      if (outcome.status === 'done' && summary.solved) progress.completeExercise(props.lessonId, exercise.id)
+      else progress.attemptExercise(props.lessonId, exercise.id)
+    }
+    emit('tested', { status: outcome.status, passed: summary.examples.passed, total: summary.examples.total, solved: outcome.status === 'done' && summary.solved })
   }
   status.value = describeTests(tested.value)
 }

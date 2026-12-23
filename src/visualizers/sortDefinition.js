@@ -24,7 +24,7 @@ export function arrangementPresets({ sorted, duplicates }) {
   return [
     { label: 'Already sorted', input: { numbers: sorted } },
     { label: 'Reversed', input: { numbers: [...sorted].reverse() } },
-    { label: 'Nearly sorted', input: { numbers: [sorted[0], sorted[1], sorted[3], sorted[2], ...sorted.slice(4)] } },
+    { label: 'Almost in order', input: { numbers: [sorted[0], sorted[1], sorted[3], sorted[2], ...sorted.slice(4)] } },
     { label: 'Many duplicates', input: { numbers: duplicates } },
   ]
 }

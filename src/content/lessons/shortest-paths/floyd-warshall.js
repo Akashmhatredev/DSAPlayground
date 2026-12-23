@@ -350,6 +350,31 @@ console.log(reach[0][2] + ' ' + reach[2][0])
       complexity: { time: 'O(n³).', space: 'O(n²).' },
       alternatives: ['A breadth-first search from every node: O(n × (n + m)), faster when there are few links.'],
       hints: ['What plays the part of "shorter" when there are no numbers?', 'Which loop goes outside?'],
+      run: {
+        kind: 'function',
+        functionName: 'canReach',
+        starter: {
+          javascript: `function canReach(nodes, links) {
+  // Return a table of rows in the order of nodes: reach[i][j] is true when nodes[i] can reach nodes[j]
+  return []
+}
+`,
+        },
+        tests: [
+          { args: [['A', 'B', 'C'], [['A', 'B'], ['B', 'C']]], returns: [[true, true, true], [false, true, true], [false, false, true]] },
+          { args: [['A'], []], returns: [[true]] },
+          { args: [['A', 'B'], []], returns: [[true, false], [false, true]] },
+          { args: [['A', 'B', 'C'], [['A', 'B'], ['B', 'C'], ['C', 'A']]], returns: [[true, true, true], [true, true, true], [true, true, true]] },
+          {
+            args: [['A', 'B', 'C', 'D'], [['A', 'D'], ['D', 'C'], ['C', 'B']]],
+            returns: [[true, true, true, true], [false, true, false, false], [false, true, true, false], [false, true, true, true]],
+          },
+          {
+            args: [['A', 'B', 'C', 'D'], [['A', 'B'], ['C', 'D'], ['D', 'C']]],
+            returns: [[true, true, false, false], [false, true, false, false], [false, false, true, true], [false, false, true, true]],
+          },
+        ],
+      },
       followUps: ['How would you find every node that can reach a given node?', 'How would you spot a cycle from the table?'],
     },
     {
@@ -370,6 +395,68 @@ console.log(reach[0][2] + ' ' + reach[2][0])
       alternatives: ['Run the Bellman–Ford algorithm once to remove negative weights without changing which ways are shortest, then Dijkstra from every node.'],
       hints: ['What is m for a graph where every pair is linked?', 'Which method minds negative weights?'],
       followUps: ['How much memory does each need?', 'What if you only need the distances from 3 of the nodes?'],
+    },
+    {
+      id: 'floyd-warshall-growth',
+      level: 'intermediate',
+      type: 'complexity',
+      question:
+        'Nodes are numbered 0 to n − 1, and each link is [a, b, weight]. How do the time and the memory of this function grow with n? Would a graph with no links at all be any quicker?',
+      snippet: {
+        javascript: `function allDistances(n, links) {
+  const dist = []
+  for (let i = 0; i < n; i++) {
+    const row = []
+    for (let j = 0; j < n; j++) {
+      if (i === j) {
+        row.push(0)
+      } else {
+        row.push(Infinity)
+      }
+    }
+    dist.push(row)
+  }
+  for (const [a, b, weight] of links) {
+    dist[a][b] = weight
+  }
+  for (let k = 0; k < n; k++) {
+    for (let i = 0; i < n; i++) {
+      for (let j = 0; j < n; j++) {
+        if (dist[i][k] + dist[k][j] < dist[i][j]) {
+          dist[i][j] = dist[i][k] + dist[k][j]
+        }
+      }
+    }
+  }
+  return dist
+}
+
+console.log(allDistances(3, [[0, 1, 4], [1, 2, 1], [0, 2, 7]])[0][2])
+`,
+      },
+      expects:
+        'Time O(n³): three loops of n, one inside another, make n × n × n tries, and nothing ends them early. Reading the links adds one step per link, and with no link repeated there are at most n × n of them, so they never change the answer. Memory O(n²) for the table. A graph with no links is no quicker: every try is still made.',
+      approach: 'Count the parts one by one: building the table, reading the links, then the three loops. Keep the biggest.',
+      steps: [
+        'Building the table: n rows of n places, n × n steps.',
+        'Reading the links: one step per link, at most n × n of them.',
+        'The three loops: n stops, each trying all n × n pairs, n³ tries in all, whatever the table holds.',
+        'n³ is the biggest part, so the time is O(n³): it grows eight times over when n doubles. No growth rate of the seven fits it.',
+        'The table is the only thing that grows with n: n × n numbers, O(n²) memory.',
+      ],
+      why: 'The loops do not look at the links at all: they try every stop for every pair. So their cost depends only on n, and the same n³ tries are made for an empty graph as for a full one.',
+      complexity: {
+        time: 'O(n³) for n nodes, whatever the number of links.',
+        space: 'O(n²) for the table.',
+      },
+      answer: { space: 'quadratic' },
+      alternatives: ['When there are few links and no weight below zero, Dijkstra’s algorithm from every node costs about n × (n + m) log n, far less than n³.'],
+      hints: [
+        'How many times does the innermost line run?',
+        'Does any loop depend on the links, or stop early?',
+        'n × n × n tries for the time, whatever the links; for the memory, count the places in the table.',
+      ],
+      followUps: ['What does this code print?', 'How much memory would a second table for the paths add?'],
     },
   ],
 

@@ -314,7 +314,7 @@ console.log(head.value + ' ' + head.next.value)
       id: 'reversing-a-linked-list-iterative',
       level: 'beginner',
       type: 'coding',
-      question: 'Reverse a singly linked list in place and return its new head node.',
+      question: 'Reverse a singly linked list in place and return its new head node. Write it as `reverse(head)`: the other functions in the starter only turn the test arrays into lists and back.',
       expects:
         'The loop with prev, current and next: save next, turn current’s pointer to prev, move prev and current on, and return prev. Mention the empty list and a single node, O(n) time and O(1) extra memory.',
       approach: 'Keep a turned part and a part still to do, and move one node from the second to the first in each round.',
@@ -336,10 +336,28 @@ console.log(head.value + ' ' + head.next.value)
   return prev
 }
 
-let head = { value: 1, next: { value: 2, next: { value: 3, next: null } } }
-head = reverse(head)
-console.log(head.value)
-console.log(reverse(null))
+// Helpers: do not change these.
+function makeList(values) {
+  let head = null
+  for (let i = values.length - 1; i >= 0; i--) {
+    head = { value: values[i], next: head }
+  }
+  return head
+}
+
+function toArray(head) {
+  const values = []
+  for (let node = head; node !== null; node = node.next) {
+    values.push(node.value)
+  }
+  return values
+}
+
+function reverseValues(values) {
+  return toArray(reverse(makeList(values)))
+}
+
+console.log(reverseValues([1, 2, 3]))
 `,
       },
       why: 'Each round keeps both parts as proper lists ending in null, and moves exactly one node across, so after n rounds every node is in the turned part, in the opposite order.',
@@ -349,12 +367,51 @@ console.log(reverse(null))
         'Copy the values into an array and write them back in the opposite order. O(n) extra memory, and the nodes keep their places but swap their values.',
       ],
       hints: ['What must you remember before you overwrite current.next?', 'Where is the new head node when the loop ends?'],
+      run: {
+        kind: 'function',
+        functionName: 'reverseValues',
+        starter: {
+          javascript: `function reverse(head) {
+  // Turn every next pointer round, and return the new head node.
+  return head
+}
+
+// Helpers: do not change these.
+function makeList(values) {
+  let head = null
+  for (let i = values.length - 1; i >= 0; i--) {
+    head = { value: values[i], next: head }
+  }
+  return head
+}
+
+function toArray(head) {
+  const values = []
+  for (let node = head; node !== null; node = node.next) {
+    values.push(node.value)
+  }
+  return values
+}
+
+function reverseValues(values) {
+  return toArray(reverse(makeList(values)))
+}
+`,
+        },
+        tests: [
+          { args: [[1, 2, 3]], returns: [3, 2, 1] },
+          { args: [[]], returns: [] },
+          { args: [[8]], returns: [8] },
+          { args: [[1, 2]], returns: [2, 1] },
+          { args: [[5, 5, 3]], returns: [3, 5, 5] },
+        ],
+      },
       followUps: ['Reverse only the first k nodes.', 'How would you turn a doubly linked list round?'],
     },
     {
       id: 'reversing-a-linked-list-recursive',
       level: 'intermediate',
-      type: 'steps',
+      type: 'scenario',
       question: 'Describe the recursive way to reverse a linked list, and say what it costs compared with the loop.',
       expects:
         'Base case: an empty list or one node is already reversed. Otherwise reverse the list after the head node; the old second node is now that part’s tail, so set head.next.next = head and head.next = null, and return the new head from the call. O(n) time, but O(n) frames on the call stack, so it can overflow where the loop cannot.',
@@ -366,7 +423,8 @@ console.log(reverse(null))
         'head.next = null makes the old head node the tail node. Return newHead.',
       ],
       why: 'After the call, head.next still points at the old second node, which is now the last node of the turned part, so one change attaches the head node behind it.',
-      alternatives: [],
+      complexity: { time: 'O(n): one call for each node, the same as the loop.', space: 'O(n): one frame on the call stack for each node, where the loop needs O(1).' },
+      alternatives: ['The loop with prev, current and next: the same O(n) time, O(1) memory, and no risk of a stack overflow on a long list.'],
       hints: ['What does head.next point at after the recursive call returns?', 'Which node becomes the tail node?'],
       followUps: ['How deep is the call stack for a list of n nodes?', 'Why can the loop not overflow?'],
     },
@@ -412,7 +470,8 @@ console.log(head.value + ' ' + head.next.value)
 `,
       },
       why: 'The condition of a loop tells you what is true after it: here, that current is null. The answer must be in another variable.',
-      alternatives: [],
+      complexity: { time: 'O(n): one round for each node.', space: 'O(1): three variables.' },
+      alternatives: ['Stop the loop on the last node, while `current.next !== null`, turn that node after the loop and return current. It works, but an empty list then needs its own check, so returning prev is simpler.'],
       hints: ['When does the loop stop?', 'Which variable holds the last node that was turned?'],
       followUps: ['What does the fixed function give back for an empty list?'],
     },

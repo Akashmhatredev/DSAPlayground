@@ -365,7 +365,7 @@ console.log(table[3][3])
       id: 'edit-distance-two-rows',
       level: 'intermediate',
       type: 'coding',
-      question: 'Return the edit distance between two words, keeping only two rows of the table.',
+      question: 'Return the edit distance between two words, keeping only two rows of the table. Write it as a function `editDistance(a, b)`.',
       expects: 'Keep the row above and build the current row from it: the first entry is i, then copy or 1 + smallest of three. O(m × n) time, O(n) memory.',
       approach: 'Each place reads the row above and the place to its left, so two rows hold everything a place needs.',
       steps: [
@@ -400,6 +400,25 @@ console.log(editDistance('KITTEN', 'SITTING'))
       complexity: { time: 'O(m × n).', space: 'O(n): two rows.' },
       alternatives: ['Put the shorter word across the top, so the rows are O(min(m, n)).'],
       hints: ['Which places does row i read?', 'What is the first entry of row i?'],
+      run: {
+        kind: 'function',
+        functionName: 'editDistance',
+        starter: {
+          javascript: `function editDistance(a, b) {
+  // Return the fewest letter changes, deletes and inserts that turn a into b
+  return 0
+}
+`,
+        },
+        tests: [
+          { args: ['KITTEN', 'SITTING'], returns: 3 },
+          { args: ['', 'ABC'], returns: 3 },
+          { args: ['ABC', ''], returns: 3 },
+          { args: ['SAME', 'SAME'], returns: 0 },
+          { args: ['HORSE', 'ROS'], returns: 3 },
+          { args: ['A', 'B'], returns: 1 },
+        ],
+      },
       followUps: ['Can you also list the edits with only two rows?'],
     },
     {
@@ -459,8 +478,9 @@ console.log(editDistance('', 'ABC'))
 `,
       },
       why: 'The first row and column are the base cases; every other place is built from them, so a wrong edge makes every answer too small.',
-      alternatives: [],
-      hints: ['What is the distance from an empty word to a word of 3 letters?'],
+      complexity: { time: 'O(m × n): one place for each pair of lengths.', space: 'O(m × n) for the whole table.' },
+      alternatives: ['Fill row 0 and column 0 in their own loops before the main loops, so the base cases stand apart where they are easy to check.'],
+      hints: ['What is the distance from an empty word to a word of 3 letters?', 'Look at what the first `if` puts in row 0 and in column 0. Should those places all be 0?'],
       followUps: ['What does the buggy version give for HORSE and ROS?'],
     },
   ],

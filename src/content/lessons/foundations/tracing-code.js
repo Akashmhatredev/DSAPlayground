@@ -235,7 +235,7 @@ console.log(count)
     {
       id: 'tracing-code-sum-range',
       level: 'beginner',
-      type: 'trace',
+      type: 'output',
       question: 'What does this code print?',
       snippet: {
         javascript: `let total = 0
@@ -353,6 +353,134 @@ console.log(largest([-5, -2, -9]))
         'How do you choose which input to trace?',
         'What do you do when the trace and your guess disagree?',
       ],
+    },
+    {
+      id: 'tracing-code-call-in-loop',
+      level: 'intermediate',
+      type: 'output',
+      question: 'What does this code print? Trace it with a table.',
+      snippet: {
+        javascript: `function nextStep(n) {
+  if (n % 2 === 0) {
+    return n / 2
+  }
+  return n * 3 + 1
+}
+
+let value = 6
+let steps = 0
+
+while (value !== 1) {
+  value = nextStep(value)
+  steps = steps + 1
+}
+
+console.log(steps)
+`,
+      },
+      expects:
+        'The right answer, 8, from a trace table with a row for every trip round the loop, and each function call worked out on the side. The interviewer is watching for a steady method more than for speed.',
+      approach:
+        'Make a table with a column for `value` and a column for `steps`. For each trip, work out `nextStep(value)` on the side, then write the new row. Do not forget the check that ends the loop.',
+      steps: [
+        '`value` starts at 6 and `steps` at 0. 6 is not 1, so the loop body runs.',
+        '`nextStep(6)`: 6 is even, so it returns 3. Now `value` is 3 and `steps` is 1.',
+        '3 is odd, so `nextStep(3)` returns 3 × 3 + 1, which is 10. `steps` is 2.',
+        'Then 10 gives 5, 5 gives 16, 16 gives 8, 8 gives 4, 4 gives 2 and 2 gives 1. `steps` goes up by one each time: 3, 4, 5, 6, 7 and 8.',
+        'Now `value` is 1, so the check `value !== 1` is false and the loop ends. The program prints 8.',
+      ],
+      why: 'Each trip round the loop makes exactly one function call and adds exactly one to `steps`, so `steps` counts the calls it took to reach 1. Working each call out on the side keeps the main table small and easy to check.',
+      alternatives: [],
+      hints: [
+        'Make a table with a column for `value` and a column for `steps`.',
+        'What does `nextStep` hand back for an even number, and what for an odd one?',
+        'The values go 6, 3, 10, 5, 16 and on. Count the changes until `value` is 1.',
+      ],
+      followUps: [
+        'What does it print if `value` starts at 1?',
+        'Can you be sure, without running it, that this loop stops for every starting value?',
+      ],
+    },
+    {
+      id: 'tracing-code-longest-rise',
+      level: 'advanced',
+      type: 'coding',
+      question:
+        'A list holds the temperature of each day, in order. Write a function `longestRise(temps)` that returns the length of the longest stretch of days in a row on which every day was warmer than the day before. A single day counts as a stretch of 1, and an empty list gives 0.',
+      expects:
+        'Two variables, the length of the current stretch and the longest so far, updated for every day after the first, with the current one going back to 1 when a day is not warmer. Strong candidates test a list whose longest stretch ends on the last day, a list of equal temperatures and an empty list.',
+      approach:
+        'Trace a small list by hand first, and write down for each day how long the stretch ending on that day is. The answer is the biggest number in that column.',
+      steps: [
+        'If the list is empty, return 0.',
+        'Keep two variables, both starting at 1: `current`, the length of the stretch that ends on the day being looked at, and `best`, the longest stretch so far.',
+        'Go through the days from the second one. If a day is warmer than the day before, `current` goes up by 1. Otherwise a new stretch starts, and `current` goes back to 1.',
+        'After every day, if `current` is bigger than `best`, assign it to `best`.',
+        'After the loop, return `best`.',
+      ],
+      code: {
+        javascript: `function longestRise(temps) {
+  if (temps.length === 0) {
+    return 0
+  }
+
+  let best = 1
+  let current = 1
+
+  for (let i = 1; i < temps.length; i++) {
+    if (temps[i] > temps[i - 1]) {
+      current = current + 1
+    } else {
+      current = 1
+    }
+    if (current > best) {
+      best = current
+    }
+  }
+
+  return best
+}
+
+console.log(longestRise([3, 5, 7, 4, 6]))
+`,
+      },
+      why: 'After each day, `current` is the length of the stretch ending on that day and `best` is the longest stretch seen so far. Because `best` is checked after every day, and not only when a stretch is broken, a stretch that runs to the last day is counted too.',
+      complexity: {
+        time: 'One look at each day, so the work grows in step with the number of days.',
+        space: 'Two variables, however many days there are.',
+      },
+      alternatives: [
+        'Update `best` only when a stretch is broken, and once more after the loop for the stretch that reaches the last day. It works, but the extra check after the loop is easy to forget.',
+        'For each day, count forwards for as long as the days keep getting warmer, and keep the longest count. It is easier to think of, but it looks at the same days again and again, so it does far more work on a long list.',
+      ],
+      hints: [
+        'Trace `[3, 5, 7, 4, 6]` by hand. How long is the stretch that ends on each day?',
+        'You need to remember two numbers as you go: the stretch you are in now, and the best one so far.',
+        'What happens to the current stretch when a day is not warmer? When do you compare it with the best?',
+      ],
+      followUps: [
+        'Does your function work when the longest stretch ends on the last day?',
+        'How would you also return the day on which the longest stretch starts?',
+      ],
+      run: {
+        kind: 'function',
+        functionName: 'longestRise',
+        starter: {
+          javascript: `function longestRise(temps) {
+  // Return the length of the longest stretch of days, each warmer than the day before.
+  return 0
+}
+`,
+        },
+        tests: [
+          { args: [[3, 5, 7, 4, 6]], returns: 3 },
+          { args: [[]], returns: 0 },
+          { args: [[8]], returns: 1 },
+          { args: [[5, 5, 5]], returns: 1 },
+          { args: [[1, 2, 3, 4]], returns: 4 },
+          { args: [[-3, -1, 0, -5, -4]], returns: 3 },
+        ],
+      },
     },
   ],
 

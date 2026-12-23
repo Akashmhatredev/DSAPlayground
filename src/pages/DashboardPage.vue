@@ -4,17 +4,18 @@ import { RouterLink } from 'vue-router'
 import ContinueCard from '@/components/dashboard/ContinueCard.vue'
 import LessonList from '@/components/dashboard/LessonList.vue'
 import LessonRef from '@/components/dashboard/LessonRef.vue'
+import PracticeSummary from '@/components/dashboard/PracticeSummary.vue'
 import ResetProgress from '@/components/dashboard/ResetProgress.vue'
 import StreakCard from '@/components/dashboard/StreakCard.vue'
+import TransferProgress from '@/components/dashboard/TransferProgress.vue'
+import WeakTopics from '@/components/review/WeakTopics.vue'
 import BaseCallout from '@/components/ui/BaseCallout.vue'
-import BaseCard from '@/components/ui/BaseCard.vue'
 import BaseTag from '@/components/ui/BaseTag.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import ProgressBar from '@/components/ui/ProgressBar.vue'
 import { curriculumTotals } from '@/content/curriculum'
 import { useProgressStore } from '@/stores/progress'
 import { dayKey, describeDay } from '@/utils/days'
-import { WEAK_TOPIC_THRESHOLD } from '@/utils/progress'
 import { count } from '@/utils/words'
 
 const progress = useProgressStore()
@@ -154,6 +155,19 @@ const quizCount = (number) => count(number, 'quiz', 'quizzes')
       </div>
     </section>
 
+    <!-- ------------------------------------------- Revision and practice -->
+    <section id="practice" class="container practice-block" aria-labelledby="practice-title">
+      <header class="block-head">
+        <h2 id="practice-title">Revision and practice</h2>
+        <p class="prose">
+          What is due for revision today, the topics your own results say need work, and how your interview practice is
+          going.
+        </p>
+      </header>
+      <PracticeSummary />
+      <WeakTopics :level="3" />
+    </section>
+
     <!-- ------------------------------------------ Recently opened, bookmarks -->
     <div class="band">
       <div class="container lately">
@@ -167,7 +181,7 @@ const quizCount = (number) => count(number, 'quiz', 'quizzes')
 
         <section aria-labelledby="bookmarks-title">
           <h2 id="bookmarks-title" class="lately-title">Bookmarks</h2>
-          <LessonList v-if="bookmarks.length > 0" :items="bookmarks" />
+          <LessonList v-if="bookmarks.length > 0" :items="bookmarks" remove-label="Remove the bookmark" @remove="progress.toggleBookmark" />
           <EmptyState v-else>
             <p>
               A bookmark marks a lesson you want to come back to. The lessons you bookmark will be
@@ -190,7 +204,7 @@ const quizCount = (number) => count(number, 'quiz', 'quizzes')
         <p v-else class="prose">Each lesson ends with a short quiz. Your latest and your best score are kept.</p>
       </header>
 
-      <div class="split quiz-body">
+      <div class="quiz-body">
         <div>
           <div
             v-if="progress.quizResults.length > 0"
@@ -235,31 +249,11 @@ const quizCount = (number) => count(number, 'quiz', 'quizzes')
           </EmptyState>
         </div>
 
-        <BaseCard class="weak tilt-right" tone="highlight" :label="`Below ${WEAK_TOPIC_THRESHOLD}%`">
-          <h3 class="weak-title">Topics to practise</h3>
-          <p>
-            A topic is listed here when your latest quiz scores in it average below
-            {{ WEAK_TOPIC_THRESHOLD }}%.
-          </p>
-          <ul v-if="progress.weakTopics.length > 0" class="weak-list">
-            <li v-for="topic in progress.weakTopics" :key="topic.id" class="weak-topic">
-              <strong>{{ topic.title }}</strong>
-              {{ ' ' }}
-              <span class="mono">{{ topic.percent }}% across {{ quizCount(topic.quizzes) }}</span>
-            </li>
-          </ul>
-          <p v-else-if="progress.quizSummary.taken === 0" class="weak-none">
-            There is nothing to go on until you take a quiz.
-          </p>
-          <p v-else class="weak-none">
-            None right now. Your latest scores average {{ WEAK_TOPIC_THRESHOLD }}% or more in every
-            topic you have been quizzed on.
-          </p>
-        </BaseCard>
       </div>
     </section>
 
-    <!-- --------------------------------------------------------- Start over -->
+    <!-- ------------------------------------------- Move it, or start over -->
+    <TransferProgress class="container" />
     <ResetProgress class="container" />
   </div>
 </template>
@@ -349,8 +343,7 @@ const quizCount = (number) => count(number, 'quiz', 'quizzes')
 }
 
 .facts,
-.topic-list,
-.weak-list {
+.topic-list {
   margin: 0;
   padding: 0;
   list-style: none;
@@ -409,6 +402,14 @@ const quizCount = (number) => count(number, 'quiz', 'quizzes')
   font-size: var(--font-size-xl);
 }
 
+/* ------------------------------------------------------ Revision and practice */
+
+.practice-block {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-7);
+}
+
 /* ------------------------------------------------------------------ Quizzes */
 
 .quiz-body {
@@ -442,30 +443,9 @@ const quizCount = (number) => count(number, 'quiz', 'quizzes')
   color: var(--text-soft);
 }
 
-.weak-title {
-  font-size: var(--font-size-lg);
-}
 
-.weak-list {
-  display: grid;
-  gap: var(--space-3);
-}
 
-.weak-topic {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-1) var(--space-3);
-  margin: 0;
-  padding-block-start: var(--space-3);
-  border-block-start: var(--border-dashed);
-}
 
-.weak-none {
-  margin: 0;
-  font-weight: var(--weight-bold);
-}
 
 /* ------------------------------------------------------------ Small screens */
 

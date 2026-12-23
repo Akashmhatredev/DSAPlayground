@@ -255,7 +255,7 @@ console.log(items)
     {
       id: 'array-access-and-update-write-past-end',
       level: 'beginner',
-      type: 'trace',
+      type: 'output',
       question: 'What does this code print, and what has happened to the array?',
       snippet: {
         javascript: `const items = [1, 2, 3]
@@ -309,6 +309,23 @@ console.log(swap([4, 9, 2], 0, 2))
       alternatives: ['Check both indexes are in range first, and leave the array alone if either is not.'],
       hints: ['What is lost if you write `items[i] = items[j]` first?', 'How many variables do you need besides the array?'],
       followUps: ['What if i and j are the same index?', 'How would you swap the first and last elements of any array?'],
+      run: {
+        kind: 'function',
+        functionName: 'swap',
+        starter: {
+          javascript: `function swap(items, i, j) {
+  // Swap the elements at indexes i and j, then return the array.
+  return items
+}
+`,
+        },
+        tests: [
+          { args: [[4, 9, 2], 0, 2], returns: [2, 9, 4] },
+          { args: [[1, 2], 0, 1], returns: [2, 1] },
+          { args: [[5, 6, 7], 1, 1], returns: [5, 6, 7] },
+          { args: [[3, 8, 1, 6], 3, 1], returns: [3, 6, 1, 8] },
+        ],
+      },
     },
   ],
 

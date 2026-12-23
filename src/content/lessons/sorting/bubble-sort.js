@@ -307,11 +307,30 @@ console.log(sortDescending([70, 95, 80, 60]))
       alternatives: ['Sort into ascending order and then reverse the array: two steps, the same O(n²).'],
       hints: ['Which comparison decides a swap?', 'What should be on the left in descending order?'],
       followUps: ['Can one function sort either way?', 'What does each pass carry to the end now?'],
+      run: {
+        kind: 'function',
+        functionName: 'sortDescending',
+        starter: {
+          javascript: `function sortDescending(items) {
+  // Sort the numbers from largest to smallest with bubble sort, then return the array.
+  return items
+}
+`,
+        },
+        tests: [
+          { args: [[70, 95, 80, 60]], returns: [95, 80, 70, 60] },
+          { args: [[]], returns: [] },
+          { args: [[1]], returns: [1] },
+          { args: [[1, 2, 3]], returns: [3, 2, 1] },
+          { args: [[4, 4, 1, 4]], returns: [4, 4, 4, 1] },
+          { args: [[-1, -5, 0]], returns: [0, -1, -5] },
+        ],
+      },
     },
     {
       id: 'bubble-sort-count',
       level: 'beginner',
-      type: 'trace',
+      type: 'output',
       question: 'How many comparisons and how many swaps does bubble sort make on [5, 4, 3, 2, 1]?',
       snippet: {
         javascript: `const items = [5, 4, 3, 2, 1]

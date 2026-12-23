@@ -331,7 +331,7 @@ console.log(hash('cat'))
     {
       id: 'hashing-intro-trace',
       level: 'beginner',
-      type: 'trace',
+      type: 'output',
       question: 'With this hash function and 5 buckets, which bucket does each key go into, and what does the program print?',
       snippet: {
         javascript: `const size = 5
@@ -373,7 +373,7 @@ console.log(lengths.join(' '))
       id: 'hashing-intro-has',
       level: 'intermediate',
       type: 'coding',
-      question: 'A hash table is kept as `buckets`, an array of arrays of { key, value } objects, with a function `hash(key)` that gives the bucket number. Write `has(key)`, which returns true if the key is in the table and false if not.',
+      question: 'A hash table is kept as `buckets`, an array of arrays of { key, value } objects, with a function `hash(key)` that gives the bucket number. Write `has(key)`, which returns true if the key is in the table and false if not. The starter’s `lookUp` builds the table from each test’s keys, then asks your `has`.',
       expects: 'Hash the key, loop over that bucket only, return true on a match and false after the loop. Constant time on average, linear at worst.',
       approach: 'Do what get does, but give back true or false instead of a value.',
       steps: [
@@ -382,18 +382,7 @@ console.log(lengths.join(' '))
         'After the loop, return false: the key could not be in any other bucket.',
       ],
       code: {
-        javascript: `const size = 7
-const buckets = [[], [], [], [], [], [], []]
-
-function hash(key) {
-  let total = 0
-  for (const char of key) {
-    total = total + char.charCodeAt(0)
-  }
-  return total % size
-}
-
-function has(key) {
+        javascript: `function has(key) {
   const bucket = buckets[hash(key)]
   for (const entry of bucket) {
     if (entry.key === key) {
@@ -403,15 +392,73 @@ function has(key) {
   return false
 }
 
-buckets[hash('dog')].push({ key: 'dog', value: 5 })
-console.log(has('dog'))
-console.log(has('owl'))
+// Helpers: do not change these.
+const size = 7
+let buckets = []
+
+function hash(key) {
+  let total = 0
+  for (const char of key) {
+    total = total + char.charCodeAt(0)
+  }
+  return total % size
+}
+
+function lookUp(keys, key) {
+  buckets = [[], [], [], [], [], [], []]
+  for (let i = 0; i < keys.length; i++) {
+    buckets[hash(keys[i])].push({ key: keys[i], value: i })
+  }
+  return has(key)
+}
+
+console.log(lookUp(['dog'], 'dog'))
+console.log(lookUp(['dog'], 'owl'))
 `,
       },
       why: 'A key can only be in the bucket its hash points to, so finding nothing there proves it is not in the table.',
       complexity: { time: 'O(1) on average; O(n) if every key is in one bucket.', space: 'O(1).' },
-      alternatives: [],
+      alternatives: ['If the table already has `get(key)`, which gives undefined for a missing key, `has` could return whether get’s answer is not undefined. It is shorter, but wrong for a key stored with the value undefined, so the loop is safer.'],
       hints: ['Which bucket could the key be in?', 'Loop over that bucket and compare the key of each entry.'],
+      run: {
+        kind: 'function',
+        functionName: 'lookUp',
+        starter: {
+          javascript: `function has(key) {
+  // Return true if key is in the table, and false if not.
+  return false
+}
+
+// Helpers: do not change these.
+const size = 7
+let buckets = []
+
+function hash(key) {
+  let total = 0
+  for (const char of key) {
+    total = total + char.charCodeAt(0)
+  }
+  return total % size
+}
+
+function lookUp(keys, key) {
+  buckets = [[], [], [], [], [], [], []]
+  for (let i = 0; i < keys.length; i++) {
+    buckets[hash(keys[i])].push({ key: keys[i], value: i })
+  }
+  return has(key)
+}
+`,
+        },
+        tests: [
+          { args: [['dog'], 'dog'], returns: true },
+          { args: [['dog'], 'owl'], returns: false },
+          { args: [[], 'cat'], returns: false },
+          { args: [['tea', 'eat'], 'eat'], returns: true },
+          { args: [['tea'], 'eat'], returns: false },
+          { args: [['cat', 'dog', 'owl'], 'owl'], returns: true },
+        ],
+      },
       followUps: ['How would you count how many keys the table holds?'],
     },
   ],

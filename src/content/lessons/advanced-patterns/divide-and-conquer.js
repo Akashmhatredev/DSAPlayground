@@ -279,7 +279,7 @@ console.log(count)
       id: 'divide-and-conquer-count',
       level: 'intermediate',
       type: 'coding',
-      question: 'Given an array of n numbers, return how many inversions it has, faster than checking every pair.',
+      question: 'Given an array of n numbers, return how many inversions it has, faster than checking every pair. Write it as a function `countInversions(numbers)`.',
       expects:
         'Merge sort that also counts: the left half’s inversions, plus the right half’s, plus, while merging, the number of left items still waiting each time the right front is taken. O(n log n) time, O(n) memory; ties take the left.',
       approach: 'Split the pairs into three kinds: both left, both right, one each. The first two are the same problem on halves; merging counts the third.',
@@ -325,6 +325,25 @@ console.log(countInversions([7, 3, 12, 1, 9, 15, 2, 6]))
       complexity: { time: 'O(n log n).', space: 'O(n) for the copies and merged lists.' },
       alternatives: ['Two loops over every pair: O(n²) time, O(1) memory, fine for small lists.'],
       hints: ['Which pairs can the calls on the two halves count for you?', 'While merging, what do you know about the left numbers still waiting when the right front is smaller?'],
+      run: {
+        kind: 'function',
+        functionName: 'countInversions',
+        starter: {
+          javascript: `function countInversions(numbers) {
+  // Return how many pairs i < j have numbers[i] bigger than numbers[j]
+  return 0
+}
+`,
+        },
+        tests: [
+          { args: [[7, 3, 12, 1, 9, 15, 2, 6]], returns: 14 },
+          { args: [[]], returns: 0 },
+          { args: [[3, 2, 1]], returns: 3 },
+          { args: [[2, 2, 2]], returns: 0 },
+          { args: [[2, 4, 1, 3, 5]], returns: 3 },
+          { args: [[5, 4, 3, 2, 1]], returns: 10 },
+        ],
+      },
       followUps: ['How would you count pairs where the first number is more than twice the second?'],
     },
     {
@@ -398,7 +417,8 @@ console.log(sortAndCount([2, 2, 2]).count)
 `,
       },
       why: 'A jump is only an inversion when every number jumped is strictly bigger. Taking the left number on a tie means a right number only ever jumps numbers bigger than itself.',
-      alternatives: [],
+      complexity: { time: 'O(n log n), as merge sort.', space: 'O(n) for the copies and the merged lists.' },
+      alternatives: ['Keep `<` but turn the test round: take the right number only when `right.sorted[b] < left.sorted[a]`, and the left one otherwise. Ties then take the left.'],
       hints: ['Try the shortest list that goes wrong.', 'What happens when the two fronts are equal?'],
       followUps: ['Does the fix also keep merge sort stable?'],
     },

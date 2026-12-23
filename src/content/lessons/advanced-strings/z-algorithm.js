@@ -349,7 +349,7 @@ console.log(found.join(', '))
     {
       id: 'z-algorithm-trace',
       level: 'intermediate',
-      type: 'trace',
+      type: 'output',
       question: 'What does this code print?',
       snippet: {
         javascript: `function zValues(s) {
@@ -392,7 +392,8 @@ console.log(zValues('abacaba').join(', '))
       id: 'z-algorithm-search',
       level: 'intermediate',
       type: 'coding',
-      question: 'Using the Z-array, return every position where a pattern starts in a text, overlapping matches included.',
+      question:
+        'Using the Z-array, return every position where a pattern starts in a text, overlapping matches included. Write it as a function `findAll(text, pattern)`; neither string holds the bar |.',
       expects:
         'Join pattern + | + text, work out the Z-array, and collect every i after the bar with z[i] equal to the pattern’s length, as i − m − 1. O(n + m) time and memory.',
       approach: 'Turn "where does the pattern start" into "where does s match its own start for m letters".',
@@ -442,7 +443,81 @@ console.log(findAll('aaaaaa', 'aa').join(', '))
       complexity: { time: 'O(n + m).', space: 'O(n + m) for s and z.' },
       alternatives: ['The KMP algorithm, with O(m) memory.', 'The Rabin–Karp algorithm, O(n + m) on average.'],
       hints: ['What separates the pattern from the text?', 'Where does the text start inside s?'],
+      run: {
+        kind: 'function',
+        functionName: 'findAll',
+        starter: {
+          javascript: `function findAll(text, pattern) {
+  // Return a list of every position where pattern starts in text, from left to right
+  return []
+}
+`,
+        },
+        tests: [
+          { args: ['aaaaaa', 'aa'], returns: [0, 1, 2, 3, 4] },
+          { args: ['abababa', 'aba'], returns: [0, 2, 4] },
+          { args: ['abc', 'd'], returns: [] },
+          { args: ['abc', 'abcd'], returns: [] },
+          { args: ['hello', 'hello'], returns: [0] },
+          { args: ['abcab', 'ab'], returns: [0, 3] },
+        ],
+      },
       followUps: ['What goes wrong without the bar?', 'Could you save memory by working out z only for the pattern?'],
+    },
+    {
+      id: 'z-algorithm-one-letter',
+      level: 'intermediate',
+      type: 'complexity',
+      question:
+        'The `while` loop inside the `for` loop looks like it could compare n letters for each of n places. How do the time and the memory of `zValues` really grow with n, the length of s, even for a string of one letter repeated?',
+      snippet: {
+        javascript: `function zValues(s) {
+  const z = [0]
+  let left = 0
+  let right = 0
+  for (let i = 1; i < s.length; i++) {
+    let length = 0
+    if (i < right) {
+      length = Math.min(right - i, z[i - left])
+    }
+    while (i + length < s.length && s[length] === s[i + length]) {
+      length++
+    }
+    z.push(length)
+    if (i + length > right) {
+      left = i
+      right = i + length
+    }
+  }
+  return z
+}
+
+console.log(zValues('aaaaa').join(', '))
+`,
+      },
+      expects:
+        'O(n) time and O(n) memory. Every comparison that matches is at or past `right`, and pushes `right` on by one; `right` never moves back and never passes n, so there are at most n matching comparisons in all. Each place adds at most one failing comparison. The Z-array holds n numbers.',
+      approach: 'Do not bound one turn of the `for` loop. Ask where a matching comparison can happen, and what it does to `right`.',
+      steps: [
+        'Inside the box, `length` starts at the copied value, so the comparisons begin at `right` or later.',
+        'So a comparison that matches looks at a letter past the box, and the box’s end moves on with it.',
+        '`right` only grows, and stops at n: at most n matching comparisons over the whole run.',
+        'Each place stops with at most one comparison that fails: at most n more.',
+        'For aaaaa, place 1 compares four letters and moves `right` to the end; every later place copies its value and stops at once. In all, about 2n comparisons: O(n). The array z is n long: O(n) memory.',
+      ],
+      why: 'Charging each matching comparison to the step it moves `right` counts them all, and `right` can only move n steps. The box is what stops a string of one letter from costing n × n.',
+      complexity: {
+        time: 'O(n): at most about 2n comparisons, whatever the letters.',
+        space: 'O(n) for the Z-array.',
+      },
+      answer: { time: 'linear', space: 'linear' },
+      alternatives: ['Without the box, comparing from every place from scratch, a string of one letter costs n − 1 + n − 2 + … + 1 comparisons: O(n²).'],
+      hints: [
+        'Where can a comparison that matches happen: inside the box, or at its end?',
+        'How far can `right` move over the whole run, and can it move back?',
+        'At most n matching comparisons in all, plus one failing comparison per place.',
+      ],
+      followUps: ['What does this program print?', 'How many comparisons would the version without the box make for aaaaa?'],
     },
   ],
 

@@ -285,7 +285,7 @@ console.log(path.join(' '))
       id: 'backtracking-intro-escape',
       level: 'intermediate',
       type: 'coding',
-      question: 'Given a grid of strings, where . is open and # is a wall, return true if you can walk from the top left to the bottom right moving up, down, left or right.',
+      question: 'Given a grid of strings, where . is open and # is a wall, return true if you can walk from the top left to the bottom right moving up, down, left or right. Write it as `canEscape(maze)`, where maze is an array of strings, one for each row.',
       expects:
         'A recursive search from the start that rejects squares off the grid, walls and visited squares, marks each square it enters, returns true at the goal, and tries the four moves. O(rows × columns) time and space.',
       approach: 'Write the reject checks first, then the goal check, then the four moves.',
@@ -319,6 +319,25 @@ console.log(canEscape(['..#', '#..', '#..']))
       complexity: { time: 'O(rows × columns).', space: 'O(rows × columns) for the marks and the call stack.' },
       alternatives: ['Keep a list of squares still to visit instead of recursive calls, which avoids a deep call stack on big grids.'],
       hints: ['What stops the search going in circles?', 'Which three things make a square not a way forward?'],
+      run: {
+        kind: 'function',
+        functionName: 'canEscape',
+        starter: {
+          javascript: `function canEscape(maze) {
+  // Return true if there is a way from the top left square to the bottom right one.
+  return true
+}
+`,
+        },
+        tests: [
+          { args: [['..', '..']], returns: true },
+          { args: [['.#', '#.']], returns: false },
+          { args: [['.']], returns: true },
+          { args: [['#.']], returns: false },
+          { args: [['..#', '#..', '#..']], returns: true },
+          { args: [['..#.', '.##.', '#...', '...#']], returns: false },
+        ],
+      },
       followUps: ['How would you return the path, not just true?', 'What if the grid had a million squares?'],
     },
     {
@@ -337,7 +356,7 @@ console.log(canEscape(['..#', '#..', '#..']))
       ],
       why: 'Backtracking stops at the first success, and nothing in it compares the lengths of different paths.',
       alternatives: ['Search every path and keep the shortest: correct, but it can be exponentially slow.'],
-      hints: ['Draw a maze with a short way down and a long way right. Which does a right-first search find?'],
+      hints: ['Draw a maze with a short way down and a long way right. Which does a right-first search find?', 'Backtracking stops at the first way out it reaches, and which one that is depends on the order of the moves, not on the length.'],
       followUps: ['How would you find every way out?', 'How would you make it stop early once a shorter path is impossible?'],
     },
   ],

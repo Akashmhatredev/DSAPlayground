@@ -279,7 +279,7 @@ arrange()
       id: 'permutations-generate',
       level: 'intermediate',
       type: 'coding',
-      question: 'Write a function that returns every permutation of a string with different letters.',
+      question: 'Write a function that returns every permutation of a string with different letters. Write it as `allOrders(word)`, returning an array of strings in any order: the starter’s `sortedOrders` sorts them before the tests compare.',
       expects:
         'Backtracking: for each place, try every unused letter, mark it, recurse, unmark it, and save the word when it is full. O(n × n!) time and output. Mention the used marks and the undo.',
       approach: 'Build the word one place at a time from the letters not used yet.',
@@ -313,6 +313,11 @@ arrange()
   return found
 }
 
+// Helper: do not change this. It sorts the words, so any order is accepted.
+function sortedOrders(word) {
+  return allOrders(word).sort()
+}
+
 console.log(allOrders('abc'))
 `,
       },
@@ -320,6 +325,28 @@ console.log(allOrders('abc'))
       complexity: { time: 'O(n × n!).', space: 'O(n × n!) for the results.' },
       alternatives: ['Swap letters inside one array instead of keeping marks.', 'Build from the permutations of the word without its first letter, inserting that letter at every position.'],
       hints: ['How do you know which letters are still free?', 'What must happen after the recursive call returns?'],
+      run: {
+        kind: 'function',
+        functionName: 'sortedOrders',
+        starter: {
+          javascript: `function allOrders(word) {
+  // Return every order of the letters of word, each as a string, in any order.
+  return [word]
+}
+
+// Helper: do not change this. It sorts the words, so any order is accepted.
+function sortedOrders(word) {
+  return allOrders(word).sort()
+}
+`,
+        },
+        tests: [
+          { args: ['ab'], returns: ['ab', 'ba'] },
+          { args: ['a'], returns: ['a'] },
+          { args: ['abc'], returns: ['abc', 'acb', 'bac', 'bca', 'cab', 'cba'] },
+          { args: ['cat'], returns: ['act', 'atc', 'cat', 'cta', 'tac', 'tca'] },
+        ],
+      },
       followUps: ['How would you skip repeated words when letters repeat?', 'How would you stop as soon as one order passes a test?'],
     },
     {

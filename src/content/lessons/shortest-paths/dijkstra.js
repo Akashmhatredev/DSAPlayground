@@ -356,7 +356,8 @@ console.log('direct: ' + direct[0] + ', then ' + (direct[0] + shift))
       id: 'dijkstra-route',
       level: 'intermediate',
       type: 'coding',
-      question: 'Given a graph whose links have weights of zero or more, return the cheapest route from start to goal as a list of nodes, or an empty list if there is none.',
+      question:
+        'Given a graph whose links have weights of zero or more, return the cheapest route from start to goal as a list of nodes, or an empty list if there is none. Write it as a function `cheapestRoute(graph, start, goal)`; the tests build the graph for you, and in each of them only one route is cheapest.',
       expects:
         'Dijkstra’s algorithm with a from Map, stopping when the goal is settled, then a walk back from the goal through from. O((n + m) log n) time, O(n + m) memory.',
       approach: 'Distances alone are not enough: remember, whenever a distance is lowered, which node the cheaper way came from.',
@@ -445,20 +446,114 @@ function takeSmallest(heap) {
   return top
 }
 
-const graph = new Map([['A', [['B', 4], ['C', 1]]], ['B', [['A', 4], ['C', 2], ['D', 5]]], ['C', [['A', 1], ['B', 2], ['D', 8]]], ['D', [['B', 5], ['C', 8]]]])
-console.log(cheapestRoute(graph, 'A', 'D').join(' > '))
+function makeGraph(nodes, links) {
+  const graph = new Map()
+  for (const node of nodes) {
+    graph.set(node, [])
+  }
+  for (const [a, b, weight] of links) {
+    graph.get(a).push([b, weight])
+    graph.get(b).push([a, weight])
+  }
+  return graph
+}
+
+function cheapestRouteOf(nodes, links, start, goal) {
+  return cheapestRoute(makeGraph(nodes, links), start, goal)
+}
+
+console.log(cheapestRouteOf(['A', 'B', 'C', 'D'], [['A', 'B', 4], ['A', 'C', 1], ['B', 'C', 2], ['B', 'D', 5], ['C', 'D', 8]], 'A', 'D').join(' > '))
 `,
       },
       why: 'Every lowered distance records the node its new way came from, and a settled node’s record is final. So the walk back follows a cheapest way, link by link.',
       complexity: { time: 'O((n + m) log n), and often less, because it stops at the goal.', space: 'O(n + m) for the Maps and the heap.' },
       alternatives: ['Without a heap, look through every unsettled node for the smallest each time: O(n²), fine for small graphs.'],
       hints: ['What must you remember when a distance is lowered?', 'When can you be sure the goal’s distance is final?'],
+      run: {
+        kind: 'function',
+        functionName: 'cheapestRouteOf',
+        starter: {
+          javascript: `function cheapestRoute(graph, start, goal) {
+  // Return the nodes of the cheapest route, start first and goal last, or [] if there is none
+  // Each node's list in graph holds [neighbour, weight] entries
+  return []
+}
+
+// Helpers: do not change these.
+function add(heap, entry) {
+  heap.push(entry)
+  let i = heap.length - 1
+  while (i > 0) {
+    const parent = Math.floor((i - 1) / 2)
+    if (heap[parent][0] <= heap[i][0]) {
+      return
+    }
+    const held = heap[i]
+    heap[i] = heap[parent]
+    heap[parent] = held
+    i = parent
+  }
+}
+
+function takeSmallest(heap) {
+  const top = heap[0]
+  const last = heap.pop()
+  if (heap.length > 0) {
+    heap[0] = last
+    let i = 0
+    while (true) {
+      const left = 2 * i + 1
+      const right = 2 * i + 2
+      let best = i
+      if (left < heap.length && heap[left][0] < heap[best][0]) {
+        best = left
+      }
+      if (right < heap.length && heap[right][0] < heap[best][0]) {
+        best = right
+      }
+      if (best === i) {
+        break
+      }
+      const held = heap[i]
+      heap[i] = heap[best]
+      heap[best] = held
+      i = best
+    }
+  }
+  return top
+}
+
+function makeGraph(nodes, links) {
+  const graph = new Map()
+  for (const node of nodes) {
+    graph.set(node, [])
+  }
+  for (const [a, b, weight] of links) {
+    graph.get(a).push([b, weight])
+    graph.get(b).push([a, weight])
+  }
+  return graph
+}
+
+function cheapestRouteOf(nodes, links, start, goal) {
+  return cheapestRoute(makeGraph(nodes, links), start, goal)
+}
+`,
+        },
+        tests: [
+          { args: [['A', 'B', 'C', 'D'], [['A', 'B', 4], ['A', 'C', 1], ['B', 'C', 2], ['B', 'D', 5], ['C', 'D', 8]], 'A', 'D'], returns: ['A', 'C', 'B', 'D'] },
+          { args: [['A', 'B'], [['A', 'B', 7]], 'A', 'A'], returns: ['A'] },
+          { args: [['A', 'B', 'C', 'D'], [['A', 'B', 3], ['B', 'C', 4]], 'A', 'D'], returns: [] },
+          { args: [['A', 'B', 'C', 'D'], [['A', 'D', 10], ['A', 'B', 2], ['B', 'C', 3], ['C', 'D', 1]], 'A', 'D'], returns: ['A', 'B', 'C', 'D'] },
+          { args: [['A', 'B', 'C'], [['A', 'B', 0], ['B', 'C', 2], ['A', 'C', 5]], 'C', 'A'], returns: ['C', 'B', 'A'] },
+        ],
+      },
       followUps: ['What changes if links go one way only?'],
     },
     {
       id: 'dijkstra-steps',
       level: 'beginner',
-      type: 'steps',
+      type: 'concept',
       question: 'Describe the steps of Dijkstra’s algorithm, and explain why a node’s distance is final when it is settled.',
       expects:
         'Distances start at Infinity, the start at 0. Repeatedly take the smallest entry from a min-heap, skip it if its node is settled, else settle the node and relax its links. A settled distance is final because any other way passes a node at least as far and adds weights of zero or more.',

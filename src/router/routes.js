@@ -59,6 +59,78 @@ export const routes = [
     },
   },
   {
+    // The interview bank. Its filters live in the query: /interview?topic=hashing&level=advanced.
+    path: '/interview',
+    name: 'interview',
+    component: () => import('@/pages/InterviewPage.vue'),
+    meta: {
+      title: 'Interview practice',
+      description:
+        'Every interview question in DSA Playground, from beginner to advanced, with hints, model answers, coding questions you can run, and timed mock interviews.',
+    },
+  },
+  {
+    path: '/interview/mock',
+    name: 'mock',
+    component: () => import('@/pages/MockPage.vue'),
+    meta: {
+      title: 'Mock interview',
+      description: 'A timed mock interview: questions one at a time against the clock, marked by running your code where it can be, and a report at the end.',
+    },
+  },
+  {
+    // One past mock interview's report. The page replaces this title once it has found the report.
+    path: '/interview/mock/:reportId',
+    name: 'mock-report',
+    component: () => import('@/pages/MockReportPage.vue'),
+    props: true,
+    meta: {
+      title: 'Mock interview report',
+      description: 'The report of a mock interview: the score, the time on each question, the results by topic and type, and what to revise.',
+    },
+  },
+  {
+    // One question, with its hints, its model answer behind deliberate reveals,
+    // and the worksheet. The page replaces this title with the question's own.
+    path: '/interview/:questionId',
+    name: 'interview-question',
+    component: () => import('@/pages/QuestionPage.vue'),
+    props: true,
+    meta: {
+      title: 'Interview question',
+      description: 'An interview question from DSA Playground, with hints one at a time, a full model answer and a place to work it through.',
+    },
+  },
+  {
+    path: '/review',
+    name: 'review',
+    component: () => import('@/pages/ReviewPage.vue'),
+    meta: {
+      title: 'Revision',
+      description:
+        'Lessons due for revision on a spaced schedule, short reviews from their quizzes, and the topics your own results say need practice.',
+    },
+  },
+  {
+    // The query is in the address: /search?q=hash.
+    path: '/search',
+    name: 'search',
+    component: () => import('@/pages/SearchPage.vue'),
+    meta: {
+      title: 'Search',
+      description: 'Search every lesson, every word the course teaches and every interview question in DSA Playground.',
+    },
+  },
+  {
+    path: '/glossary',
+    name: 'glossary',
+    component: () => import('@/pages/GlossaryPage.vue'),
+    meta: {
+      title: 'Glossary',
+      description: 'Every word DSA Playground teaches, in plain language, with the lesson that explains it.',
+    },
+  },
+  {
     path: '/dashboard',
     name: 'dashboard',
     component: () => import('@/pages/DashboardPage.vue'),

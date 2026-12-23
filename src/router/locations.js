@@ -16,3 +16,14 @@ export function lessonLocation(lessonId, phase = FIRST_PHASE) {
   const params = phase === FIRST_PHASE ? { lessonId } : { lessonId, phase }
   return { name: LESSON_ROUTE, params }
 }
+
+/** The location of one interview question: /interview/<questionId>. */
+export function questionLocation(questionId) {
+  return { name: 'interview-question', params: { questionId } }
+}
+
+/** The interview bank, filtered: /interview?topic=…&level=…&type=…. Filters left out show everything. */
+export function interviewLocation(filters = {}) {
+  const query = Object.fromEntries(Object.entries(filters).filter(([, value]) => value && value !== 'all'))
+  return { name: 'interview', query }
+}

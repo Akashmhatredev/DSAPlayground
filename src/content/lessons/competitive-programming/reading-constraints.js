@@ -271,7 +271,7 @@ console.log(hasDuplicate([4, 8, 1, 8]))
     {
       id: 'reading-constraints-plan',
       level: 'intermediate',
-      type: 'steps',
+      type: 'scenario',
       question: 'Describe how you use a problem’s constraints to choose an approach before you write any code.',
       expects:
         'Find every size and value limit, turn the time limit into a step budget, find the fastest-growing rate that fits at the largest sizes with a safety margin, and pick a method with that growth rate or slower.',
@@ -283,14 +283,18 @@ console.log(hasDuplicate([4, 8, 1, 8]))
         'Choose a method with that growth rate, and check that the values stay small enough to be exact.',
       ],
       why: 'The limits are set so that the intended method passes and slower ones do not, so working back from them narrows the search.',
-      alternatives: [],
+      complexity: {
+        time: 'The method chosen must fit the budget at the largest sizes: with n up to 100,000 and 1 second, O(n log n) or O(n); with n up to 20, even O(2ⁿ × n) fits.',
+        space: 'Memory is read the same way: the most values the method keeps at once, at the largest sizes, must fit the memory limit.',
+      },
+      alternatives: ['Write the simplest correct method first, then time it on the largest input you can make. It takes longer, but it shows how far from the limit you are.'],
       hints: ['Which two numbers in the problem tell you about time?', 'What do you do with the largest n?'],
       followUps: ['What does n ≤ 20 suggest?', 'How do several tests in one input change the budget?'],
     },
     {
       id: 'reading-constraints-letters',
       level: 'intermediate',
-      type: 'trace',
+      type: 'output',
       question: 'This code has a loop inside a loop. What does it print, and would it be too slow for up to 100,000 words with a 1 second limit?',
       snippet: {
         javascript: `function letterSlots(words) {

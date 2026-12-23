@@ -316,6 +316,25 @@ console.log(steps(1000000))
       complexity: { time: 'O(n): n places, each trying at most three moves.', space: 'O(n) for the table.' },
       alternatives: ['Top-down with a memo is shorter but goes n calls deep and overflows for a million.'],
       hints: ['Which places does place i read? Are they smaller or bigger than i?', 'Fill the table in increasing order from 2.'],
+      run: {
+        kind: 'function',
+        functionName: 'steps',
+        starter: {
+          javascript: `function steps(n) {
+  // Return the fewest moves that take n down to 1, filling a table from the bottom up
+  return 0
+}
+`,
+        },
+        tests: [
+          { args: [1], returns: 0 },
+          { args: [2], returns: 1 },
+          { args: [10], returns: 3 },
+          { args: [15], returns: 4 },
+          { args: [100], returns: 7 },
+          { args: [1000000], returns: 19 },
+        ],
+      },
       followUps: ['Can you also print the numbers on the way down?', 'Could you keep less than the whole table here?'],
     },
     {

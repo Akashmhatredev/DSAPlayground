@@ -121,5 +121,20 @@ export const usePlaygroundStore = defineStore('playground', () => {
     flush() {
       if (timer) saveNow()
     },
+    /** Puts imported work, { drafts }, in place of what is here. */
+    replace(data) {
+      drafts.value = cleanDrafts(data)
+      saveNow()
+    },
+    /** Forgets all the work kept here. */
+    reset() {
+      clearTimeout(timer)
+      timer = null
+      drafts.value = {}
+      storage.remove(PLAYGROUND_KEY)
+    },
+    reload: load,
+    /** Everything kept, as it is saved. */
+    snapshot: () => ({ drafts: drafts.value }),
   }
 })

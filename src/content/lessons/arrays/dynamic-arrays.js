@@ -283,7 +283,7 @@ console.log(copies)
     {
       id: 'dynamic-arrays-count',
       level: 'beginner',
-      type: 'steps',
+      type: 'complexity',
       question: 'Storage starts with 1 place and doubles when full. How many copies are made by 8 pushes, and what is the capacity at the end?',
       expects: '7 copies and a capacity of 8, worked out push by push.',
       approach: 'Go through the pushes, noting each time the storage is full.',
@@ -295,6 +295,10 @@ console.log(copies)
         'Copies: 1 + 2 + 4 = 7. Capacity: 8.',
       ],
       why: 'Resizes happen when the length reaches a power of 2, and each copies that many elements.',
+      complexity: {
+        time: '7 copies for 8 pushes: fewer than one copy per push on average, so push is O(1) amortized.',
+        space: 'A capacity of 8 for 8 elements. In general the capacity is less than 2n for n elements: O(n).',
+      },
       alternatives: [],
       hints: ['Write down the length and the capacity after each push.', 'When does a push find every place taken?'],
       followUps: ['And for 9 pushes?', 'How many places are empty after 5 pushes?'],

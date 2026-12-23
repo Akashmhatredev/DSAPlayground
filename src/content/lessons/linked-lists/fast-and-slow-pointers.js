@@ -319,7 +319,7 @@ console.log(hasCycle(head))
       id: 'fast-and-slow-pointers-middle',
       level: 'beginner',
       type: 'coding',
-      question: 'Return the middle node of a singly linked list in one walk. With an even number of nodes, return the second middle.',
+      question: 'Return the middle node of a singly linked list in one walk. With an even number of nodes, return the second middle. Write it as `middle(head)`: the other functions in the starter only turn each test array into a list and read the value of the node you return.',
       expects:
         'slow and fast start at the head node; while fast and fast.next are not null, slow moves one and fast two; return slow. An empty list gives null. O(n) time, O(1) memory.',
       approach: 'When fast has walked the whole list, slow has walked half of it.',
@@ -339,21 +339,71 @@ console.log(hasCycle(head))
   return slow
 }
 
-const head = { value: 1, next: { value: 2, next: { value: 3, next: { value: 4, next: null } } } }
-console.log(middle(head).value)
-console.log(middle(null))
+// Helpers: do not change these.
+function makeList(values) {
+  let head = null
+  for (let i = values.length - 1; i >= 0; i--) {
+    head = { value: values[i], next: head }
+  }
+  return head
+}
+
+function middleOf(values) {
+  const node = middle(makeList(values))
+  if (node === null) {
+    return null
+  }
+  return node.value
+}
+
+console.log(middleOf([1, 2, 3, 4]))
 `,
       },
       why: 'fast always stands at twice slow’s position. When fast cannot take two more steps it is at or just past the end, so slow is at half the length.',
       complexity: { time: 'O(n): about n ÷ 2 rounds.', space: 'O(1): two variables.' },
       alternatives: ['Count the nodes, then walk to position ⌊n ÷ 2⌋: the same answer in one and a half walks.'],
       hints: ['How far has fast gone when slow has gone k nodes?', 'When must the loop stop so that fast.next.next is safe?'],
+      run: {
+        kind: 'function',
+        functionName: 'middleOf',
+        starter: {
+          javascript: `function middle(head) {
+  // Return the middle node (the second middle for an even count), or null for an empty list.
+  return head
+}
+
+// Helpers: do not change these.
+function makeList(values) {
+  let head = null
+  for (let i = values.length - 1; i >= 0; i--) {
+    head = { value: values[i], next: head }
+  }
+  return head
+}
+
+function middleOf(values) {
+  const node = middle(makeList(values))
+  if (node === null) {
+    return null
+  }
+  return node.value
+}
+`,
+        },
+        tests: [
+          { args: [[1, 2, 3, 4, 5]], returns: 3 },
+          { args: [[1, 2, 3, 4]], returns: 3 },
+          { args: [[8]], returns: 8 },
+          { args: [[]], returns: null },
+          { args: [[3, 6]], returns: 6 },
+        ],
+      },
       followUps: ['How do you get the first middle for even lengths?', 'How would you split the list into two halves at the middle?'],
     },
     {
       id: 'fast-and-slow-pointers-start',
       level: 'advanced',
-      type: 'steps',
+      type: 'scenario',
       question: 'A linked list has a cycle. How would you find the node where the cycle starts, using O(1) memory?',
       expects:
         'Run Floyd’s method until slow and fast meet. Then move one of them back to the head node and step both one node at a time: they meet again at the first node of the cycle. O(n) time, O(1) memory.',
@@ -365,9 +415,52 @@ console.log(middle(null))
         'That node is where the cycle starts.',
       ],
       why: 'When they first meet, fast has walked twice as far as slow, and the extra distance is a whole number of laps. So walking on from the meeting point and walking from the head node, at the same speed, brings both to the start of the cycle together.',
+      complexity: { time: 'O(n): slow takes at most n steps before they meet, and the second walk at most n more.', space: 'O(1): two variables, slow and fast.' },
       alternatives: ['Remember every node visited and stop at the first one seen twice: simple, but O(n) memory.'],
       hints: ['How far has fast gone when they meet, compared with slow?', 'What do you know about a distance that is a whole number of laps?'],
       followUps: ['How would you find the length of the cycle once they have met?', 'How could you break the cycle?'],
+    },
+    {
+      id: 'fast-and-slow-pointers-by-position',
+      level: 'intermediate',
+      type: 'complexity',
+      question: 'This adds up the n values of a linked list by asking for each position in turn, as you would with an array. How do the time and the extra memory grow with n?',
+      snippet: {
+        javascript: `function valueAt(head, index) {
+  let node = head
+  for (let step = 0; step < index; step++) {
+    node = node.next
+  }
+  return node.value
+}
+
+function total(head, n) {
+  let sum = 0
+  for (let i = 0; i < n; i++) {
+    sum = sum + valueAt(head, i)
+  }
+  return sum
+}
+
+const head = { value: 4, next: { value: 9, next: { value: 2, next: null } } }
+console.log(total(head, 3))
+`,
+      },
+      expects:
+        'valueAt(head, i) has to walk i steps from the head node, so the work adds up to 0 + 1 + 2 + … + (n − 1), about n² ÷ 2 steps: O(n²) time. The extra memory is a few variables: O(1). One walk with a running total does the same job in O(n).',
+      approach: 'Work out what one call of valueAt costs, then add that cost up over every value of i.',
+      steps: [
+        'A linked list cannot jump to a position: valueAt walks i steps from the head node to reach position i.',
+        'total asks for i = 0, 1, 2, … up to n − 1, so the steps add up to n × (n − 1) ÷ 2.',
+        'That grows with n²: a list twice as long takes about four times as long. O(n²) time.',
+        'Only sum, i, node and step are kept, whatever n is: O(1) extra memory.',
+      ],
+      why: 'Reading position i is one step in an array but i steps in a linked list. Code that is linear for an array becomes quadratic when it reads a list position by position.',
+      complexity: { time: 'O(n²): position i costs i steps, about n² ÷ 2 steps in all.', space: 'O(1): a few variables.' },
+      answer: { time: 'quadratic', space: 'constant' },
+      alternatives: ['Walk the list once with a running total, following next from node to node: O(n) time and O(1) memory.'],
+      hints: ['How many steps does valueAt take to reach position 5?', 'Add up the steps for positions 0, 1, 2, … up to n − 1.'],
+      followUps: ['How would you rewrite total so that it is O(n)?', 'Why is the same loop only O(n) on an array?'],
     },
   ],
 

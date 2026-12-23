@@ -1,6 +1,7 @@
 <script setup>
 import { computed, defineAsyncComponent, ref } from 'vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
+import ErrorBoundary from '@/components/ui/ErrorBoundary.vue'
 import BaseCard from '@/components/ui/BaseCard.vue'
 import BaseIcon from '@/components/ui/BaseIcon.vue'
 import BaseTag from '@/components/ui/BaseTag.vue'
@@ -61,7 +62,9 @@ const open = ref(false)
           </BaseButton>
         </p>
       </div>
-      <ExerciseWorkspace v-else :exercise="exercise" :lesson-id="lessonId" :title="exercise.title" />
+      <ErrorBoundary v-else what="The code editor">
+        <ExerciseWorkspace :exercise="exercise" :lesson-id="lessonId" :title="exercise.title" />
+      </ErrorBoundary>
     </template>
     <CodeBlock v-else-if="exercise.starter" :code="pickCode(exercise.starter)" label="Start from this" />
 

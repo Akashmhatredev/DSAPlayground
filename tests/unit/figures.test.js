@@ -72,7 +72,7 @@ describe('FigureUnderstand', () => {
 })
 
 describe('lesson figures', () => {
-  it('has one for each of the hundred and thirty-one lessons', () => {
+  it('has one for each of the hundred and thirty-five lessons', () => {
     expect(lessonFigureKeys).toEqual([
       'array-growth',
       'array-index',
@@ -99,6 +99,7 @@ describe('lesson figures', () => {
       'decision-fork',
       'dfs-dive',
       'dressing-order',
+      'edge-checklist',
       'ends-first-swap',
       'euclid-squares',
       'every-link-rounds',
@@ -155,6 +156,7 @@ describe('lesson figures', () => {
       'plate-stack',
       'prefix-tree',
       'probe-wrap',
+      'problem-signals',
       'queens-board',
       'queue-front',
       'quick-partition',
@@ -166,9 +168,11 @@ describe('lesson figures', () => {
       'room-sweep',
       'rotate-right',
       'running-totals',
+      'said-aloud',
       'segment-stretches',
       'selection-rounds',
       'settle-nearest',
+      'seven-steps',
       'shift-compare',
       'sift-paths',
       'size-budget',
@@ -235,6 +239,7 @@ describe('lesson figures', () => {
       'FigureDecisionFork',
       'FigureDfsDive',
       'FigureDressingOrder',
+      'FigureEdgeChecklist',
       'FigureEndsFirstSwap',
       'FigureEuclidSquares',
       'FigureEveryLinkRounds',
@@ -291,6 +296,7 @@ describe('lesson figures', () => {
       'FigurePlateStack',
       'FigurePrefixTree',
       'FigureProbeWrap',
+      'FigureProblemSignals',
       'FigureQueensBoard',
       'FigureQueueFront',
       'FigureQuickPartition',
@@ -302,9 +308,11 @@ describe('lesson figures', () => {
       'FigureRoomSweep',
       'FigureRotateRight',
       'FigureRunningTotals',
+      'FigureSaidAloud',
       'FigureSegmentStretches',
       'FigureSelectionRounds',
       'FigureSettleNearest',
+      'FigureSevenSteps',
       'FigureShiftCompare',
       'FigureSiftPaths',
       'FigureSizeBudget',

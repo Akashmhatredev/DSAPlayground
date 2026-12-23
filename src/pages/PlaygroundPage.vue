@@ -2,6 +2,7 @@
 import { computed, defineAsyncComponent, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import BaseCallout from '@/components/ui/BaseCallout.vue'
+import ErrorBoundary from '@/components/ui/ErrorBoundary.vue'
 import BaseField from '@/components/ui/BaseField.vue'
 import BaseTag from '@/components/ui/BaseTag.vue'
 import { problems, problemsByTopic } from '@/playground/problems'
@@ -66,7 +67,9 @@ const solvedIn = (group) => group.problems.filter(isSolved).length
         <h2 id="scratch-title">Scratchpad</h2>
         <p class="prose">Nothing here is checked or counted. Try an idea, test a guess, see what an error looks like.</p>
       </header>
-      <ExerciseWorkspace :starter="SCRATCH_STARTER" title="Scratchpad" />
+      <ErrorBoundary what="The code editor">
+        <ExerciseWorkspace :starter="SCRATCH_STARTER" title="Scratchpad" />
+      </ErrorBoundary>
     </section>
 
     <section class="playground-section" aria-labelledby="problems-title">

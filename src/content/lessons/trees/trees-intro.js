@@ -298,7 +298,7 @@ console.log(total)
     {
       id: 'trees-intro-trace',
       level: 'beginner',
-      type: 'trace',
+      type: 'output',
       question: 'What does this program print, and what is it counting?',
       snippet: {
         javascript: `function countLeaves(node) {
@@ -339,7 +339,7 @@ console.log(countLeaves(tree))
       id: 'trees-intro-largest',
       level: 'beginner',
       type: 'coding',
-      question: 'Write a function that returns the largest value in a tree whose nodes keep their children in an array.',
+      question: 'Write a function that returns the largest value in a tree whose nodes keep their children in an array. Write it as `largest(node)`, where each node is `{ value, children }`.',
       expects:
         'A recursive function that starts from the node’s own value and asks each child’s subtree for its largest, keeping the bigger. O(n) time, and a call stack as deep as the tree.',
       approach: 'The largest value in a subtree is the largest of the node’s own value and the largest under each child.',
@@ -371,6 +371,24 @@ console.log(largest(tree))
       complexity: { time: 'O(n): one call for each node.', space: 'O(n) in the worst case: one frame for each node on the longest way down.' },
       alternatives: ['A loop with your own stack of nodes still to look at: take one off, compare its value, put its children on.'],
       hints: ['What is the largest value in a tree of one node?', 'Ask each child’s subtree, and keep the bigger answer.'],
+      run: {
+        kind: 'function',
+        functionName: 'largest',
+        starter: {
+          javascript: `function largest(node) {
+  // Return the largest value in node and every node below it.
+  return node.value
+}
+`,
+        },
+        tests: [
+          { args: [{ value: 8, children: [{ value: 3, children: [{ value: 21, children: [] }] }, { value: 10, children: [] }] }], returns: 21 },
+          { args: [{ value: 5, children: [] }], returns: 5 },
+          { args: [{ value: -4, children: [{ value: -9, children: [] }, { value: -2, children: [] }] }], returns: -2 },
+          { args: [{ value: 30, children: [{ value: 7, children: [] }, { value: 12, children: [{ value: 1, children: [] }] }] }], returns: 30 },
+          { args: [{ value: 1, children: [{ value: 1, children: [] }, { value: 1, children: [{ value: 1, children: [] }] }] }], returns: 1 },
+        ],
+      },
       followUps: ['What should the function do with an empty tree?', 'How would you return the node holding the largest value instead?'],
     },
   ],

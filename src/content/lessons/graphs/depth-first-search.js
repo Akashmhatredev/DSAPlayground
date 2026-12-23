@@ -304,7 +304,8 @@ dfs('A')
       id: 'depth-first-search-count',
       level: 'intermediate',
       type: 'coding',
-      question: 'Without recursion, count how many nodes can be reached from a start node, the start included.',
+      question:
+        'Without recursion, count how many nodes can be reached from a start node, the start included. Write it as `countReachable(graph, start)`; the tests build the graph from one-way links, so a link that goes both ways is given twice.',
       expects: 'A DFS with its own stack and a Set; the answer is the size of the Set at the end. O(n + m) time, O(n + m) memory at worst.',
       approach: 'Any search that visits each reachable node once will do; the loop version avoids deep recursion.',
       steps: [
@@ -331,15 +332,64 @@ dfs('A')
   return visited.size
 }
 
-const graph = new Map([['A', ['B']], ['B', ['A', 'C']], ['C', ['B']], ['D', ['E']], ['E', ['D']]])
-console.log(countReachable(graph, 'A'))
-console.log(countReachable(graph, 'E'))
+// Helpers: build the lists from one-way links.
+function makeGraph(nodes, links) {
+  const graph = new Map()
+  for (const node of nodes) {
+    graph.set(node, [])
+  }
+  for (const [a, b] of links) {
+    graph.get(a).push(b)
+  }
+  return graph
+}
+
+function countReachableOf(nodes, links, start) {
+  return countReachable(makeGraph(nodes, links), start)
+}
+
+console.log(countReachableOf(['A', 'B', 'C', 'D'], [['A', 'B'], ['B', 'C'], ['C', 'A'], ['C', 'D']], 'A'))
 `,
       },
       why: 'Every reachable node is pushed and popped, and the Set counts each once. The order does not matter for counting, so lists need not be pushed backwards.',
       complexity: { time: 'O(n + m).', space: 'O(n) for the Set, and up to O(m) for the stack.' },
       alternatives: ['A BFS with a queue counts the same nodes.', 'A recursive DFS is shorter, but can overflow the call stack on a long chain.'],
       hints: ['Which search avoids recursion?', 'What does the Set hold at the end?'],
+      run: {
+        kind: 'function',
+        functionName: 'countReachableOf',
+        starter: {
+          javascript: `function countReachable(graph, start) {
+  // Return how many nodes can be reached from start, start included, with a loop and a stack.
+  return 0
+}
+
+// Helpers: do not change these.
+function makeGraph(nodes, links) {
+  const graph = new Map()
+  for (const node of nodes) {
+    graph.set(node, [])
+  }
+  for (const [a, b] of links) {
+    graph.get(a).push(b)
+  }
+  return graph
+}
+
+function countReachableOf(nodes, links, start) {
+  return countReachable(makeGraph(nodes, links), start)
+}
+`,
+        },
+        tests: [
+          { args: [['A', 'B', 'C', 'D'], [['A', 'B'], ['B', 'C'], ['C', 'A'], ['C', 'D']], 'A'], returns: 4 },
+          { args: [['A', 'B', 'C', 'D'], [['A', 'B'], ['B', 'C'], ['C', 'A'], ['C', 'D']], 'D'], returns: 1 },
+          { args: [['A', 'B', 'C', 'D', 'E'], [['A', 'B'], ['B', 'A'], ['B', 'C'], ['C', 'B'], ['D', 'E'], ['E', 'D']], 'A'], returns: 3 },
+          { args: [['A', 'B', 'C', 'D', 'E'], [['A', 'B'], ['B', 'A'], ['B', 'C'], ['C', 'B'], ['D', 'E'], ['E', 'D']], 'E'], returns: 2 },
+          { args: [['A', 'B', 'C'], [['A', 'B'], ['B', 'C'], ['C', 'A']], 'B'], returns: 3 },
+          { args: [['A'], [], 'A'], returns: 1 },
+        ],
+      },
       followUps: ['How would you count the separate groups of a whole graph?', 'What changes for one-way links?'],
     },
     {
@@ -399,7 +449,11 @@ console.log(order.join(' '))
 `,
       },
       why: 'Whether a search goes deep or wide depends only on which waiting node is taken next: the newest gives depth first, the oldest breadth first.',
-      alternatives: [],
+      complexity: {
+        time: 'O(n + m) with `pop`: each node is visited once and each list read once. With the bug, each `shift` also moves every waiting entry along, which makes it slower as well as wrong.',
+        space: 'O(n + m): the visited Set holds n nodes, and the stack up to one entry for each link.',
+      },
+      alternatives: ['Use recursion instead of the array: a function that visits a node, then calls itself on each unvisited neighbour in list order, gives the same order, A B D C E F.'],
       hints: ['Where are nodes added, and where are they taken from?', 'What is the difference between a stack and a queue?'],
       followUps: ['With `shift`, the list is pushed backwards. Why is the order not quite BFS’s A B C D E F?', 'Why does the visited check come after taking a node?'],
     },

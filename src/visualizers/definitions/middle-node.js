@@ -100,7 +100,7 @@ export default {
   random: () => ({ values: Array.from({ length: randomInteger(1, 8) }, () => randomInteger(0, 99)) }),
   complexity: {
     time: 'One walk: fast reaches the end after about n ÷ 2 rounds, so the work grows in step with the length.',
-    space: 'Two pointers, whatever the length. No count of the nodes is needed first.',
+    space: 'Just slow and fast, whatever the length. No count of the nodes is needed first.',
   },
   trace,
 }

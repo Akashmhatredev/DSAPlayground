@@ -314,7 +314,7 @@ console.log(isBalanced('([)]'))
       id: 'stack-applications-brackets',
       level: 'intermediate',
       type: 'coding',
-      question: 'Write a function that says whether a string made of the characters ( ) [ ] { } has balanced brackets.',
+      question: 'Write a function that says whether a string made of the characters ( ) [ ] { } has balanced brackets. Write it as `isBalanced(text)`, returning true or false.',
       expects:
         'A stack of opening brackets. Push each opener; for each closer, fail if the stack is empty or the popped bracket is not its partner; at the end, require an empty stack. O(n) time, O(n) space, and all three faults handled.',
       approach: 'Ask which bracket a closing bracket must match. It is the most recent one still open, which is what a stack keeps on top.',
@@ -355,12 +355,31 @@ console.log(isBalanced('())('))
       complexity: { time: 'O(n): one push or pop per character.', space: 'O(n): at worst every character is an opener.' },
       alternatives: ['With only round brackets, a counter that never goes below 0 and ends at 0 is enough.'],
       hints: ['Which opening bracket does a closing bracket have to match?', 'What if the stack is empty?'],
+      run: {
+        kind: 'function',
+        functionName: 'isBalanced',
+        starter: {
+          javascript: `function isBalanced(text) {
+  // Return true if every bracket is closed by its own partner, in the right order.
+  return text.length % 2 === 0
+}
+`,
+        },
+        tests: [
+          { args: ['{[()]}'], returns: true },
+          { args: [''], returns: true },
+          { args: ['([)]'], returns: false },
+          { args: ['(()'], returns: false },
+          { args: ['())('], returns: false },
+          { args: [']'], returns: false },
+        ],
+      },
       followUps: ['How would you report the position of the first problem?'],
     },
     {
       id: 'stack-applications-undo',
       level: 'intermediate',
-      type: 'steps',
+      type: 'scenario',
       question: 'How would you build undo and redo for a text editor?',
       expects:
         'Two stacks. A change pushes the old state onto the undo stack and clears the redo stack; undo moves the current state to redo and pops undo; redo does the reverse. Both ignore an empty stack.',
@@ -372,6 +391,7 @@ console.log(isBalanced('())('))
         'On redo, if the redo stack is not empty, push the current state onto the undo stack and pop the redo stack into the editor.',
       ],
       why: 'Changes are undone newest first, which is LIFO. Moving each undone state onto a second stack keeps it in the right order to be redone, newest undo first.',
+      complexity: { time: 'O(1) stack work for each change, undo and redo: a push and a pop, plus the time to copy the text when whole copies are stored.', space: 'O(n) entries for n changes, each as big as the text when whole copies are stored.' },
       alternatives: ['Store each change as what was added or removed and where, instead of copying the whole text.'],
       hints: ['Which change should undo reverse first?', 'Where does a change go once it has been undone?'],
       followUps: ['Why must a new change empty the redo stack?'],
@@ -426,7 +446,8 @@ console.log(isBalanced('(()'))
 `,
       },
       why: 'Inside the loop, the code catches a closing bracket with nothing open. Only the end of the text can show an opener that was never closed, so that check belongs after the loop.',
-      alternatives: [],
+      complexity: { time: 'O(n): one push or pop for each character.', space: 'O(n): at worst every character is an opener.' },
+      alternatives: ['With only round brackets, a counter is enough: add 1 for `(`, take 1 away for `)`, return false if it drops below 0, and return whether it is 0 at the end.'],
       hints: ['What is on the stack when the loop ends?', 'Which of the three faults is never checked?'],
       followUps: ['Which input would make it return false straight away?'],
     },

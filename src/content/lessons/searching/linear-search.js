@@ -287,11 +287,30 @@ console.log(lastIndexOf([3, 8, 5, 8, 1], 8))
       alternatives: ['Search forwards and remember the latest match instead of returning: always n comparisons.', 'JavaScript has `items.lastIndexOf(target)` built in.'],
       hints: ['Which match would you meet first if you started at the end?', 'Where should the counter start, and when should the loop stop?'],
       followUps: ['Which is better on average, and why?', 'How would you return every index that matches?'],
+      run: {
+        kind: 'function',
+        functionName: 'lastIndexOf',
+        starter: {
+          javascript: `function lastIndexOf(items, target) {
+  // Return the index of the last element equal to target, or -1 if there is none.
+  return -1
+}
+`,
+        },
+        tests: [
+          { args: [[3, 8, 5, 8, 1], 8], returns: 3 },
+          { args: [[3, 8, 5], 4], returns: -1 },
+          { args: [[], 1], returns: -1 },
+          { args: [[7], 7], returns: 0 },
+          { args: [[2, 2, 2], 2], returns: 2 },
+          { args: [[9, 1, 4], 9], returns: 0 },
+        ],
+      },
     },
     {
       id: 'linear-search-count',
       level: 'beginner',
-      type: 'trace',
+      type: 'output',
       question: 'How many comparisons does this make, and what does it print?',
       snippet: {
         javascript: `const items = [6, 1, 8, 3]

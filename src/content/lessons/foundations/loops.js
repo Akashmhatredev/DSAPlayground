@@ -313,7 +313,7 @@ console.log(total)
     {
       id: 'loops-count-evens',
       level: 'beginner',
-      type: 'trace',
+      type: 'output',
       question: 'What does this code print?',
       snippet: {
         javascript: `let count = 0
@@ -352,7 +352,7 @@ console.log(count)
       id: 'loops-largest',
       level: 'beginner',
       type: 'coding',
-      question: 'Write code that finds the largest number in a list.',
+      question: 'Write code that finds the largest number in a list. The list is already set for you in the variable `numbers`: print its largest number.',
       expects:
         'The “largest so far” method: start from the first item, go through the list once, and replace the remembered number whenever a bigger one appears. Good candidates say what they assume about an empty list.',
       approach:
@@ -365,8 +365,7 @@ console.log(count)
         'Say what happens with an empty list: there is no first item, so the result is `undefined`.',
       ],
       code: {
-        javascript: `const numbers = [4, 9, 2, 7]
-let largest = numbers[0]
+        javascript: `let largest = numbers[0]
 
 for (const number of numbers) {
   if (number > largest) {
@@ -391,6 +390,22 @@ console.log(largest)
         'How would you also report the position of the largest number?',
         'How would you find the two largest numbers in one pass?',
       ],
+      run: {
+        kind: 'program',
+        given: ['numbers'],
+        starter: {
+          javascript: `// numbers is already set for you.
+// Print the largest number in it.
+console.log(numbers[0])
+`,
+        },
+        tests: [
+          { given: { numbers: [4, 9, 2, 7] }, prints: ['9'] },
+          { given: { numbers: [-3, -8, -1] }, prints: ['-1'] },
+          { given: { numbers: [5] }, prints: ['5'] },
+          { given: { numbers: [7, 2, 7] }, prints: ['7'] },
+        ],
+      },
     },
   ],
 

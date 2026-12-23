@@ -1,4 +1,5 @@
 <script setup>
+import ErrorBoundary from '@/components/ui/ErrorBoundary.vue'
 import LessonVisualizer from '@/visualizers/LessonVisualizer.vue'
 import LessonPart from './LessonPart.vue'
 import RichText from './RichText.vue'
@@ -25,12 +26,14 @@ const part = partsOf('experiment')
       <template #lead><RichText :text="lesson.experiment.intro" /></template>
 
       <div class="try">
-        <LessonVisualizer
-          :visualizer="lesson.experiment.visualizer"
-          :input="lesson.experiment.input ?? null"
-          editable
-          @finished="$emit('finished')"
-        />
+        <ErrorBoundary what="This visualizer">
+          <LessonVisualizer
+            :visualizer="lesson.experiment.visualizer"
+            :input="lesson.experiment.input ?? null"
+            editable
+            @finished="$emit('finished')"
+          />
+        </ErrorBoundary>
 
         <aside class="tasks" aria-labelledby="tasks-title">
           <h3 id="tasks-title" class="tasks-title">Things to try</h3>

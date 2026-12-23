@@ -282,7 +282,7 @@ console.log(height({ value: 5, left: null, right: null }))
     {
       id: 'tree-height-and-depth-trace',
       level: 'beginner',
-      type: 'trace',
+      type: 'output',
       question: 'What does this program print, and how does it differ from the tree height?',
       snippet: {
         javascript: `function deepest(node) {
@@ -317,7 +317,8 @@ console.log(deepest(root))
       id: 'tree-height-and-depth-same-depth',
       level: 'intermediate',
       type: 'coding',
-      question: 'Write a function that returns true if every leaf node of a binary tree has the same depth.',
+      question:
+        'Write a function that returns true if every leaf node of a binary tree has the same depth. Write it as `leavesLevel(root)`; the tests give the tree as its values in level order, with `null` for an empty place.',
       expects: 'A traversal that passes the depth down, remembers the depth of the first leaf node it meets, and compares every other leaf node with it. O(n) time and a call stack as deep as the tree.',
       approach: 'Depth is passed down from the top, so a pre-order walk knows each node’s depth when it reaches it.',
       steps: [
@@ -349,17 +350,141 @@ function check(node, depth, found) {
   check(node.right, depth + 1, found)
 }
 
-const even = { value: 2, left: { value: 1, left: null, right: null }, right: { value: 3, left: null, right: null } }
-const uneven = { value: 2, left: { value: 1, left: { value: 0, left: null, right: null }, right: null }, right: { value: 3, left: null, right: null } }
-console.log(leavesLevel(even))
-console.log(leavesLevel(uneven))
+// Helpers: build the tree from its values.
+function makeTree(values) {
+  const nodes = []
+  for (const value of values) {
+    if (value === null) {
+      nodes.push(null)
+    } else {
+      nodes.push({ value: value, left: null, right: null })
+    }
+  }
+  for (let i = 0; i < nodes.length; i++) {
+    if (nodes[i] !== null && 2 * i + 1 < nodes.length) {
+      nodes[i].left = nodes[2 * i + 1]
+    }
+    if (nodes[i] !== null && 2 * i + 2 < nodes.length) {
+      nodes[i].right = nodes[2 * i + 2]
+    }
+  }
+  if (nodes.length === 0) {
+    return null
+  }
+  return nodes[0]
+}
+
+function leavesLevelOf(values) {
+  return leavesLevel(makeTree(values))
+}
+
+console.log(leavesLevelOf([2, 1, 3]))
+console.log(leavesLevelOf([2, 1, 3, 0]))
 `,
       },
       why: 'Every leaf node is reached with its true depth, and one difference is enough to answer false.',
       complexity: { time: 'O(n): every node is visited once.', space: 'O(n) in the worst case, for the call stack on a long thin tree.' },
       alternatives: ['A level-order traversal: the leaf nodes all have the same depth exactly when every leaf node is on the last level visited.'],
       hints: ['How does a node know its depth?', 'What do you compare each leaf node’s depth with?'],
+      run: {
+        kind: 'function',
+        functionName: 'leavesLevelOf',
+        starter: {
+          javascript: `function leavesLevel(root) {
+  // Return true if every leaf node has the same depth, and false if not.
+  return true
+}
+
+// Helpers: do not change these.
+function makeTree(values) {
+  const nodes = []
+  for (const value of values) {
+    if (value === null) {
+      nodes.push(null)
+    } else {
+      nodes.push({ value: value, left: null, right: null })
+    }
+  }
+  for (let i = 0; i < nodes.length; i++) {
+    if (nodes[i] !== null && 2 * i + 1 < nodes.length) {
+      nodes[i].left = nodes[2 * i + 1]
+    }
+    if (nodes[i] !== null && 2 * i + 2 < nodes.length) {
+      nodes[i].right = nodes[2 * i + 2]
+    }
+  }
+  if (nodes.length === 0) {
+    return null
+  }
+  return nodes[0]
+}
+
+function leavesLevelOf(values) {
+  return leavesLevel(makeTree(values))
+}
+`,
+        },
+        tests: [
+          { args: [[2, 1, 3]], returns: true },
+          { args: [[2, 1, 3, 0]], returns: false },
+          { args: [[5]], returns: true },
+          { args: [[]], returns: true },
+          { args: [[1, 2, 3, 4, null, null, 5]], returns: true },
+          { args: [[1, 2, 3, null, 4]], returns: false },
+          { args: [[1, 2, null, 3]], returns: true },
+        ],
+      },
       followUps: ['Is a tree whose leaf nodes all have the same depth always a perfect binary tree?', 'Can you stop the walk as soon as the answer is false?'],
+    },
+    {
+      id: 'tree-height-and-depth-all-heights',
+      level: 'advanced',
+      type: 'complexity',
+      question:
+        'This function adds up the height of every node in a binary tree by calling `height` on each node in turn. How do its time and its memory grow with n, the number of nodes, in the worst case? How would you make it faster?',
+      snippet: {
+        javascript: `function height(node) {
+  if (node === null) {
+    return -1
+  }
+  return 1 + Math.max(height(node.left), height(node.right))
+}
+
+function sumOfHeights(node) {
+  if (node === null) {
+    return 0
+  }
+  return height(node) + sumOfHeights(node.left) + sumOfHeights(node.right)
+}
+
+const line = { value: 1, left: { value: 2, left: { value: 3, left: null, right: null }, right: null }, right: null }
+console.log(sumOfHeights(line))
+`,
+      },
+      expects:
+        'Quadratic time in the worst case, a long thin tree: the call of `height` on each node walks that node’s whole subtree, so the work is n + (n − 1) + … + 1, about n²/2 steps. Linear memory, for the waiting calls on that same tree. A strong answer also gives the fix: one post-order walk in which each call returns its node’s height and adds it to a total, which is O(n).',
+      approach: 'Work out what one call of `height` costs, then add that up over every node, for the worst shape of tree.',
+      steps: [
+        'A call of `height(node)` visits every node of the subtree under node, so it costs the size of that subtree.',
+        '`sumOfHeights` calls `height` once for each node, so the total work is the sizes of all the subtrees added up.',
+        'On a long thin tree the subtrees hold n, n − 1, …, 2, 1 nodes. Those add up to about n²/2: quadratic.',
+        'On a perfect binary tree each level of subtrees adds up to about n nodes, and there are about log n levels, so it is O(n log n). The long thin tree is the worst case.',
+        'Memory: one waiting `sumOfHeights` call and at most one waiting `height` call for each level of the tree. On a long thin tree that is O(n).',
+        'The fix: a post-order walk where each call gets the heights of its two children, works out its own height from them, adds it to a total and returns it. Each node is visited once, so the time is O(n).',
+      ],
+      why: 'The slow version repeats work: the height of a node near the bottom is worked out again inside the call on every node above it. Working each height out once, from the children up, removes the repeats.',
+      complexity: {
+        time: 'O(n²) in the worst case, a long thin tree; O(n log n) on a perfect binary tree. The one-walk version is O(n) on every tree.',
+        space: 'O(n) in the worst case, for the waiting calls on a long thin tree.',
+      },
+      answer: { time: 'quadratic', space: 'linear' },
+      alternatives: ['Store each height in its node during one post-order walk, then add up the stored heights in a second walk. That is still O(n).'],
+      hints: [
+        'What does one call of `height(node)` cost?',
+        'Which shape of tree makes the subtrees as big as they can be?',
+        'On a long thin tree the subtrees hold n, n − 1, …, 1 nodes. What do those add up to?',
+      ],
+      followUps: ['Write the one-walk version that returns each height and adds it to a total.', 'How does the time change on a perfect binary tree, and why?'],
     },
   ],
 

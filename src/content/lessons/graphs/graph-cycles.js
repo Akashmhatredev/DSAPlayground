@@ -367,12 +367,45 @@ function makeGraph(nodes, links) {
       complexity: { time: 'O(n + m).', space: 'O(n) for the Set and the queue.' },
       alternatives: ['Run the two-way cycle test, then check that one search reaches every node: the same cost, without the counting fact.'],
       hints: ['How many links does a tree of n nodes have?', 'With the right number of links, what else can go wrong?'],
+      run: {
+        kind: 'function',
+        functionName: 'isTree',
+        starter: {
+          javascript: `function isTree(nodes, links) {
+  // Return true if the graph is in one piece and has no cycle.
+  return false
+}
+
+// Helper: give every node a list of its neighbours, from the links.
+function makeGraph(nodes, links) {
+  const graph = new Map()
+  for (const node of nodes) {
+    graph.set(node, [])
+  }
+  for (const [a, b] of links) {
+    graph.get(a).push(b)
+    graph.get(b).push(a)
+  }
+  return graph
+}
+`,
+        },
+        tests: [
+          { args: [['A', 'B', 'C', 'D'], [['A', 'B'], ['A', 'C'], ['C', 'D']]], returns: true },
+          { args: [['A', 'B', 'C', 'D'], [['A', 'B'], ['B', 'C'], ['C', 'A']]], returns: false },
+          { args: [[], []], returns: false },
+          { args: [['A'], []], returns: true },
+          { args: [['A', 'B', 'C'], [['A', 'B']]], returns: false },
+          { args: [['A', 'B', 'C', 'D'], [['A', 'B'], ['B', 'C'], ['C', 'D']]], returns: true },
+          { args: [['A', 'B', 'C', 'D', 'E'], [['A', 'B'], ['B', 'C'], ['C', 'A'], ['D', 'E']]], returns: false },
+        ],
+      },
       followUps: ['What if the links go one way?', 'How would you find which link to remove to make a tree?'],
     },
     {
       id: 'graph-cycles-deadlock',
       level: 'advanced',
-      type: 'steps',
+      type: 'scenario',
       question: 'You are given, for each running program, the programs it is waiting for. Describe how to find whether some programs are stuck waiting for each other for ever, and which ones.',
       expects: 'A one-way link from each program to each program it waits for. Programs stuck for ever are on a cycle; the three-state depth-first search finds one, and its path names them.',
       approach: 'Turn "waits for" into one-way links, then ask the one-way cycle question.',
@@ -383,6 +416,10 @@ function makeGraph(nodes, links) {
         'If every search finishes without one, no program is stuck in a circle.',
       ],
       why: 'Programs on a cycle each wait for the next, so none can go first.',
+      complexity: {
+        time: 'O(n + m) for n programs and m waits: each program is searched from once, and each wait is followed once.',
+        space: 'O(n) for the state of each program and the current path.',
+      },
       alternatives: ['Repeatedly remove programs that wait for nobody, along with every wait for them; whatever cannot be removed is stuck.'],
       hints: ['Which way should the links point?', 'Why are two-way links the wrong model here?'],
       followUps: ['Which program would you stop to free the others?', 'How often would you need to run the check?'],

@@ -347,12 +347,31 @@ console.log(steps(1000))
       complexity: { time: 'O(n): each number from 2 to n is worked out once, trying at most three moves.', space: 'O(n) for the memo, and the calls go n deep.' },
       alternatives: ['Fill a list of answers from 1 up to n with a loop, with no deep calls: the next lesson does that.', 'A breadth-first search from n also finds the fewest moves.'],
       hints: ['Is halving whenever you can always best? Try 10.', 'Each number can be reached from several bigger numbers. Which tool stops you solving it twice?'],
+      run: {
+        kind: 'function',
+        functionName: 'steps',
+        starter: {
+          javascript: `function steps(n) {
+  // Return the fewest moves (subtract 1, halve when even, divide by 3 when 3 divides it) that take n down to 1
+  return 0
+}
+`,
+        },
+        tests: [
+          { args: [1], returns: 0 },
+          { args: [2], returns: 1 },
+          { args: [10], returns: 3 },
+          { args: [7], returns: 3 },
+          { args: [15], returns: 4 },
+          { args: [1000], returns: 9 },
+        ],
+      },
       followUps: ['Why does steps(100000) overflow the call stack?', 'How would you also return the numbers on the way down?'],
     },
     {
       id: 'dp-intro-count',
       level: 'beginner',
-      type: 'trace',
+      type: 'output',
       question: 'How many calls does this make, and what does it print?',
       snippet: {
         javascript: `const memo = new Map()

@@ -316,7 +316,8 @@ console.log(values.join(' '))
 `,
       },
       why: 'A pointer must be copied before it is overwritten. Once before.next changes, the old value is gone unless something else still holds it.',
-      alternatives: [],
+      complexity: { time: 'O(1): two pointer changes, once the node before is known.', space: 'O(1): one new node.' },
+      alternatives: ['Keep the rest of the list in a variable first, `const after = before.next`, then set `before.next = node` and `node.next = after`: with the old pointer saved, the order of the two changes no longer matters.'],
       hints: ['What does before.next hold after line 4?', 'Which node points at 2 after line 4?'],
       followUps: ['How many pointers change when you insert at the head?', 'What if before is the tail node?'],
     },
@@ -324,7 +325,7 @@ console.log(values.join(' '))
       id: 'singly-linked-list-operations-sorted',
       level: 'intermediate',
       type: 'coding',
-      question: 'The values of a linked list are in ascending order. Write a function that inserts a new value so that the list stays in order.',
+      question: 'The values of a linked list are in ascending order. Write a function that inserts a new value so that the list stays in order. Write it as `insertSorted(head, value)`, returning the head node: the other functions in the starter only turn the test arrays into lists and back.',
       expects:
         'Handle the empty list and a value smaller than the head apart, since the head changes. Otherwise walk while the next node’s value is smaller, then make the two pointer changes. Return the head. O(n) time, O(1) extra memory.',
       approach: 'Find the last node whose value is smaller than the new one, then insert after it.',
@@ -350,21 +351,74 @@ console.log(values.join(' '))
   return head
 }
 
-let head = null
-for (const value of [5, 1, 9, 3]) {
-  head = insertSorted(head, value)
+// Helpers: do not change these.
+function makeList(values) {
+  let head = null
+  for (let i = values.length - 1; i >= 0; i--) {
+    head = { value: values[i], next: head }
+  }
+  return head
 }
-const values = []
-for (let node = head; node !== null; node = node.next) {
-  values.push(node.value)
+
+function toArray(head) {
+  const values = []
+  for (let node = head; node !== null; node = node.next) {
+    values.push(node.value)
+  }
+  return values
 }
-console.log(values.join(' '))
+
+function insertInto(values, value) {
+  return toArray(insertSorted(makeList(values), value))
+}
+
+console.log(insertInto([1, 3, 9], 5))
 `,
       },
       why: 'Every node before the stopping point is smaller than the new value and every node after it is not, so the order is kept.',
       complexity: { time: 'O(n): the walk may reach the tail node.', space: 'O(1): one new node and one variable.' },
-      alternatives: [],
+      alternatives: ['Put a placeholder node in front of the head node first. Inserting at the front is then the same as inserting anywhere else, and the answer is the placeholder’s next.', 'A recursive version: if the list is empty or the value goes first, put the new node in front; otherwise set head.next to the result of inserting into the rest. O(n) frames on the call stack.'],
       hints: ['When does the head change?', 'Stop on the node after which the new one goes, not on the node it goes before.'],
+      run: {
+        kind: 'function',
+        functionName: 'insertInto',
+        starter: {
+          javascript: `function insertSorted(head, value) {
+  // Insert a new node holding value so the list stays in ascending order, and return the head node.
+  return head
+}
+
+// Helpers: do not change these.
+function makeList(values) {
+  let head = null
+  for (let i = values.length - 1; i >= 0; i--) {
+    head = { value: values[i], next: head }
+  }
+  return head
+}
+
+function toArray(head) {
+  const values = []
+  for (let node = head; node !== null; node = node.next) {
+    values.push(node.value)
+  }
+  return values
+}
+
+function insertInto(values, value) {
+  return toArray(insertSorted(makeList(values), value))
+}
+`,
+        },
+        tests: [
+          { args: [[1, 3, 9], 5], returns: [1, 3, 5, 9] },
+          { args: [[], 4], returns: [4] },
+          { args: [[2, 4], 1], returns: [1, 2, 4] },
+          { args: [[2, 4], 7], returns: [2, 4, 7] },
+          { args: [[3, 3], 3], returns: [3, 3, 3] },
+          { args: [[-5, 0, 5], -1], returns: [-5, -1, 0, 5] },
+        ],
+      },
       followUps: ['What is the cost of inserting n values one by one this way?', 'How would you remove a value and keep the order?'],
     },
   ],

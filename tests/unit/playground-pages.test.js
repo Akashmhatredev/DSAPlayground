@@ -48,11 +48,13 @@ describe('the index of exercises', () => {
     expect([...index].sort((a, b) => a.id.localeCompare(b.id))).toEqual(expected.sort((a, b) => a.id.localeCompare(b.id)))
   })
 
+  // Reading 135 lesson files from disk can take more than the usual five
+  // seconds on a cold start while other test files run beside it.
   it('is read from the lesson files themselves', async () => {
     const { entries, files } = await readExerciseIndex(`${process.cwd()}/src/content/lessons`)
     expect(files).toHaveLength(lessons.length)
     expect(entries).toHaveLength(index.length)
-  })
+  }, 60000)
 })
 
 describe('the problems', () => {

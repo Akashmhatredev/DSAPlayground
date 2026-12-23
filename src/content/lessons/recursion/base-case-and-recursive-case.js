@@ -321,6 +321,7 @@ console.log(sumEvens(7))
 `,
       },
       why: 'A base case written as "less than or equal" cannot be stepped over, so every chain of calls stops however the input starts.',
+      complexity: { time: 'O(n): n goes down by 2 each time, so about n ÷ 2 calls.', space: 'O(n): about n ÷ 2 calls are open at the deepest point.' },
       alternatives: ['Round n down to an even number before the first call, then the original check works.'],
       hints: ['Write down the values of n for an input of 7.', 'Is there a check that cannot be jumped over?'],
       followUps: ['What should sumEvens(7) return?', 'How would a loop version avoid the same bug?'],
@@ -343,7 +344,10 @@ console.log(sumEvens(7))
   if (index === items.length) {
     return 0
   }
-  const here = items[index] === target ? 1 : 0
+  let here = 0
+  if (items[index] === target) {
+    here = 1
+  }
   return here + count(items, target, index + 1)
 }
 
@@ -354,6 +358,24 @@ console.log(count([3, 1, 3, 3], 3))
       complexity: { time: 'O(n).', space: 'O(n) calls open at the deepest point.' },
       alternatives: ['Use items.slice(1) for the rest of the array: simpler, but it copies the array in every call.', 'A loop with a counter needs no calls at all.'],
       hints: ['How many times does anything appear in an empty array?', 'How does the count for [3, 1, 3] relate to the count for [1, 3]?'],
+      run: {
+        kind: 'function',
+        functionName: 'count',
+        starter: {
+          javascript: `function count(items, target) {
+  // Return how many times target appears in items, using a recursive call.
+  return 0
+}
+`,
+        },
+        tests: [
+          { args: [[3, 1, 3, 3], 3], returns: 3 },
+          { args: [[], 5], returns: 0 },
+          { args: [[2], 2], returns: 1 },
+          { args: [[1, 2, 4], 7], returns: 0 },
+          { args: [['a', 'b', 'a'], 'a'], returns: 2 },
+        ],
+      },
       followUps: ['What does `index = 0` in the parameter list do?', 'How deep do the calls go for an array of a million items?'],
     },
   ],

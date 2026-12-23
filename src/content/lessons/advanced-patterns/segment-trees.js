@@ -351,13 +351,13 @@ console.log(tree[1])
       ],
       why: 'A Fenwick tree finds a stretch as the difference of two running totals; a segment tree builds it from whole nodes and never needs to take anything away.',
       alternatives: [],
-      hints: ['Can you take a minimum back out of a combined answer?'],
+      hints: ['Can you take a minimum back out of a combined answer?', 'A Fenwick tree finds the total of l to r as total(r) minus total(l − 1). What would “minus” mean for a minimum?'],
       followUps: ['What would you use for the smallest value of a list that never changes?'],
     },
     {
       id: 'segment-trees-query',
       level: 'intermediate',
-      type: 'steps',
+      type: 'complexity',
       question: 'Describe how a range query works on a segment tree, and why it looks at only O(log n) nodes.',
       expects:
         'Recurse from the root; at each node, no overlap returns the neutral value, inside returns the node’s answer, part overlap combines both children. At most two nodes per level are partly inside, because each holds one end of the query, so at most four per level are visited.',
@@ -370,6 +370,11 @@ console.log(tree[1])
         'Only nodes holding an end of the query are partly inside: two per level, so about 4 log₂ n nodes in all.',
       ],
       why: 'Every node wholly inside or outside stops at once; only the two edges of the query cause any further work.',
+      complexity: {
+        time: 'O(log n): at most four nodes on each of about log₂ n levels.',
+        space: 'O(log n) for the calls waiting, one for each level.',
+      },
+      answer: { time: 'logarithmic' },
       alternatives: [],
       hints: ['When can a node answer without asking its children?', 'Which nodes can be partly inside the query?'],
       followUps: ['How does a point update differ?'],
@@ -378,7 +383,8 @@ console.log(tree[1])
       id: 'segment-trees-maximum',
       level: 'advanced',
       type: 'coding',
-      question: 'Build a structure over a list that gives the largest value of any stretch and lets single values change, each in O(log n).',
+      question:
+        'Build a structure over a list that gives the largest value of any stretch and lets single values change, each in O(log n). Write it as three functions, `build`, `largest` and `change`; the tests call `runAll(list, actions)`, which the starter gives you.',
       expects: 'A segment tree that combines with Math.max and gives back -Infinity for no overlap; build, query and change as for totals.',
       approach: 'Take the segment tree of totals and change only how two answers combine and what an outside node gives back.',
       steps: [
@@ -387,12 +393,8 @@ console.log(tree[1])
         'Change: walk down to the leaf, set it, and recompute the larger child on the way up.',
       ],
       code: {
-        javascript: `const values = [5, 3, 8, 1, 6, 2]
-const n = values.length
-const tree = []
-for (let k = 0; k < 4 * n; k++) {
-  tree.push(0)
-}
+        javascript: `let values = []
+let tree = []
 
 function build(node, lo, hi) {
   if (lo === hi) {
@@ -430,16 +432,83 @@ function change(node, lo, hi, i, x) {
   tree[node] = Math.max(tree[2 * node], tree[2 * node + 1])
 }
 
-build(1, 0, n - 1)
-console.log(largest(1, 0, n - 1, 1, 4))
-change(1, 0, n - 1, 2, 0)
-console.log(largest(1, 0, n - 1, 1, 4))
+function runAll(list, actions) {
+  values = list
+  tree = []
+  for (let k = 0; k < 4 * values.length; k++) {
+    tree.push(0)
+  }
+  const n = values.length
+  build(1, 0, n - 1)
+  const answers = []
+  for (const [kind, a, b] of actions) {
+    if (kind === 'largest') {
+      answers.push(largest(1, 0, n - 1, a, b))
+    } else {
+      change(1, 0, n - 1, a, b)
+    }
+  }
+  return answers
+}
+
+console.log(runAll([5, 3, 8, 1, 6, 2], [['largest', 1, 4], ['change', 2, 0], ['largest', 1, 4]]).join(' '))
 `,
       },
       why: 'The largest of a stretch is the largest of the largests of any pieces that cover it exactly, so whole nodes can be combined just as totals are.',
       complexity: { time: 'O(n) to build, O(log n) per query or change.', space: 'O(n).' },
       alternatives: ['Look through the stretch each time: O(n) per query, O(1) per change.'],
-      hints: ['What is the largest of nothing? It must never win.'],
+      hints: ['Start from the segment tree of totals. Which two things change when it keeps the largest instead?', 'What is the largest of nothing? It must never win.'],
+      run: {
+        kind: 'function',
+        functionName: 'runAll',
+        starter: {
+          javascript: `let values = []
+let tree = []
+
+function build(node, lo, hi) {
+  // Fill tree[node] with the largest of values[lo] to values[hi], building its children first
+}
+
+function largest(node, lo, hi, l, r) {
+  // Return the largest value from position l to position r; this node covers lo to hi
+  return 0
+}
+
+function change(node, lo, hi, i, x) {
+  // Set position i to x, then fix every node above it
+}
+
+// Helper: do not change this. It builds the tree over list, then runs each action:
+// ['largest', l, r] gives back an answer, ['change', i, x] changes a value.
+function runAll(list, actions) {
+  values = list
+  tree = []
+  for (let k = 0; k < 4 * values.length; k++) {
+    tree.push(0)
+  }
+  const n = values.length
+  build(1, 0, n - 1)
+  const answers = []
+  for (const [kind, a, b] of actions) {
+    if (kind === 'largest') {
+      answers.push(largest(1, 0, n - 1, a, b))
+    } else {
+      change(1, 0, n - 1, a, b)
+    }
+  }
+  return answers
+}
+`,
+        },
+        tests: [
+          { args: [[5, 3, 8, 1, 6, 2], [['largest', 1, 4], ['change', 2, 0], ['largest', 1, 4]]], returns: [8, 6] },
+          { args: [[7], [['largest', 0, 0], ['change', 0, -3], ['largest', 0, 0]]], returns: [7, -3] },
+          { args: [[1, 2, 3, 4], [['largest', 0, 3], ['largest', 0, 1], ['largest', 3, 3]]], returns: [4, 2, 4] },
+          { args: [[-5, -2, -9], [['largest', 0, 2], ['largest', 2, 2]]], returns: [-2, -9] },
+          { args: [[4, 4, 4, 4, 4], [['change', 3, 10], ['largest', 0, 2], ['largest', 2, 4]]], returns: [4, 10] },
+          { args: [[2, 9, 4, 7, 1, 8, 3], [['largest', 2, 4], ['change', 3, 0], ['largest', 2, 4], ['largest', 0, 6]]], returns: [7, 4, 9] },
+        ],
+      },
       followUps: ['How would you also give back where the largest value is?'],
     },
   ],

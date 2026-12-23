@@ -345,7 +345,7 @@ console.log(table[2][1])
       id: 'longest-common-subsequence-deletions',
       level: 'intermediate',
       type: 'coding',
-      question: 'Return the fewest letters you must delete from two words, from either or both, to make them the same.',
+      question: 'Return the fewest letters you must delete from two words, from either or both, to make them the same. Write it as a function `deletions(a, b)`.',
       expects: 'The letters kept form a common subsequence, so keep an LCS and delete the rest: m + n − 2 × LCS. O(m × n) time; two rows are enough.',
       approach: 'Ask what the letters left over have in common, then reuse the LCS table.',
       steps: [
@@ -380,12 +380,31 @@ console.log(deletions('SEA', 'EAT'))
       complexity: { time: 'O(m × n).', space: 'O(n): two rows.' },
       alternatives: ['Fill a table of deletions directly: equal letters cost nothing, different letters cost 1 + the smaller of dropping either.'],
       hints: ['What do the two words have in common after the deletions?', 'SEA and EAT keep EA: how many letters go?'],
+      run: {
+        kind: 'function',
+        functionName: 'deletions',
+        starter: {
+          javascript: `function deletions(a, b) {
+  // Return the fewest letters to delete from a and b, together, so that they become the same
+  return 0
+}
+`,
+        },
+        tests: [
+          { args: ['SEA', 'EAT'], returns: 2 },
+          { args: ['', ''], returns: 0 },
+          { args: ['ABC', ''], returns: 3 },
+          { args: ['abc', 'abc'], returns: 0 },
+          { args: ['AB', 'BA'], returns: 2 },
+          { args: ['leetcode', 'etco'], returns: 4 },
+        ],
+      },
       followUps: ['What if each deletion had a different cost per letter?'],
     },
     {
       id: 'longest-common-subsequence-walk',
       level: 'intermediate',
-      type: 'trace',
+      type: 'output',
       question: 'What does this program print?',
       snippet: {
         javascript: `const a = 'ABAB'
@@ -429,7 +448,11 @@ console.log(t[4][4] + ' ' + letters)
       ],
       why: 'The table fixes the length; only the tie rule decides which of the two answers is spelled.',
       alternatives: [],
-      hints: ['What are t[3][4] and t[4][3]?'],
+      hints: [
+        'Work out the length first: how long is the longest common subsequence of ABAB and BABA?',
+        'What are t[3][4] and t[4][3]?',
+        'Both are 3, so on that tie the walk goes up, to the last A of ABAB.',
+      ],
       followUps: ['What would it print if ties went left?'],
     },
   ],

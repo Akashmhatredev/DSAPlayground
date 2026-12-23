@@ -80,6 +80,8 @@ When the validator reports that you used a word too early, do not look for a way
 
 Ordinary words that happen to be technical terms need care. "Call", "return", "state" and "type" are all easy to use without noticing. Where a common word would be awkward to ban, teach a phrase instead: this curriculum teaches "function call" and "return value", not "call" and "return".
 
+Every topic now has its lessons, so the validator knows every word the course teaches; the paragraph below records the rule as it stood while topics were still being written. The interview strategies lessons, which come between the advanced patterns and competitive programming, teach "clarifying question", "rubber duck debugging", "happy path", "boundary value" and "pattern recognition", and must never use the competitive programming words ("time limit", "GCD", "prime number", "stress testing" and the rest).
+
 The validator only knows the words that lessons already list. It cannot stop you borrowing a word from a topic that has no lessons yet, so that is your job. Until its topic is written, do not use "greedy", "memoization", "dynamic programming", "bit" (a binary digit), "bitmask", "monotonic stack" or "heuristic", not even as the name of a variable in a walkthrough. The validator only checks whole terms, so it would not stop "Dijkstra" in a lesson before `dijkstra` either: do not name an algorithm before its own lesson. ("Array" is taught in `arrays-intro`, "sorted" in `linear-search`, the names of the sorts in their own lessons; "recursion" in `recursion-intro`; "stack" and "call stack" in `the-call-stack`; "tree" in `recursion-trees`; "node", "pointer", "object" and "null" in `linked-lists-intro`; "queue" in `queues`; "hash table" and "hash function" in `hashing-intro`; "brute force" in `hashing-patterns`; "two pointers" in `two-pointers-opposite-ends`; "sliding window" in `sliding-window-fixed`; "prefix sum" in `prefix-sums`; "backtracking" and "dead end" in `backtracking-intro`; "constraint" and "pruning" in `n-queens`. Lessons before them say "list", "in order", "a function that calls itself", "the halving method", "the slow way" and "running total".)
 
 Some everyday words are already used in their everyday sense by earlier lessons, so they cannot be listed as terms: "head", "push", "pop", "top", "front", "back", "key", "undo", "bracket", "window", "pair", "chain", "root", "child", "parent", "leaf", "level", "height", "depth", "edge", "balanced", and "tries" and "tried" (which the validator reads as forms of "trie"). Teach a phrase instead, as the linked list, hashing and trees lessons do with "head node", "key-value pair", "root node", "tree height" and "prefix tree", and use the everyday word freely. The graph lessons add "link", "path", "degree", "weight", "visit", "neighbour", "distance" and "connected" to these: "edge" is taught in bold in `graphs-intro` as the other name for a link, not as a term, because nine earlier lessons say "edge case".
@@ -178,15 +180,26 @@ walkthrough: {
 
 Each question has an `id` starting with the lesson id, a `level`, and a `type`:
 
-| Type | The learner is asked to | Also needs |
-| --- | --- | --- |
-| `concept` | explain an idea | |
-| `steps` | describe a method in plain steps | |
-| `trace` | say what some code does | `snippet` |
-| `coding` | write code | `code`, `complexity` |
-| `debugging` | find and fix a bug | `snippet`, `code` |
+| Type | The learner is asked to | Also needs | Marked in a mock interview by |
+| --- | --- | --- | --- |
+| `concept` | explain an idea | | the learner, against the model answer |
+| `coding` | write code | `code`, `run`, `complexity`, one alternative or more | running it against `run.tests` |
+| `output` | say what some code prints | `snippet` that prints | running the snippet and comparing the lines |
+| `debugging` | find and fix a bug | `snippet`, `code`, `complexity`, one alternative or more | the learner |
+| `scenario` | plan the approach to a problem set in a situation ("how would you…") | `complexity`, one alternative or more | the learner |
+| `complexity` | work out how the cost of something grows | `complexity`; `answer` where it can | choosing growth rates, when it has an `answer`; otherwise the learner |
 
-Every question has a complete model answer: `expects` (what the interviewer is looking for), `approach` (how to start thinking), `steps`, `why` (why the answer works), `alternatives` (other ways, or an empty list), `hints` (from gentle to direct) and `followUps` (what may be asked next).
+Every question has a complete model answer: `expects` (what the interviewer is looking for), `approach` (how to start thinking), `steps`, `why` (why the answer works), `alternatives` (other ways, or an empty list where the type allows), `hints` (at least two, from gentle to direct: they are shown one at a time) and `followUps` (what may be asked next).
+
+**Coding questions run.** `run` describes the answer as a program or function exercise does (see below): `{ kind: 'function', functionName, starter, tests: [{ args, returns }] }` or `{ kind: 'program', given, starter, tests: [{ given, prints }] }`. The model answer `code` must pass every test and the starter must fail at least one; the tests check both. Use `program` only before the `functions` lesson. The learner sees the question, then the starter in the editor: if the question does not name the function and its parameters, the starter must declare them, with a comment saying what to return.
+
+**Output questions are marked by running.** The learner writes the lines they expect; the mock interview runs the snippet and compares. So the snippet must print at least one line, and the same lines every time.
+
+**Complexity questions may name their answer** as growth rates, `answer: { time: 'linear', space: 'constant' }` (either or both), so that a mock interview can mark the choice. Only from the lesson that teaches "Big O" onwards, and only when the answer really is one of the seven rates for one size; otherwise leave `answer` out and the learner marks it.
+
+**Every topic has questions at all three levels.** A test checks it. An advanced question still uses only what the lessons up to it have taught: a harder case, two ideas combined, or the next question a strong candidate is asked.
+
+**Questions across topics** live apart from the lessons, in `src/content/interview/crossTopic.js`: the same format, an id starting with `cross-`, and `topics`, the ids of two or more modules in teaching order. A question there may use every word taught up to the last lesson of the latest topic it names. `tests/unit/cross-topic.test.js` checks them.
 
 ## Exercises
 
@@ -456,6 +469,9 @@ The rules:
 | The lesson matches the curriculum: id, module, folder, title | `validateCurriculum` |
 | No file is missing and no file is unlisted | `validateCurriculum` |
 | Interview question, exercise and quiz question ids are unique | `validateCurriculum` |
+| Interview questions are complete for their type: hints, cost, alternatives, `run`, `answer` | `validateLesson` (and `validateCrossTopic` for the questions across topics) |
+| Every coding question's model answer passes its tests and its starter fails one; every output question's code prints, the same each time | `tests/unit/content.test.js`, `tests/unit/cross-topic.test.js` |
+| Every topic has interview questions at all three levels | `tests/unit/content.test.js` |
 | `related` points at lessons and modules that exist | `validateCurriculum` |
 | No word is taught twice or used before it is taught | `validateCurriculum` |
 | A growth rate is one of the seven, and is named only from the lesson that teaches Big O | `validateLesson`, `validateCurriculum` |
@@ -475,6 +491,8 @@ The rules:
 | Graph visualizers checked against each other over hundreds of random graphs: breadth-first order by distance, topological orders against every link, Dijkstra against Bellman–Ford and Floyd–Warshall, Kruskal against Prim against trying every spanning tree, union-find against grouping by hand; every cycle named is real; where nodes are drawn; the graph views; the graph lab against a set of links | `tests/unit/graphs.test.js` |
 | Binary search trees keep their order through 600 random inserts, removes and searches; heaps keep the heap rule through 800 random inserts and takes; heap sort agrees with JavaScript's sort; the heap's tree and array agree in every step; a prefix tree tells a word from a beginning | `tests/unit/trees.test.js` |
 | The linked list operations agree with an array, and the hash tables (both methods, every hash function) with a Map, over long random runs; stacks and queues are last in first out and first in first out; pointer changes come one at a time; the bucket shown is the one the hash function gives; the labs count both ways by running code | `tests/unit/structures.test.js` |
+
+Text a visualizer shows (its notes, presets and results) is not read by the validator. When a lesson uses a visualizer, read what it shows on the lesson's input and presets for words taught later.
 
 The checks cannot tell whether a lesson is clear, kind and correct. Read it aloud once before you call it done.
 

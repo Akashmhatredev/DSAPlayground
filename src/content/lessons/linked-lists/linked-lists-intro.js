@@ -298,7 +298,7 @@ console.log(head.value)
     {
       id: 'linked-lists-intro-trace',
       level: 'beginner',
-      type: 'trace',
+      type: 'output',
       question: 'What does this program print, and which nodes does the loop visit?',
       snippet: {
         javascript: `const c = { value: 3, next: null }
@@ -330,7 +330,7 @@ console.log(total)
       id: 'linked-lists-intro-length',
       level: 'beginner',
       type: 'coding',
-      question: 'Write a function that returns how many nodes a linked list has.',
+      question: 'Write a function that returns how many nodes a linked list has. Write it as `length(head)`: the other functions in the starter only turn the test arrays into lists.',
       expects: 'A walk from the head node to null with a counter, returning 0 for an empty list. O(n) time and O(1) extra memory.',
       approach: 'There is no length property to read, so the only way is to visit every node and count.',
       steps: [
@@ -347,15 +347,56 @@ console.log(total)
   return count
 }
 
-const head = { value: 4, next: { value: 9, next: { value: 2, next: null } } }
-console.log(length(head))
-console.log(length(null))
+// Helpers: do not change these.
+function makeList(values) {
+  let head = null
+  for (let i = values.length - 1; i >= 0; i--) {
+    head = { value: values[i], next: head }
+  }
+  return head
+}
+
+function lengthOf(values) {
+  return length(makeList(values))
+}
+
+console.log(lengthOf([4, 9, 2]))
 `,
       },
       why: 'Each node is reached exactly once on the way from the head node to null, so the count is the number of nodes.',
       complexity: { time: 'O(n): one visit for each node.', space: 'O(1): one counter and one variable for the node.' },
       alternatives: ['Keep a count beside head and change it on every insert and delete, so the length is known in one step.'],
       hints: ['How do you know when the list has ended?', 'What should an empty list give?'],
+      run: {
+        kind: 'function',
+        functionName: 'lengthOf',
+        starter: {
+          javascript: `function length(head) {
+  // Return how many nodes the list that starts at head has.
+  return 0
+}
+
+// Helpers: do not change these.
+function makeList(values) {
+  let head = null
+  for (let i = values.length - 1; i >= 0; i--) {
+    head = { value: values[i], next: head }
+  }
+  return head
+}
+
+function lengthOf(values) {
+  return length(makeList(values))
+}
+`,
+        },
+        tests: [
+          { args: [[4, 9, 2]], returns: 3 },
+          { args: [[]], returns: 0 },
+          { args: [[7]], returns: 1 },
+          { args: [[5, 5, 5, 5]], returns: 4 },
+        ],
+      },
       followUps: ['How would you find the last node instead?', 'Could you know the length without walking?'],
     },
   ],

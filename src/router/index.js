@@ -18,12 +18,12 @@ export function scrollBehavior(to, from, savedPosition) {
   return { top: 0 }
 }
 
-/** Writes the page summary into <meta name="description">, adding the tag if it is missing. */
-function setDescription(text) {
-  let tag = document.querySelector('meta[name="description"]')
+/** Writes `text` into the <meta> with this attribute and value, adding the tag if it is missing. */
+function setMeta(attribute, value, text) {
+  let tag = document.querySelector(`meta[${attribute}="${value}"]`)
   if (!tag) {
     tag = document.createElement('meta')
-    tag.setAttribute('name', 'description')
+    tag.setAttribute(attribute, value)
     document.head.append(tag)
   }
   tag.setAttribute('content', text)
@@ -36,7 +36,10 @@ function setDescription(text) {
  */
 export function setPageMeta(title, description = site.description) {
   document.title = pageTitle(title)
-  setDescription(description)
+  setMeta('name', 'description', description)
+  // Previews made by readers that run the page see the page's own title too.
+  setMeta('property', 'og:title', pageTitle(title))
+  setMeta('property', 'og:description', description)
 }
 
 /**

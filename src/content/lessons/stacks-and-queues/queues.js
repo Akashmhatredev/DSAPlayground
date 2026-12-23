@@ -305,7 +305,7 @@ console.log(queue.items[queue.front])
       id: 'queues-two-stacks',
       level: 'advanced',
       type: 'coding',
-      question: 'Build a queue using only two stacks: arrays used with push and pop, and nothing else.',
+      question: 'Build a queue using only two stacks: arrays used with push and pop, and nothing else. Write it as `makeQueue()`, `enqueue(queue, value)` and `dequeue(queue)`, which gives `\'empty\'` when there is nothing to take: each test is a list of actions that the starter’s `play` carries out.',
       expects:
         'An inbox stack for enqueue and an outbox stack for dequeue. When the outbox is empty, pop everything from the inbox onto it, which reverses the order so the oldest is on top. Each value is moved once, so both operations are amortized O(1).',
       approach: 'A stack reverses order. Ask what happens when you reverse a reversed order: pour one stack into another and the oldest value ends up on top.',
@@ -336,6 +336,20 @@ function dequeue(queue) {
   return queue.outbox.pop()
 }
 
+// Helper: do not change this. It carries out a test's actions and collects what dequeue gives.
+function play(actions) {
+  const queue = makeQueue()
+  const answers = []
+  for (const action of actions) {
+    if (action[0] === 'enqueue') {
+      enqueue(queue, action[1])
+    } else {
+      answers.push(dequeue(queue))
+    }
+  }
+  return answers
+}
+
 const queue = makeQueue()
 enqueue(queue, 1)
 enqueue(queue, 2)
@@ -350,12 +364,54 @@ console.log(dequeue(queue))
       complexity: { time: 'Amortized O(1) per operation: each value is pushed and popped at most twice.', space: 'O(n) for the two stacks.' },
       alternatives: ['An array with a front position, which is simpler when you are not limited to push and pop.'],
       hints: ['What happens to the order when you pop every value from one stack onto another?', 'When should the outbox be refilled?'],
+      run: {
+        kind: 'function',
+        functionName: 'play',
+        starter: {
+          javascript: `function makeQueue() {
+  return { inbox: [], outbox: [] }
+}
+
+function enqueue(queue, value) {
+  queue.inbox.push(value)
+}
+
+function dequeue(queue) {
+  // Return the value that has waited longest, or 'empty'. Use only push and pop.
+  if (queue.inbox.length === 0) {
+    return 'empty'
+  }
+  return queue.inbox.pop()
+}
+
+// Helper: do not change this. It carries out a test's actions and collects what dequeue gives.
+function play(actions) {
+  const queue = makeQueue()
+  const answers = []
+  for (const action of actions) {
+    if (action[0] === 'enqueue') {
+      enqueue(queue, action[1])
+    } else {
+      answers.push(dequeue(queue))
+    }
+  }
+  return answers
+}
+`,
+        },
+        tests: [
+          { args: [[['enqueue', 1], ['enqueue', 2], ['dequeue'], ['enqueue', 3], ['dequeue'], ['dequeue'], ['dequeue']]], returns: [1, 2, 3, 'empty'] },
+          { args: [[['dequeue']]], returns: ['empty'] },
+          { args: [[['enqueue', 'a'], ['dequeue']]], returns: ['a'] },
+          { args: [[['enqueue', 5], ['enqueue', 5], ['enqueue', 6], ['dequeue'], ['enqueue', 7], ['dequeue'], ['dequeue'], ['dequeue']]], returns: [5, 5, 6, 7] },
+        ],
+      },
       followUps: ['What is the worst case for a single dequeue?', 'Could you build a stack from two queues?'],
     },
     {
       id: 'queues-size',
       level: 'intermediate',
-      type: 'trace',
+      type: 'output',
       question: 'What does this program print?',
       snippet: {
         javascript: `const queue = { items: [], front: 0 }
@@ -379,7 +435,7 @@ console.log(queue.items.length)
       ],
       why: 'With a front position, dequeuing never removes anything from the array, so the array length and the queue size are different numbers.',
       alternatives: [],
-      hints: ['Which positions of the array are still in the queue?'],
+      hints: ['Which positions of the array are still in the queue?', 'Moving front on does not take a out of the array, so the array still holds three values.'],
       followUps: ['When could the array be reset to save memory?'],
     },
   ],

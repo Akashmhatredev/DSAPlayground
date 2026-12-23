@@ -4,6 +4,7 @@ import BaseCard from '@/components/ui/BaseCard.vue'
 import BaseIcon from '@/components/ui/BaseIcon.vue'
 import CodeBlock from '@/components/ui/CodeBlock.vue'
 import { pickCode } from '@/content/schema'
+import ErrorBoundary from '@/components/ui/ErrorBoundary.vue'
 import LessonVisualizer from '@/visualizers/LessonVisualizer.vue'
 import CodeWalkthrough from './CodeWalkthrough.vue'
 import ComplexityBadge from './ComplexityBadge.vue'
@@ -66,7 +67,9 @@ const part = partsOf('learn')
 
     <LessonPart :part="part['watch-it-run']">
       <template #lead><RichText :text="lesson.demo.intro" /></template>
-      <LessonVisualizer :visualizer="lesson.demo.visualizer" :input="lesson.demo.input" />
+      <ErrorBoundary what="This visualizer">
+        <LessonVisualizer :visualizer="lesson.demo.visualizer" :input="lesson.demo.input" />
+      </ErrorBoundary>
     </LessonPart>
 
     <LessonPart :part="part.code">

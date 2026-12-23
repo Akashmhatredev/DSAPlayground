@@ -303,11 +303,30 @@ console.log(insertInOrder([3, 8, 12, 19], 10))
       alternatives: ['Binary search can find the place in O(log n) comparisons, but the shifts still cost O(n).'],
       hints: ['Where does the gap start?', 'This is one round of insertion sort.'],
       followUps: ['Could you find the place faster?', 'Would that make the whole operation faster?'],
+      run: {
+        kind: 'function',
+        functionName: 'insertInOrder',
+        starter: {
+          javascript: `function insertInOrder(items, value) {
+  // Put value into its place so that items stays sorted, then return the array.
+  return items
+}
+`,
+        },
+        tests: [
+          { args: [[3, 8, 12, 19], 10], returns: [3, 8, 10, 12, 19] },
+          { args: [[], 5], returns: [5] },
+          { args: [[3, 8], 1], returns: [1, 3, 8] },
+          { args: [[3, 8], 20], returns: [3, 8, 20] },
+          { args: [[2, 4, 4, 6], 4], returns: [2, 4, 4, 4, 6] },
+          { args: [[-5, 0], -2], returns: [-5, -2, 0] },
+        ],
+      },
     },
     {
       id: 'insertion-sort-trace',
       level: 'beginner',
-      type: 'trace',
+      type: 'output',
       question: 'How many comparisons does this insertion sort make, and what does it print?',
       snippet: {
         javascript: `const items = [1, 2, 3, 4, 5]

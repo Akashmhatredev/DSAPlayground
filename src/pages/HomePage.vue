@@ -78,8 +78,13 @@ const differences = [
   {
     title: 'It gets you ready for the interview.',
     text: 'Many software jobs test these topics in an interview, where you solve a problem while someone watches. Every topic comes with real interview questions, what the interviewer is looking for, hints and worked answers, plus timed practice interviews.',
+    ready: true,
   },
 ]
+
+/** True once every topic in the curriculum has its lessons. */
+const complete = totals.lessons > 0 && totals.builtModules === totals.modules
+const readyTag = complete ? 'Ready in every lesson' : 'Ready in the first lessons'
 
 // What can be used today, and what cannot. The lesson counts and the topics come from the curriculum.
 const builtTopics = modules.filter((module) => module.lessons.length > 0).map((module) => module.title.toLowerCase())
@@ -87,16 +92,16 @@ const built = [
   'This page',
   'The curriculum map',
   ...(builtTopics.length > 0
-    ? [`The first ${totals.lessons} lessons, each with something to run and a quiz: ${listInWords(builtTopics)}`]
+    ? [`${complete ? 'All' : 'The first'} ${totals.lessons} lessons, each with something to run and a quiz: ${listInWords(builtTopics)}`]
     : []),
   'The playground, where you write JavaScript, run it and check it against tests',
-  'The dashboard, which keeps track of what you finish',
+  'Interview practice: every question with hints and a model answer, and timed mock interviews',
+  'Revision on a spaced schedule, and the topics your own results say need practice',
+  'The dashboard, which keeps track of what you finish, and can move it to another device',
+  'Search, and a glossary of every word the lessons teach',
   'The design system',
 ]
-const notBuilt = [
-  totals.lessons === 0 ? 'Lessons' : `Lessons for the other ${totals.modules - totals.builtModules} topics`,
-  'Interview practice',
-]
+const notBuilt = complete ? [] : [totals.lessons === 0 ? 'Lessons' : `Lessons for the other ${totals.modules - totals.builtModules} topics`]
 </script>
 
 <template>
@@ -142,9 +147,13 @@ const notBuilt = [
           <LiveArrayDemo />
         </BaseCard>
         <p class="hero-building">
-          <BaseTag tone="warning">Being built</BaseTag>
+          <BaseTag :tone="complete ? 'success' : 'warning'">{{ complete ? 'Complete' : 'Being built' }}</BaseTag>
           {{ ' ' }}
           <span v-if="totals.lessons === 0">This page and the curriculum map are ready. The lessons are not, yet.</span>
+          <span v-else-if="complete">
+            All {{ totals.lessons }} lessons in {{ totals.modules }} topics are ready: read them, run their animations, take their quizzes,
+            solve their exercises, and practise for interviews.
+          </span>
           <span v-else>
             The first {{ totals.lessons }} lessons are ready: read them, run their animations, take their quizzes and solve their exercises.
             The other {{ totals.modules - totals.builtModules }} topics are not, yet.
@@ -168,7 +177,7 @@ const notBuilt = [
               <component :is="phase.figure" class="phase-figure" />
               <h3 class="phase-title">{{ phase.title }}</h3>
               <p>{{ phase.text }}</p>
-              <BaseTag v-if="phase.ready && totals.lessons > 0" tone="success">Ready in the first lessons</BaseTag>
+              <BaseTag v-if="phase.ready && totals.lessons > 0" tone="success">{{ readyTag }}</BaseTag>
               <BaseTag v-else tone="warning">Being built</BaseTag>
             </BaseCard>
           </li>
@@ -232,7 +241,7 @@ const notBuilt = [
           <div class="difference-body">
             <h3 class="difference-title">{{ difference.title }}</h3>
             <p class="prose">{{ difference.text }}</p>
-            <BaseTag v-if="difference.ready && totals.lessons > 0" tone="success">Ready in the first lessons</BaseTag>
+            <BaseTag v-if="difference.ready && totals.lessons > 0" tone="success">{{ readyTag }}</BaseTag>
             <BaseTag v-else tone="warning">Being built</BaseTag>
           </div>
         </li>
@@ -242,8 +251,11 @@ const notBuilt = [
     <!-- ------------------------------------------------ Where the build is -->
     <section id="status" class="container section" aria-labelledby="status-title">
       <BaseCard class="status" tone="ink" shadow="accent" label="Honest status">
-        <h2 id="status-title" class="status-title">Where the build is.</h2>
-        <p class="prose">
+        <h2 id="status-title" class="status-title">{{ complete ? 'What is here.' : 'Where the build is.' }}</h2>
+        <p v-if="complete" class="prose">
+          {{ site.name }} was built in the open, one reviewed step at a time. Everything above is in it, and this is all of it.
+        </p>
+        <p v-else class="prose">
           {{ site.name }} is being built in the open, one reviewed step at a time. Everything above
           describes the finished product. This is what you can use today.
         </p>
@@ -257,7 +269,7 @@ const notBuilt = [
               </li>
             </ul>
           </div>
-          <div>
+          <div v-if="notBuilt.length > 0">
             <h3 class="label">Not built yet</h3>
             <ul class="status-list">
               <li v-for="item in notBuilt" :key="item">
@@ -509,7 +521,7 @@ const notBuilt = [
 
 .status-lists {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
   gap: var(--space-5);
   margin-block: var(--space-5);
 }
@@ -565,6 +577,11 @@ const notBuilt = [
 
   .status-lists {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* A tall card turned on a narrow screen pokes its corners past the edge. */
+  .status {
+    rotate: none;
   }
 }
 </style>

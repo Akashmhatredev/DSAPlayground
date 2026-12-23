@@ -2,7 +2,10 @@
 import BaseTag from '@/components/ui/BaseTag.vue'
 import CodeBlock from '@/components/ui/CodeBlock.vue'
 import RevealBox from '@/components/ui/RevealBox.vue'
+import { RouterLink } from 'vue-router'
 import { pickCode } from '@/content/schema'
+import { questionType } from '@/interview/types'
+import { questionLocation } from '@/router/locations'
 import RichText from './RichText.vue'
 
 defineProps({
@@ -13,13 +16,7 @@ defineProps({
 })
 
 // What each type of question asks the learner to do, in plain words.
-const types = {
-  concept: 'Explain an idea',
-  steps: 'Describe the steps',
-  trace: 'Read the code',
-  coding: 'Write code',
-  debugging: 'Find the bug',
-}
+const taskOf = (type) => questionType(type)?.task ?? type
 </script>
 
 <template>
@@ -28,7 +25,7 @@ const types = {
       <span class="question-number display" aria-hidden="true">{{ number }}</span>
       <div class="question-top">
         <p class="cluster question-tags">
-          <BaseTag tone="ink">{{ types[question.type] }}</BaseTag>
+          <BaseTag tone="ink">{{ taskOf(question.type) }}</BaseTag>
           <BaseTag>{{ question.level }}</BaseTag>
         </p>
         <h3 class="question-text"><RichText :text="question.question" /></h3>
@@ -36,6 +33,13 @@ const types = {
     </header>
 
     <CodeBlock v-if="question.snippet" :code="pickCode(question.snippet)" label="The code in question" />
+
+    <p class="question-practice">
+      <RouterLink :to="questionLocation(question.id)">
+        Practise it in interview mode{{ question.type === 'coding' ? ', with its tests' : '' }}
+      </RouterLink>
+      <span class="sr-only">: {{ question.question.replace(/\*\*|`/g, '') }}</span>
+    </p>
 
     <RevealBox summary="Show hints">
       <ol class="question-list">
@@ -111,6 +115,11 @@ const types = {
 .question-number {
   color: var(--text-accent);
   font-size: var(--font-size-2xl);
+}
+
+.question-practice {
+  margin: 0;
+  font-size: var(--font-size-sm);
 }
 
 .question-tags {

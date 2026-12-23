@@ -363,7 +363,8 @@ console.log(ways[1][1])
       id: 'grid-paths-one-row',
       level: 'intermediate',
       type: 'coding',
-      question: 'Count the paths through a map of 0s (open) and 1s (blocked), moving right or down, keeping only one row.',
+      question:
+        'Count the paths from the top-left place to the bottom-right one through a map of 0s (open) and 1s (blocked), moving right or down, keeping only one row. Write it as a function `countPaths(grid)`.',
       expects: 'One list ways of C numbers. For each row, for each column from left to right: 0 if blocked, otherwise ways[c] + ways[c − 1] (the old ways[c] is the place above). O(R × C) time, O(C) memory.',
       approach: 'Notice that when ways[c] is updated, it still holds the place above, and ways[c − 1] already holds the new place to the left.',
       steps: [
@@ -397,12 +398,31 @@ console.log(countPaths([[0, 0, 0], [0, 1, 0], [0, 0, 0]]))
       complexity: { time: 'O(R × C).', space: 'O(C): one row.' },
       alternatives: ['Keep the full table: same time, O(R × C) memory, and the paths can be walked back.'],
       hints: ['Before updating ways[c], what does it hold?', 'What should the start hold, and what if it is blocked?'],
+      run: {
+        kind: 'function',
+        functionName: 'countPaths',
+        starter: {
+          javascript: `function countPaths(grid) {
+  // Return the number of paths from the top-left place to the bottom-right one, moving right or down
+  return 0
+}
+`,
+        },
+        tests: [
+          { args: [[[0, 0, 0], [0, 1, 0], [0, 0, 0]]], returns: 2 },
+          { args: [[[0]]], returns: 1 },
+          { args: [[[1]]], returns: 0 },
+          { args: [[[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]], returns: 10 },
+          { args: [[[0, 1], [1, 0]]], returns: 0 },
+          { args: [[[0, 0, 0], [1, 1, 0], [0, 0, 0]]], returns: 1 },
+        ],
+      },
       followUps: ['Why must this loop go left to right, when the one-row knapsack went right to left?'],
     },
     {
       id: 'grid-paths-pascal',
       level: 'intermediate',
-      type: 'trace',
+      type: 'output',
       question: 'This fills the table of an open map of 3 rows and 4 columns, one row at a time. What does it print?',
       snippet: {
         javascript: `let row = [1, 1, 1, 1]
@@ -420,8 +440,57 @@ for (let r = 1; r < 3; r++) {
       steps: ['Row 0 is all 1s.', 'Row 1: 1, 1 + 1 = 2, 1 + 2 = 3, 1 + 3 = 4.', 'Row 2: 1, 2 + 1 = 3, 3 + 3 = 6, 4 + 6 = 10.'],
       why: 'These are the numbers of Pascal’s triangle, because each is the sum of two neighbours, exactly as each binomial number is.',
       alternatives: [],
-      hints: ['When row[c] is updated, row[c − 1] already belongs to the new row.'],
+      hints: ['Row 0 is printed once before the loop starts.', 'When row[c] is updated, row[c − 1] already belongs to the new row.'],
       followUps: ['What would the next row be?'],
+    },
+    {
+      id: 'grid-paths-square',
+      level: 'intermediate',
+      type: 'complexity',
+      question:
+        'This counts the paths through an open map of n rows and n columns, moving right or down, keeping one row. How do its time and its memory grow with n, the length of one side?',
+      snippet: {
+        javascript: `function openPaths(n) {
+  const row = []
+  for (let c = 0; c < n; c++) {
+    row.push(1)
+  }
+  for (let r = 1; r < n; r++) {
+    for (let c = 1; c < n; c++) {
+      row[c] = row[c] + row[c - 1]
+    }
+  }
+  return row[n - 1]
+}
+
+console.log(openPaths(4))
+`,
+      },
+      expects:
+        'O(n²) time: n − 1 rows of n − 1 additions each, plus n steps to start the row. O(n) memory: one row of n counts. A good answer notices that the lesson calls the same work linear, because it measures by the number of places, n × n, while this question measures by the side.',
+      approach: 'Count how many times the line inside both loops runs, then count what is kept at the fullest moment.',
+      steps: [
+        'Starting the row takes n steps.',
+        'The outer loop runs n − 1 times, and the inner loop n − 1 times for each: (n − 1) × (n − 1) additions.',
+        'That is about n², so the time is O(n²): doubling the side makes four times the work.',
+        'Only `row` grows with n: n counts, O(n) memory, however many rows are filled.',
+      ],
+      why: 'Every place of the map but the first row and column is filled once with one addition, and there are about n × n places. Keeping one row means memory follows the width only.',
+      complexity: {
+        time: 'O(n²) for an n by n map: one addition per place.',
+        space: 'O(n): one row.',
+      },
+      answer: { time: 'quadratic', space: 'linear' },
+      alternatives: [
+        'On an open map the count is the binomial number 2n − 2 choose n − 1, which a loop of n − 1 multiplications and divisions works out: O(n) time and O(1) memory. It cannot cope with blocked places.',
+        'The full table gives the same O(n²) time with O(n²) memory, and lets you walk a path back.',
+      ],
+      hints: [
+        'How many times does the line inside both loops run?',
+        'n − 1 rows of n − 1 additions: what is that, roughly, for a big n?',
+        'For the memory, ask which array grows with n, and how long it gets.',
+      ],
+      followUps: ['What does this program print?', 'How would the time grow if the map had n rows and only 3 columns?'],
     },
   ],
 

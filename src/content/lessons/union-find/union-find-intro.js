@@ -367,7 +367,7 @@ console.log(find(parent, 1) === find(parent, 2))
     {
       id: 'union-find-intro-line',
       level: 'intermediate',
-      type: 'trace',
+      type: 'output',
       question: 'What does this program print, and what would union by size change?',
       snippet: {
         javascript: `function find(parent, x) {
@@ -461,7 +461,92 @@ console.log(earliestAllFriends(4, [[1, 0, 1], [3, 2, 3], [5, 1, 0], [8, 1, 2]]))
       complexity: { time: 'O(n + m α(n)) for m logs.', space: 'O(n).' },
       alternatives: ['A breadth-first search after every log: O(m × (n + m)).'],
       hints: ['What number tells you everyone is together?', 'Not every log merges: the one at time 5 joins two friends already.'],
+      run: {
+        kind: 'function',
+        functionName: 'earliestAllFriends',
+        starter: {
+          javascript: `function earliestAllFriends(n, logs) {
+  // Return the earliest time at which all n people are in one friend group, or -1
+  return -1
+}
+`,
+        },
+        tests: [
+          { args: [4, [[1, 0, 1], [3, 2, 3], [5, 1, 0], [8, 1, 2]]], returns: 8 },
+          { args: [3, [[2, 0, 1]]], returns: -1 },
+          { args: [2, [[7, 1, 0]]], returns: 7 },
+          { args: [4, [[1, 0, 1], [2, 2, 3], [4, 0, 1], [6, 3, 2]]], returns: -1 },
+          { args: [5, [[0, 0, 1], [1, 1, 2], [2, 2, 3], [3, 3, 4], [4, 0, 4]]], returns: 3 },
+          { args: [3, []], returns: -1 },
+        ],
+      },
       followUps: ['What if the logs were not sorted by time?'],
+    },
+    {
+      id: 'union-find-intro-by-size',
+      level: 'advanced',
+      type: 'complexity',
+      question:
+        'This union-find uses union by size but no path compression. In the worst case, how does the time of one `find` grow with n, the number of items? And how does the memory of the whole structure grow?',
+      snippet: {
+        javascript: `function find(parent, x) {
+  while (parent[x] !== x) {
+    x = parent[x]
+  }
+  return x
+}
+
+function union(parent, size, a, b) {
+  let topA = find(parent, a)
+  let topB = find(parent, b)
+  if (topA === topB) {
+    return
+  }
+  if (size[topA] < size[topB]) {
+    const held = topA
+    topA = topB
+    topB = held
+  }
+  parent[topB] = topA
+  size[topA] += size[topB]
+}
+
+const parent = [0, 1, 2, 3, 4, 5, 6, 7]
+const size = [1, 1, 1, 1, 1, 1, 1, 1]
+union(parent, size, 0, 1)
+union(parent, size, 2, 3)
+union(parent, size, 0, 2)
+union(parent, size, 4, 5)
+union(parent, size, 6, 7)
+union(parent, size, 4, 6)
+union(parent, size, 0, 4)
+console.log(parent.join(' '))
+`,
+      },
+      expects:
+        'O(log n) for one find in the worst case, and O(n) memory for the two arrays. The reason: an item only moves one step further from its top when its group is hung under a group at least as big, so its group at least doubles each time. A group of n items can double at most log₂ n times, so no item is more than log₂ n steps from its top.',
+      approach: 'Ask what has to happen for an item to get one step further from its top, and what that does to the size of its group.',
+      steps: [
+        'A find climbs one step for each parent between the item and its top, so its cost is the item’s distance from the top.',
+        'That distance only grows when the item’s whole group is hung under another top.',
+        'Union by size only does that when the other group is at least as big, so the item’s group at least doubles.',
+        'Starting from 1 item, a group can double at most log₂ n times before it holds all n.',
+        'So a find climbs at most log₂ n steps: O(log n). The snippet builds the worst case for 8 items: item 7 is 3 steps from the top, and log₂ 8 = 3.',
+        'Memory: one parent and one size for each item, O(n).',
+      ],
+      why: 'Union by size ties the distance from the top to the number of times a group doubled, and doubling n times would need 2ⁿ items. Without it, plain unions can build a line where a find climbs n − 1 steps.',
+      complexity: {
+        time: 'O(log n) for one find in the worst case, and the same for a union, which does two finds.',
+        space: 'O(n): the parent and size arrays.',
+      },
+      answer: { time: 'logarithmic', space: 'linear' },
+      alternatives: ['Add path compression: one find can still climb log₂ n steps, but over a long run each operation costs O(α(n)), as good as constant.'],
+      hints: [
+        'What has to happen for an item to get one step further from its top?',
+        'When item 7 is hung one step lower, how big is the group it joins, compared with its own?',
+        'Its group at least doubles each time. How many times can a group of 1 double before it holds n items?',
+      ],
+      followUps: ['What does this program print?', 'What is the worst case for one find with plain unions, by neither size nor path compression?'],
     },
   ],
 

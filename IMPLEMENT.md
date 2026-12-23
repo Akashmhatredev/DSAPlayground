@@ -2,10 +2,10 @@
 
 This file is the single source of truth for what gets built, in what order, and where each step stands. It is updated at the start and at the end of every step, so work can resume from it at any time.
 
-- **Last updated:** 2026-12-17
-- **Current step:** 14, Greedy, dynamic programming, bit manipulation and advanced algorithms (issue #27)
+- **Last updated:** 2026-12-22
+- **Current step:** 15, Interview mode, mock interviews, revision and release polish (issue #29), the last step
 - **Current status:** `WAITING FOR MANUAL MERGE`
-- **Next action:** the owner reviews `feat/014-greedy-dp-advanced` (all work is uncommitted in the working tree), commits it and merges it into `main`. Step 15, the last, then needs its issue (the description is in its section below) and its branch, `feat/015-interview-revision-release`. The descriptions for issues #1–#9 still need pasting into GitHub.
+- **Next action:** the owner reviews `feat/015-interview-revision-release` (all work is uncommitted in the working tree), commits it and merges it into `main`. This is the last step of the plan; after it is merged there is no next step. The descriptions for issues #1–#9 still need pasting into GitHub.
 - **Plan change (2026-12-15):** at the owner's request, the sixteen steps that were still planned (the old steps 10–25) were combined into six, so the plan now has 15 steps. Each new step takes whole old steps, in their old order; section 6 says which.
 
 ---
@@ -82,8 +82,8 @@ The **Description** column tracks the issue text on GitHub separately: `PENDING`
 | 11 | #21 | Linked lists, stacks, queues, hash tables and array patterns | `feat/011-lists-hashing-patterns` | exists, closed | `UPDATED` | `COMPLETED` |
 | 12 | #23 | Trees, binary search trees, heaps and tries | `feat/012-trees-heaps-tries` | exists, closed | `UPDATED` | `COMPLETED` |
 | 13 | #24 | Graph traversal, shortest paths, spanning trees and union-find | `feat/013-graph-algorithms` | exists, closed | `UPDATED` | `COMPLETED` |
-| 14 | #27 | Greedy, dynamic programming, bit manipulation and advanced algorithms | `feat/014-greedy-dp-advanced` | exists, open | `UPDATED` | `WAITING FOR MANUAL MERGE` |
-| 15 | to be created | Interview mode, mock interviews, revision and release polish | `feat/015-interview-revision-release` | not created | n/a | `NOT STARTED` |
+| 14 | #27 | Greedy, dynamic programming, bit manipulation and advanced algorithms | `feat/014-greedy-dp-advanced` | exists, closed | `UPDATED` | `COMPLETED` |
+| 15 | #29 | Interview mode, mock interviews, revision and release polish | `feat/015-interview-revision-release` | exists, open | `UPDATED` | `WAITING FOR MANUAL MERGE` |
 
 Where the roadmap comes from:
 
@@ -102,20 +102,17 @@ Where the roadmap comes from:
 - **Issue numbers from step 10 on** are not the step numbers. Pull request #10 took the number 10 (see "Issue numbers and step numbers" in section 3), so this file records the real number when an issue is made: step 10 is issue #19.
 - At the end of every step, the report gives the next step's issue title, branch name and description, ready to paste into GitHub.
 
-### GitHub state (checked 2026-12-21, at the start of step 14)
+### GitHub state (checked 2026-12-22, at the start of step 15)
 
 - GitHub CLI is installed but **not logged in**. By instruction it is never logged in from this workflow.
 - The repository is public, so issues can be **read** through GitHub's public API without a login. They cannot be edited that way.
 - Issues #1–#9 exist and are closed. All nine still have **empty descriptions**.
 - Issue #19, "Coding playground, recursion and backtracking", is step 10. The owner created it on 2026-12-15 with the description in section 6, except its Dependencies section; the text on GitHub begins with a line reading "Description:". It is still open although step 10 is merged.
-- Issue #21, "Linked lists, stacks, queues, hash tables and array patterns", is step 11, closed by its merge.
-- Issue #23, "Trees, binary search trees, heaps and tries", is step 12, closed by its merge.
-- Issue #24, "Graph traversal, shortest paths, spanning trees and union-find", is step 13, closed by its merge.
-- Issue #27, "Greedy, dynamic programming, bit manipulation and advanced algorithms", is step 14. The owner created it with the description in section 6, except its Dependencies section; the text on GitHub begins with the title and branch.
-- Pull request #10 merged step 1, #11 step 2, #12 step 3, #13 step 4, #14 step 5, #15 step 6, #16 step 7, #17 step 8, #18 step 9, #20 step 10, #22 step 11, #25 step 12 and #26 step 13. `main` is at `54f7bdd`.
-- The step 13 commit included this file, so the copy on `main` was current when step 14 began.
-- The remote has a branch named `-feat/010-recursion-playground` (with a leading hyphen) at `7908526`, holding no commits of its own. It is not used: Git does not accept a local branch name that begins with a hyphen. Step 10 works on `feat/010-recursion-playground`, created from `main`. The owner may delete the hyphenated branch on GitHub; this workflow never deletes branches.
-- Step 15 needs its issue and branch created when it starts.
+- Issues #21 (step 11), #23 (step 12), #24 (step 13) and #27 (step 14) are closed by their merges. #27 has the description in section 6 except its Dependencies section.
+- Issue #29, "Interview mode, mock interviews, revision and release polish", is step 15. The owner created it with the description in section 6, except its Dependencies section; the text on GitHub begins with a line reading "Description:".
+- Pull request #10 merged step 1, #11 step 2, #12 step 3, #13 step 4, #14 step 5, #15 step 6, #16 step 7, #17 step 8, #18 step 9, #20 step 10, #22 step 11, #25 step 12, #26 step 13 and #28 step 14. `main` is at `e263f81`.
+- The step 14 commit (`c1b605d`) included this file, so the copy on `main` was current when step 15 began.
+- The remote has two branches whose names begin with a hyphen, `-feat/010-recursion-playground` (at `7908526`) and `-feat/015-interview-revision-release` (at `e263f81`, the same commit as `main`). Neither holds commits of its own, and neither is used: Git does not accept a local branch name that begins with a hyphen. Step 15 works on `feat/015-interview-revision-release`, which the owner created from `main`. The owner may delete the hyphenated branches on GitHub; this workflow never deletes branches.
 
 **Manual action for the owner:** paste the descriptions from section 6 into issues #1–#9. See "Updating issue descriptions by hand" below.
 
@@ -234,7 +231,7 @@ src/
   App.vue            app shell
   config/            site-wide constants (name, tagline)
   router/            route table and router factory
-  stores/            Pinia stores (progress, preferences, interview, revision)
+  stores/            Pinia stores (progress, playground, interview, mock, revision)
   pages/             one component per route
   components/        reusable UI (ui/, lesson/, quiz/, charts/, figures/, layout/, dashboard/)
   content/           curriculum data: pure JavaScript, no Vue imports
@@ -383,6 +380,23 @@ Since step 14:
 - **Two visualizers share a lesson's slots differently**: `number-theory-basics` shows `gcd` and lets the learner try `sieve`; `mod-power` is the demonstration of `contest-habits`, where it shows why products are kept small (JavaScript's whole numbers are exact only up to 2⁵³), and the stress test is its experiment.
 - **Words**: "bit" and "binary digit" are already used in their everyday sense, so `binary-numbers` teaches "binary number" and "base 2" and names a binary digit a **bit** in bold. Greedy algorithms and bits come before the step 13 graph topics in the curriculum, so their lessons and visualizers never name them. **Step 15's interview strategies sit between the advanced patterns and the competitive programming lessons**, so they must not use the competitive programming terms ("time limit", "GCD", "prime number", "stress testing" and the rest).
 
+Since step 15:
+
+- **The interview question format grew.** Six types (`concept`, `coding`, `output`, `debugging`, `scenario`, `complexity`), named in `src/content/schema.js` and described for the interface in `src/interview/types.js`, which also says how a mock interview marks each. `trace` became `output`, and the 33 `steps` questions were given one of the new types by hand. Every question has at least two hints; coding, debugging and scenario questions say what they cost and give an alternative. **A coding question runs**: `run` describes it as a program or function exercise does, and the content tests run the model answer against those tests (it must pass) and the starter (it must fail one). An output question's snippet must print, the same every time. A complexity question may name its answer as growth rates (`answer: { time, space }`), allowed only from the "Big O" lesson on. The validator's question checks are one function (`interviewQuestion`) shared by lessons and the questions across topics.
+- **Questions across topics** live in `src/content/interview/crossTopic.js`, checked by `validateCrossTopic`: two or more topics in teaching order, ids starting `cross-`, and only the words taught up to the latest topic's last lesson. `tests/unit/cross-topic.test.js` runs their code.
+- **Every topic has questions at all three levels** (a content test). The bank holds 451 questions: 435 in lessons and 16 across topics.
+- **Indexes read at build time.** `plugins/content-index.js` serves `virtual:interview-index`, `virtual:glossary` and `virtual:lesson-summaries`, as `exercise-index.js` does for exercises, so the bank, search and glossary list everything without loading every lesson. `src/interview/bank.js` puts the bank in teaching order and holds the filters (`readFilters`, `filtersQuery`, `filterQuestions`), which live in the address.
+- **Three new stores, each with its own versioned key, cleaning and `replace`/`reset`**: `interview` (ratings and the seven-step worksheet; pure parts in `src/interview/performance.js`), `mock` (the session under way and up to 40 reports; pure parts in `src/interview/mock.js`, where the clock is always passed in) and `revision` (reviews; pure parts in `src/revision/schedule.js` and `src/revision/weakness.js`). The progress store gained `snapshot`, `replace` and `reload`; the playground store `replace`, `reset` and `snapshot`. The saved shape of progress did not change.
+- **Vue cannot see `Object.hasOwn`**: a computed figure that reads a record with it alone is not worked out again when the record is added. Use `recordOf` (`in`, then `Object.hasOwn`), as the progress code already did; this step's ratings missed it at first.
+- **A mock interview's clock** is worked out from `startedAt`, `pausedMs` and `pausedAt`, never counted by a timer. A session left running ends at its limit (`expireIfDue`), and only the time up to the limit counts. Output predictions are marked by running the snippet in the sandbox when the interview ends (`src/interview/checks.js`); if the sandbox fails, the learner rates that answer instead.
+- **Weak topics now weigh every result**, not only quizzes: latest quiz scores, exercises tried, interview ratings and the last 10 mock interviews, averaged, weak below 70% over at least two results, with the reasons in words. `progress.weakTopics` (quiz scores only) remains in the store but the dashboard no longer shows it.
+- **Revision**: a lesson joins the queue when its quiz is first taken; reviews are three of its quiz questions, chosen once from the lesson, the day and the number of reviews; boxes of 1, 2, 4, 7, 15 and 30 days; anything wrong goes back to the first box. `QuizPanel` takes `review`, which records nothing as a quiz score.
+- **Moving progress**: `src/services/transfer.js` writes every store's saved data, as stored, to one file, and reads it back all or nothing, migrating older parts. Erasing progress on the dashboard now erases ratings, mock interviews and reviews too, but still not the code written in the playground.
+- **Error boundaries** (`ErrorBoundary.vue`) surround every visualizer and code editor. `ExerciseWorkspace` emits `tested` after each finished run of its tests.
+- **New routes**: `/interview`, `/interview/:questionId`, `/interview/mock`, `/interview/mock/:reportId`, `/review`, `/search` and `/glossary`. The header has seven entries and folds into the menu below 66rem.
+- **The end-to-end suite** (`tests/e2e`, `npm run test:e2e`) uses `@playwright/test` and `@axe-core/playwright`, now dev dependencies, against the production build on port 5191 with the installed Chrome. `npm run budget` checks the build against the budget in the README (the build now writes a manifest for it). `npm run social-preview` draws the link-preview picture.
+- **Visualizer text was checked across all 135 lessons** for words taught later; five slips from steps 8 to 11 were reworded ("Nearly sorted", "A collision", "Two pointers, whatever the length", the quoted "Maximum call stack size exceeded"). That check is still a script outside `npm test`; it also reports internal option values that are never shown.
+
 **The playground is a sandbox.** Learner code runs in a Web Worker with no DOM access and with network APIs removed. A run that exceeds its time limit is stopped by terminating the worker. Console output and errors are captured and shown. Measured runtime is displayed apart from the educational complexity estimate. The runner sits behind a small language interface so a Python runner can be added later.
 
 **Progress is local and real.** Pinia stores persist through one storage service (`src/services/storage.js`) that namespaces keys with `dsa:`, versions the saved data and survives corrupt data, quota errors and private mode. Every number on the dashboard is derived from recorded activity.
@@ -409,9 +423,10 @@ Since step 4:
 | `/learn/:lessonId` | Lesson, Learn phase | 5 |
 | `/learn/:lessonId/experiment`, `/learn/:lessonId/understand` | Lesson, the other two phases | 6 |
 | `/playground`, `/playground/:exerciseId` | Coding playground, and one exercise in it | 10 |
-| `/interview` | Interview mode | 15 |
-| `/interview/mock` | Timed mock interview | 15 |
+| `/interview`, `/interview/:questionId` | Interview practice, and one question | 15 |
+| `/interview/mock`, `/interview/mock/:reportId` | Timed mock interview, and a past report | 15 |
 | `/review` | Revision queue | 15 |
+| `/search`, `/glossary` | Search, and every taught word | 15 |
 | anything else | Page not found | 1 |
 
 **Ports.** Dev server 5190, preview 5191.
@@ -3196,7 +3211,7 @@ How the merge is to be verified on `next`: after `git fetch`, `origin/main` must
 ### Step 14 · Issue #27 · Greedy, dynamic programming, bit manipulation and advanced algorithms
 
 - **Branch:** `feat/014-greedy-dp-advanced` (created by the owner; level with `main` at `54f7bdd` when the step began)
-- **Status:** `WAITING FOR MANUAL MERGE` (started 2026-12-21, implemented 2026-12-22)
+- **Status:** `COMPLETED` (started 2026-12-21, implemented 2026-12-22, merged 2026-12-22 as pull request #28, `e263f81`)
 - **Depends on:** steps 10, 11, 12 and 13
 - **Combines:** the old steps 19 (Greedy algorithms and dynamic programming tables), 20 (Bit manipulation and monotonic stack and queue) and 21 (Advanced strings, advanced patterns and competitive programming)
 
@@ -3371,10 +3386,10 @@ How the merge is to be verified on `next`: after `git fetch`, `origin/main` must
 
 ---
 
-### Step 15 · Issue not created yet · Interview mode, mock interviews, revision and release polish
+### Step 15 · Issue #29 · Interview mode, mock interviews, revision and release polish
 
-- **Branch:** `feat/015-interview-revision-release` (to be created from the latest `main`)
-- **Status:** `NOT STARTED`
+- **Branch:** `feat/015-interview-revision-release` (created by the owner; level with `main` at `e263f81` when the step began)
+- **Status:** `WAITING FOR MANUAL MERGE` (started 2026-12-22, implemented 2026-12-22)
 - **Depends on:** all previous steps
 - **Combines:** the old steps 22 (Interview mode and question bank), 23 (Timed mock interviews), 24 (Revision queue and weak-topic practice) and 25 (Accessibility, responsiveness and release polish)
 
@@ -3466,3 +3481,90 @@ Words and order, which the validator will hold this step to:
 
 - Steps 1–14: every lesson, visualizer and store the interview bank, revision and audit draw on.
 <!-- issue-15:end -->
+
+#### Work log
+
+**2026-12-22: started.** On `next`, step 14 was verified as merged: `origin/main` (`e263f81`, pull request #28) contains the step's commit `c1b605d`. The owner had created issue #29 with the description above (without its Dependencies section) and the branch `feat/015-interview-revision-release`, level with `main`. A second branch, `-feat/015-interview-revision-release`, with a leading hyphen, also exists on GitHub and is not used (see section 2). The working tree was clean.
+
+**2026-12-22: implemented on `feat/015-interview-revision-release`.** All step 15 work is uncommitted in the working tree. Nothing was pushed or merged.
+
+What was built:
+
+- **Interview practice** (`/interview`, `/interview/<question id>`): a bank of 451 questions, 435 from the lessons and 16 across topics, filtered by topic, level and type with the filters in the address. Each question gives its hints one at a time and its model answer part by part, in order, behind deliberate reveals; coding questions open in the playground's editor with their own tests; output predictions are checked by running the code; complexity answers that name their growth rates are checked; every question has the seven-step worksheet; the learner rates their answer, and the ratings are summed topic by topic on the dashboard. Interview questions inside lessons link to their practice page.
+- **The question bank brought up to the new format** by four writers working on separate groups of lessons: all 128 coding questions now run against 724 tests; `trace` became `output`, and the 33 `steps` questions were reclassified; missing costs, hints and alternatives were added; 30 new questions fill every topic's missing levels and give every topic from complexity onward a complexity analysis question; 32 complexity questions name their answer as growth rates (each checked by hand). By type: 157 concept, 128 coding, 79 output, 28 debugging, 25 scenario, 34 complexity; by level: 197 beginner, 201 intermediate, 53 advanced.
+- **16 questions across topics** (`src/content/interview/crossTopic.js`), from "a Map to beat a sort" to an LRU cache and word search with a prefix tree, with their own validator rules and tests.
+- **Four lessons, "Interview problem-solving strategies"**, the last topic: `the-seven-steps`, `thinking-out-loud`, `edge-case-checklist`, `recognising-patterns` (a table of 12 signals, each linked to its lesson). 5 new terms, 24 quiz questions, 12 interview questions, 8 exercises with 16 solutions, 16 experiment tasks, 4 new figures, about 17,600 words. Every topic in the curriculum now has lessons: 135 lessons in 32 topics.
+- **Timed mock interviews** (`/interview/mock`, `/interview/mock/<report id>`): six ready-made interviews or the learner's own choice of topics, level, number and time; questions chosen at random without repeats, types mixed; a clock worked out from timestamps that survives tab switches and reloads, can be paused, and ends a forgotten session at its limit; marking by tests, by running predicted outputs, by growth rates, and by the learner's own rating for the rest; a report with the score, time per question, results by topic and by type, the model answers and lessons to revisit; a history with a chart of scores.
+- **Revision** (`/review`): a spaced queue of lessons (1, 2, 4, 7, 15 and 30 days) built from the quizzes taken, short reviews of three quiz questions, and **weak topics** worked out from quiz scores, exercises, interview ratings and mock interviews together, each with its reasons in words. "Due today" and the weak topics are on the dashboard.
+- **Search** (`/search`) across lessons, taught words and interview questions; a **glossary** (`/glossary`) of all 355 taught words; **bookmarks** can be removed from the dashboard; **progress moves to another device** as a file, read back all or nothing.
+- **Release polish**: error boundaries around every visualizer and editor; every page tells the learner when nothing can be saved; link-preview tags and a preview picture drawn in the site's own type (`npm run social-preview`), absolute when `VITE_SITE_URL` is set; caching and security headers in `vercel.json`; a size budget (`npm run budget`); the home page says the course is complete; the README rewritten for release.
+- **An end-to-end suite** (`tests/e2e`, `npm run test:e2e`, with `@playwright/test` and `@axe-core/playwright` as dev dependencies) in Chrome against the production build.
+
+Changes to the issue text, and choices made where it left room:
+
+- **Types.** The issue's six types became the format's six; existing questions were renamed or reclassified rather than mapped at display time, so the filters, the marking and the validator use one list.
+- **"Coding questions open in the playground runner with tests"**: they open in the playground's own workspace on the question page (the same editor, runner and test display), not on `/playground/<id>`, which stays for exercises. Passing a coding question's tests is not recorded as an exercise; the learner's rating is what counts.
+- **"Objective questions scored automatically"**: coding (share of tests passed), output (the snippet run in the sandbox) and complexity questions that name their answer. Concept, scenario and debugging questions, and complexity questions whose answer is not one of the seven growth rates, are rated by the learner against the model answer, as the issue allows for open questions.
+- **The mock clock keeps running when the page is closed**, as in a real interview, and says so; the learner can pause it. "Pause across reload" in the testing requirements is covered: a paused session stays paused after a reload.
+- **Weak topics** now weigh every kind of result and need at least two results; the quiz-only rule of step 4 is no longer shown.
+- **Erasing progress** on the dashboard now erases interview ratings, mock interviews and reviews as well; the code written in the playground is still kept, as before.
+- **The header** has seven entries (Home, Curriculum, Playground, Interview, Revision, Dashboard, Search) and folds into the menu below 66rem; the glossary is in the footer.
+- **The link checker** opens every lesson in its Learn and Understand phases and the main pages, and checks each link inside the site against the course's own ids, then follows a sample for real.
+
+Defects found and fixed during the step:
+
+- `kruskal-sort` explained its bug wrongly (it said the links were taken in the order typed); the code and the printed 19 were right. Rewritten. (Found by a writer.)
+- `quick-sort-partition`'s tests checked only the count, so code that only counted passed; it now checks both groups.
+- Five pieces of visualizer text from steps 8 to 11 used words before their lessons ("Nearly sorted", "A collision", "Two pointers, whatever the length", and the quoted "Maximum call stack size exceeded"). Reworded.
+- The home page's status card, turned at an angle, stuck out 8 pixels at 320 px wide once its list grew; it is no longer turned on narrow screens.
+- Ratings were read with `Object.hasOwn` alone, which Vue does not watch, so a new rating did not show until something else changed; they use `recordOf`.
+- A review's quiz was chosen from the number of reviews, so recording the review swapped the questions under the result; the questions are now chosen once.
+- Mock interview store actions failed when no session was under way; they now do nothing.
+- In the clean copy, the test that reads all 135 lesson files from disk ran past the usual 5 seconds on a cold start beside the other test files; it now has 60 seconds, as does the new test of the content index.
+- The preset buttons of the mock interview wrapped onto three lines; they say "Start" and carry the interview's name in their label.
+
+Validation:
+
+| Check | Result |
+| --- | --- |
+| `npm test` | 12,543 tests in 76 files pass, with no Vue warnings. |
+| `npm run test:e2e` (Chrome, production build) | 80 of 80 in 4.4 minutes: 17 routes opened directly and through the header, the menu and the footer with no console error, warning or failed request; axe on all 17 routes and in 3 more states (a whole answer open and rated, a mock interview running, paused, ending and in review, the dashboard and revision with activity); no sideways scrolling on any route at 320 and 1280 px; the learner journey (lesson, experiment, quiz, exercise solved in the sandbox, interview question rated, dashboard); a mock interview against Playwright's clock with a reload and expiry; a revision review the next day; the link checker over every lesson in two phases; storage switched off. |
+| `npm run build` | Passes with no warnings. |
+| `npm run budget` | First load 45.6 kB of JavaScript (budget 60) and 5.1 kB of CSS (budget 10); largest chunk 84.4 kB (100); largest lesson 10.9 kB (16). |
+| Clean copy (`npm ci`, tests, build and budget on only the 747 files that would be committed) | Passes: 12,543 tests, the build and the budget. The first run timed out one test (below); the second passed. |
+| `npm audit` | Unchanged: 5 moderate advisories in development tools (through `@vue/test-utils`); the new dependencies add none. |
+| Words | All 135 lessons and the 16 questions across topics validate; no visualizer text in any lesson uses a later word (the six reports left are option values that are never shown); no algorithm is named before its lesson. |
+| Figure lettering | No text past the edge of the four new figures at 1280 or 360 px (202 pieces of text). |
+| Answer keys | All 32 complexity answers checked by hand against their code. |
+| Development server | The new pages run with no console message. |
+
+Acceptance criteria:
+
+| Criterion | Result |
+| --- | --- |
+| Every topic has interview questions at all three levels, each with every part; model answers correct and runnable where they contain code | Met: a content test checks the levels; the validator checks the parts; every snippet and answer runs, every coding answer passes its tests. Correctness beyond what runs rests on the writers and my review of the new questions and every answer key. |
+| Interview filters combine correctly, and their state is in the URL | Met (unit and end-to-end tests). |
+| Ratings persist and appear on the dashboard as real interview performance | Met. |
+| The mock timer is accurate across tab switches and reloads; automatic scores come from real test runs and real answer checks; the report reflects exactly what happened; history persists | Met: tested with a faked clock in unit tests and with Playwright's clock in Chrome, including a reload and expiry while away. |
+| Weak topics and due reviews come only from recorded results, with the reason visible; the schedule behaves as documented across days | Met: tested over many days with an injected clock. |
+| Search finds lessons, terms and questions, and works by keyboard | Met: a search form with a labelled box and results as links. |
+| Exported progress can be imported on another device and restores the same state; a bad file is rejected safely | Met: a round trip between two storages in tests; eleven kinds of bad file refused with a reason and nothing changed. |
+| No axe violations at WCAG 2.1 AA on any route; every feature operable by keyboard alone | Met for axe on every route and the main states. Keyboard: every control is a native button, link, field or radio group; the end-to-end journeys drive the main flows; a full manual keyboard pass and a screen reader were not tried. |
+| No horizontal scrolling at 320 px outside scrollable stages | Met on every route. |
+| Every route works on direct load and through navigation; every lesson passes validation; every topic has lessons | Met. |
+| `npm test`, the end-to-end suite and `npm run build` pass | Met. |
+
+Known limitations:
+
+- **The five new lessons' word counts** (4,255 to 4,483) are above the 3,600 planned, like step 14's; no beginner has read them.
+- **Correctness of 451 questions** is checked by running their code and by review; open answers (concept, scenario) are not machine-checked.
+- **Self-rated marks** count in mock interview scores and weak topics: they are only as honest as the learner.
+- **The clock uses the device's time.** Changing the device clock during a session changes the time left.
+- **Revision days** are the device's calendar days; travelling across time zones can move a review by a day.
+- **Not tried with a real screen reader**, nor in Safari or Firefox. The end-to-end suite runs only in Chrome.
+- **Social previews** need `VITE_SITE_URL` set at build time to show the picture everywhere.
+- **The visualizer-text word check** is still a script outside `npm test`.
+- **Dev-dependency advisories** are unchanged.
+- **Issue descriptions** for #1–#9 are still empty on GitHub; #19, #21, #23, #24, #27 and #29 have their step's text without the Dependencies section.
+
+How the merge is to be verified: after `git fetch`, `origin/main` must contain this step's files (for example `src/interview/mock.js`, `src/content/lessons/interview-strategies/the-seven-steps.js` and `tests/e2e/journey.spec.js`). This is the last step of the plan: there is no step 16.

@@ -298,6 +298,25 @@ console.log(countSetBits(255))
       complexity: { time: 'O(number of set bits), at most 8 here and 32 for any 32-bit number.', space: 'O(1).' },
       alternatives: ['Test every bit: add n & 1 to the count and shift n right by 1, eight times.'],
       hints: ['What does n & (n − 1) do to n?', 'How many times can you do it before n is 0?'],
+      run: {
+        kind: 'function',
+        functionName: 'countSetBits',
+        starter: {
+          javascript: `function countSetBits(n) {
+  // Return how many bits of n are 1.
+  return 0
+}
+`,
+        },
+        tests: [
+          { args: [13], returns: 3 },
+          { args: [0], returns: 0 },
+          { args: [255], returns: 8 },
+          { args: [128], returns: 1 },
+          { args: [1], returns: 1 },
+          { args: [170], returns: 4 },
+        ],
+      },
       followUps: ['Does it work for negative numbers?', 'How would you tell whether the count is odd without finishing the count?'],
     },
     {
@@ -332,6 +351,7 @@ console.log(setBit(13, 2))
 `,
       },
       why: 'OR works on each column on its own, so it can never change another bit. Addition carries into the next column.',
+      complexity: { time: 'O(1): one shift and one OR.', space: 'O(1).' },
       alternatives: ['Test the bit first and add the place value only when it is 0.'],
       hints: ['What is bit 2 of 13?', 'What does adding do that OR does not?'],
       followUps: ['How would you clear bit k instead?', 'Would n - (1 << k) clear a bit safely?'],

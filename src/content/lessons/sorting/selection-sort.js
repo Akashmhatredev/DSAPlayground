@@ -317,7 +317,7 @@ console.log(items)
       ],
       code: {
         javascript: `function smallest(items, k) {
-  const copy = [...items]
+  const copy = items.slice()
   for (let i = 0; i < k; i++) {
     let low = i
     for (let j = i + 1; j < copy.length; j++) {
@@ -340,11 +340,30 @@ console.log(smallest([29, 10, 14, 37, 13], 2))
       alternatives: ['Sort the whole array and take the first k: O(n²) with a simple sort, which wastes work when k is small.'],
       hints: ['What does one round of selection sort give you?', 'How many rounds do you need?'],
       followUps: ['What if k is bigger than the length?', 'When would sorting everything be better?'],
+      run: {
+        kind: 'function',
+        functionName: 'smallest',
+        starter: {
+          javascript: `function smallest(items, k) {
+  // Return the k smallest values, smallest first, without changing items.
+  return []
+}
+`,
+        },
+        tests: [
+          { args: [[29, 10, 14, 37, 13], 2], returns: [10, 13] },
+          { args: [[5, 1, 4], 3], returns: [1, 4, 5] },
+          { args: [[5, 1, 4], 0], returns: [] },
+          { args: [[7], 1], returns: [7] },
+          { args: [[3, 1, 3, 1], 2], returns: [1, 1] },
+          { args: [[-2, 8, -9], 1], returns: [-9] },
+        ],
+      },
     },
     {
       id: 'selection-sort-swaps',
       level: 'beginner',
-      type: 'trace',
+      type: 'output',
       question: 'How many swaps does this selection sort make, and what does it print?',
       snippet: {
         javascript: `const items = [1, 2, 3, 5, 4]

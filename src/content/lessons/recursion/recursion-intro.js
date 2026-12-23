@@ -286,7 +286,7 @@ console.log(sumTo(3))
     {
       id: 'recursion-intro-trace',
       level: 'beginner',
-      type: 'trace',
+      type: 'output',
       question: 'What does this code print, and why is the order the way it is?',
       snippet: {
         javascript: `function show(n) {
@@ -318,7 +318,7 @@ show(3)
       id: 'recursion-intro-sum-list',
       level: 'intermediate',
       type: 'coding',
-      question: 'Write a recursive function that returns the total of an array of numbers, without using a loop.',
+      question: 'Write a recursive function that returns the total of an array of numbers, without using a loop. Write it as a function `total(items)`.',
       expects:
         'An empty array totals 0, answered directly. Otherwise the total is the first item plus the total of the rest, which is a smaller array, worked out by a recursive call. O(n) calls; with slice, O(n²) copying in total, which is worth mentioning.',
       approach: 'Describe the total of an array in terms of the total of a shorter array, and find the array whose total you know without working.',
@@ -343,6 +343,24 @@ console.log(total([4, 1, 7]))
       complexity: { time: 'O(n) calls, but slice copies the rest each time, so O(n²) in all.', space: 'O(n) calls open at once, plus the copies.' },
       alternatives: ['Pass the position to start from instead of slicing, total(items, index), which avoids the copying and makes it O(n).', 'A loop with a running total does the same in O(1) extra space.'],
       hints: ['What is the total of an empty array?', 'How does the total of [4, 1, 7] relate to the total of [1, 7]?'],
+      run: {
+        kind: 'function',
+        functionName: 'total',
+        starter: {
+          javascript: `function total(items) {
+  // Return the sum of the numbers in items, with a recursive call and no loop.
+  return 0
+}
+`,
+        },
+        tests: [
+          { args: [[4, 1, 7]], returns: 12 },
+          { args: [[]], returns: 0 },
+          { args: [[5]], returns: 5 },
+          { args: [[-2, 2, -3]], returns: -3 },
+          { args: [[0, 0, 0, 0]], returns: 0 },
+        ],
+      },
       followUps: ['How would you avoid copying the array in every call?', 'What happens with a very long array?'],
     },
   ],

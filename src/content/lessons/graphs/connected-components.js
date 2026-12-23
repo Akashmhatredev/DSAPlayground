@@ -400,12 +400,44 @@ function makeGraph(nodes, links) {
       complexity: { time: 'O(n + m): one breadth-first search.', space: 'O(n) for the Set and the queue.' },
       alternatives: ['Count the connected components with the method of this lesson and check that there is at most one; it costs the same O(n + m).'],
       hints: ['Does it matter which node the search starts from?', 'How do you know the search missed a node?'],
+      run: {
+        kind: 'function',
+        functionName: 'isConnected',
+        starter: {
+          javascript: `function isConnected(nodes, links) {
+  // Return true if every node can be reached from every other node.
+  return true
+}
+
+// Helper: give every node a list of its neighbours, from the links.
+function makeGraph(nodes, links) {
+  const graph = new Map()
+  for (const node of nodes) {
+    graph.set(node, [])
+  }
+  for (const [a, b] of links) {
+    graph.get(a).push(b)
+    graph.get(b).push(a)
+  }
+  return graph
+}
+`,
+        },
+        tests: [
+          { args: [[], []], returns: true },
+          { args: [['A'], []], returns: true },
+          { args: [['A', 'B', 'C', 'D'], [['A', 'B'], ['C', 'D']]], returns: false },
+          { args: [['A', 'B', 'C', 'D'], [['A', 'B'], ['B', 'C'], ['C', 'D']]], returns: true },
+          { args: [['A', 'B'], []], returns: false },
+          { args: [['A', 'B', 'C'], [['C', 'A'], ['B', 'C']]], returns: true },
+        ],
+      },
       followUps: ['What changes if the links go one way?', 'How many links must a connected graph of n nodes have at least?'],
     },
     {
       id: 'connected-components-queries',
       level: 'intermediate',
-      type: 'steps',
+      type: 'scenario',
       question: 'A program must answer thousands of questions of the form "are X and Y in the same piece of this graph?". The graph does not change. How would you make each answer fast?',
       expects: 'Find the connected components once, giving every node a group number, in O(n + m). Then each question is one comparison, O(1), instead of a search each time.',
       approach: 'Do the expensive work once, and store its result in a form that answers every question cheaply.',
@@ -415,6 +447,7 @@ function makeGraph(nodes, links) {
         'X and Y are in the same piece exactly when their numbers are equal.',
       ],
       why: 'Two nodes are in the same piece exactly when the same search found both, which is what an equal number records.',
+      complexity: { time: 'O(n + m) once, to number the groups; then O(1) for each question.', space: 'O(n) for the Map of group numbers.' },
       alternatives: ['One search per question costs O(n + m) every time: fine once, slow for thousands.', 'If links keep arriving, a structure from a later lesson keeps the groups up to date.'],
       hints: ['What could you work out once, before any question arrives?', 'What does an equal group number say about two nodes?'],
       followUps: ['What if a new link is added between questions?', 'How much memory do the group numbers need?'],

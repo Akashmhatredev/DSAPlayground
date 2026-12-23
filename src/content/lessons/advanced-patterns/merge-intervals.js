@@ -261,7 +261,8 @@ console.log(merged[0][0] + '-' + merged[0][1])
       id: 'merge-intervals-insert',
       level: 'intermediate',
       type: 'coding',
-      question: 'You are given intervals already sorted by start and not overlapping, and one new interval. Return the list with the new interval added and merged, without sorting again.',
+      question:
+        'You are given intervals already sorted by start and not overlapping, and one new interval. Return the list with the new interval added and merged, without sorting again. Write it as a function `insertInterval(intervals, added)`.',
       expects:
         'One pass in three parts: copy the intervals that end before the new one starts; merge every interval that starts no later than the new one ends, widening it with Math.min and Math.max; copy the rest. O(n) time and memory.',
       approach: 'The list is already sorted, so the new interval only touches one run of neighbours in the middle.',
@@ -304,6 +305,25 @@ console.log(parts.join(', '))
       complexity: { time: 'O(n): each interval is looked at once.', space: 'O(n) for the new list.' },
       alternatives: ['Add the new interval to the list and run the full merge: correct, but O(n log n) because of the sort.'],
       hints: ['Which intervals cannot touch the new one?', 'How do you know when to stop widening?', 'Three loops, one after another.'],
+      run: {
+        kind: 'function',
+        functionName: 'insertInterval',
+        starter: {
+          javascript: `function insertInterval(intervals, added) {
+  // Return a new list of intervals [start, end], sorted by start, with added merged in
+  return []
+}
+`,
+        },
+        tests: [
+          { args: [[[1, 2], [3, 5], [6, 7], [8, 10], [12, 16]], [4, 8]], returns: [[1, 2], [3, 10], [12, 16]] },
+          { args: [[], [5, 7]], returns: [[5, 7]] },
+          { args: [[[1, 3], [6, 9]], [2, 5]], returns: [[1, 5], [6, 9]] },
+          { args: [[[1, 5]], [6, 8]], returns: [[1, 5], [6, 8]] },
+          { args: [[[3, 5]], [1, 2]], returns: [[1, 2], [3, 5]] },
+          { args: [[[1, 2], [5, 6]], [2, 5]], returns: [[1, 6]] },
+        ],
+      },
       followUps: ['What if the intervals arrived one at a time for ever?', 'How would you remove a stretch from the list instead?'],
     },
     {
@@ -351,7 +371,8 @@ for (const [start, end] of merged) {
 `,
       },
       why: 'Merging can only make an interval longer. Math.max keeps whichever end reaches further.',
-      alternatives: [],
+      complexity: { time: 'O(n): one pass over the sorted intervals.', space: 'O(n) for the merged list.' },
+      alternatives: ['Write the check out in full: only when `end` is bigger than `last[1]`, set `last[1] = end`. It does the same as Math.max.'],
       hints: ['Watch the end of the merged interval after [2, 3].', 'Can merging ever make an interval shorter?'],
       followUps: ['Which test would have caught this?', 'What does the code print for [[1, 3], [3, 5]]?'],
     },

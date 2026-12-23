@@ -257,7 +257,7 @@ console.log(found)
       id: 'subsets-generate',
       level: 'intermediate',
       type: 'coding',
-      question: 'Write a function that returns every subset of an array of items.',
+      question: 'Write a function that returns every subset of an array of items. Write it as `allSubsets(items)`, returning an array of arrays in any order: the starter’s `sortedSubsets` writes each subset as text and sorts them before the tests compare.',
       expects:
         'Backtracking over the items with take and leave branches, saving a copy of the chosen list at the end of each path. O(n × 2ⁿ) time and memory for the output. Mention the copy and the undo.',
       approach: 'Decide one item per call: explore with it, undo, explore without it. Save a copy when every item is decided.',
@@ -287,6 +287,15 @@ console.log(found)
   return found
 }
 
+// Helper: do not change this. It writes each subset as text and sorts them, so any order is accepted.
+function sortedSubsets(items) {
+  const texts = []
+  for (const subset of allSubsets(items)) {
+    texts.push(subset.slice().sort().join(' '))
+  }
+  return texts.sort()
+}
+
 console.log(allSubsets(['a', 'b']))
 `,
       },
@@ -294,12 +303,38 @@ console.log(allSubsets(['a', 'b']))
       complexity: { time: 'O(n × 2ⁿ).', space: 'O(n × 2ⁿ) for the results.' },
       alternatives: ['Start with [[]] and, for each item, add a copy of every subset so far with the item on the end: no recursion needed.'],
       hints: ['How many choices are there for each item?', 'What happens to chosen after a path is finished?'],
+      run: {
+        kind: 'function',
+        functionName: 'sortedSubsets',
+        starter: {
+          javascript: `function allSubsets(items) {
+  // Return every subset of items, each as an array, in any order.
+  return [items]
+}
+
+// Helper: do not change this. It writes each subset as text and sorts them, so any order is accepted.
+function sortedSubsets(items) {
+  const texts = []
+  for (const subset of allSubsets(items)) {
+    texts.push(subset.slice().sort().join(' '))
+  }
+  return texts.sort()
+}
+`,
+        },
+        tests: [
+          { args: [['a', 'b']], returns: ['', 'a', 'a b', 'b'] },
+          { args: [[]], returns: [''] },
+          { args: [['x']], returns: ['', 'x'] },
+          { args: [['a', 'b', 'c']], returns: ['', 'a', 'a b', 'a b c', 'a c', 'b', 'b c', 'c'] },
+        ],
+      },
       followUps: ['What if the items can repeat, and repeated subsets must be left out?', 'How would you return only subsets of size k?'],
     },
     {
       id: 'subsets-trace',
       level: 'intermediate',
-      type: 'trace',
+      type: 'output',
       question: 'How many times is choose called, and what does this print?',
       snippet: {
         javascript: `let calls = 0

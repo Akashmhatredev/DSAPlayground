@@ -66,11 +66,24 @@ describe('DashboardPage with real lessons and nothing recorded', () => {
     const { wrapper } = await mountDashboard()
     const headings = wrapper.findAll('section[aria-labelledby]').map((section) => {
       const heading = wrapper.find(`#${section.attributes('aria-labelledby')}`)
-      expect(heading.element.tagName).toBe('H2')
+      // A section inside another is named one level lower.
+      expect(heading.element.tagName).toBe(section.element.parentElement.closest('section') ? 'H3' : 'H2')
       return heading.text()
     })
 
-    expect(headings).toEqual(['Start here.', 'Streak', 'Lessons', 'Recently opened', 'Bookmarks', 'Quiz scores', 'Start over'])
+    expect(headings).toEqual([
+      'Start here.',
+      'Streak',
+      'Lessons',
+      'Revision and practice',
+      'Interview practice',
+      'Topics to practise',
+      'Recently opened',
+      'Bookmarks',
+      'Quiz scores',
+      'Move your progress',
+      'Start over',
+    ])
   })
 
   it('says that everything is counted from real activity and stays on the device', async () => {
@@ -152,10 +165,11 @@ describe('DashboardPage with real lessons and nothing recorded', () => {
 
   it('states the rule for weak topics, and lists none', async () => {
     const { wrapper } = await mountDashboard()
-    const card = wrapper.find('.weak')
+    const card = wrapper.find('#practice .weak')
 
-    expect(card.text()).toContain('average below 70%')
-    expect(card.find('.weak-none').text()).toBe('There is nothing to go on until you take a quiz.')
+    expect(card.text()).toContain('average below 70% over at least 2 results')
+    expect(card.findAll('.weak-topic')).toHaveLength(0)
+    expect(card.find('.empty').text()).toContain('Nothing to go on yet')
   })
 
   it('offers nothing to erase, and no button that would do nothing', async () => {
@@ -259,7 +273,7 @@ describe('DashboardPage driven by the real lessons', () => {
 
     await button().trigger('click')
     await flushPromises()
-    await wrapper.find('dialog').findAll('button').find((candidate) => candidate.text() === 'Erase everything').trigger('click')
+    await wrapper.find('.reset dialog').findAll('button').find((candidate) => candidate.text() === 'Erase everything').trigger('click')
     await flushPromises()
 
     expect(localStorage.getItem('dsa:progress')).toBeNull()

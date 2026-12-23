@@ -282,7 +282,7 @@ for (let walker = list.tail; walker !== null; walker = walker.prev) {
       id: 'doubly-linked-lists-unlink',
       level: 'intermediate',
       type: 'coding',
-      question: 'Given a doubly linked list and one of its nodes, remove that node in O(1).',
+      question: 'Given a doubly linked list and one of its nodes, remove that node in O(1). Write it as `unlink(list, node)`: the starter’s helpers build the list from the test array, remove the node at the given position and read the list forwards and backwards.',
       expects:
         'Point the node before it past it and the node after it back past it, using the node’s own pointers, with the head and tail cases handled: no node before means head moves; no node after means tail moves. No walk.',
       approach: 'Handle the two sides one at a time: the pointer that leads into the node from the front, and the one from the back.',
@@ -305,26 +305,110 @@ for (let walker = list.tail; walker !== null; walker = walker.prev) {
   }
 }
 
-const a = { value: 4, prev: null, next: null }
-const b = { value: 9, prev: a, next: null }
-const c = { value: 2, prev: b, next: null }
-a.next = b
-b.next = c
-const list = { head: a, tail: c }
-unlink(list, b)
-console.log(list.head.next.value + ' ' + list.tail.prev.value)
+// Helpers: do not change these.
+function makeList(values) {
+  const list = { head: null, tail: null }
+  for (const value of values) {
+    const node = { value: value, prev: list.tail, next: null }
+    if (list.tail === null) {
+      list.head = node
+    } else {
+      list.tail.next = node
+    }
+    list.tail = node
+  }
+  return list
+}
+
+function readBoth(list) {
+  const forwards = []
+  for (let node = list.head; node !== null; node = node.next) {
+    forwards.push(node.value)
+  }
+  const backwards = []
+  for (let node = list.tail; node !== null; node = node.prev) {
+    backwards.push(node.value)
+  }
+  return [forwards, backwards]
+}
+
+function removeAt(values, index) {
+  const list = makeList(values)
+  let node = list.head
+  for (let i = 0; i < index; i++) {
+    node = node.next
+  }
+  unlink(list, node)
+  return readBoth(list)
+}
+
+console.log(removeAt([4, 9, 2], 1))
 `,
       },
       why: 'The node’s own pointers say exactly which nodes point into it, so both of those pointers can be changed without searching. The two checks cover the ends, where head or tail is the pointer that leads in.',
       complexity: { time: 'O(1): at most two pointer changes and two checks.', space: 'O(1).' },
       alternatives: ['With placeholder nodes at both ends, every node has both neighbours, and the two checks disappear.'],
       hints: ['Which pointers lead into the node?', 'What leads into the head node, if not another node?'],
+      run: {
+        kind: 'function',
+        functionName: 'removeAt',
+        starter: {
+          javascript: `function unlink(list, node) {
+  // Take node out of list by changing the pointers around it. Nothing to return.
+}
+
+// Helpers: do not change these.
+function makeList(values) {
+  const list = { head: null, tail: null }
+  for (const value of values) {
+    const node = { value: value, prev: list.tail, next: null }
+    if (list.tail === null) {
+      list.head = node
+    } else {
+      list.tail.next = node
+    }
+    list.tail = node
+  }
+  return list
+}
+
+function readBoth(list) {
+  const forwards = []
+  for (let node = list.head; node !== null; node = node.next) {
+    forwards.push(node.value)
+  }
+  const backwards = []
+  for (let node = list.tail; node !== null; node = node.prev) {
+    backwards.push(node.value)
+  }
+  return [forwards, backwards]
+}
+
+function removeAt(values, index) {
+  const list = makeList(values)
+  let node = list.head
+  for (let i = 0; i < index; i++) {
+    node = node.next
+  }
+  unlink(list, node)
+  return readBoth(list)
+}
+`,
+        },
+        tests: [
+          { args: [[4, 9, 2], 1], returns: [[4, 2], [2, 4]] },
+          { args: [[4, 9, 2], 0], returns: [[9, 2], [2, 9]] },
+          { args: [[4, 9, 2], 2], returns: [[4, 9], [9, 4]] },
+          { args: [[7], 0], returns: [[], []] },
+          { args: [[3, 3, 3], 1], returns: [[3, 3], [3, 3]] },
+        ],
+      },
       followUps: ['What happens when the list has one node?', 'Why can a singly linked list not do this in O(1)?'],
     },
     {
       id: 'doubly-linked-lists-trace',
       level: 'beginner',
-      type: 'trace',
+      type: 'output',
       question: 'Three values are inserted at the head of an empty doubly linked list. What does it print?',
       snippet: {
         javascript: `const list = { head: null, tail: null }

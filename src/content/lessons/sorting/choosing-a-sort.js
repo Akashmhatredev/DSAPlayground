@@ -228,7 +228,8 @@ console.log(sorted)
       id: 'choosing-a-sort-two-keys',
       level: 'intermediate',
       type: 'coding',
-      question: 'Sort pupils stored as [name, grade] by grade, lowest first, and by name, A to Z, among pupils with the same grade.',
+      question:
+        'Sort pupils stored as [name, grade] by grade, lowest first, and by name, A to Z, among pupils with the same grade. Write it as a function `sortPupils(pupils)` that returns the sorted array.',
       expects:
         'One comparator: subtract the grades, and if they are equal, compare the names with < and >. Or sort by name first and then by grade, relying on stability. O(n log n) comparator calls.',
       approach: 'A comparator only needs to decide one pair at a time: decide by grade, and fall back to the name.',
@@ -238,16 +239,23 @@ console.log(sorted)
         'Return -1 if a’s name comes first, 1 if b’s does, and 0 if they are the same.',
       ],
       code: {
-        javascript: `const pupils = [['Cara', 2], ['Ben', 1], ['Ava', 2], ['Dev', 1]]
+        javascript: `function sortPupils(pupils) {
+  return pupils.sort((a, b) => {
+    if (a[1] !== b[1]) {
+      return a[1] - b[1]
+    }
+    if (a[0] < b[0]) {
+      return -1
+    }
+    if (a[0] > b[0]) {
+      return 1
+    }
+    return 0
+  })
+}
 
-pupils.sort((a, b) => {
-  if (a[1] !== b[1]) {
-    return a[1] - b[1]
-  }
-  return a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0
-})
-
-console.log(pupils.map((pupil) => pupil[0]).join(', '))
+const pupils = [['Cara', 2], ['Ben', 1], ['Ava', 2], ['Dev', 1]]
+console.log(sortPupils(pupils).map((pupil) => pupil[0]).join(', '))
 `,
       },
       why: 'The comparator gives a full answer for every pair, grade first and name second, so the sort can put everything in the wanted order in one go.',
@@ -255,6 +263,27 @@ console.log(pupils.map((pupil) => pupil[0]).join(', '))
       alternatives: ['Sort by name, then sort by grade: the stable second sort keeps names in order within each grade.', 'Use `a[0].localeCompare(b[0])` to compare names as a dictionary would, including accented letters.'],
       hints: ['When should the names matter at all?', 'What must a comparator return?'],
       followUps: ['How would you sort by grade, highest first, then by name?', 'Why does sorting twice work only with a stable sort?'],
+      run: {
+        kind: 'function',
+        functionName: 'sortPupils',
+        starter: {
+          javascript: `function sortPupils(pupils) {
+  // Return the pupils sorted by grade, lowest first, then by name, A to Z.
+  return pupils
+}
+`,
+        },
+        tests: [
+          {
+            args: [[['Cara', 2], ['Ben', 1], ['Ava', 2], ['Dev', 1]]],
+            returns: [['Ben', 1], ['Dev', 1], ['Ava', 2], ['Cara', 2]],
+          },
+          { args: [[]], returns: [] },
+          { args: [[['Zed', 3]]], returns: [['Zed', 3]] },
+          { args: [[['Bo', 2], ['Al', 2], ['Bo', 1]]], returns: [['Bo', 1], ['Al', 2], ['Bo', 2]] },
+          { args: [[['Ann', 10], ['Ann', 9]]], returns: [['Ann', 9], ['Ann', 10]] },
+        ],
+      },
     },
     {
       id: 'choosing-a-sort-trap',
@@ -277,9 +306,57 @@ console.log(times)
 `,
       },
       why: 'The comparator replaces the default text comparison with a numeric one, so 3 comes before 25 because 3 − 25 is negative.',
-      alternatives: [],
+      complexity: { time: 'O(n log n) comparator calls, the same as before the fix.', space: 'O(n) inside the built-in sort.' },
+      alternatives: ['`times.toSorted((a, b) => a - b)` returns a sorted copy and leaves `times` as it was, in browsers since 2023.'],
       hints: ['How does sort compare items when it has no comparator?', 'Which comes first as text, “100” or “25”?'],
       followUps: ['How would you sort them largest first?', 'Is the default ever the right choice?'],
+    },
+    {
+      id: 'choosing-a-sort-nearly-sorted',
+      level: 'advanced',
+      type: 'complexity',
+      question:
+        'Readings arrive almost in order: every item of an array of n numbers is at most 3 places away from where it belongs once sorted. You sort it with this insertion sort. How does the time grow with n, and how much extra memory does it need?',
+      snippet: {
+        javascript: `function insertionSort(items) {
+  for (let i = 1; i < items.length; i++) {
+    const card = items[i]
+    let j = i - 1
+    while (j >= 0 && items[j] > card) {
+      items[j + 1] = items[j]
+      j = j - 1
+    }
+    items[j + 1] = card
+  }
+  return items
+}
+
+console.log(insertionSort([3, 1, 2, 4, 7, 5, 6, 8]))
+`,
+      },
+      expects:
+        'O(n) time and O(1) extra memory. Insertion sort’s work for an item is how far it slides back, and an item only slides past items that belong after it, which all start within a few places of it. So each item makes at most 3 shifts, and the total is at most about 3n. A strong candidate adds that the same sort is O(n²) on data in random order: the promise about the data is what makes it linear.',
+      approach:
+        'Insertion sort’s cost is its number of shifts. Ask how far one item can slide back when no item starts more than 3 places from its place.',
+      steps: [
+        'Insertion sort takes each item in turn and slides it back past the bigger items before it.',
+        'An item only slides past items that belong after it. When no item is more than 3 places from where it belongs, at most 3 such items can be in front of it.',
+        'So each item makes at most 3 shifts and 4 comparisons, whatever n is.',
+        'n items, each with a fixed amount of work: O(n), linear time.',
+        'It sorts in place, with one held item and two counters: O(1), constant extra memory.',
+      ],
+      why: 'Insertion sort is adaptive: its inner loop stops at the first item that is not bigger. When the data promises that no item is far from its place, every inner loop is short, and only the outer loop grows with n.',
+      complexity: { time: 'O(n): at most 3 shifts for each item.', space: 'O(1) extra: one held item and two counters.' },
+      answer: { time: 'linear', space: 'constant' },
+      alternatives: [
+        'Merge sort also sorts it, but it does about n × log₂ n work whatever the order and needs O(n) extra memory, so here it is the slower choice.',
+      ],
+      hints: [
+        'What decides how much work insertion sort does for one item?',
+        'How far back can an item slide when every item starts at most 3 places from where it belongs?',
+        'At most 3 shifts for each item: what does that add up to for n items?',
+      ],
+      followUps: ['What if items could be up to k places away, for any k?', 'Which arrangement of n items makes this insertion sort slowest?'],
     },
   ],
 

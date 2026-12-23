@@ -272,7 +272,8 @@ console.log(order.join(' '))
       id: 'tree-traversal-level-order-right-side',
       level: 'intermediate',
       type: 'coding',
-      question: 'Return the value of the last node on each level, from the top down: what you would see looking at the tree from its right side.',
+      question:
+        'Return the value of the last node on each level, from the top down: what you would see looking at the tree from its right side. Write it as `rightSide(root)`; the tests give the tree as its values in level order, with `null` for an empty place.',
       expects: 'A level-by-level traversal that keeps the value of the last node of each level. O(n) time, and memory for the widest level.',
       approach: 'Count each level as it starts, and remember the value of the node visited last in it.',
       steps: [
@@ -308,24 +309,95 @@ console.log(order.join(' '))
   return seen
 }
 
-const root = {
-  value: 8,
-  left: { value: 3, left: { value: 1, left: null, right: null }, right: { value: 6, left: null, right: null } },
-  right: { value: 10, left: null, right: null },
+// Helpers: build the tree from its values.
+function makeTree(values) {
+  const nodes = []
+  for (const value of values) {
+    if (value === null) {
+      nodes.push(null)
+    } else {
+      nodes.push({ value: value, left: null, right: null })
+    }
+  }
+  for (let i = 0; i < nodes.length; i++) {
+    if (nodes[i] !== null && 2 * i + 1 < nodes.length) {
+      nodes[i].left = nodes[2 * i + 1]
+    }
+    if (nodes[i] !== null && 2 * i + 2 < nodes.length) {
+      nodes[i].right = nodes[2 * i + 2]
+    }
+  }
+  if (nodes.length === 0) {
+    return null
+  }
+  return nodes[0]
 }
-console.log(rightSide(root).join(' '))
+
+function rightSideOf(values) {
+  return rightSide(makeTree(values))
+}
+
+console.log(rightSideOf([8, 3, 10, 1, 6]).join(' '))
 `,
       },
       why: 'The nodes of a level leave the queue from left to right, so the last one of each level is the one furthest right, even when it is in the left subtree of the root node, like 6 here.',
       complexity: { time: 'O(n): every node joins and leaves the queue once.', space: 'O(n) in the worst case, for the widest level.' },
       alternatives: ['A pre-order walk that visits the right child first and records the first value it meets at each new level.'],
       hints: ['How do you know where one level ends?', 'Is the last node of a level always a right child?'],
+      run: {
+        kind: 'function',
+        functionName: 'rightSideOf',
+        starter: {
+          javascript: `function rightSide(root) {
+  const seen = []
+  // Return the value of the last node on each level, from the top down.
+  return seen
+}
+
+// Helpers: do not change these.
+function makeTree(values) {
+  const nodes = []
+  for (const value of values) {
+    if (value === null) {
+      nodes.push(null)
+    } else {
+      nodes.push({ value: value, left: null, right: null })
+    }
+  }
+  for (let i = 0; i < nodes.length; i++) {
+    if (nodes[i] !== null && 2 * i + 1 < nodes.length) {
+      nodes[i].left = nodes[2 * i + 1]
+    }
+    if (nodes[i] !== null && 2 * i + 2 < nodes.length) {
+      nodes[i].right = nodes[2 * i + 2]
+    }
+  }
+  if (nodes.length === 0) {
+    return null
+  }
+  return nodes[0]
+}
+
+function rightSideOf(values) {
+  return rightSide(makeTree(values))
+}
+`,
+        },
+        tests: [
+          { args: [[8, 3, 10, 1, 6]], returns: [8, 10, 6] },
+          { args: [[]], returns: [] },
+          { args: [[7]], returns: [7] },
+          { args: [[1, 2, null, 4]], returns: [1, 2, 4] },
+          { args: [[1, 2, 3, null, 5, null, 4]], returns: [1, 3, 4] },
+          { args: [[1, 2, 3, 4]], returns: [1, 3, 4] },
+        ],
+      },
       followUps: ['How would you see the tree from the left side?', 'How would you give the largest value on each level?'],
     },
     {
       id: 'tree-traversal-level-order-nearest',
       level: 'intermediate',
-      type: 'steps',
+      type: 'scenario',
       question: 'Describe how to find how many links separate the root node from its nearest leaf node.',
       expects: 'A level-order traversal that counts levels and stops at the first leaf node it meets. It never needs to look below that level.',
       approach: 'Nodes come out of a queue nearest first, so the first leaf node out is a nearest one.',
@@ -336,6 +408,10 @@ console.log(rightSide(root).join(' '))
         'The first such node is a nearest leaf node: return the number of the level it is on.',
       ],
       why: 'Every node of a level is visited before any node of the next level, so no leaf node nearer the top can be visited later.',
+      complexity: {
+        time: 'O(n) in the worst case, when every leaf node is on the bottom level. It often stops much sooner, at the first level that holds a leaf node.',
+        space: 'O(n) in the worst case: the queue holds up to one whole level.',
+      },
       alternatives: ['A recursive function that takes the smaller answer of the two subtrees, taking care with a node that has only one child, which is not a leaf node.'],
       hints: ['Which traversal reaches the nodes nearest the root node first?', 'When can you stop?'],
       followUps: ['Why can a depth-first traversal not stop at its first leaf node?', 'What does a node with one child mean for the answer?'],

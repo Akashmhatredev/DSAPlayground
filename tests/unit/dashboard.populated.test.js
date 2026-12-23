@@ -281,21 +281,33 @@ describe('DashboardPage with recorded activity', () => {
     expect(region.find('caption').text()).toContain('latest and best score')
   })
 
-  it('lists the topic whose latest quiz scores average below 70%', async () => {
-    const { wrapper } = await mountDashboard({ before: aWeekOfLearning })
-    const topics = wrapper.findAll('.weak .weak-topic').map((topic) => topic.text().replace(/\s+/g, ' '))
+  it('lists a topic whose results average below 70%, with the reasons', async () => {
+    const { wrapper } = await mountDashboard({
+      before: (progress) => {
+        progress.recordQuiz('arrays-intro', { correct: 2, total: 5 })
+        progress.recordQuiz('array-reading', { correct: 3, total: 5 })
+      },
+    })
+    const topics = wrapper.findAll('#practice .weak-topic')
 
-    expect(topics).toEqual(['Arrays 60% across 1 quiz'])
-    expect(wrapper.find('.weak-none').exists()).toBe(false)
+    expect(topics).toHaveLength(1)
+    expect(topics[0].find('.weak-name').text().replace(/\s+/g, ' ')).toBe('Arrays 50% across 2 results')
+    expect(topics[0].findAll('.weak-reasons li').map((reason) => reason.text())).toEqual(['Quizzes: your latest scores average 50% across 2 quizzes.'])
+    expect(topics[0].find('a').attributes('href')).toBe('/interview?topic=arrays')
   })
 
-  it('says there are no weak topics when every quizzed topic is at 70% or more', async () => {
-    const { wrapper } = await mountDashboard({
-      before: (progress) => progress.recordQuiz('arrays-intro', { correct: 4, total: 5 }),
-    })
+  it('does not call a topic weak on one result, nor when its results average 70% or more', async () => {
+    const one = await mountDashboard({ before: (progress) => progress.recordQuiz('arrays-intro', { correct: 1, total: 5 }) })
+    expect(one.wrapper.findAll('#practice .weak-topic')).toHaveLength(0)
+    expect(one.wrapper.find('#practice .weak').text()).toContain('None right now')
 
-    expect(wrapper.findAll('.weak-topic')).toHaveLength(0)
-    expect(wrapper.find('.weak-none').text()).toContain('None right now.')
+    const good = await mountDashboard({
+      before: (progress) => {
+        progress.recordQuiz('arrays-intro', { correct: 4, total: 5 })
+        progress.recordQuiz('array-reading', { correct: 5, total: 5 })
+      },
+    })
+    expect(good.wrapper.findAll('#practice .weak-topic')).toHaveLength(0)
   })
 
   it('changes as soon as the store records something', async () => {
@@ -403,7 +415,7 @@ describe('DashboardPage: erasing progress', () => {
     resetSection(wrapper)
       .findAll('button')
       .find((button) => button.text() === 'Erase my progress')
-  const dialog = (wrapper) => wrapper.find('dialog')
+  const dialog = (wrapper) => wrapper.find('.reset dialog')
   const dialogButton = (wrapper, label) =>
     dialog(wrapper)
       .findAll('button')
@@ -622,11 +634,11 @@ describe('DashboardPage: when progress cannot be saved or read', () => {
 
     await section.findAll('button').find((button) => button.text() === 'Erase my progress').trigger('click')
     await flushPromises()
-    expect(wrapper.find('dialog').findAll('li').map((item) => item.text())).toEqual([
+    expect(wrapper.find('.reset dialog').findAll('li').map((item) => item.text())).toEqual([
       'the saved progress that could not be read',
     ])
 
-    await wrapper.find('dialog').findAll('button').find((button) => button.text() === 'Erase everything').trigger('click')
+    await wrapper.find('.reset dialog').findAll('button').find((button) => button.text() === 'Erase everything').trigger('click')
     await flushPromises()
 
     expect(localStorage.getItem(SAVED_KEY)).toBeNull()

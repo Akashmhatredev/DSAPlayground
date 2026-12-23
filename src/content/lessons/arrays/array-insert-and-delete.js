@@ -297,6 +297,10 @@ console.log(items)
 `,
       },
       why: 'Going backwards, every element is copied before anything is written over it.',
+      complexity: {
+        time: 'O(n): one shift for every element from index 1 to the end.',
+        space: 'O(1): the loop counter and `end`.',
+      },
       alternatives: ['`items.splice(1, 0, 5)` does the same insertion in one line, at the same O(n) cost.'],
       hints: ['What does the array look like after the first time round the loop?', 'Which element is written over before it has been copied?'],
       followUps: ['Which direction must the loop go for a delete?', 'How many shifts does the fixed version make?'],
@@ -330,6 +334,23 @@ console.log(removeUnordered([4, 9, 2, 7], 1))
       alternatives: ['When the order does matter, there is no way round the shifts with an array.'],
       hints: ['What makes a normal delete expensive?', 'Which element can be moved without disturbing the others?'],
       followUps: ['What happens if i is the last index?', 'Where would losing the order be acceptable?'],
+      run: {
+        kind: 'function',
+        functionName: 'removeUnordered',
+        starter: {
+          javascript: `function removeUnordered(items, i) {
+  // Return the array without the element at index i. Do not shift the others.
+  return items
+}
+`,
+        },
+        tests: [
+          { args: [[4, 9, 2, 7], 1], returns: [4, 7, 2] },
+          { args: [[4, 9, 2, 7], 3], returns: [4, 9, 2] },
+          { args: [[5], 0], returns: [] },
+          { args: [[1, 2, 3], 0], returns: [3, 2] },
+        ],
+      },
     },
   ],
 

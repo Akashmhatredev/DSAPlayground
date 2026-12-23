@@ -246,7 +246,7 @@ console.log(fib(40))
       id: 'recursion-trees-loop-fib',
       level: 'beginner',
       type: 'coding',
-      question: 'Write a function that returns the nth Fibonacci number in time that grows in step with n.',
+      question: 'Write a function that returns the nth Fibonacci number in time that grows in step with n. Write it as `fib(n)`, where fib(0) is 0 and fib(1) is 1.',
       expects:
         'A loop keeping the previous two numbers, moving them forward n times. O(n) time and O(1) memory. Handle 0 and 1 correctly.',
       approach: 'Each number needs only the two before it, so keep just those two and slide them forward.',
@@ -274,12 +274,30 @@ console.log(fib(10))
       complexity: { time: 'O(n).', space: 'O(1).' },
       alternatives: ['A recursive function that passes the last two values along: also n calls, but n frames of memory.'],
       hints: ['Which earlier numbers does fib(n) need?', 'Can you keep just those two?'],
+      run: {
+        kind: 'function',
+        functionName: 'fib',
+        starter: {
+          javascript: `function fib(n) {
+  // Return the nth Fibonacci number: fib(0) is 0, fib(1) is 1, and each next one adds the two before it.
+  return n
+}
+`,
+        },
+        tests: [
+          { args: [0], returns: 0 },
+          { args: [1], returns: 1 },
+          { args: [2], returns: 1 },
+          { args: [10], returns: 55 },
+          { args: [50], returns: 12586269025 },
+        ],
+      },
       followUps: ['What happens to the numbers for large n in JavaScript?', 'Could you keep the answers of the recursive version instead?'],
     },
     {
       id: 'recursion-trees-count',
       level: 'intermediate',
-      type: 'trace',
+      type: 'output',
       question: 'How many times is the function called in total, and what does this print?',
       snippet: {
         javascript: `let calls = 0

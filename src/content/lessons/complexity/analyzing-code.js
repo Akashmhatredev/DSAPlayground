@@ -256,7 +256,7 @@ console.log(count)
     {
       id: 'analyzing-code-halving-inside',
       level: 'intermediate',
-      type: 'trace',
+      type: 'output',
       question: 'What does this code print, and what is its Big O?',
       snippet: {
         javascript: `const n = 8
@@ -309,7 +309,8 @@ console.log(steps)
       id: 'analyzing-code-hidden-loop',
       level: 'intermediate',
       type: 'coding',
-      question: 'This code counts how many numbers are equal to the largest one. It is O(n²). Rewrite it to be O(n), and explain where the hidden work was.',
+      question:
+        'This code counts how many numbers are equal to the largest one. It is O(n²). Rewrite it to be O(n), and explain where the hidden work was. Write it as a function `countLargest(numbers)` that returns the count.',
       snippet: {
         javascript: `const numbers = [4, 9, 2, 9]
 let count = 0
@@ -334,17 +335,20 @@ console.log(count)
         'Now there are two pieces that follow one another, each O(n): O(n) in all.',
       ],
       code: {
-        javascript: `const numbers = [4, 9, 2, 9]
-const largest = Math.max(...numbers)
-let count = 0
+        javascript: `function countLargest(numbers) {
+  const largest = Math.max(...numbers)
+  let count = 0
 
-for (const number of numbers) {
-  if (number === largest) {
-    count = count + 1
+  for (const number of numbers) {
+    if (number === largest) {
+      count = count + 1
+    }
   }
+
+  return count
 }
 
-console.log(count)
+console.log(countLargest([4, 9, 2, 9]))
 `,
       },
       why: 'Work that gives the same result on every trip does not belong inside the loop. Moving it out turns a multiplication into an addition.',
@@ -352,6 +356,64 @@ console.log(count)
       alternatives: ['Do both in a single pass: keep the largest so far and its count, and start the count again whenever a bigger number appears.'],
       hints: ['How many numbers does `Math.max(...numbers)` have to look at?', 'Does its answer change from one trip to the next?'],
       followUps: ['Write the single-pass version.', 'What other built-in functions hide a loop?'],
+      run: {
+        kind: 'function',
+        functionName: 'countLargest',
+        starter: {
+          javascript: `function countLargest(numbers) {
+  // Return how many numbers are equal to the largest one, in O(n) time.
+  return 0
+}
+`,
+        },
+        tests: [
+          { args: [[4, 9, 2, 9]], returns: 2 },
+          { args: [[5]], returns: 1 },
+          { args: [[3, 3, 3]], returns: 3 },
+          { args: [[-4, -1, -1, -7]], returns: 2 },
+          { args: [[]], returns: 0 },
+        ],
+      },
+    },
+    {
+      id: 'analyzing-code-halving-sizes',
+      level: 'advanced',
+      type: 'complexity',
+      question: 'How does the time this code takes grow with n, and how much memory does it need?',
+      snippet: {
+        javascript: `const n = 16
+let steps = 0
+
+for (let size = n; size >= 1; size = size / 2) {
+  for (let i = 0; i < size; i++) {
+    steps = steps + 1
+  }
+}
+
+console.log(steps)
+`,
+      },
+      expects:
+        'O(n) time, not O(n log n), and O(1) memory. The candidate should notice that the inner loop does not make n trips every time: it makes `size` trips, and `size` halves, so the trips add up to n + n ÷ 2 + n ÷ 4 + …, which is less than 2n.',
+      approach:
+        'Do not multiply the trips of the two loops by habit. Write down how many trips the inner loop makes on each trip of the outer loop, then add them up.',
+      steps: [
+        'The outer loop makes about log n trips: `size` goes 16, 8, 4, 2 and 1. Halving again gives less than 1, which ends it.',
+        'The inner loop makes `size` trips each time, not n. So the trips are 16 + 8 + 4 + 2 + 1.',
+        'That is 31, which is 2 × 16 − 1. The program prints 31.',
+        'In general n + n ÷ 2 + n ÷ 4 + … always stays below 2n: each new term covers only half of the gap that is left.',
+        'So the time is O(n), linear. The memory is three variables, whatever n is: O(1), constant.',
+      ],
+      why: 'Multiplying the trips of two loops is only right when the inner loop makes the same number of trips every time. Here it makes half as many each time, so the first trip of the outer loop already does half of all the work.',
+      complexity: { time: 'O(n): fewer than 2n steps in all.', space: 'O(1): `size`, `i` and `steps`.' },
+      answer: { time: 'linear', space: 'constant' },
+      alternatives: ['Count it the other way round: the first trip of the outer loop does n steps, and all the later trips together do fewer than n more.'],
+      hints: [
+        'How many trips does the inner loop make on the first trip of the outer loop, and on the second?',
+        'Is it right to multiply the trips of the two loops here?',
+        'Add up 16 + 8 + 4 + 2 + 1 and compare it with 2 × 16.',
+      ],
+      followUps: ['What is the Big O if the inner loop makes n trips every time?', 'What if `size` were divided by 3 instead of 2?'],
     },
   ],
 

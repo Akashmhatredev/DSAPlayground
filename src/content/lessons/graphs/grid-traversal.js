@@ -343,12 +343,32 @@ console.log(fewestMoves([[0, 1], [1, 0]]))
       complexity: { time: 'O(R × C): each place joins the queue at most once.', space: 'O(R × C) for the moves and the queue.' },
       alternatives: ['A depth-first search can say whether the corner can be reached, but not the fewest moves without trying every route.'],
       hints: ['Which search reaches the nearest places first?', 'How do you mark a place as reached and remember its moves at the same time?'],
+      run: {
+        kind: 'function',
+        functionName: 'fewestMoves',
+        starter: {
+          javascript: `function fewestMoves(grid) {
+  // Return the fewest moves from the top-left place to the bottom-right one, or -1.
+  return -1
+}
+`,
+        },
+        tests: [
+          { args: [[[0, 0, 0], [1, 1, 0], [0, 0, 0]]], returns: 4 },
+          { args: [[[0, 1], [1, 0]]], returns: -1 },
+          { args: [[[0]]], returns: 0 },
+          { args: [[[1]]], returns: -1 },
+          { args: [[[0, 0], [0, 0]]], returns: 2 },
+          { args: [[[0, 0, 0, 0], [1, 1, 1, 0], [0, 0, 0, 0], [0, 1, 1, 1], [0, 0, 0, 0]]], returns: 13 },
+          { args: [[[0, 0, 1], [0, 0, 0]]], returns: 3 },
+        ],
+      },
       followUps: ['How would you print the route itself?', 'What if some moves cost more than others?'],
     },
     {
       id: 'grid-traversal-deep',
       level: 'intermediate',
-      type: 'steps',
+      type: 'scenario',
       question: 'A recursive flood fill works on small pictures but crashes on a large picture filled with one colour. Why, and how would you fix it?',
       expects: 'Each call waits for the calls it makes, so a large region can have hundreds of thousands of calls waiting: a stack overflow. Use a loop with your own queue or stack of places instead.',
       approach: 'Count how many calls can be waiting at once, then remove the calls.',
@@ -358,9 +378,66 @@ console.log(fewestMoves([[0, 1], [1, 0]]))
         'Paint each place as it is added, and add its matching neighbours, as the walkthrough sinks an island.',
       ],
       why: 'An array can grow to millions of items; the call stack cannot. The work is the same.',
+      complexity: {
+        time: 'O(R × C) for a picture of R rows and C columns: each place is painted and added once, with or without recursion.',
+        space: 'O(R × C) in the worst case, for the places waiting in the array, but no deep call stack.',
+      },
       alternatives: ['Fill whole rows at a time, adding only the rows above and below, which keeps far fewer places waiting.'],
       hints: ['What is waiting while the deepest call runs?', 'What did the islands code use instead of calls?'],
       followUps: ['Does a queue or a stack paint the places in a different order?', 'How much memory does the queue need at worst?'],
+    },
+    {
+      id: 'grid-traversal-square',
+      level: 'intermediate',
+      type: 'complexity',
+      question:
+        'This counts the open places that can be reached from the top-left corner of a square grid, n places wide and n places tall. How do its time and its memory grow with n?',
+      snippet: {
+        javascript: `function reachable(grid) {
+  const n = grid.length
+  const seen = []
+  for (let r = 0; r < n; r++) {
+    const line = []
+    for (let c = 0; c < n; c++) {
+      line.push(false)
+    }
+    seen.push(line)
+  }
+  seen[0][0] = true
+  const queue = [[0, 0]]
+  let front = 0
+  while (front < queue.length) {
+    const [r, c] = queue[front]
+    front++
+    for (const [nr, nc] of [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]]) {
+      if (nr >= 0 && nr < n && nc >= 0 && nc < n && grid[nr][nc] === 0 && !seen[nr][nc]) {
+        seen[nr][nc] = true
+        queue.push([nr, nc])
+      }
+    }
+  }
+  return queue.length
+}
+
+console.log(reachable([[0, 0, 1], [1, 0, 0], [0, 1, 0]]))
+`,
+      },
+      expects:
+        'Quadratic in n, for both. The grid has n × n = n² places. Each place joins the queue at most once and looks at 4 neighbours, and the seen grid has n² entries. The search is linear in the number of places, but n here is the side, so the answer is O(n²). A strong candidate says which size they are measuring.',
+      approach: 'Count the places first, then the work for each place.',
+      steps: [
+        'The grid has n rows of n places: n² places in all.',
+        'Building the seen grid touches every place once: n² steps.',
+        'Each open place joins the queue at most once, because it is marked as seen when it joins, and then looks at 4 neighbours: at most 4n² checks.',
+        'So the time is O(n²). Counted in places it is linear, but counted in the side n it is quadratic.',
+        'Memory: the seen grid holds n² entries and the queue up to n² places, so O(n²).',
+      ],
+      why: 'A grid search pays once for each place, as any breadth-first search pays once for each node. Doubling the side of a square grid gives four times as many places, so the work grows with the square of the side.',
+      complexity: { time: 'O(n²) for a grid n places on each side: linear in its n² places.', space: 'O(n²) for the seen grid and the queue.' },
+      answer: { time: 'quadratic', space: 'quadratic' },
+      alternatives: ['Mark each place by writing 1 into the grid itself as it is reached, which saves the seen grid. The queue can still hold O(n²) places, so the memory is still quadratic in the worst case.'],
+      hints: ['How many places does the grid have?', 'How many times can one place join the queue?', 'Doubling n gives four times as many places.'],
+      followUps: ['What is the cost for a grid of R rows and C columns?', 'Would a depth-first search change the cost?'],
     },
   ],
 

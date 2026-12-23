@@ -297,7 +297,7 @@ console.log('[' + toBinary(0) + ']')
     {
       id: 'binary-numbers-convert',
       level: 'beginner',
-      type: 'steps',
+      type: 'concept',
       question: 'Convert 37 to binary by hand, then check your answer.',
       expects:
         'Divide by 2 repeatedly and record the remainders: 1, 0, 1, 0, 0, 1. Read from the last to the first they give 100101. Check: 32 + 4 + 1 = 37.',
@@ -366,6 +366,25 @@ console.log(bitLength(256))
       complexity: { time: 'O(log n): one round for each bit.', space: 'O(1): a count.' },
       alternatives: ['Double a place value from 1 until it is bigger than n, counting the doublings.', '`n.toString(2).length` gives the same answer in one line.'],
       hints: ['What does Math.floor(n / 2) do to the bits of n?', 'Count how many halvings it takes to reach 0.'],
+      run: {
+        kind: 'function',
+        functionName: 'bitLength',
+        starter: {
+          javascript: `function bitLength(n) {
+  // Return how many bits n needs; 0 needs 1 bit.
+  return 0
+}
+`,
+        },
+        tests: [
+          { args: [13], returns: 4 },
+          { args: [255], returns: 8 },
+          { args: [256], returns: 9 },
+          { args: [0], returns: 1 },
+          { args: [1], returns: 1 },
+          { args: [2], returns: 2 },
+        ],
+      },
       followUps: ['Can you work it out with a logarithm instead of a loop?', 'Which numbers need exactly 8 bits?'],
     },
   ],
