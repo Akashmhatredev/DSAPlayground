@@ -2,10 +2,11 @@
 
 This file is the single source of truth for what gets built, in what order, and where each step stands. It is updated at the start and at the end of every step, so work can resume from it at any time.
 
-- **Last updated:** 2026-12-22
-- **Current step:** 15, Interview mode, mock interviews, revision and release polish (issue #29), the last step
+- **Last updated:** 2026-12-28
+- **Current step:** 16, Read aloud: lessons spoken paragraph by paragraph (issue #32)
 - **Current status:** `WAITING FOR MANUAL MERGE`
-- **Next action:** the owner reviews `feat/015-interview-revision-release` (all work is uncommitted in the working tree), commits it and merges it into `main`. This is the last step of the plan; after it is merged there is no next step. The descriptions for issues #1–#9 still need pasting into GitHub.
+- **Next action:** the owner reviews `feat/016-read-aloud` (all work is uncommitted in the working tree), commits it and merges it into `main`. No further step is planned. The descriptions for issues #1–#9 still need pasting into GitHub.
+- **Plan change (2026-12-28):** after the 15 planned steps were finished and merged, the owner asked for a read-aloud feature. It is step 16, added at the end of the plan.
 - **Plan change (2026-12-15):** at the owner's request, the sixteen steps that were still planned (the old steps 10–25) were combined into six, so the plan now has 15 steps. Each new step takes whole old steps, in their old order; section 6 says which.
 
 ---
@@ -83,7 +84,8 @@ The **Description** column tracks the issue text on GitHub separately: `PENDING`
 | 12 | #23 | Trees, binary search trees, heaps and tries | `feat/012-trees-heaps-tries` | exists, closed | `UPDATED` | `COMPLETED` |
 | 13 | #24 | Graph traversal, shortest paths, spanning trees and union-find | `feat/013-graph-algorithms` | exists, closed | `UPDATED` | `COMPLETED` |
 | 14 | #27 | Greedy, dynamic programming, bit manipulation and advanced algorithms | `feat/014-greedy-dp-advanced` | exists, closed | `UPDATED` | `COMPLETED` |
-| 15 | #29 | Interview mode, mock interviews, revision and release polish | `feat/015-interview-revision-release` | exists, open | `UPDATED` | `WAITING FOR MANUAL MERGE` |
+| 15 | #29 | Interview mode, mock interviews, revision and release polish | `feat/015-interview-revision-release` | exists, open | `UPDATED` | `COMPLETED` |
+| 16 | #32 | Read aloud: lessons spoken paragraph by paragraph | `feat/016-read-aloud` | exists, open | `UPDATED` | `WAITING FOR MANUAL MERGE` |
 
 Where the roadmap comes from:
 
@@ -102,17 +104,17 @@ Where the roadmap comes from:
 - **Issue numbers from step 10 on** are not the step numbers. Pull request #10 took the number 10 (see "Issue numbers and step numbers" in section 3), so this file records the real number when an issue is made: step 10 is issue #19.
 - At the end of every step, the report gives the next step's issue title, branch name and description, ready to paste into GitHub.
 
-### GitHub state (checked 2026-12-22, at the start of step 15)
+### GitHub state (checked 2026-12-28, at the start of step 16)
 
 - GitHub CLI is installed but **not logged in**. By instruction it is never logged in from this workflow.
 - The repository is public, so issues can be **read** through GitHub's public API without a login. They cannot be edited that way.
 - Issues #1–#9 exist and are closed. All nine still have **empty descriptions**.
-- Issue #19, "Coding playground, recursion and backtracking", is step 10. The owner created it on 2026-12-15 with the description in section 6, except its Dependencies section; the text on GitHub begins with a line reading "Description:". It is still open although step 10 is merged.
-- Issues #21 (step 11), #23 (step 12), #24 (step 13) and #27 (step 14) are closed by their merges. #27 has the description in section 6 except its Dependencies section.
-- Issue #29, "Interview mode, mock interviews, revision and release polish", is step 15. The owner created it with the description in section 6, except its Dependencies section; the text on GitHub begins with a line reading "Description:".
-- Pull request #10 merged step 1, #11 step 2, #12 step 3, #13 step 4, #14 step 5, #15 step 6, #16 step 7, #17 step 8, #18 step 9, #20 step 10, #22 step 11, #25 step 12, #26 step 13 and #28 step 14. `main` is at `e263f81`.
-- The step 14 commit (`c1b605d`) included this file, so the copy on `main` was current when step 15 began.
-- The remote has two branches whose names begin with a hyphen, `-feat/010-recursion-playground` (at `7908526`) and `-feat/015-interview-revision-release` (at `e263f81`, the same commit as `main`). Neither holds commits of its own, and neither is used: Git does not accept a local branch name that begins with a hyphen. Step 15 works on `feat/015-interview-revision-release`, which the owner created from `main`. The owner may delete the hyphenated branches on GitHub; this workflow never deletes branches.
+- Issue #19 (step 10) and issue #29 (step 15) are still open although their steps are merged. #21, #23, #24 and #27 are closed by their merges.
+- Issue #30, "Drag and drop dashboard", was opened by the owner on 2026-12-22 with no description. It is not part of this plan and nothing has been done for it.
+- Pull request #10 merged step 1, #11 step 2, #12 step 3, #13 step 4, #14 step 5, #15 step 6, #16 step 7, #17 step 8, #18 step 9, #20 step 10, #22 step 11, #25 step 12, #26 step 13, #28 step 14 and #31 step 15. `main` is at `a21ed5b`.
+- The step 15 commit (`258b012`) included this file, so the copy on `main` was current when step 16 began.
+- The remote still has two branches whose names begin with a hyphen, `-feat/010-recursion-playground` and `-feat/015-interview-revision-release`. Neither holds commits of its own, and neither is used. The owner may delete them on GitHub; this workflow never deletes branches.
+- Issue #32, "Read aloud: lessons spoken paragraph by paragraph", is step 16. The owner created it on 2026-12-28, during the step, with the description in section 6 except its Dependencies section; the text on GitHub begins with a line reading "Description:". Its branch, `feat/016-read-aloud`, was created locally from `main` at `a21ed5b`, not pushed, and set to track nothing.
 
 **Manual action for the owner:** paste the descriptions from section 6 into issues #1–#9. See "Updating issue descriptions by hand" below.
 
@@ -397,6 +399,12 @@ Since step 15:
 - **The end-to-end suite** (`tests/e2e`, `npm run test:e2e`) uses `@playwright/test` and `@axe-core/playwright`, now dev dependencies, against the production build on port 5191 with the installed Chrome. `npm run budget` checks the build against the budget in the README (the build now writes a manifest for it). `npm run social-preview` draws the link-preview picture.
 - **Visualizer text was checked across all 135 lessons** for words taught later; five slips from steps 8 to 11 were reworded ("Nearly sorted", "A collision", "Two pointers, whatever the length", the quoted "Maximum call stack size exceeded"). That check is still a script outside `npm test`; it also reports internal option values that are never shown.
 
+Since step 16:
+
+- **Reading aloud** uses the browser's Web Speech API, behind `src/speech/engine.js` (`speechEngine()`, replaced in tests with `setSpeechEngine`). What is read is taken from the page itself by `readableBlocks` in `src/speech/blocks.js`: headings, paragraphs, list items, captions and definition parts in page order, leaving out code, tables, visualizers, quizzes, editors, closed disclosures, button labels and hidden text. A component that adds text a learner reads needs nothing more to be read aloud; anything that should be silent can carry `data-read-skip`.
+- **`useReadAloudStore`** (`src/stores/readAloud.js`) keeps the settings under `dsa:read-aloud` (on or off, speed, voice, carry on; not part of the progress file) and the reading going on: the queue of blocks, the position, and the element it was started from. Each block started gets a new number, so the end of dropped speech, which browsers report late, is ignored. The block being read carries `data-reading`, styled in `base.css`. Voices are kept unwrapped (`markRaw`): an utterance refuses a Vue proxy of a voice.
+- **`ListenButton`** reads the nearest `<section>` (`scope="part"`) or what it sits in (the nearest `[data-read-target]`, else its parent). `LessonPart` and `ProseBlocks` place them, so every lesson has them; `ModelAnswer` and the question page do the same. `ReadAloudToggle` shows them; `ReadAloudBar`, in `App.vue`, is the player, and stops reading when the route changes.
+
 **The playground is a sandbox.** Learner code runs in a Web Worker with no DOM access and with network APIs removed. A run that exceeds its time limit is stopped by terminating the worker. Console output and errors are captured and shown. Measured runtime is displayed apart from the educational complexity estimate. The runner sits behind a small language interface so a Python runner can be added later.
 
 **Progress is local and real.** Pinia stores persist through one storage service (`src/services/storage.js`) that namespaces keys with `dsa:`, versions the saved data and survives corrupt data, quota errors and private mode. Every number on the dashboard is derived from recorded activity.
@@ -452,6 +460,7 @@ Since step 4:
 | 13 | 11, 12 | Graph traversal uses queues and stacks; Dijkstra needs a priority queue (a heap). |
 | 14 | 10, 11, 12, 13 | Dynamic programming builds on recursion; monotonic structures on stacks and queues; segment trees on the tree view; grid paths and the greedy choices of step 13's algorithms on graphs. |
 | 15 | all | Interview mode, mock interviews and revision draw on every lesson; the final audit covers the whole application. |
+| 16 | 5, 6, 15 | Reads the parts of the lesson page aloud, and the interview question pages; tested with the end-to-end suite. |
 
 Steps are still delivered strictly in numeric order.
 
@@ -3389,7 +3398,7 @@ How the merge is to be verified on `next`: after `git fetch`, `origin/main` must
 ### Step 15 · Issue #29 · Interview mode, mock interviews, revision and release polish
 
 - **Branch:** `feat/015-interview-revision-release` (created by the owner; level with `main` at `e263f81` when the step began)
-- **Status:** `WAITING FOR MANUAL MERGE` (started 2026-12-22, implemented 2026-12-22)
+- **Status:** `COMPLETED` (started 2026-12-22, implemented 2026-12-22, merged as pull request #31, `a21ed5b`)
 - **Depends on:** all previous steps
 - **Combines:** the old steps 22 (Interview mode and question bank), 23 (Timed mock interviews), 24 (Revision queue and weak-topic practice) and 25 (Accessibility, responsiveness and release polish)
 
@@ -3567,4 +3576,129 @@ Known limitations:
 - **Dev-dependency advisories** are unchanged.
 - **Issue descriptions** for #1–#9 are still empty on GitHub; #19, #21, #23, #24, #27 and #29 have their step's text without the Dependencies section.
 
-How the merge is to be verified: after `git fetch`, `origin/main` must contain this step's files (for example `src/interview/mock.js`, `src/content/lessons/interview-strategies/the-seven-steps.js` and `tests/e2e/journey.spec.js`). This is the last step of the plan: there is no step 16.
+How the merge is to be verified: after `git fetch`, `origin/main` must contain this step's files (for example `src/interview/mock.js`, `src/content/lessons/interview-strategies/the-seven-steps.js` and `tests/e2e/journey.spec.js`). This was the last step of the original plan.
+
+**2026-12-28: merge verified.** `origin/main` is at `a21ed5b`, pull request #31, which contains the step's commit `258b012`.
+
+---
+
+### Step 16 · Issue #32 · Read aloud: lessons spoken paragraph by paragraph
+
+- **Branch:** `feat/016-read-aloud` (created from `main` at `a21ed5b`)
+- **Status:** `WAITING FOR MANUAL MERGE` (started 2026-12-28, implemented 2026-12-28)
+- **Depends on:** steps 5, 6 and 15
+- **Added:** 2026-12-28, at the owner's request ("a feature which will read it for me, with an option to read it from the speaker at every paragraph or topic"), after the planned steps were finished.
+
+The issue description, ready to paste into GitHub, is between the markers.
+
+<!-- issue-16:start -->
+#### Objective
+
+Let a learner have a lesson read aloud through the device's speaker, one paragraph or one whole part (topic) at a time, with the paragraph being read highlighted, using the speech voices built into the browser.
+
+#### Scope
+
+In scope:
+
+- Lessons, in all three phases, and interview question pages.
+- A read-aloud switch, a speaker button beside every part and every paragraph, a player bar while reading, and preferences kept on the device.
+
+Out of scope:
+
+- Recorded audio, voices from a paid service, reading code character by character, and translation.
+
+#### Implementation tasks
+
+- [ ] A small speech engine around the browser's Web Speech API (`speechSynthesis`), replaceable in tests. Where the browser cannot speak, nothing about reading aloud is shown.
+- [ ] What gets read: headings, paragraphs, list items, captions and the parts of a definition, in page order. Code, tables, visualizers, quizzes and editors are left out, and so are button labels and text hidden from the page. Long paragraphs are split into sentences, which some browsers need to avoid cutting speech off.
+- [ ] A "Read aloud" switch in the lesson header, off by default and remembered on the device. When it is on, a speaker button sits beside every part's heading (it reads the whole part) and beside every paragraph and list (it reads that one).
+- [ ] A player bar while reading: what is being read, the previous and next paragraph, pause and resume, stop, speed (0.5× to 2×), voice (the browser's voices, English first; voices that send the text to an online service are marked), and "carry on to the next part".
+- [ ] Speed and voice can also be chosen before anything is read, under the page's title while reading aloud is on, with "Try this voice" to hear a sample.
+- [ ] The paragraph being read is highlighted and kept in view, with no smooth scrolling when reduced motion is asked for. Reading stops when the learner leaves the page or turns the switch off.
+- [ ] The same on an interview question page: the question, the hints shown and the parts of the model answer shown.
+- [ ] Preferences (on or off, speed, voice, carry on) kept under `dsa:read-aloud`. They describe the device, not the learner's progress, so they are not part of the progress file.
+
+#### Acceptance criteria
+
+- [ ] Every paragraph and every part of a lesson can be read aloud on its own. What is spoken is the text on screen, without button labels or hidden text, and code is never read out.
+- [ ] Pause, resume, previous, next, stop, speed and voice work while reading, and the highlighted paragraph is always the one being read.
+- [ ] With "carry on" on, reading goes on through the following parts to the end of the page; with it off, it stops at the end of the paragraph or part chosen.
+- [ ] Nothing about reading aloud is shown in a browser without speech synthesis.
+- [ ] Everything works by keyboard; no axe violations with the switch on and the bar showing; no horizontal scrolling at 320 px.
+- [ ] `npm test`, the end-to-end suite and `npm run build` pass.
+
+#### Testing requirements
+
+- What gets read, on real lesson markup; text cleaning; sentence splitting.
+- The reader with a stand-in speech engine: order, the three scopes (paragraph, part, carry on), previous and next at the edges, pause and resume, stop, changing speed or voice mid-paragraph, late events from a stopped run ignored, the highlight.
+- Components: the switch hidden without speech; buttons shown when it is on; preferences kept.
+- End-to-end in Chrome with a stand-in speech engine: reading a paragraph and a part, the bar's controls, axe with the bar showing, 320 px.
+
+#### Dependencies
+
+- Steps 5 and 6 (the lesson page and its parts) and step 15 (interview question pages, the end-to-end suite).
+<!-- issue-16:end -->
+
+The second-to-last task above was added on 2026-12-28, during the step, when the owner asked for the voice and speed to be offered more plainly ("give me voice option also speed").
+
+#### Work log
+
+**2026-12-28: started.** Step 15 was verified as merged (`a21ed5b`, pull request #31, contains `258b012`). The working tree was clean. GitHub CLI is not logged in, so no issue was created from here; the owner then created issue #32 with the description above (including the speed and voice task), without its Dependencies section, and it was checked through the public API. The branch `feat/016-read-aloud` was created locally from `origin/main` with no upstream, so nothing can be pushed to `main` from it by mistake.
+
+**2026-12-28: implemented on `feat/016-read-aloud`.** All step 16 work is uncommitted in the working tree. Nothing was pushed or merged.
+
+What was built:
+
+- **Read aloud on every lesson and interview question page.** A "Read aloud" switch (off by default, remembered) puts a speaker button beside every part's heading, which reads the whole part, heading first, and beside every paragraph, point and note, which reads that one. Pressed again while its own reading goes on, a button stops it. With "Carry on to the next part", reading goes on to the end of the page.
+- **What is said is what is shown.** The text is taken from the page: headings, paragraphs, list items, captions, in page order, without button labels, hidden text, code, tables, visualizers, quizzes, editors or closed disclosures. Long paragraphs are said a sentence or two at a time.
+- **Speed and voice.** Speeds from 0.5× to 2×; the browser's voices, English first (British English first of all), grouped by language, with online voices marked and explained; "Try this voice" says a sample. They can be set before reading, in a panel under the title while reading aloud is on, and during reading in the player, where a change is heard from the start of the paragraph being read.
+- **The player.** What is being read ("Why it exists: paragraph 2 of 4"), previous, pause and carry on, next, stop, Escape to stop. The paragraph being read is highlighted like a marker pen and kept in view (no smooth scrolling under reduced motion). On a phone, the controls show their icons and speed and voice fold away; on a wide screen they are open. Leaving the page stops the reading.
+- **Nothing where it cannot work.** In a browser without speech synthesis, no switch, button or panel is shown.
+
+Choices made where the request left room:
+
+- **The switch** keeps lessons uncluttered for learners who do not want to listen; the request asked for an option.
+- **A paragraph's button reads one paragraph and a part's reads one part**, the "paragraph or topic" of the request; "carry on" covers reading on.
+- **The browser's own voices** cost nothing, need no account and mostly run on the device. Voices a browser marks as not local send the text to its online speech service; they are marked, and the default is an English voice on the device where there is one.
+- **The settings are a preference of the device**, not progress, so they are not in the progress file of step 15 and "Erase my progress" leaves them.
+- **The player is fetched on its own**, after the page, so the first load stays within the budget.
+
+Defects found and fixed during the step:
+
+- A part's button showed "Stop" while one of its paragraphs was read from that paragraph's button, and pressing it stopped instead of reading the part. A button now shows "Stop" only for reading it started.
+- A speaker button inside a heading would have become part of the heading's name for screen readers; the question page's buttons sit after their headings.
+- An inline speaker button stretched the first line of every paragraph; it floats beside the text.
+- The player took a third of a phone's height; its controls show icons only there, and speed and voice fold away.
+- Three earlier tests mounted lesson parts without a store; they now give them one.
+
+Validation:
+
+| Check | Result |
+| --- | --- |
+| `npm test` | 12,577 tests in 77 files pass, with no Vue warnings (28 new in `read-aloud.test.js`). |
+| `npm run test:e2e` (Chrome, production build) | 87 of 87, 7 of them new in `read-aloud.spec.js`, with a stand-in speech engine: one paragraph read exactly as shown, then stopping; a whole part heading first with pause, carry on, next, speed, Escape and stop; speed and voice chosen and tried before reading, kept after a reload; the switch remembered and turned off; an interview question read; axe with the switch on and the player showing at 320 px, with no sideways scrolling; nothing shown without speech synthesis. |
+| Chrome's real speech engine | Muted: 180 voices listed, the paragraph spoken (`speechSynthesis.speaking`), no console error, the voice accepted by the browser. |
+| `npm run build` and `npm run budget` | Pass: first load 45.8 kB of JavaScript (budget 60) and 5.2 kB of CSS (10). |
+| Clean copy (`npm ci`, tests, build and budget on only the 757 files that would be committed) | Passes: 12,577 tests, the build and the budget. |
+| `npm audit` | Unchanged: no dependency was added. |
+
+Acceptance criteria:
+
+| Criterion | Result |
+| --- | --- |
+| Every paragraph and every part can be read on its own; what is spoken is the text on screen, and code is never read | Met (unit tests on lesson markup, and in Chrome against the paragraph's own text). |
+| Pause, resume, previous, next, stop, speed and voice work while reading; the highlight follows | Met. |
+| Carry on reads to the end of the page; without it reading stops at the end of the choice | Met. |
+| Nothing shown without speech synthesis | Met. |
+| Keyboard, axe, 320 px | Met: every control is a native button, select or checkbox; axe finds nothing. Not tried with a real screen reader. |
+| `npm test`, the end-to-end suite and the build pass | Met. |
+
+Known limitations:
+
+- **Voices differ between browsers and devices**: their number, quality and languages are the browser's. Firefox on some systems has none, and then nothing is shown.
+- **Pausing is unreliable in some browsers**, notably Chrome on Android, which may not resume where it paused; Stop and the speaker buttons always work.
+- **Words are read as the voice says them**: inline code such as `scores[2]` and symbols are read the way the voice chooses.
+- **Online voices** send the text to the browser's speech service; they are marked, and not chosen by default.
+- **Not tried with a screen reader running at the same time**, nor in Safari or Firefox.
+
+How the merge is to be verified: after `git fetch`, `origin/main` must contain this step's files (for example `src/speech/blocks.js`, `src/stores/readAloud.js` and `tests/e2e/read-aloud.spec.js`).

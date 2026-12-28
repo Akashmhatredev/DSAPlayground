@@ -6,6 +6,8 @@ import LessonLearn from '@/components/lesson/LessonLearn.vue'
 import LessonUnderstand from '@/components/lesson/LessonUnderstand.vue'
 import RichText from '@/components/lesson/RichText.vue'
 import { DEFAULT_PHASE, findPhase, lessonPhases, nextPhase } from '@/components/lesson/sections'
+import ReadAloudPanel from '@/components/readAloud/ReadAloudPanel.vue'
+import ReadAloudToggle from '@/components/readAloud/ReadAloudToggle.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseCallout from '@/components/ui/BaseCallout.vue'
 import BaseCard from '@/components/ui/BaseCard.vue'
@@ -142,7 +144,9 @@ const doneWhen = {
           <BaseIcon name="bookmark" size="sm" />
           Bookmark
         </BaseButton>
+        <ReadAloudToggle />
       </div>
+      <ReadAloudPanel class="lesson-read" />
     </header>
 
     <!-- ---------------------------------------------------------- Phases -->
@@ -290,6 +294,10 @@ const doneWhen = {
 
 .lesson-summary {
   margin-block-end: var(--space-5);
+}
+
+.lesson-read {
+  margin-block-start: var(--space-5);
 }
 
 .lesson-wait {

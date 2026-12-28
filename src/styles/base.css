@@ -302,3 +302,10 @@ textarea {
     scroll-behavior: auto !important;
   }
 }
+
+/* The block being read aloud (see stores/readAloud.js): highlighted like a
+   marker pen, with a little room around the words. */
+[data-reading] {
+  background-color: var(--highlight);
+  box-shadow: 0 0 0 var(--space-1) var(--highlight);
+}

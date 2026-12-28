@@ -37,6 +37,7 @@ export const icons = Object.freeze({
   mistake: { d: 'M4 4h16v16H4zM9 9l6 6M15 9l-6 6' },
   code: { d: 'M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14' },
   clock: { d: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3.5 2' },
+  speaker: { d: 'M3 9h4l5-4v14l-5-4H3zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11' },
 })
 
 export const iconNames = Object.freeze(Object.keys(icons))

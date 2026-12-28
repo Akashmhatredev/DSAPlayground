@@ -1,5 +1,6 @@
 <script setup>
 import { RouterLink } from 'vue-router'
+import ListenButton from '@/components/readAloud/ListenButton.vue'
 import BaseCallout from '@/components/ui/BaseCallout.vue'
 import CodeBlock from '@/components/ui/CodeBlock.vue'
 import { pickCode } from '@/content/schema'
@@ -17,10 +18,10 @@ defineProps({
 <template>
   <div class="blocks">
     <template v-for="(block, index) in blocks" :key="index">
-      <p v-if="typeof block === 'string'" class="block-text"><RichText :text="block" /></p>
+      <p v-if="typeof block === 'string'" class="block-text"><ListenButton label="Read this paragraph aloud" /><RichText :text="block" /></p>
 
       <component :is="block.ordered ? 'ol' : 'ul'" v-else-if="block.type === 'list'" class="block-text block-list">
-        <li v-for="(item, position) in block.items" :key="position"><RichText :text="item" /></li>
+        <li v-for="(item, position) in block.items" :key="position"><ListenButton label="Read this point aloud" /><RichText :text="item" /></li>
       </component>
 
       <div v-else-if="block.type === 'code'" class="block-code">
@@ -29,7 +30,7 @@ defineProps({
       </div>
 
       <BaseCallout v-else-if="block.type === 'callout'" :kind="block.kind" :title="block.title ?? ''">
-        <p><RichText :text="block.text" /></p>
+        <p><ListenButton label="Read this note aloud" /><RichText :text="block.text" /></p>
       </BaseCallout>
 
       <div

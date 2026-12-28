@@ -1,4 +1,6 @@
 <script setup>
+import ListenButton from '@/components/readAloud/ListenButton.vue'
+
 defineProps({
   /** The section: { id, title, number }. See sections.js. */
   part: { type: Object, required: true },
@@ -12,6 +14,7 @@ defineProps({
     <header class="part-head">
       <span class="part-number label" aria-hidden="true">{{ part.number }}</span>
       <h2 class="part-title">{{ part.title }}</h2>
+      <ListenButton class="part-listen" scope="part" :label="`Read “${part.title}” aloud`" />
     </header>
     <p v-if="lead || $slots.lead" class="part-lead">
       <slot name="lead">{{ lead }}</slot>
@@ -28,6 +31,11 @@ defineProps({
   margin-block-end: var(--space-5);
   padding-block-start: var(--space-4);
   border-block-start: var(--border-heavy);
+}
+
+.part-listen {
+  align-self: center;
+  margin-inline-start: auto;
 }
 
 .part-number {
