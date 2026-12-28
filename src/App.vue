@@ -1,8 +1,11 @@
 <script setup>
-import { nextTick, onBeforeUnmount, ref } from 'vue'
+import { defineAsyncComponent, nextTick, onBeforeUnmount, ref } from 'vue'
 import { RouterView, START_LOCATION, useRouter } from 'vue-router'
 import SiteFooter from '@/components/layout/SiteFooter.vue'
 import SiteHeader from '@/components/layout/SiteHeader.vue'
+
+// The reading-aloud player is fetched on its own, after the page, so it adds nothing to the first load.
+const ReadAloudBar = defineAsyncComponent(() => import('@/components/readAloud/ReadAloudBar.vue'))
 
 const router = useRouter()
 const main = ref(null)
@@ -30,6 +33,7 @@ onBeforeUnmount(stopFocusHook)
     </main>
 
     <SiteFooter />
+    <ReadAloudBar />
   </div>
 </template>
 

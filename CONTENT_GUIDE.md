@@ -88,6 +88,10 @@ Some everyday words are already used in their everyday sense by earlier lessons,
 
 Some words were taught in a topic earlier than their own: "stack" (the call stack) and "tree" (a tree of calls), because recursion needs them, and "node", taught with linked lists. The stacks lessons build on "stack" and teach its operations instead; the trees lessons must build on "tree" and "node" and teach the parts of a tree (root, child, leaf). A word that is taught counts in every form, so "stacks", "stacked", "trees" and "nodes" are taught words too.
 
+### Write for the ear as well
+
+Lessons can be read aloud: the reader says headings, paragraphs, list items and captions as they appear on the page, and skips code and tables. So a paragraph must make sense without the code block next to it (say what the code does in words), and a table's main point belongs in the sentence before it.
+
 ### Explain the idea twice
 
 `beginner` explains the idea in plain words, with small examples. `technical` states it exactly and adds the details: the edge cases, the exact rules, what the language really does. A learner who stops after `beginner` should still have understood the idea correctly.

@@ -1,6 +1,7 @@
 // The pieces every lesson's cost sections are built from, the memory meter,
 // and the choice kind of visualizer input.
 import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { createPinia } from 'pinia'
 import { afterEach, describe, expect, it } from 'vitest'
 import ComplexityBadge from '@/components/lesson/ComplexityBadge.vue'
 import ComplexityTable from '@/components/lesson/ComplexityTable.vue'
@@ -110,7 +111,7 @@ describe('ComplexityTable', () => {
 describe('LessonLearn: the cost sections', () => {
   async function mountLearn(lesson) {
     const router = await routerAt('/')
-    return mount(LessonLearn, { props: { lesson }, global: { plugins: [router] } })
+    return mount(LessonLearn, { props: { lesson }, global: { plugins: [router, createPinia()] } })
   }
   const grown = {
     ...fixtureLesson,

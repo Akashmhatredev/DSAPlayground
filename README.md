@@ -112,6 +112,9 @@ src/
     weakness.js        weak topics from quizzes, exercises, interview ratings and mock interviews
   search/
     search.js          the search index and its ranking
+  speech/
+    engine.js          the browser's speech (speechSynthesis), replaceable in tests
+    blocks.js          what is read aloud from a page, and splitting long text
   playground/
     javascript/        the runner core, the sandbox worker and its guard, the editor’s grammar
     runner.js          runs a job in a fresh worker, with a time limit
@@ -125,6 +128,7 @@ src/
     interview.js       the learner's ratings of their interview answers, and their worksheets
     mock.js            the mock interview under way, and the reports of past ones
     revision.js        the revision queue and the weak topics
+    readAloud.js       reading aloud: the settings kept on the device, and what is being read
   services/
     storage.js         the one place the app touches the browser's storage
     transfer.js        everything recorded, saved to a file and read back
@@ -144,6 +148,7 @@ src/
     dashboard/         the parts of the dashboard page
     interview/         the model answer, hints, worksheet, answers and the mock interview screens
     review/            the weak topics, shared by the dashboard and the revision page
+    readAloud/         the read-aloud switch, the speaker buttons and the player
   styles/
     tokens.css         every colour, size, spacing, border and shadow
     base.css           how plain HTML looks
@@ -174,6 +179,7 @@ tests/unit/            Vitest suites
   revision.test.js     the spaced schedule over many days, weak topics on histories built by hand
   search.test.js, transfer.test.js  search ranking; a progress file round trip, and every bad file refused
   interview-pages.test.js, step15-pages.test.js  the new pages, a whole mock interview, the error boundary
+  read-aloud.test.js   what is read from a page, the reader with a stand-in speech engine, the buttons and the player
   fixtures/            a stand-in curriculum and a stand-in lesson for tests
 CONTENT_GUIDE.md       how to write a lesson
 IMPLEMENT.md           roadmap, issue descriptions and status for all 15 steps
@@ -311,6 +317,14 @@ Progress is kept in the browser, on the learner's own device. There is no accoun
 - **The glossary** (`/glossary`) lists every word the lessons teach, A to Z, with its meaning and the lesson that teaches it.
 - **Moving progress.** The dashboard saves everything recorded (progress, ratings, worksheets, mock interviews, reviews and the code written in the playground) to a file, and loads one. Loading shows what the file holds and asks first; a file that is damaged, from a newer version or not this site's is refused and nothing changes. Older files are upgraded the way saved data is.
 
+## Reading aloud
+
+- **Any lesson, read to you.** "Read aloud" in a lesson's header (and on an interview question's page) puts a speaker button beside every part and every paragraph. A part's button reads the whole part, heading first; a paragraph's reads that paragraph. With "Carry on to the next part", reading goes on to the end of the page. The choice, the speed and the voice are kept on this device (`dsa:read-aloud`).
+- **What is shown is what is said.** The reader takes the text from the page itself (`src/speech/blocks.js`): headings, paragraphs, list items and captions, in page order, without button labels or hidden text. Code, tables, visualizers, quizzes, editors and closed disclosures are not read. Long paragraphs are said a sentence or two at a time, because some browsers cut long speech off.
+- **Speed and voice, before and during.** While reading aloud is on, a panel under the lesson's title (and the question's) sets the speed, from 0.5× to 2×, and the voice, with English voices first, and "Try this voice" says a sample sentence with them. The player offers the same while reading, and a change is heard from the start of the paragraph being read.
+- **A player while reading.** What is being read, the paragraph before and after, pause and carry on, and stop (also Escape). The paragraph being read is highlighted and kept in view. Leaving the page stops it.
+- **The browser's own voices.** It uses the Web Speech API (`speechSynthesis`) through `src/speech/engine.js`. English voices on the device are offered first; a voice the browser marks as online is labelled, because it sends the text to that browser's speech service. Where a browser cannot speak, nothing about reading aloud is shown.
+
 ## Reliability and accessibility
 
 - **A failure stays in its box.** Every visualizer and every code editor sits in an error boundary (`src/components/ui/ErrorBoundary.vue`): if one throws, it says so, offers to try again, and the rest of the page goes on working.
@@ -334,7 +348,7 @@ Pages, lessons, illustrations, visualizers, the editor, the sandbox and GSAP are
 
 - **Routing.** `src/router/routes.js` is the route table; pages are loaded on demand. `createAppRouter()` in `src/router/index.js` takes the history as a parameter, so the app runs on the browser's address bar and the tests run on an in-memory history. The router sets the tab title and the page description after each navigation.
 - **App shell.** `src/App.vue` provides the skip link, the header, the `<main>` landmark and the footer. After an in-app navigation it moves keyboard focus to `<main>`, so keyboard and screen-reader users start at the top of the new page.
-- **State.** Pinia holds five stores: progress, the playground, interview ratings, mock interviews and revision. Each saves through the storage service under its own versioned key, cleans what it reads, and can be emptied or replaced from a file.
+- **State.** Pinia holds six stores: progress, the playground, interview ratings, mock interviews, revision and reading aloud. Each saves through the storage service under its own versioned key, cleans what it reads, and can be emptied or replaced from a file.
 - **Imports.** `@` is an alias for `src`.
 
 The rules that later steps follow (curriculum content as pure data, visualizers as players of recorded algorithm steps, sandboxed code execution, progress built only from real activity) are set out in [IMPLEMENT.md](IMPLEMENT.md).

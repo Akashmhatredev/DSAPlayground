@@ -5,6 +5,7 @@
 // reading it. `open` shows every part at once (after a mock interview).
 import { computed, nextTick, ref, useTemplateRef } from 'vue'
 import RichText from '@/components/lesson/RichText.vue'
+import ListenButton from '@/components/readAloud/ListenButton.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseIcon from '@/components/ui/BaseIcon.vue'
 import CodeBlock from '@/components/ui/CodeBlock.vue'
@@ -55,8 +56,9 @@ const heading = computed(() => `h${Math.min(6, props.level)}`)
 <template>
   <div class="model">
     <ol ref="partList" class="parts">
-      <li v-for="part in parts.slice(0, shownCount)" :key="part.id" class="part">
+      <li v-for="part in parts.slice(0, shownCount)" :key="part.id" class="part" data-read-target>
         <component :is="heading" class="part-title" tabindex="-1">{{ part.title }}</component>
+        <ListenButton class="part-listen" :label="`Read “${part.title}” aloud`" />
 
         <p v-if="part.id === 'expects'"><RichText :text="question.expects" /></p>
         <p v-else-if="part.id === 'approach'"><RichText :text="question.approach" /></p>
@@ -115,6 +117,10 @@ const heading = computed(() => `h${Math.min(6, props.level)}`)
   gap: var(--space-2);
   padding-inline-start: var(--space-4);
   border-inline-start: var(--border-heavy);
+}
+
+.part-listen {
+  justify-self: start;
 }
 
 .part p {

@@ -7,6 +7,9 @@ import ModelAnswer from '@/components/interview/ModelAnswer.vue'
 import OutputAnswer from '@/components/interview/OutputAnswer.vue'
 import QuestionHints from '@/components/interview/QuestionHints.vue'
 import RatingPicker from '@/components/interview/RatingPicker.vue'
+import ListenButton from '@/components/readAloud/ListenButton.vue'
+import ReadAloudPanel from '@/components/readAloud/ReadAloudPanel.vue'
+import ReadAloudToggle from '@/components/readAloud/ReadAloudToggle.vue'
 import RichText from '@/components/lesson/RichText.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseIcon from '@/components/ui/BaseIcon.vue'
@@ -108,12 +111,15 @@ const neighbourLocation = (target) => ({ name: 'interview-question', params: { q
     </div>
 
     <template v-else-if="question">
-      <header class="question-head">
+      <header class="question-head" data-read-target>
         <p class="cluster question-tags">
           <BaseTag tone="ink">{{ type.label }}</BaseTag>
           <BaseTag>{{ question.level }}</BaseTag>
           <BaseTag v-if="rated" :tone="{ solid: 'success', shaky: 'warning', missed: 'danger' }[rated.rating]">You rated it {{ rated.rating }}</BaseTag>
+          <ReadAloudToggle />
         </p>
+        <ListenButton class="question-listen" label="Read the question aloud" />
+        <ReadAloudPanel />
         <h1 class="question-title"><RichText :text="question.question" /></h1>
         <p v-if="entry.crossTopic" class="question-from">
           A question across topics: {{ entry.topics.map(topicTitle).join(', ') }}.
@@ -154,11 +160,13 @@ const neighbourLocation = (target) => ({ name: 'interview-question', params: { q
 
       <section class="question-section" aria-labelledby="hints-title">
         <h2 id="hints-title" class="question-sub">Hints</h2>
+        <ListenButton class="question-listen" scope="part" label="Read the hints shown aloud" />
         <QuestionHints :key="question.id" :hints="question.hints" />
       </section>
 
       <section class="question-section" aria-labelledby="model-title">
         <h2 id="model-title" class="question-sub">The model answer</h2>
+        <ListenButton class="question-listen" scope="part" label="Read the parts of the answer shown aloud" />
         <ModelAnswer :key="question.id" :question="question" />
       </section>
 
@@ -209,6 +217,10 @@ const neighbourLocation = (target) => ({ name: 'interview-question', params: { q
 .question-tags,
 .question-from {
   margin: 0;
+}
+
+.question-listen {
+  justify-self: start;
 }
 
 .question-title {

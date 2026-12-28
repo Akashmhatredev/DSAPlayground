@@ -110,7 +110,7 @@ describe('LessonPart', () => {
   const part = { id: 'why', title: 'Why it exists', number: '03' }
 
   it('is a section with its id, its number and its heading', () => {
-    const wrapper = mount(LessonPart, { props: { part }, slots: { default: '<p>Body text.</p>' } })
+    const wrapper = mount(LessonPart, { props: { part }, slots: { default: '<p>Body text.</p>' }, global: { plugins: [createPinia()] } })
 
     expect(wrapper.element.tagName).toBe('SECTION')
     expect(wrapper.attributes('id')).toBe('why')
@@ -121,8 +121,8 @@ describe('LessonPart', () => {
   })
 
   it('shows a lead under the heading when it is given one, and nothing when it is not', () => {
-    const withLead = mount(LessonPart, { props: { part, lead: 'What this section is for.' } })
-    const without = mount(LessonPart, { props: { part } })
+    const withLead = mount(LessonPart, { props: { part, lead: 'What this section is for.' }, global: { plugins: [createPinia()] } })
+    const without = mount(LessonPart, { props: { part }, global: { plugins: [createPinia()] } })
 
     expect(withLead.find('.part-lead').text()).toBe('What this section is for.')
     expect(without.find('.part-lead').exists()).toBe(false)
